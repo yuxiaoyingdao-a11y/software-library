@@ -99,7 +99,7 @@
 </head>
 <body>
     <header>
-        <h1>123云盘直链解析</h1>
+        <h1>123云盘直链解析 (暂时不支持下载)</h1>
     </header>
 
     <div class="card">
@@ -156,7 +156,7 @@
                     resultCont.innerHTML =
                         `文件名：${data.filename || '未知'}\n` +
                         `大小：${data.size || '未知'}\n\n` +
-                        `<a href="${data.download_url}" class="download-link" target="_blank">立即下载</a>`;
+                        `<a href="${data.download_url}" class="download-link" target="_blank">暂时不支持下载</a>`;
                     result.style.display = 'block';
                 }else{
                     resultCont.textContent = data.message || '解析失败，请检查链接有效性';
