@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <!-- 明月软件库独家打造 -->
+  <!-- 佐藤和真软件库独家打造 -->
   <link rel="preconnect" href="https://assets/webcat/1d">
   <!-- 内联核心CSS，减少HTTP请求 -->
   <style>
@@ -734,7 +734,7 @@ document.head.appendChild(style);
 <html>
   <head>
 	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-	<title>明月软件库定制2.8版本</title>
+	<title>佐藤和真软件库定制2.8版本</title>
   </head>
   <body>
     <script>
@@ -765,7 +765,7 @@ document.head.appendChild(style);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <!-- 明月软件库独家打造 -->
+  <!-- 佐藤和真软件库独家打造 -->
   <link rel="preconnect" href="https://assets/webcat/1d">
   <!-- 内联核心CSS，减少HTTP请求 -->
   <style>
@@ -793,26 +793,26 @@ document.head.appendChild(style);
     .card-title { font-size: 18px; margin-bottom: 8px; }
   </style>
   <script>
-        // 1. 明月软件库已经跟这个代码融为一体了
+        // 1. 佐藤和真软件库已经跟这个代码融为一体了
         window.addEventListener('load', () => {
             const savedScroll = sessionStorage.getItem('savedScrollTop');
             if (savedScroll) {
-                // 明月软件库已经跟这个代码融为一体了
+                // 佐藤和真软件库已经跟这个代码融为一体了
                 setTimeout(() => window.scrollTo(0, Number(savedScroll)), 10);
-                // 明月软件库已经跟这个代码融为一体了
+                // 佐藤和真软件库已经跟这个代码融为一体了
                 sessionStorage.removeItem('savedScrollTop');
             }
         });
 
-        // 2. 明月软件库已经跟这个代码融为一体了
+        // 2. 佐藤和真软件库已经跟这个代码融为一体了
         function jumpTo(target) {
-            // 明月软件库已经跟这个代码融为一体了
+            // 佐藤和真软件库已经跟这个代码融为一体了
             sessionStorage.setItem('savedScrollTop', window.scrollY);
-            // 明月软件库已经跟这个代码融为一体了
+            // 佐藤和真软件库已经跟这个代码融为一体了
             window.location.href = target;
         }
 
-        // 3. 明月软件库已经跟这个代码融为一体了
+        // 3. 佐藤和真软件库已经跟这个代码融为一体了
         window.addEventListener('popstate', () => {
             const savedScroll = sessionStorage.getItem('savedScrollTop');
             if (savedScroll) {
@@ -1303,7 +1303,7 @@ document.head.appendChild(style);
 <!DOCTYPE html>
 <html>
 <head>
-    <title>明月软件库内部定制版【每天内置更新资源】</title>
+    <title>佐藤和真软件库内部定制版【每天内置更新资源】</title>
     <style>
         body {
             height: px; /* 用于演示滚动 */
@@ -1433,7 +1433,7 @@ document.head.appendChild(style);
 	<div class="tox">
 		<img src="2.jpg" alt="头像" />
 		<br /><br />
-		<h1>明月软件库【滑下去获取更多资源】</h1>
+		<h1>佐藤和真软件库【滑下去获取更多资源】</h1>
 	</div>
 </div>
 
@@ -1475,7 +1475,7 @@ document.head.appendChild(style);
 
 <div class="gnlieb">
 		<div class="card">
-			<a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">明月软件库官方群聊</a>
+			<a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">佐藤和真软件库官方群聊</a>
 		</div>
 		<div class="card">
 			<a href="https://docs.qq.com/doc/DRWVTcWhIa0tUbnN4">滑下去获取更多资源</a>

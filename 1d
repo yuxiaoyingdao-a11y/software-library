@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <!-- 明月软件库独家打造 -->
+  <!-- 佐藤和真软件库独家打造 -->
   <link rel="preconnect" href="https://assets/webcat/1d">
   <!-- 内联核心CSS，减少HTTP请求 -->
   <style>
@@ -741,7 +741,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <html>
   <head>
 	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-	<title>明月软件库内部定制2.8版本</title>
+	<title>佐藤和真软件库内部定制2.8版本</title>
   </head>
   <body>
     <script>
@@ -1242,14 +1242,14 @@ document.addEventListener('DOMContentLoaded', function() {
    	<img src="2.jpg" alt="头像" />
    <br id="v4"> 
    <br id="v5"> 
-   <h1 id="v6">明月软件库【滑下去获取更多资源】</h1> 
+   <h1 id="v6">佐藤和真软件库【滑下去获取更多资源】</h1> 
   </div> <h2>核心区【滑下去获取更多资源】<h2>
   <div id="v8" class="gnlieb"> 
    <div id="v9" class="card"> 
        <a id="v10" href="https://docs.qq.com/doc/DRWVTcWhIa0tUbnN4">点这里对接内部稳定易支付接口【费率低而且稳定】</a> 
    </div> 
    <div id="v11" class="card"> 
-    <a id="v12" href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">明月软件库官方群聊</a> 
+    <a id="v12" href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">佐藤和真软件库官方群聊</a> 
    </div> 
   </div> 
   <div id="v13" class="gnlieb"> 
@@ -1294,7 +1294,7 @@ document.addEventListener('DOMContentLoaded', function() {
   </div> 
   <div id="v38" class="gnlieb"> 
    <div id="v39" class="card"> 
-    <a id="v40" href="https://wwaxd.lanzout.com/b01882o9la">明月软件库使用教程</a> 
+    <a id="v40" href="https://wwaxd.lanzout.com/b01882o9la">佐藤和真软件库使用教程</a> 
    </div> 
    <div id="v41" class="card"> 
     <a id="v42" href="https://wwaxd.lanzout.com/b01882o9uj">快手丫L速刷</a> 
@@ -1806,7 +1806,7 @@ document.addEventListener('DOMContentLoaded', function() {
   </div> 
   <div id="v398" class="gnlieb"> 
    <div id="v399" class="card"> 
-    <a id="v400" href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">明月软件库交流群</a> 
+    <a id="v400" href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">佐藤和真软件库交流群</a> 
    </div> 
    <div id="v401" class="card"> 
     <a id="v402" href="https://wwaxd.lanzout.com/b01882oaje">各种软件网站源码区</a> 
