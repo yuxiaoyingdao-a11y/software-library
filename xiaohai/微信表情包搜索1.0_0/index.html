@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微信表情包搜索</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1 class="title">微信表情包搜索</h1>
+
+    <div class="search-box">
+        <input type="text" id="keyword" placeholder="输入关键词（如：小狗表情包）">
+        <button id="searchBtn">搜索</button>
+    </div>
+
+    <div id="loading">加载中...</div>
+    <div id="noResult">未找到相关表情包</div>
+
+    <h3 class="result-title" id="resultTitle"></h3>
+    <div class="result-box" id="resultBox">
+        <div class="sticker-list" id="stickerList"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <title>哔哩哔哩实时热榜 </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* 全局样式 - 哔哩哔哩经典配色 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+            list-style: none;
+        }
+
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* 顶部导航栏风格 */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bilibili-icon {
+            color: #ff0000;
+            font-size: 1.2em;
+        }
+
+        .subtitle {
+            color: #999999;
+            font-size: 1.2rem;
+            margin: 10px 0 30px;
+        }
+
+        /* 加载动画 - 红色科技感 */
+        .loader {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: conic-gradient(
+                #ff0000 0% 25%,
+                #ff4400 25% 50%,
+                #ff8800 50% 75%,
+                #ffcc00 75% 100%
+            );
+            mask: radial-gradient(transparent 55%, #000 56%);
+            animation: rotate 1s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+
+        @keyframes rotate {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* 内容容器 - 卡片式布局 */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .hot-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .hot-item {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .hot-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+        }
+
+        /* 排名标识 */
+        .rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .rank-1 {
+            background-color: #ffd700;
+            color: #000;
+        }
+
+        .rank-2 {
+            background-color: #999999;
+            color: #000;
+        }
+
+        .rank-3 {
+            background-color: #ff8c00;
+            color: #fff;
+        }
+
+        .other-rank {
+            background-color: #444444;
+            color: #fff;
+        }
+
+        /* 内容详情 */
+        .content {
+            flex: 1;
+        }
+
+        .hot-title {
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+        }
+
+        .hot-value {
+            color: #ff0000;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .fa-fire {
+            color: #ff0000;
+            font-size: 1.1em;
+        }
+
+        /* 提示信息 - 底部居中 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 30, 30, 0.9);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.1);
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .hot-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader"></div>
+    
+    <div class="container" style="display: none;">
+        <div class="header">
+            <h1 class="title">
+                <i class="fab fa-bilibili bilibili-icon"></i>
+                哔哩哔哩实时热榜
+            </h1> 
+            <p class="subtitle">全站日榜实时更新 · 热点内容一手掌握</p>
+        </div>
+        <div class="hot-list" id="hotList"></div>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle" style="color: #ff0000;"></i>
+        <span>数据加载成功</span>
+    </div>
+
+    <script>
+        const loader = document.querySelector('.loader');
+        const container = document.querySelector('.container');
+        const toast = document.getElementById('toast');
+
+        async function fetchHotList() {
+            try {
+                const response = await fetch('https://xzdx.top/api/tophub/?token=mpmg2th5v600&type=biliall');
+                const data = await response.json();
+
+                if (data.code === 0 && data.msg === '请求成功') {
+                    renderHotList(data.data);
+                    showToast('数据加载成功');
+                } else {
+                    showToast('数据加载失败，请重试');
+                }
+            } catch (error) {
+                showToast('网络请求失败，请检查网络');
+                console.error('请求错误:', error);
+            } finally {
+                loader.style.display = 'none';
+                container.style.display = 'block';
+            }
+        }
+
+        function renderHotList(hotList) {
+            const listContainer = document.getElementById('hotList');
+            const listHTML = hotList.map(item => `
+                <div class="hot-item" onclick="window.open('${item.url}', '_blank')">
+                    <div class="rank ${item.index <= 3 ? `rank-${item.index}` : 'other-rank'}">
+                        ${item.index}
+                    </div>
+                    <div class="content">
+                        <div class="hot-title">${item.title}</div>
+                        <div class="hot-value">
+                            <i class="fas fa-fire"></i>
+                            ${item.heat.toLocaleString()}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            listContainer.innerHTML = listHTML;
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        fetchHotList();
+        setInterval(fetchHotList, 60000); // 每分钟刷新一次
+    </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>机甲大战虫族</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;}
+body {
+    background:#000;color:#fff;font-family:Arial,sans-serif;
+    height:100vh;display:flex;justify-content:center;align-items:center;
+    overflow:hidden;
+}
+#gameCanvas {
+    border:2px solid #0ff;background:#111;display:none;
+}
+#gameUI {
+    position:absolute;top:20px;left:20px;
+    background:rgba(0,0,0,.7);padding:15px;border-radius:10px;
+    border:1px solid #0ff;display:none;
+}
+.stat-bar {width:200px;margin:10px 0;}
+.stat-label {font-size:14px;margin-bottom:5px;}
+.bar-container {
+    width:100%;height:20px;background:#333;border-radius:10px;
+    overflow:hidden;border:1px solid #555;
+}
+.bar-fill {height:100%;transition:width .3s;}
+#healthBar {background:#f00;}
+#shieldBar {background:#00f;}
+.wave-info {
+    position:absolute;top:20px;right:20px;font-size:24px;color:#0ff;display:none;
+}
+#mechaSelection {
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    background:rgba(0,0,0,.9);padding:30px;border-radius:15px;
+    border:2px solid #0ff;text-align:center;
+}
+.mecha-option {
+    display:inline-block;margin:10px;padding:20px;background:#222;
+    border:2px solid #444;border-radius:10px;cursor:pointer;
+    transition:all .3s;
+}
+.mecha-option:hover {border-color:#0ff;background:#333;transform:scale(1.05);}
+#joystick {
+    position:absolute;bottom:50px;left:50px;width:150px;height:150px;
+    background:rgba(0,255,255,.2);border:3px solid #0ff;border-radius:50%;
+    display:none;touch-action:none;
+}
+#joystickKnob {
+    position:absolute;width:60px;height:60px;background:#0ff;border-radius:50%;
+    left:50%;top:50%;transform:translate(-50%,-50%);opacity:.8;
+}
+#attackButtons {
+    position:absolute;bottom:50px;right:50px;display:none;
+}
+.attack-btn {
+    display:block;width:80px;height:80px;margin:10px 0;
+    background:rgba(255,0,0,.8);border:3px solid #f00;border-radius:50%;
+    color:#fff;font-size:14px;font-weight:bold;cursor:pointer;
+    transition:all .3s;
+}
+.attack-btn:hover {background:rgba(255,0,0,1);transform:scale(1.1);}
+#gameOver {
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    background:rgba(0,0,0,.9);padding:40px;border-radius:15px;
+    border:2px solid #f00;text-align:center;display:none;
+}
+#gameOver h2 {color:#f00;font-size:36px;margin-bottom:20px;}
+#gameOver p {font-size:20px;margin-bottom:20px;}
+#restartBtn {
+    padding:10px 30px;font-size:18px;background:#0ff;color:#000;
+    border:none;border-radius:5px;cursor:pointer;font-weight:bold;
+}
+#restartBtn:hover {background:#fff;}
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+
+<!-- 顶部状态 -->
+<div id="gameUI">
+    <div class="stat-bar">
+        <div class="stat-label">血量</div>
+        <div class="bar-container"><div id="healthBar" class="bar-fill" style="width:100%"></div></div>
+    </div>
+    <div class="stat-bar">
+        <div class="stat-label">护盾</div>
+        <div class="bar-container"><div id="shieldBar" class="bar-fill" style="width:100%"></div></div>
+    </div>
+</div>
+<div class="wave-info" id="waveInfo">第 1 波</div>
+
+<!-- 机甲选择 -->
+<div id="mechaSelection">
+    <h2>选择你的机甲</h2>
+    <div class="mecha-option" onclick="selectMecha(1)"><h3>轻型机甲</h3><p>速度快，护盾低</p></div>
+    <div class="mecha-option" onclick="selectMecha(2)"><h3>重型机甲</h3><p>血量高，移动慢</p></div>
+    <div class="mecha-option" onclick="selectMecha(3)"><h3>平衡机甲</h3><p>属性均衡</p></div>
+</div>
+
+<!-- 摇杆 -->
+<div id="joystick"><div id="joystickKnob"></div></div>
+
+<!-- 攻击按钮 -->
+<div id="attackButtons">
+    <button class="attack-btn" onclick="attack(1)">攻击1</button>
+    <button class="attack-btn" onclick="attack(2)">攻击2</button>
+    <button class="attack-btn" onclick="attack(3)">攻击3</button>
+</div>
+
+<!-- 游戏结束 -->
+<div id="gameOver">
+    <h2>游戏结束</h2>
+    <p>你坚持到了第 <span id="waveNumber">0</span> 波</p>
+    <button id="restartBtn" onclick="location.reload()">重新开始</button>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx    = canvas.getContext('2d');
+let gameStarted = false;
+let currentWave = 1;
+let enemies = [];
+let lastWaveTime = 0;
+let gameOverFlag = false;
+
+const player = {
+    x: canvas.width/2,
+    y: canvas.height/2,
+    health: 100,
+    maxHealth: 100,
+    shield: 100,
+    maxShield: 100,
+    speed: 5,
+    size: 30
+};
+
+/* 机甲选择 */
+function selectMecha(type) {
+    document.getElementById('mechaSelection').style.display = 'none';
+    document.getElementById('gameCanvas').style.display = 'block';
+    document.getElementById('gameUI').style.display = 'block';
+    document.getElementById('joystick').style.display = 'block';
+    document.getElementById('attackButtons').style.display = 'block';
+    document.getElementById('waveInfo').style.display = 'block';
+    gameStarted = true;
+    switch(type) {
+        case 1: player.speed = 7; player.maxHealth = 75; player.maxShield = 75; break;
+        case 2: player.speed = 3; player.maxHealth = 150; player.maxShield = 150; break;
+        default: player.speed = 5; player.maxHealth = 100; player.maxShield = 100;
+    }
+    player.health = player.maxHealth; player.shield = player.maxShield;
+    updateUI(); lastWaveTime = Date.now(); gameLoop();
+}
+
+/* UI更新 */
+function updateUI() {
+    document.getElementById('healthBar').style.width = (player.health/player.maxHealth*100)+'%';
+    document.getElementById('shieldBar').style.width = (player.shield/player.maxShield*100)+'%';
+    document.getElementById('waveInfo').textContent = `第 ${currentWave} 波`;
+}
+
+/* 刷怪 */
+function spawnWave() {
+    const count = 3 + currentWave*2;
+    for (let i=0;i<count;i++){
+        const side = Math.floor(Math.random()*4);
+        let x,y;
+        switch(side){
+            case 0: x=Math.random()*canvas.width; y=-20; break;
+            case 1: x=canvas.width+20; y=Math.random()*canvas.height; break;
+            case 2: x=Math.random()*canvas.width; y=canvas.height+20; break;
+            default: x=-20; y=Math.random()*canvas.height;
+        }
+        enemies.push({x,y,size:18, speed:1.2+currentWave*0.15});
+    }
+}
+
+/* 更新敌人 */
+function updateEnemies() {
+    for (let i=enemies.length-1;i>=0;i--){
+        const e = enemies[i];
+        const ang = Math.atan2(player.y-e.y, player.x-e.x);
+        e.x += Math.cos(ang)*e.speed;
+        e.y += Math.sin(ang)*e.speed;
+        const dist = Math.hypot(e.x-player.x, e.y-player.y);
+        if (dist < player.size/2+e.size/2){
+            player.shield>0 ? player.shield-=10 : player.health-=10;
+            enemies.splice(i,1);
+            updateUI();
+            if (player.health<=0){ gameOver(); return; }
+        }
+    }
+}
+
+/* 绘制敌人 */
+function drawEnemies() {
+    ctx.fillStyle='#6f0';
+    enemies.forEach(e=>{ ctx.beginPath(); ctx.arc(e.x,e.y,e.size/2,0,Math.PI*2); ctx.fill(); });
+}
+
+/* 攻击 */
+function attack(type) {
+    const r = 120;
+    for (let i=enemies.length-1;i>=0;i--){
+        if (Math.hypot(enemies[i].x-player.x, enemies[i].y-player.y)<r) enemies.splice(i,1);
+    }
+}
+
+/* 主循环 */
+function gameLoop() {
+    if (!gameStarted || gameOverFlag) return;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    if (Date.now()-lastWaveTime>6000){ // 每6秒一波
+        currentWave++;
+        spawnWave(); lastWaveTime=Date.now(); updateUI();
+    }
+    updateEnemies(); drawEnemies();
+
+    /* 画玩家 */
+    ctx.fillStyle='#0ff';
+    ctx.fillRect(player.x-player.size/2, player.y-player.size/2, player.size, player.size);
+
+    requestAnimationFrame(gameLoop);
+}
+
+/* 游戏结束 */
+function gameOver() {
+    gameOverFlag=true;
+    document.getElementById('waveNumber').textContent = currentWave;
+    document.getElementById('gameOver').style.display='block';
+}
+
+/* 摇杆控制（同你原来） */
+const joystick = document.getElementById('joystick');
+const knob     = document.getElementById('joystickKnob');
+let joystickActive=false;
+joystick.addEventListener('mousedown', e=>{joystickActive=true; e.preventDefault();});
+joystick.addEventListener('touchstart', e=>{joystickActive=true; e.preventDefault();});
+document.addEventListener('mousemove', moveJoystick);
+document.addEventListener('touchmove', moveJoystick);
+document.addEventListener('mouseup', ()=>{joystickActive=false; knob.style.transform='translate(-50%,-50%)';});
+document.addEventListener('touchend', ()=>{joystickActive=false; knob.style.transform='translate(-50%,-50%)';});
+
+function moveJoystick(e){
+    if (!joystickActive||!gameStarted) return;
+    const rect=joystick.getBoundingClientRect();
+    const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+    let x,y;
+    if (e.touches){ x=e.touches[0].clientX-cx; y=e.touches[0].clientY-cy; }
+    else          { x=e.clientX-cx; y=e.clientY-cy; }
+    const dist=Math.hypot(x,y), max=rect.width/2-30;
+    if (dist>max){ x=x/dist*max; y=y/dist*max; }
+    knob.style.transform=`translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+    player.x+=x/max*player.speed; player.y+=y/max*player.speed;
+    player.x=Math.max(player.size/2, Math.min(canvas.width-player.size/2, player.x));
+    player.y=Math.max(player.size/2, Math.min(canvas.height-player.size/2, player.y));
+}
+</script>
+</body>
+</html>

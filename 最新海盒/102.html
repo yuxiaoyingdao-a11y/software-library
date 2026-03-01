@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>大气记分牌</title>
+<style>
+:root{
+    --c1:#0B132B;   /* 左侧深靛 */
+    --c2:#1C2541;   /* 右侧深蓝 */
+    --accent:#FF5A5F;
+    --text:#FFFFFF;
+    --card:#FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:#000}
+
+/* 顶部计时条 */
+header{
+    flex:0 0 120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:96px;
+    font-weight:700;
+    color:var(--text);
+    background:#000;
+    letter-spacing:4px;
+}
+
+/* 主体双栏 */
+main{
+    flex:1;
+    display:flex;
+}
+.col{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+}
+.left{background:var(--c1)}
+.right{background:var(--c2)}
+
+/* 队名输入 */
+.teamName{
+    border:none;
+    background:transparent;
+    font-size:72px;
+    font-weight:700;
+    color:var(--text);
+    text-align:center;
+    width:80%;
+    outline:none;
+    margin-bottom:40px;
+}
+
+/* 分数卡片 */
+.scoreCard{
+    background:var(--card);
+    color:#000;
+    font-size:260px;
+    font-weight:900;
+    line-height:1;
+    padding:40px 100px;
+    border-radius:24px;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+    transition:transform .2s;
+}
+.scoreCard:hover{transform:scale(1.03)}
+
+/* 加减按钮 */
+.controls{
+    position:absolute;
+    bottom:60px;
+    display:flex;
+    gap:40px;
+}
+.btn{
+    width:120px;
+    height:120px;
+    border:none;
+    border-radius:50%;
+    font-size:64px;
+    font-weight:700;
+    color:#fff;
+    cursor:pointer;
+    transition:.2s;
+}
+.btn:hover{transform:scale(1.1)}
+.plus{background:#4CAF50}
+.minus{background:#F44336}
+
+/* 底部控制条 */
+footer{
+    flex:0 0 90px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:120px;
+    background:#111;
+}
+footer button{
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    font-size:36px;
+    padding:16px 56px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:.2s;
+}
+footer button:hover{filter:brightness(1.2)}
+</style>
+</head>
+<body>
+
+<header id="timer">00:00:00</header>
+
+<main>
+  <!-- 左侧 -->
+  <div class="col left">
+      <input class="teamName" id="name1" value="团队 1">
+      <div class="scoreCard" id="score1">0</div>
+      <div class="controls">
+          <button class="btn plus" onclick="change(1, 1)">+</button>
+          <button class="btn minus" onclick="change(1, -1)">–</button>
+      </div>
+  </div>
+
+  <!-- 右侧 -->
+  <div class="col right">
+      <input class="teamName" id="name2" value="团队 2">
+      <div class="scoreCard" id="score2">0</div>
+      <div class="controls">
+          <button class="btn plus" onclick="change(2, 1)">+</button>
+          <button class="btn minus" onclick="change(2, -1)">–</button>
+      </div>
+  </div>
+</main>
+
+<footer>
+    <button onclick="toggle()">⏸️/ ▶️</button>
+    <button onclick="reset()">重置</button>
+</footer>
+
+<script>
+let sec = 0, intv = null;
+const timerEl = document.getElementById('timer');
+
+function fmt(n){return String(n).padStart(2,'0')}
+function render(){
+    const h = fmt(Math.floor(sec / 3600));
+    const m = fmt(Math.floor(sec % 3600 / 60));
+    const s = fmt(sec % 60);
+    timerEl.textContent = `${h}:${m}:${s}`;
+}
+function change(team, delta){
+    const el = document.getElementById(`score${team}`);
+    el.textContent = Math.max(0, parseInt(el.textContent) + delta);
+}
+function toggle(){
+    intv ? (clearInterval(intv), intv=null) : (intv = setInterval(()=>{sec++;render()},1000));
+}
+function reset(){
+    clearInterval(intv); intv=null; sec=0; render();
+    document.getElementById('score1').textContent = 0;
+    document.getElementById('score2').textContent = 0;
+}
+</script>
+</body>
+</html>

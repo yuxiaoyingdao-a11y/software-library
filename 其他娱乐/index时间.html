@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MD3 Clock</title>
+    <!-- 引入 Google Fonts 和 Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    
+    <style>
+        :root {
+            /* MD3 Color Tokens (Dark Theme Simulation) */
+            --md-sys-color-background: #111318;
+            --md-sys-color-on-background: #E2E2E9;
+            --md-sys-color-surface: #111318;
+            --md-sys-color-surface-container: #1F2125;
+            --md-sys-color-primary: #D0BCFF;
+            --md-sys-color-on-primary: #381E72;
+            --md-sys-color-primary-container: #4F378B;
+            --md-sys-color-on-primary-container: #EADDFF;
+            --md-sys-color-secondary-container: #4A4458;
+            --md-sys-color-on-secondary-container: #E8DEF8;
+            --md-sys-color-tertiary: #EFB8C8;
+            --md-sys-color-outline: #938F99;
+            
+            --nav-height: 80px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-background);
+            height: 100vh;
+            height: 100dvh; /* Dynamic Viewport Height for mobile */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            padding: 20px 24px;
+            font-size: 22px;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* --- Main Content Area --- */
+        main {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease;
+            transform: scale(0.95);
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+
+        /* --- Clock Styles --- */
+        #page-clock .time-display {
+            font-size: 86px;
+            font-weight: 400;
+            line-height: 1;
+            color: var(--md-sys-color-primary);
+            margin-bottom: 10px;
+        }
+        #page-clock .date-display {
+            font-size: 20px;
+            color: var(--md-sys-color-outline);
+        }
+
+        /* --- Stopwatch Styles --- */
+        #page-stopwatch .stopwatch-display {
+            font-size: 72px;
+            font-variant-numeric: tabular-nums;
+            font-weight: 400;
+            margin-bottom: 40px;
+        }
+        #page-stopwatch .milliseconds {
+            font-size: 40px;
+            color: var(--md-sys-color-outline);
+        }
+
+        /* --- Timer Styles --- */
+        #page-timer {
+            justify-content: flex-start;
+            padding-top: 40px;
+        }
+
+        /* Circular Progress for Timer */
+        .timer-circle-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin-bottom: 40px;
+            margin-top: 40px;
+        }
+        .timer-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        .timer-circle-bg {
+            fill: none;
+            stroke: var(--md-sys-color-surface-container);
+            stroke-width: 8;
+        }
+        .timer-circle-fg {
+            fill: none;
+            stroke: var(--md-sys-color-primary);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 880; /* 2 * PI * r (approx) */
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.1s linear;
+        }
+        .timer-text-centered {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 56px;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Input setup for Timer */
+        .timer-input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .timer-input-area.hidden {
+            display: none;
+        }
+        .chip {
+            background: var(--md-sys-color-surface-container);
+            border: 1px solid var(--md-sys-color-outline);
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: var(--md-sys-color-on-background);
+            cursor: pointer;
+        }
+
+        /* --- Buttons (FAB & Regular) --- */
+        .controls {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .btn-fab {
+            width: 70px;
+            height: 70px;
+            border-radius: 24px; /* MD3 style */
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+            font-size: 24px;
+        }
+        .btn-fab:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-primary {
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+        }
+        .btn-secondary {
+            background-color: var(--md-sys-color-surface-container);
+            color: var(--md-sys-color-primary);
+            width: 56px; /* Smaller side buttons */
+            height: 56px;
+            border-radius: 18px;
+        }
+
+        /* --- Bottom Navigation --- */
+        nav {
+            height: var(--nav-height);
+            background-color: var(--md-sys-color-surface); /* Sometimes lighter in MD3 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 10px; /* Safe area for gestures */
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            width: 80px;
+            gap: 4px;
+        }
+
+        .nav-icon-container {
+            width: 64px;
+            height: 32px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .nav-item.active .nav-icon-container {
+            background-color: var(--md-sys-color-secondary-container);
+        }
+
+        .nav-icon-container span {
+            font-size: 24px;
+            color: var(--md-sys-color-on-background);
+            transition: color 0.3s;
+        }
+
+        .nav-item.active .nav-icon-container span {
+            color: var(--md-sys-color-on-secondary-container);
+            font-variation-settings: 'FILL' 1; /* Filled icon */
+        }
+
+        .nav-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--md-sys-color-on-background);
+        }
+        
+        .nav-item.active .nav-label {
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        /* --- Utility --- */
+        .hidden { display: none !important; }
+        
+    </style>
+</head>
+<body>
+
+    <!-- 顶部仅作占位或标题 -->
+    <header>
+        <span id="header-title">时钟</span>
+        <span class="material-symbols-rounded">more_vert</span>
+    </header>
+
+    <main>
+        <!-- 1. 时钟页面 -->
+        <div id="page-clock" class="page active">
+            <div class="time-display" id="clock-time">12:00</div>
+            <div class="date-display" id="clock-date">1月1日 星期一</div>
+        </div>
+
+        <!-- 2. 计时器 (Stopwatch) 页面 -->
+        <div id="page-stopwatch" class="page">
+            <div class="stopwatch-display">
+                <span id="sw-min">00</span>:<span id="sw-sec">00</span><span class="milliseconds">.<span id="sw-ms">00</span></span>
+            </div>
+            <div class="controls">
+                <button class="btn-fab btn-secondary hidden" id="sw-reset-btn" onclick="resetStopwatch()">
+                    <span class="material-symbols-rounded">refresh</span>
+                </button>
+                <button class="btn-fab btn-primary" id="sw-toggle-btn" onclick="toggleStopwatch()">
+                    <span class="material-symbols-rounded" id="sw-icon">play_arrow</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. 倒计时 (Timer) 页面 -->
+        <div id="page-timer" class="page">
+            
+            <div class="timer-circle-container">
+                <svg class="timer-svg" viewBox="0 0 300 300">
+                    <circle class="timer-circle-bg" cx="150" cy="150" r="140"></circle>
+                    <circle class="timer-circle-fg" id="timer-ring" cx="150" cy="150" r="140"></circle>
+                </svg>
+                <div class="timer-text-centered" id="timer-display">00:00</div>
+            </div>
+
+            <!-- 简单的添加时间区域 -->
+            <div class="timer-input-area" id="timer-setup">
+                <div class="chip" onclick="addTimerTime(1)">+1分</div>
+                <div class="chip" onclick="addTimerTime(5)">+5分</div>
+                <div class="chip" onclick="addTimerTime(10)">+10分</div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-fab btn-secondary hidden" id="timer-delete-btn" onclick="resetTimer()">
+                     <span class="material-symbols-rounded">delete</span>
+                </button>
+                <button class="btn-fab btn-primary" id="timer-toggle-btn" onclick="toggleTimer()">
+                    <span class="material-symbols-rounded" id="timer-icon">play_arrow</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部导航栏 -->
+    <nav>
+        <div class="nav-item active" onclick="switchTab('clock')">
+            <div class="nav-icon-container">
+                <span class="material-symbols-rounded">schedule</span>
+            </div>
+            <span class="nav-label">时钟</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('stopwatch')">
+            <div class="nav-icon-container">
+                <span class="material-symbols-rounded">timer</span>
+            </div>
+            <span class="nav-label">计时器</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('timer')">
+            <div class="nav-icon-container">
+                <span class="material-symbols-rounded">hourglass_empty</span>
+            </div>
+            <span class="nav-label">倒计时</span>
+        </div>
+    </nav>
+
+    <script>
+        // --- 1. 导航逻辑 ---
+        function switchTab(tabName) {
+            // 更新标题
+            const titles = {'clock': '时钟', 'stopwatch': '计时器', 'timer': '倒计时'};
+            document.getElementById('header-title').innerText = titles[tabName];
+
+            // 切换页面显示
+            document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+            document.getElementById('page-' + tabName).classList.add('active');
+
+            // 切换导航栏状态
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            
+            // 根据索引激活（简单硬编码对应）
+            if(tabName === 'clock') navItems[0].classList.add('active');
+            if(tabName === 'stopwatch') navItems[1].classList.add('active');
+            if(tabName === 'timer') navItems[2].classList.add('active');
+        }
+
+        // --- 2. 时钟逻辑 ---
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock-time').innerText = `${hours}:${minutes}`;
+
+            const options = { month: 'long', day: 'numeric', weekday: 'long' };
+            document.getElementById('clock-date').innerText = now.toLocaleDateString('zh-CN', options);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- 3. 计时器 (Stopwatch) 逻辑 ---
+        let swInterval;
+        let swTime = 0; // in milliseconds
+        let swRunning = false;
+
+        function formatStopwatch(ms) {
+            const m = Math.floor(ms / 60000);
+            const s = Math.floor((ms % 60000) / 1000);
+            const centi = Math.floor((ms % 1000) / 10);
+            return {
+                m: String(m).padStart(2, '0'),
+                s: String(s).padStart(2, '0'),
+                ms: String(centi).padStart(2, '0')
+            };
+        }
+
+        function updateSwDisplay() {
+            const t = formatStopwatch(swTime);
+            document.getElementById('sw-min').innerText = t.m;
+            document.getElementById('sw-sec').innerText = t.s;
+            document.getElementById('sw-ms').innerText = t.ms;
+        }
+
+        function toggleStopwatch() {
+            const btnIcon = document.getElementById('sw-icon');
+            const resetBtn = document.getElementById('sw-reset-btn');
+
+            if (swRunning) {
+                // Pause
+                clearInterval(swInterval);
+                swRunning = false;
+                btnIcon.innerText = 'play_arrow';
+                resetBtn.classList.remove('hidden');
+            } else {
+                // Start
+                const startTime = Date.now() - swTime;
+                swInterval = setInterval(() => {
+                    swTime = Date.now() - startTime;
+                    updateSwDisplay();
+                }, 10);
+                swRunning = true;
+                btnIcon.innerText = 'pause';
+                resetBtn.classList.add('hidden');
+            }
+        }
+
+        function resetStopwatch() {
+            clearInterval(swInterval);
+            swRunning = false;
+            swTime = 0;
+            updateSwDisplay();
+            document.getElementById('sw-icon').innerText = 'play_arrow';
+            document.getElementById('sw-reset-btn').classList.add('hidden');
+        }
+
+        // --- 4. 倒计时 (Timer) 逻辑 ---
+        let timerInterval;
+        let timerDuration = 0; // Total duration set
+        let timerRemaining = 0; // Remaining time
+        let timerRunning = false;
+        // 圆环周长 (2 * PI * 140 ≈ 879.6)
+        const FULL_DASH_ARRAY = 880;
+
+        function formatTimer(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateTimerCircle() {
+            const circle = document.getElementById('timer-ring');
+            if (timerDuration === 0) {
+                circle.style.strokeDashoffset = 0;
+                return;
+            }
+            // 计算进度偏移
+            const rawFraction = timerRemaining / timerDuration;
+            // 确保圆环平滑减少
+            const offset = FULL_DASH_ARRAY - (rawFraction * FULL_DASH_ARRAY);
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function addTimerTime(minutes) {
+            if (timerRunning) return; // 运行时不能加
+            timerDuration += minutes * 60;
+            timerRemaining = timerDuration;
+            document.getElementById('timer-display').innerText = formatTimer(timerRemaining);
+            // 显示重置按钮
+            if (timerDuration > 0) {
+                document.getElementById('timer-delete-btn').classList.remove('hidden');
+            }
+        }
+
+        function toggleTimer() {
+            if (timerDuration === 0) return;
+
+            const btnIcon = document.getElementById('timer-icon');
+            const setupArea = document.getElementById('timer-setup');
+            const deleteBtn = document.getElementById('timer-delete-btn');
+
+            if (timerRunning) {
+                // Pause
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btnIcon.innerText = 'play_arrow';
+                deleteBtn.classList.remove('hidden');
+            } else {
+                // Start
+                timerRunning = true;
+                btnIcon.innerText = 'pause';
+                setupArea.classList.add('hidden'); // 隐藏加时按钮
+                deleteBtn.classList.add('hidden');
+
+                timerInterval = setInterval(() => {
+                    if (timerRemaining > 0) {
+                        timerRemaining--;
+                        document.getElementById('timer-display').innerText = formatTimer(timerRemaining);
+                        updateTimerCircle();
+                    } else {
+                        // Timer Finished
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        btnIcon.innerText = 'play_arrow';
+                        setupArea.classList.remove('hidden');
+                        deleteBtn.classList.remove('hidden');
+                        // 震动提醒
+                        if(navigator.vibrate) navigator.vibrate([500, 200, 500]);
+                        alert("时间到！");
+                        resetTimer();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerDuration = 0;
+            timerRemaining = 0;
+            
+            document.getElementById('timer-display').innerText = "00:00";
+            document.getElementById('timer-ring').style.strokeDashoffset = 0;
+            document.getElementById('timer-icon').innerText = 'play_arrow';
+            
+            document.getElementById('timer-setup').classList.remove('hidden');
+            document.getElementById('timer-delete-btn').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

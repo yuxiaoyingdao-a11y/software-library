@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>笔记</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        :root {
+            --primary-color: #4caf50;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        #app {
+            width: calc(100%);
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        button,
+        .note .actions button,
+        .menu button,
+        .modal-content button,
+        #add-note-btn,
+        .settings-btn,
+        .color-option,
+        .file-upload label {
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #notes-container {
+            padding: 16px;
+        }
+
+        .note {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .note h3 {
+            font-size: 16px; /* 默认值，可被动态调整 */
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .note .note-content {
+            font-size: 14px; /* 默认值，可被动态调整 */
+            color: #333; /* 默认颜色，可被动态调整 */
+            margin-bottom: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-width: 100%;
+            overflow: hidden;
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+        }
+
+        .note img {
+            max-width: 100%;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        .note audio {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .note .actions {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .note .actions button {
+            background: transparent;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .note .actions button:hover {
+            opacity: 1;
+        }
+
+        #add-note-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 100;
+        }
+
+        #add-note-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .menu {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .menu button {
+            padding: 16px 24px;
+            background: white;
+            border: none;
+            text-align: left;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .menu button:hover {
+            background: #f5f5f5;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 200;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-content h2 {
+            font-size: 20px;
+            margin-bottom: 24px;
+            color: #333;
+        }
+
+        .modal-content input,
+        .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: none;
+        }
+
+        .modal-content textarea {
+            height: 120px;
+        }
+
+        .modal-content button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .modal-content button:hover {
+            background: #43a047;
+        }
+
+        .modal-content .cancel-button {
+            background: #f5f5f5;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .modal-content .cancel-button:hover {
+            background: #eee;
+        }
+
+        .file-upload {
+            margin-bottom: 16px;
+        }
+
+        .file-upload label {
+            display: block;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            text-align: center;
+            color: #666;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .file-upload label:hover {
+            background: #eee;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            padding: 16px;
+            width: 200px;
+            display: none;
+            z-index: 300;
+        }
+
+        .settings-item {
+            margin-bottom: 12px;
+        }
+
+        .settings-item label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .color-option {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        .hide-actions .actions {
+            display: none !important;
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 16px 24px;
+        }
+
+        .center {
+            display: block;
+            text-align: center;
+            margin: 0 auto;
+        }
+
+        .settings-item input[type="range"] {
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <header>
+            <span class="center">瞬记本</span>
+        </header>
+        <div id="notes-container"></div>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-item">
+            <label>
+                <input type="checkbox" id="hideActions"> 隐藏✏️ 📤 🗑️
+            </label>
+        </div>
+        <div class="settings-item">
+            <span>主题颜色</span>
+            <div class="color-picker">
+                <div class="color-option" style="background: #4caf50" onclick="changeTheme('#4caf50')"></div>
+                <div class="color-option" style="background: #2196f3" onclick="changeTheme('#2196f3')"></div>
+                <div class="color-option" style="background: #9c27b0" onclick="changeTheme('#9c27b0')"></div>
+                <div class="color-option" style="background: #607d8b" onclick="changeTheme('#607d8b')"></div>
+                <div class="color-option" style="background: #FB7299" onclick="changeTheme('#FB7299')"></div>
+            </div>
+        </div>
+        <div class="settings-item">
+            <span>字体大小</span>
+            <input type="range" id="fontSize" min="12" max="20" value="14" step="1">
+            <span id="fontSizeValue">14px</span>
+        </div>
+        <div class="settings-item">
+            <span>文本颜色深浅</span>
+            <input type="range" id="textColor" min="0" max="100" value="50" step="1">
+            <span id="textColorValue">中</span>
+        </div>
+    </div>
+
+    <button id="add-note-btn">+</button>
+    <div id="menu" class="menu">
+        <button id="add-note-option">新建笔记</button>
+        <button id="import-image-option">导入图片</button>
+        <button id="import-audio-option">导入音频</button>
+        <button id="import-notes-option">导入笔记</button>
+        <button id="export-notes-option">导出笔记</button>
+        <button class="settings-btn" onclick="toggleSettings()">设置面板</button>
+    </div>
+    <div id="note-modal" class="modal">
+        <div class="modal-content">
+            <h2>编辑笔记</h2>
+            <input type="text" id="note-title" placeholder="标题">
+            <textarea id="note-text" placeholder="内容"></textarea>
+            <div class="file-upload">
+                <label for="image-upload">添加图片</label>
+                <input type="file" id="image-upload" multiple accept="image/*">
+            </div>
+            <div class="file-upload">
+                <label for="audio-upload">添加音频</label>
+                <input type="file" id="audio-upload" multiple accept="audio/*">
+            </div>
+            <button id="save-note-btn">保存</button>
+            <button id="cancel-note-btn" class="cancel-button">取消</button>
+        </div>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display: none;">
+    <input type="file" id="import-image-file" accept="image/*" style="display: none;">
+    <input type="file" id="import-audio-file" accept="audio/*" style="display: none;">
+
+    <script>
+let notes = JSON.parse(localStorage.getItem('notes')) || [];
+const notesContainer = document.getElementById('notes-container');
+const addNoteButton = document.getElementById('add-note-btn');
+const menu = document.getElementById('menu');
+const noteModal = document.getElementById('note-modal');
+const importFileInput = document.getElementById('import-file');
+let editingIndex = -1;
+let currentMedia = [];
+
+let BASE_DIR = '';
+const EXPORT_DIR = '/storage/emulated/0/Download/';
+
+initBaseDir();
+renderNotes();
+initSettings();
+checkStoragePermission();
+
+function initBaseDir() {
+    if (typeof webapp !== 'undefined') {
+        BASE_DIR = webapp.getdirc();
+        if (!BASE_DIR) BASE_DIR = webapp.getdirb();
+        if (!BASE_DIR.endsWith('/')) BASE_DIR += '/';
+    } else {
+        BASE_DIR = '/data/data/com.example.app/files/';
+    }
+}
+
+function checkStoragePermission() {
+    if (typeof webapp !== 'undefined' && BASE_DIR.includes('/storage/emulated/0/Android/data/') && !webapp.bestow()) {
+        webapp.rights();
+        webapp.behold(function(result) {
+            if (result === 0) alert('存储权限已获取');
+            else alert('请授予存储权限以保存文件');
+        });
+    }
+}
+
+addNoteButton.addEventListener('click', toggleMenu);
+document.getElementById('add-note-option').addEventListener('click', () => {
+    editingIndex = -1;
+    resetForm();
+    noteModal.style.display = 'flex';
+    toggleMenu();
+});
+document.getElementById('export-notes-option').addEventListener('click', exportNotesAsJson);
+document.getElementById('import-notes-option').addEventListener('click', () => {
+    importFileInput.accept = '.json';
+    importFileInput.click();
+});
+document.getElementById('save-note-btn').addEventListener('click', saveNote);
+document.getElementById('cancel-note-btn').addEventListener('click', () => noteModal.style.display = 'none');
+document.getElementById('image-upload').addEventListener('change', handleImageUpload);
+document.getElementById('audio-upload').addEventListener('change', handleMediaUpload);
+importFileInput.addEventListener('change', handleJsonImport);
+document.getElementById('import-image-option').addEventListener('click', () => document.getElementById('import-image-file').click());
+document.getElementById('import-audio-option').addEventListener('click', () => document.getElementById('import-audio-file').click());
+document.getElementById('import-image-file').addEventListener('change', handleImageImport);
+document.getElementById('import-audio-file').addEventListener('change', handleAudioImport);
+
+document.addEventListener('click', (event) => {
+    const selection = window.getSelection();
+    const target = event.target;
+    if (!target.closest('.note-content') && !target.closest('.actions') && !target.closest('#add-note-btn') && !target.closest('#menu') && !target.closest('.modal-content')) {
+        selection.removeAllRanges();
+    }
+    if (!menu.contains(target) && !addNoteButton.contains(target)) {
+        menu.style.display = 'none';
+    }
+    if (target === noteModal) {
+        noteModal.style.display = 'none';
+    }
+    const settingsPanel = document.getElementById('settingsPanel');
+    if (!settingsPanel.contains(target) && !target.classList.contains('settings-btn')) {
+        settingsPanel.style.display = 'none';
+    }
+});
+
+function renderNotes() {
+    notesContainer.innerHTML = '';
+    notes.forEach((note, index) => {
+        const noteElement = document.createElement('div');
+        noteElement.classList.add('note');
+        noteElement.innerHTML = `
+            <h3>${note.title || ''}</h3>
+            <pre class="note-content">${note.content || ''}</pre>
+            ${note.media ? note.media.map(media => {
+                const fileUrl = media.path ? `file://${media.path}` : media.data;
+                if (media.type === 'image') return `<img src="${fileUrl}" style="max-width: 100%; height: auto;">`;
+                if (media.type === 'audio') return `<audio controls src="${fileUrl}"></audio>`;
+                return '';
+            }).join('') : ''}
+            <div class="actions">
+                <button onclick="editNote(${index})">✏️</button>
+                <button onclick="shareNote(${index})">📤</button>
+                <button onclick="deleteNote(${index})">🗑️</button>
+            </div>
+        `;
+        notesContainer.appendChild(noteElement);
+    });
+    applyFontAndColorSettings();
+}
+
+window.shareNote = function(index) {
+    const note = notes[index];
+    const appName = typeof webapp !== 'undefined' && webapp.getname ? webapp.getname() : '笔记应用';
+    const version = typeof webapp !== 'undefined' && webapp.getpage ? webapp.getpage() : '1.0.0';
+    const exportTime = new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }).replace(/\//g, '-');
+    
+    // 构造类似“听风”的分享格式
+    const shareContent = `
+向您分享一篇笔记
+---------------------------------
+应用版本: ${version}
+分享时间: ${exportTime}
+---------------------------------
+标题:${note.title || '无标题'}
+---------------------------------
+笔记内容↓
+---------------------------------
+${note.content || '无内容'}
+---------------------------------
+Powered by${appName}
+    `.trim();
+
+    if (typeof webapp !== 'undefined' && webapp.share) {
+        webapp.share(shareContent);
+    } else {
+        alert('分享内容已生成，但当前环境不支持直接分享:\n\n' + shareContent);
+    }
+};
+
+function toggleMenu() {
+    menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function resetForm() {
+    document.getElementById('note-title').value = '';
+    document.getElementById('note-text').value = '';
+    document.getElementById('image-upload').value = '';
+    document.getElementById('audio-upload').value = '';
+    currentMedia = [];
+}
+
+function saveNote() {
+    const title = document.getElementById('note-title').value.trim();
+    const content = document.getElementById('note-text').value;
+
+    if (!title) {
+        alert('标题不能为空！');
+        return;
+    }
+    if (title.length > 15) {
+        alert('标题不能超过15个字符！');
+        return;
+    }
+
+    const note = {
+        title: title,
+        content: content,
+        media: currentMedia
+    };
+
+    if (editingIndex === -1) {
+        notes.push(note);
+    } else {
+        notes[editingIndex] = note;
+    }
+
+    localStorage.setItem('notes', JSON.stringify(notes));
+    renderNotes();
+    noteModal.style.display = 'none';
+}
+
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const base64Data = e.target.result.split(',')[1];
+            const fileName = `image_${Date.now()}.${file.type.split('/')[1]}`;
+            const targetPath = `${BASE_DIR}${fileName}`;
+            webapp.savefile(targetPath, `data:${file.type};base64,${base64Data}`);
+            currentMedia.push({
+                type: 'image',
+                path: targetPath
+            });
+            renderNotes();
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function handleMediaUpload(event) {
+    const files = Array.from(event.target.files);
+    files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const base64Data = reader.result.split(',')[1];
+            const fileName = `audio_${Date.now()}.${file.type.split('/')[1]}`;
+            const targetPath = `${BASE_DIR}${fileName}`;
+            webapp.savefile(targetPath, `data:${file.type};base64,${base64Data}`);
+            currentMedia.push({
+                type: 'audio',
+                path: targetPath
+            });
+            renderNotes();
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function exportNotesAsJson() {
+    if (typeof webapp === 'undefined') {
+        alert('当前环境不支持导出功能');
+        return;
+    }
+    const exportNotes = notes.map(note => ({
+        title: note.title || '',
+        content: note.content || ''
+    }));
+    const jsonContent = JSON.stringify(exportNotes, null, 2);
+    const base64Json = btoa(unescape(encodeURIComponent(jsonContent)));
+    const fileName = `notes_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    const targetPath = `${EXPORT_DIR}${fileName}`;
+    webapp.savefile(targetPath, `data:text/json;base64,${base64Json}`);
+    alert(`笔记已导出为 JSON 文件至 ${targetPath}（仅包含文字内容）`);
+}
+
+function handleJsonImport(event) {
+    const file = event.target.files[0];
+    if (file && file.name.endsWith('.json')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const importedNotes = JSON.parse(e.target.result);
+                const validNotes = importedNotes.map(note => ({
+                    title: note.title || '',
+                    content: note.content || '',
+                    media: []
+                }));
+                notes = notes.concat(validNotes);
+                localStorage.setItem('notes', JSON.stringify(notes));
+                renderNotes();
+                alert(`成功导入 ${validNotes.length} 条笔记（仅支持文字内容）`);
+            } catch (error) {
+                alert('导入失败，请检查文件内容: ' + error.message);
+            }
+        };
+        reader.readAsText(file);
+    } else {
+        alert('请导入有效的 JSON 文件');
+    }
+}
+
+window.editNote = function(index) {
+    editingIndex = index;
+    const note = notes[index];
+    document.getElementById('note-title').value = note.title;
+    document.getElementById('note-text').value = note.content;
+    currentMedia = note.media ? [...note.media] : [];
+    noteModal.style.display = 'flex';
+};
+
+window.deleteNote = function(index) {
+    if (confirm('确定要删除这条笔记吗？')) {
+        const note = notes[index];
+        if (note.media) {
+            note.media.forEach(media => {
+                if (media.path) webapp.awayfile(media.path);
+            });
+        }
+        notes.splice(index, 1);
+        localStorage.setItem('notes', JSON.stringify(notes));
+        renderNotes();
+    }
+};
+
+function toggleSettings() {
+    const panel = document.getElementById('settingsPanel');
+    panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+}
+
+function initSettings() {
+    const hideActions = localStorage.getItem('hideActions') === 'true';
+    document.getElementById('hideActions').checked = hideActions;
+    document.body.classList.toggle('hide-actions', hideActions);
+    const savedColor = localStorage.getItem('themeColor') || '#4caf50';
+    changeTheme(savedColor);
+
+    document.getElementById('hideActions').addEventListener('change', function(e) {
+        document.body.classList.toggle('hide-actions', e.target.checked);
+        localStorage.setItem('hideActions', e.target.checked);
+    });
+
+    // 字体大小设置（影响标题和内容）
+    const savedFontSize = localStorage.getItem('fontSize') || '14';
+    document.getElementById('fontSize').value = savedFontSize;
+    document.getElementById('fontSizeValue').textContent = `${savedFontSize}px`;
+    document.getElementById('fontSize').addEventListener('input', function(e) {
+        const size = e.target.value;
+        document.querySelectorAll('.note h3, .note-content').forEach(element => {
+            element.style.fontSize = `${size}px`;
+        });
+        document.getElementById('fontSizeValue').textContent = `${size}px`;
+        localStorage.setItem('fontSize', size);
+    });
+
+    // 文本颜色深浅设置
+    const savedTextColor = localStorage.getItem('textColor') || '50';
+    document.getElementById('textColor').value = savedTextColor;
+    updateTextColorLabel(savedTextColor);
+    document.getElementById('textColor').addEventListener('input', function(e) {
+        const value = e.target.value;
+        const color = getColorFromValue(value);
+        document.querySelectorAll('.note-content').forEach(element => {
+            element.style.color = color;
+        });
+        updateTextColorLabel(value);
+        localStorage.setItem('textColor', value);
+    });
+
+    // 应用初始设置
+    applyFontAndColorSettings();
+}
+
+function applyFontAndColorSettings() {
+    const savedFontSize = localStorage.getItem('fontSize') || '14';
+    const savedTextColor = localStorage.getItem('textColor') || '50';
+    document.querySelectorAll('.note h3, .note-content').forEach(element => {
+        element.style.fontSize = `${savedFontSize}px`;
+    });
+    document.querySelectorAll('.note-content').forEach(element => {
+        element.style.color = getColorFromValue(savedTextColor);
+    });
+    document.getElementById('fontSizeValue').textContent = `${savedFontSize}px`;
+    updateTextColorLabel(savedTextColor);
+}
+
+function getColorFromValue(value) {
+    // 将 0-100 的值映射到 #666（浅）到 #000（深）
+    const grayValue = Math.round(102 - (value / 100) * 102); // 102 是从 #666 到 #000 的范围
+    return `#${grayValue.toString(16).padStart(2, '0')}${grayValue.toString(16).padStart(2, '0')}${grayValue.toString(16).padStart(2, '0')}`;
+}
+
+function updateTextColorLabel(value) {
+    const label = document.getElementById('textColorValue');
+    if (value <= 33) label.textContent = '浅';
+    else if (value <= 66) label.textContent = '中';
+    else label.textContent = '深';
+}
+
+function changeTheme(color) {
+    document.documentElement.style.setProperty('--primary-color', color);
+    localStorage.setItem('themeColor', color);
+    document.querySelectorAll('.color-option').forEach(option => {
+        option.classList.remove('selected');
+        if (option.style.backgroundColor === color) {
+            option.classList.add('selected');
+        }
+    });
+}
+
+function handleImageImport(event) {
+    const files = event.target.files;
+    if (files.length > 0) {
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result.split(',')[1];
+                const fileName = `image_${Date.now()}.${file.type.split('/')[1]}`;
+                const targetPath = `${BASE_DIR}${fileName}`;
+                webapp.savefile(targetPath, `data:${file.type};base64,${base64Data}`);
+                createNewMediaNote('image', targetPath);
+            };
+            reader.readAsDataURL(file);
+        });
+        event.target.value = '';
+    }
+}
+
+function handleAudioImport(event) {
+    const files = event.target.files;
+    if (files.length > 0) {
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const base64Data = e.target.result.split(',')[1];
+                const fileName = `audio_${Date.now()}.${file.type.split('/')[1]}`;
+                const targetPath = `${BASE_DIR}${fileName}`;
+                webapp.savefile(targetPath, `data:${file.type};base64,${base64Data}`);
+                createNewMediaNote('audio', targetPath);
+            };
+            reader.readAsDataURL(file);
+        });
+        event.target.value = '';
+    }
+}
+
+function createNewMediaNote(type, path) {
+    const newNote = {
+        title: '',
+        content: '',
+        media: [{ type, path }]
+    };
+    notes.push(newNote);
+    localStorage.setItem('notes', JSON.stringify(notes));
+    renderNotes();
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    var viewportMeta = document.querySelector('meta[name="viewport"]');
+    if (viewportMeta) {
+        viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1, user-scalable=no');
+    } else {
+        var newMeta = document.createElement('meta');
+        newMeta.setAttribute('name', 'viewport');
+        newMeta.setAttribute('content', 'width=device-width, initial-scale=1, user-scalable=no');
+        document.head.appendChild(newMeta);
+    }
+});
+    </script>
+                            <script src="SavePicture.js"></script>
+</body>
+</html>

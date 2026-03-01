@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机美女视频工具（精简版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        body {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background-color: #409eff;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #3086d6;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #f0f9ff;
+            color: #333;
+            font-size: 16px;
+            min-height: 50px;
+        }
+        .url-display {
+            margin: 15px 0;
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            background-color: #fafafa;
+            word-break: break-all;
+            font-size: 14px;
+            color: #666;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+        @media (max-width: 768px) {
+            .menu {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            button {
+                font-size: 14px;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 随机美女视频工具（精简版）</h1>
+        
+        <!-- 仅保留1、5、6功能按钮 -->
+        <div class="menu">
+            <button id="getUrlBtn">获取视频链接</button>
+            <button id="playOnlineBtn">在线播放视频</button>
+            <button id="exitBtn">退出</button>
+        </div>
+        
+        <!-- 状态提示区域 -->
+        <div class="status" id="statusDisplay">💤 当前状态：空闲</div>
+        
+        <!-- 视频链接显示区域 -->
+        <div class="url-display" id="urlDisplay">视频链接将显示在这里...</div>
+    </div>
+
+    <script>
+        // 全局状态管理
+        const state = {
+            apiUrl: "https://v2.xxapi.cn/api/meinv",
+            currentVideoUrl: null
+        };
+
+        // DOM元素获取
+        const getUrlBtn = document.getElementById("getUrlBtn");
+        const playOnlineBtn = document.getElementById("playOnlineBtn");
+        const exitBtn = document.getElementById("exitBtn");
+        const statusDisplay = document.getElementById("statusDisplay");
+        const urlDisplay = document.getElementById("urlDisplay");
+
+        // 更新状态显示
+        function updateStatus(text) {
+            statusDisplay.textContent = text;
+        }
+
+        // 获取随机视频链接（核心功能1）
+        async function getRandomBeautyVideo() {
+            try {
+                updateStatus("🔄 正在获取视频链接...");
+                const response = await fetch(state.apiUrl, { timeout: 10000 });
+                
+                if (!response.ok) {
+                    throw new Error(`请求失败：${response.status}`);
+                }
+                
+                const data = await response.json();
+                if (data.code === 200 && data.data) {
+                    state.currentVideoUrl = data.data;
+                    urlDisplay.textContent = `🔗 视频链接：${state.currentVideoUrl}`;
+                    updateStatus("✅ 成功获取视频链接");
+                    return state.currentVideoUrl;
+                } else {
+                    throw new Error(`请求失败：${data.msg || '未知错误'}`);
+                }
+            } catch (e) {
+                urlDisplay.textContent = "视频链接将显示在这里...";
+                updateStatus(`❌ 获取视频链接失败：${e.message}`);
+                return null;
+            }
+        }
+
+        // 在线播放视频（核心功能5）
+        async function playOnlineVideo() {
+            const videoUrl = await getRandomBeautyVideo();
+            if (videoUrl) {
+                updateStatus("🔄 正在打开浏览器播放视频...");
+                window.open(videoUrl, '_blank');
+            }
+        }
+
+        // 退出功能（核心功能6）
+        function exitTool() {
+            if (confirm("👋 确定要退出工具吗？")) {
+                window.close();
+            }
+        }
+
+        // 绑定按钮事件
+        getUrlBtn.addEventListener("click", getRandomBeautyVideo);
+        playOnlineBtn.addEventListener("click", playOnlineVideo);
+        exitBtn.addEventListener("click", exitTool);
+
+        // 初始化状态
+        updateStatus("💤 当前状态：空闲");
+        urlDisplay.textContent = "视频链接将显示在这里...";
+    </script>
+</body>
+</html>

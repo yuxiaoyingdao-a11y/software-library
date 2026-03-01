@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>点击速度测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #00a8cc;
+            --bg: #000;
+            --bg-light: #111;
+            --bg-lighter: #1a1a1a;
+            --border: #222;
+            --text: #fff;
+            --text-secondary: #aaa;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4444;
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: background-color 0.3s;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            width: 100%;
+            position: relative;
+        }
+        
+        .title-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 5px;
+            color: var(--text);
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, #00d4ff, #00ffaa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+            animation: titleGlow 3s infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            0% { filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.3)); }
+            100% { filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.7)); }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+            position: relative;
+        }
+        
+        .stats-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: linear-gradient(45deg, #ff0080, #ff8c00);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(255, 0, 128, 0.3);
+            animation: pulse 2s infinite;
+            z-index: 10;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            width: 100%;
+        }
+        
+        @media (min-width: 992px) {
+            .main-content {
+                grid-template-columns: 1.5fr 1fr;
+            }
+        }
+        
+        .test-section {
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .test-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .stats-section {
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stats-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--text);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            padding: 14px 28px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-lighter);
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.1rem;
+            min-width: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mode-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.1);
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--primary), #00a8cc);
+            color: var(--bg);
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.2);
+        }
+        
+        .mode-btn.active::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+        }
+        
+        .timer-display-container {
+            position: relative;
+            margin: 30px 0;
+        }
+        
+        .timer-display {
+            font-size: 6rem;
+            text-align: center;
+            font-weight: 800;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -3px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            transition: all 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .timer-display.warning {
+            color: var(--warning);
+            text-shadow: 0 0 20px rgba(255, 170, 0, 0.3);
+            animation: pulseWarning 1s infinite;
+        }
+        
+        .timer-display.danger {
+            color: var(--danger);
+            text-shadow: 0 0 20px rgba(255, 68, 68, 0.3);
+            animation: pulseDanger 0.5s infinite;
+        }
+        
+        @keyframes pulseWarning {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        @keyframes pulseDanger {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .timer-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--primary);
+            animation: spin 2s linear infinite;
+            z-index: 1;
+            opacity: 0.3;
+        }
+        
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        .click-area-container {
+            position: relative;
+            margin: 40px 0;
+            perspective: 1000px;
+        }
+        
+        .click-area {
+            background: linear-gradient(145deg, #0a0a0a, #050505);
+            height: 350px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+        
+        .click-area:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .click-area.active {
+            background: linear-gradient(145deg, #0d0d0d, #080808);
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.3);
+            animation: areaGlow 2s infinite alternate;
+        }
+        
+        @keyframes areaGlow {
+            0% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.2); }
+            100% { box-shadow: 0 0 60px rgba(0, 212, 255, 0.4); }
+        }
+        
+        .click-area-text {
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+            transition: all 0.3s;
+        }
+        
+        .click-count {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 15px;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+            transition: all 0.2s;
+        }
+        
+        .click-count.increase {
+            transform: scale(1.2);
+            color: var(--success);
+        }
+        
+        .cps-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            color: var(--text);
+            border: 1px solid var(--primary);
+            backdrop-filter: blur(10px);
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cps-value {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .particles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 18px 36px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #0099cc);
+            color: var(--bg);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #00e4ff, var(--primary));
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 212, 255, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-lighter);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: #222;
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-box {
+            background: var(--bg-lighter);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.1);
+        }
+        
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--success));
+        }
+        
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.3s;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+        
+        .history-container {
+            margin-top: 30px;
+        }
+        
+        .history-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--text);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .history-list {
+            max-height: 250px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-lighter);
+        }
+        
+        .history-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .history-item:hover {
+            background: rgba(0, 212, 255, 0.05);
+            transform: translateX(5px);
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-cps {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.3rem;
+            position: relative;
+            padding-left: 25px;
+        }
+        
+        .history-cps::before {
+            content: '⚡';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+        
+        .instructions {
+            margin-top: 50px;
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .instructions::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+        }
+        
+        .instructions h3 {
+            color: var(--text);
+            margin-bottom: 25px;
+            font-weight: 700;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .instructions-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .instruction-item {
+            background: var(--bg-lighter);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+        
+        .instruction-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .instruction-item h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .instruction-item p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            padding: 30px;
+            border-top: 1px solid var(--border);
+            width: 100%;
+            position: relative;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-lighter);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            transition: all 0.3s;
+        }
+        
+        .social-link:hover {
+            background: var(--primary);
+            color: var(--bg);
+            transform: translateY(-5px);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+                gap: 30px;
+            }
+            
+            .test-section, .stats-section {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .timer-display {
+                font-size: 4.5rem;
+            }
+            
+            .click-area {
+                height: 300px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 350px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .instructions-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .mode-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .mode-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .timer-display {
+                font-size: 3.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .click-count {
+                font-size: 3.5rem;
+            }
+        }
+        
+        /* 滚动条样式 */
+        .history-list::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .history-list::-webkit-scrollbar-track {
+            background: var(--bg-lighter);
+            border-radius: 10px;
+        }
+        
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        
+        .history-list::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* 结果弹窗 */
+        .result-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        .result-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .result-content {
+            background: var(--bg-light);
+            border-radius: 25px;
+            padding: 50px;
+            max-width: 600px;
+            width: 90%;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.2);
+            transform: scale(0.9);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-modal.active .result-content {
+            transform: scale(1);
+        }
+        
+        .result-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .result-title {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+        
+        .result-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+        
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .result-stat {
+            text-align: center;
+            background: var(--bg-lighter);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+        
+        .result-stat-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .result-stat-label {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .close-result {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-lighter);
+            border: 1px solid var(--border);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .close-result:hover {
+            background: var(--primary);
+            color: var(--bg);
+            transform: rotate(90deg);
+        }
+        
+        /* 成就系统 */
+        .achievement-badge {
+            position: fixed;
+            top: 20px;
+            right: -300px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 5px solid var(--warning);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 300px;
+            z-index: 100;
+            transition: right 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .achievement-badge.show {
+            right: 20px;
+        }
+        
+        .achievement-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--warning), #ff8800);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--bg);
+        }
+        
+        .achievement-text h4 {
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+        
+        .achievement-text p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* 加载动画 */
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loader-content {
+            text-align: center;
+        }
+        
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 5px solid transparent;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 30px;
+        }
+        
+        .loader-text {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div class="loader" id="loader">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <div class="loader-text">加载中...</div>
+        </div>
+    </div>
+    
+    <!-- 结果弹窗 -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="close-result" id="closeResult">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="result-header">
+                <h2 class="result-title">测试完成!</h2>
+                <p class="result-subtitle" id="resultSubtitle">你的点击速度测试结果</p>
+            </div>
+            <div class="result-stats" id="resultStats">
+                <!-- 动态生成结果数据 -->
+            </div>
+            <div class="result-actions">
+                <button class="btn btn-primary" id="testAgainBtn">
+                    <i class="fas fa-redo"></i> 再次测试
+                </button>
+                <button class="btn btn-secondary" id="shareResultBtn">
+                    <i class="fas fa-share-alt"></i> 分享结果
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 成就提示 -->
+    <div class="achievement-badge" id="achievementBadge">
+        <div class="achievement-icon">
+            <i class="fas fa-trophy"></i>
+        </div>
+        <div class="achievement-text">
+            <h4 id="achievementTitle">新纪录!</h4>
+            <p id="achievementDesc">恭喜你创造了新的CPS记录!</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <div class="title-container">
+                <h1>点击速度测试</h1>
+                <p class="subtitle">挑战你的极限点击速度</p>
+                <div class="stats-badge" id="globalStats">
+                    <i class="fas fa-globe"></i> 全球平均: 6.2 CPS
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="test-section">
+                <h2 class="section-title">
+                    <i class="fas fa-bolt"></i> 点击测试区
+                </h2>
+                
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-time="5">
+                        <i class="fas fa-stopwatch"></i> 5秒挑战
+                    </button>
+                    <button class="mode-btn" data-time="10">
+                        <i class="fas fa-clock"></i> 10秒挑战
+                    </button>
+                    <button class="mode-btn" data-time="15">
+                        <i class="fas fa-hourglass-half"></i> 15秒挑战
+                    </button>
+                    <button class="mode-btn" data-time="30">
+                        <i class="fas fa-hourglass-end"></i> 30秒挑战
+                    </button>
+                </div>
+                
+                <div class="timer-display-container">
+                    <div class="timer-ring" id="timerRing"></div>
+                    <div class="timer-display" id="timer">5.00</div>
+                </div>
+                
+                <div class="click-area-container">
+                    <div class="cps-indicator">
+                        <i class="fas fa-tachometer-alt"></i>
+                        实时 CPS: <span class="cps-value" id="currentCPS">0.00</span>
+                    </div>
+                    <div class="click-area" id="clickArea">
+                        <div class="particles-container" id="particlesContainer"></div>
+                        <div class="click-area-text">
+                            <div>点击这里开始测试</div>
+                            <div class="click-count" id="clickCount">0</div>
+                            <div style="font-size: 1rem; color: #666; margin-top: 15px;">
+                                <i class="fas fa-mouse-pointer"></i> 点击或按空格键
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play"></i> 开始测试
+                    </button>
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-redo"></i> 重置测试
+                    </button>
+                    <button class="btn btn-secondary" id="soundToggleBtn">
+                        <i class="fas fa-volume-up"></i> 音效: 开启
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-section">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-line"></i> 数据统计
+                </h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" id="bestCPS">0.00</div>
+                        <div class="stat-label">最佳 CPS 记录</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalClicks">0</div>
+                        <div class="stat-label">总点击次数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="testsCompleted">0</div>
+                        <div class="stat-label">完成测试次数</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="avgCPS">0.00</div>
+                        <div class="stat-label">平均 CPS</div>
+                    </div>
+                </div>
+                
+                <div class="history-container">
+                    <h3 class="history-title">
+                        <i class="fas fa-history"></i> 测试历史
+                    </h3>
+                    <div class="history-list" id="historyList">
+                        <div class="history-item">
+                            <span>暂无测试记录</span>
+                            <span class="history-cps">- CPS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>
+                <i class="fas fa-info-circle"></i> 使用说明与技巧
+            </h3>
+            <div class="instructions-list">
+                <div class="instruction-item">
+                    <h4><i class="fas fa-mouse"></i> 测试方法</h4>
+                    <p>选择测试时间后，点击"开始测试"按钮或直接点击黑色测试区域开始测试。在指定时间内尽可能快地点击。</p>
+                </div>
+                <div class="instruction-item">
+                    <h4><i class="fas fa-keyboard"></i> 键盘快捷键</h4>
+                    <p>空格键：开始测试/模拟点击<br>Ctrl+R：重置测试<br>ESC：关闭结果弹窗</p>
+                </div>
+                <div class="instruction-item">
+                    <h4><i class="fas fa-trophy"></i> 提高技巧</h4>
+                    <p>尝试使用多个手指点击，或使用"抖动点击"技术。保持放松状态，避免肌肉紧张。</p>
+                </div>
+                <div class="instruction-item">
+                    <h4><i class="fas fa-chart-bar"></i> 世界纪录</h4>
+                    <p>目前的世界纪录是16.0 CPS，由美国玩家Jordan Hum在2022年创造。你能打破吗？</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="footer-content">
+                <div>
+                    <p>点击速度测试 </p>
+                </div>
+                <div class="social-links">
+                    <a href="#" class="social-link">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-discord"></i>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const timerDisplay = document.getElementById('timer');
+        const clickCountDisplay = document.getElementById('clickCount');
+        const clickArea = document.getElementById('clickArea');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const currentCPSDisplay = document.getElementById('currentCPS');
+        const bestCPSDisplay = document.getElementById('bestCPS');
+        const totalClicksDisplay = document.getElementById('totalClicks');
+        const testsCompletedDisplay = document.getElementById('testsCompleted');
+        const avgCPSDisplay = document.getElementById('avgCPS');
+        const historyList = document.getElementById('historyList');
+        const resultModal = document.getElementById('resultModal');
+        const closeResultBtn = document.getElementById('closeResult');
+        const testAgainBtn = document.getElementById('testAgainBtn');
+        const shareResultBtn = document.getElementById('shareResultBtn');
+        const resultStats = document.getElementById('resultStats');
+        const resultSubtitle = document.getElementById('resultSubtitle');
+        const achievementBadge = document.getElementById('achievementBadge');
+        const achievementTitle = document.getElementById('achievementTitle');
+        const achievementDesc = document.getElementById('achievementDesc');
+        const loader = document.getElementById('loader');
+        const particlesContainer = document.getElementById('particlesContainer');
+        const globalStats = document.getElementById('globalStats');
+        
+        // 测试变量
+        let timeLeft = 5;
+        let timerInterval = null;
+        let clicks = 0;
+        let isTesting = false;
+        let isStarted = false;
+        let bestCPS = 0;
+        let totalClicks = 0;
+        let testsCompleted = 0;
+        let totalCPS = 0;
+        let testHistory = [];
+        let startTime = 0;
+        let soundEnabled = true;
+        let clickParticles = [];
+        
+        // 音效
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // 从本地存储加载数据
+        function loadFromLocalStorage() {
+            // 模拟加载延迟
+            setTimeout(() => {
+                const savedBestCPS = localStorage.getItem('enhancedClickSpeedBestCPS');
+                const savedTotalClicks = localStorage.getItem('enhancedClickSpeedTotalClicks');
+                const savedTestsCompleted = localStorage.getItem('enhancedClickSpeedTestsCompleted');
+                const savedTestHistory = localStorage.getItem('enhancedClickSpeedTestHistory');
+                const savedTotalCPS = localStorage.getItem('enhancedClickSpeedTotalCPS');
+                const savedSoundEnabled = localStorage.getItem('enhancedClickSpeedSoundEnabled');
+                
+                if (savedBestCPS) bestCPS = parseFloat(savedBestCPS);
+                if (savedTotalClicks) totalClicks = parseInt(savedTotalClicks);
+                if (savedTestsCompleted) testsCompleted = parseInt(savedTestsCompleted);
+                if (savedTestHistory) testHistory = JSON.parse(savedTestHistory);
+                if (savedTotalCPS) totalCPS = parseFloat(savedTotalCPS);
+                if (savedSoundEnabled !== null) soundEnabled = savedSoundEnabled === 'true';
+                
+                updateStats();
+                renderHistory();
+                updateSoundButton();
+                
+                // 隐藏加载动画
+                loader.style.display = 'none';
+                
+                // 显示欢迎消息
+                if (testsCompleted === 0) {
+                    setTimeout(() => {
+                        showAchievement('欢迎!', '开始你的第一次点击速度测试吧!');
+                    }, 1000);
+                }
+            }, 1500); // 模拟1.5秒加载时间
+        }
+        
+        // 保存到本地存储
+        function saveToLocalStorage() {
+            localStorage.setItem('enhancedClickSpeedBestCPS', bestCPS);
+            localStorage.setItem('enhancedClickSpeedTotalClicks', totalClicks);
+            localStorage.setItem('enhancedClickSpeedTestsCompleted', testsCompleted);
+            localStorage.setItem('enhancedClickSpeedTestHistory', JSON.stringify(testHistory));
+            localStorage.setItem('enhancedClickSpeedTotalCPS', totalCPS);
+            localStorage.setItem('enhancedClickSpeedSoundEnabled', soundEnabled);
+        }
+        
+        // 更新统计信息显示
+        function updateStats() {
+            bestCPSDisplay.textContent = bestCPS.toFixed(2);
+            totalClicksDisplay.textContent = totalClicks;
+            testsCompletedDisplay.textContent = testsCompleted;
+            
+            const avgCPS = testsCompleted > 0 ? totalCPS / testsCompleted : 0;
+            avgCPSDisplay.textContent = avgCPS.toFixed(2);
+        }
+        
+        // 渲染历史记录
+        function renderHistory() {
+            if (testHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div class="history-item">
+                        <span>暂无测试记录</span>
+                        <span class="history-cps">- CPS</span>
+                    </div>
+                `;
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            // 只显示最近8条记录
+            const recentHistory = testHistory.slice(-8);
+            
+            recentHistory.reverse().forEach(test => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <span>${test.mode}秒测试 - ${test.date}</span>
+                    <span class="history-cps">${test.cps.toFixed(2)} CPS</span>
+                `;
+                historyList.appendChild(historyItem);
+            });
+        }
+        
+        // 更新音效按钮状态
+        function updateSoundButton() {
+            const icon = soundToggleBtn.querySelector('i');
+            const text = soundEnabled ? '音效: 开启' : '音效: 关闭';
+            icon.className = soundEnabled ? 'fas fa-volume-up' : 'fas fa-volume-mute';
+            soundToggleBtn.innerHTML = `<i class="${icon.className}"></i> ${text}`;
+        }
+        
+        // 播放音效
+        function playSound(type, frequency = 440) {
+            if (!soundEnabled) return;
+            
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                
+                // 根据类型调整音效
+                switch(type) {
+                    case 'click':
+                        oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(300, audioContext.currentTime + 0.05);
+                        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.1);
+                        break;
+                    case 'start':
+                        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.5);
+                        break;
+                    case 'end':
+                        // 播放和弦
+                        const frequencies = [392.00, 493.88, 587.33]; // G4, B4, D5
+                        frequencies.forEach((freq, index) => {
+                            setTimeout(() => {
+                                const osc = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+                                osc.connect(gain);
+                                gain.connect(audioContext.destination);
+                                osc.type = 'sine';
+                                osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+                                gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+                                osc.start();
+                                osc.stop(audioContext.currentTime + 0.8);
+                            }, index * 100);
+                        });
+                        break;
+                    case 'achievement':
+                        // 胜利音效
+                        const notes = [659.25, 830.61, 1046.50]; // E5, G#5, C6
+                        notes.forEach((note, index) => {
+                            setTimeout(() => {
+                                const osc = audioContext.createOscillator();
+                                const gain = audioContext.createGain();
+                                osc.connect(gain);
+                                gain.connect(audioContext.destination);
+                                osc.type = 'triangle';
+                                osc.frequency.setValueAtTime(note, audioContext.currentTime);
+                                gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+                                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                                osc.start();
+                                osc.stop(audioContext.currentTime + 0.3);
+                            }, index * 150);
+                        });
+                        break;
+                }
+            } catch (e) {
+                console.log('音效播放失败:', e);
+            }
+        }
+        
+        // 获取当前激活的模式按钮
+        function getActiveModeButton() {
+            return document.querySelector('.mode-btn.active');
+        }
+        
+        // 切换测试模式
+        modeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (isTesting) return;
+                
+                modeButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                timeLeft = parseInt(button.getAttribute('data-time'));
+                timerDisplay.textContent = timeLeft.toFixed(2);
+                resetTest();
+            });
+        });
+        
+        // 创建粒子效果
+        function createParticle(x, y, color = '#00d4ff') {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = `${x}px`;
+            particle.style.top = `${y}px`;
+            particle.style.background = color;
+            
+            particlesContainer.appendChild(particle);
+            
+            // 随机大小
+            const size = Math.random() * 6 + 2;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            
+            // 随机运动
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 3 + 1;
+            const duration = Math.random() * 1000 + 500;
+            
+            // 动画
+            particle.animate([
+                { transform: `translate(0, 0)`, opacity: 1 },
+                { transform: `translate(${Math.cos(angle) * speed * 50}px, ${Math.sin(angle) * speed * 50}px)`, opacity: 0 }
+            ], {
+                duration: duration,
+                easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+            });
+            
+            // 移除粒子
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, duration);
+        }
+        
+        // 显示成就
+        function showAchievement(title, description) {
+            achievementTitle.textContent = title;
+            achievementDesc.textContent = description;
+            achievementBadge.classList.add('show');
+            
+            if (soundEnabled) {
+                playSound('achievement');
+            }
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                achievementBadge.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 开始测试
+        function startTest() {
+            if (isTesting) return;
+            
+            isTesting = true;
+            isStarted = true;
+            clicks = 0;
+            clickCountDisplay.textContent = clicks;
+            clickArea.classList.add('active');
+            startBtn.innerHTML = '<i class="fas fa-pause"></i> 测试中...';
+            startBtn.disabled = true;
+            
+            const activeMode = getActiveModeButton();
+            const testDuration = parseInt(activeMode.getAttribute('data-time'));
+            
+            startTime = Date.now();
+            let elapsed = 0;
+            
+            // 播放开始音效
+            if (soundEnabled) {
+                playSound('start');
+            }
+            
+            timerInterval = setInterval(() => {
+                elapsed = (Date.now() - startTime) / 1000;
+                timeLeft = testDuration - elapsed;
+                
+                // 更新计时器颜色
+                if (timeLeft <= 3 && timeLeft > 1) {
+                    timerDisplay.classList.add('warning');
+                    timerDisplay.classList.remove('danger');
+                } else if (timeLeft <= 1) {
+                    timerDisplay.classList.remove('warning');
+                    timerDisplay.classList.add('danger');
+                } else {
+                    timerDisplay.classList.remove('warning', 'danger');
+                }
+                
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    endTest();
+                }
+                
+                timerDisplay.textContent = timeLeft.toFixed(2);
+                
+                // 更新当前CPS
+                if (elapsed > 0) {
+                    const currentCPS = clicks / elapsed;
+                    currentCPSDisplay.textContent = currentCPS.toFixed(2);
+                }
+            }, 10);
+        }
+        
+        // 结束测试
+        function endTest() {
+            clearInterval(timerInterval);
+            isTesting = false;
+            
+            const activeMode = getActiveModeButton();
+            const testDuration = parseInt(activeMode.getAttribute('data-time'));
+            const cps = clicks / testDuration;
+            
+            // 更新最佳记录
+            let isNewRecord = false;
+            if (cps > bestCPS) {
+                bestCPS = cps;
+                isNewRecord = true;
+            }
+            
+            // 更新总点击次数和测试完成次数
+            totalClicks += clicks;
+            testsCompleted++;
+            totalCPS += cps;
+            
+            // 添加测试记录
+            const now = new Date();
+            const testRecord = {
+                mode: testDuration,
+                cps: cps,
+                clicks: clicks,
+                date: `${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`
+            };
+            
+            testHistory.push(testRecord);
+            
+            // 更新显示和保存数据
+            updateStats();
+            renderHistory();
+            saveToLocalStorage();
+            
+            // 恢复按钮状态
+            clickArea.classList.remove('active');
+            startBtn.innerHTML = '<i class="fas fa-play"></i> 开始测试';
+            startBtn.disabled = false;
+            timerDisplay.classList.remove('warning', 'danger');
+            
+            // 播放结束音效
+            if (soundEnabled) {
+                playSound('end');
+            }
+            
+            // 显示结果弹窗
+            showResultModal(testDuration, cps, clicks, isNewRecord);
+            
+            // 检查成就
+            checkAchievements(cps, clicks);
+        }
+        
+        // 显示结果弹窗
+        function showResultModal(duration, cps, clicks, isNewRecord) {
+            resultSubtitle.textContent = isNewRecord ? '恭喜! 你创造了新的个人记录!' : '你的点击速度测试结果';
+            
+            // 计算评级
+            let rating = '初学者';
+            let ratingColor = '#00d4ff';
+            
+            if (cps >= 10) {
+                rating = '职业玩家';
+                ratingColor = '#ffaa00';
+            } else if (cps >= 7) {
+                rating = '高手';
+                ratingColor = '#00ff88';
+            } else if (cps >= 5) {
+                rating = '熟练者';
+                ratingColor = '#00d4ff';
+            } else if (cps >= 3) {
+                rating = '普通玩家';
+                ratingColor = '#aa66ff';
+            }
+            
+            resultStats.innerHTML = `
+                <div class="result-stat">
+                    <div class="result-stat-value">${cps.toFixed(2)}</div>
+                    <div class="result-stat-label">CPS (每秒点击次数)</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value">${clicks}</div>
+                    <div class="result-stat-label">总点击次数</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value">${duration}s</div>
+                    <div class="result-stat-label">测试时间</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" style="color: ${ratingColor}">${rating}</div>
+                    <div class="result-stat-label">评级</div>
+                </div>
+            `;
+            
+            resultModal.classList.add('active');
+            
+            // 如果是新纪录，显示成就
+            if (isNewRecord) {
+                setTimeout(() => {
+                    showAchievement('新纪录!', `恭喜你创造了新的CPS记录: ${cps.toFixed(2)}`);
+                }, 500);
+            }
+        }
+        
+        // 检查成就
+        function checkAchievements(cps, clicks) {
+            // 成就1: 第一次测试
+            if (testsCompleted === 1) {
+                showAchievement('第一次!', '恭喜完成第一次点击速度测试!');
+            }
+            
+            // 成就2: 突破5 CPS
+            if (cps >= 5 && cps < 6) {
+                showAchievement('突破5 CPS!', '你的点击速度已经超过平均水平!');
+            }
+            
+            // 成就3: 突破10 CPS
+            if (cps >= 10) {
+                showAchievement('大神级!', '你的点击速度已经达到大神级别!');
+            }
+            
+            // 成就4: 总点击数突破1000
+            if (totalClicks >= 1000 && totalClicks - clicks < 1000) {
+                showAchievement('千点击俱乐部!', '你的总点击次数已经突破1000次!');
+            }
+            
+            // 成就5: 完成10次测试
+            if (testsCompleted === 10) {
+                showAchievement('测试达人!', '你已经完成了10次点击速度测试!');
+            }
+        }
+        
+        // 重置测试
+        function resetTest() {
+            clearInterval(timerInterval);
+            isTesting = false;
+            isStarted = false;
+            clicks = 0;
+            clickCountDisplay.textContent = clicks;
+            currentCPSDisplay.textContent = '0.00';
+            clickArea.classList.remove('active');
+            startBtn.innerHTML = '<i class="fas fa-play"></i> 开始测试';
+            startBtn.disabled = false;
+            timerDisplay.classList.remove('warning', 'danger');
+            
+            // 重置计时器显示
+            const activeMode = getActiveModeButton();
+            timeLeft = parseInt(activeMode.getAttribute('data-time'));
+            timerDisplay.textContent = timeLeft.toFixed(2);
+        }
+        
+        // 处理点击区域点击
+        function handleClickAreaClick(e) {
+            if (!isStarted) {
+                startTest();
+                return;
+            }
+            
+            if (!isTesting) return;
+            
+            // 增加点击计数
+            clicks++;
+            clickCountDisplay.textContent = clicks;
+            
+            // 点击动画效果
+            clickCountDisplay.classList.add('increase');
+            setTimeout(() => {
+                clickCountDisplay.classList.remove('increase');
+            }, 100);
+            
+            // 创建粒子效果
+            const rect = clickArea.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // 创建多个粒子
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createParticle(x, y);
+                }, i * 30);
+            }
+            
+            // 播放点击音效
+            if (soundEnabled) {
+                playSound('click');
+            }
+            
+            // 实时更新当前CPS
+            const elapsed = (Date.now() - startTime) / 1000;
+            if (elapsed > 0) {
+                const currentCPS = clicks / elapsed;
+                currentCPSDisplay.textContent = currentCPS.toFixed(2);
+            }
+        }
+        
+        // 键盘快捷键支持
+        function handleKeyPress(e) {
+            // 空格键开始/点击
+            if (e.code === 'Space') {
+                e.preventDefault();
+                
+                if (!isStarted) {
+                    startTest();
+                } else if (isTesting) {
+                    // 模拟点击
+                    clicks++;
+                    clickCountDisplay.textContent = clicks;
+                    
+                    // 点击动画效果
+                    clickCountDisplay.classList.add('increase');
+                    setTimeout(() => {
+                        clickCountDisplay.classList.remove('increase');
+                    }, 100);
+                    
+                    // 创建粒子效果在中心位置
+                    const rect = clickArea.getBoundingClientRect();
+                    const x = rect.width / 2;
+                    const y = rect.height / 2;
+                    
+                    // 创建多个粒子
+                    for (let i = 0; i < 5; i++) {
+                        setTimeout(() => {
+                            createParticle(x, y);
+                        }, i * 30);
+                    }
+                    
+                    // 播放点击音效
+                    if (soundEnabled) {
+                        playSound('click');
+                    }
+                    
+                    // 实时更新当前CPS
+                    const elapsed = (Date.now() - startTime) / 1000;
+                    if (elapsed > 0) {
+                        const currentCPS = clicks / elapsed;
+                        currentCPSDisplay.textContent = currentCPS.toFixed(2);
+                    }
+                }
+            }
+            
+            // R键重置
+            if (e.code === 'KeyR' && e.ctrlKey) {
+                e.preventDefault();
+                resetTest();
+            }
+            
+            // ESC键关闭结果弹窗
+            if (e.code === 'Escape' && resultModal.classList.contains('active')) {
+                resultModal.classList.remove('active');
+            }
+        }
+        
+        // 事件监听
+        startBtn.addEventListener('click', startTest);
+        resetBtn.addEventListener('click', resetTest);
+        
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            updateSoundButton();
+            saveToLocalStorage();
+        });
+        
+        clickArea.addEventListener('click', handleClickAreaClick);
+        document.addEventListener('keydown', handleKeyPress);
+        
+        closeResultBtn.addEventListener('click', () => {
+            resultModal.classList.remove('active');
+        });
+        
+        testAgainBtn.addEventListener('click', () => {
+            resultModal.classList.remove('active');
+            resetTest();
+        });
+        
+        shareResultBtn.addEventListener('click', () => {
+            const cps = parseFloat(currentCPSDisplay.textContent);
+            const time = getActiveModeButton().getAttribute('data-time');
+            
+            // 模拟分享功能
+            alert(`分享你的点击速度测试结果:\n\nCPS: ${cps.toFixed(2)}\n测试时间: ${time}秒\n\n(实际应用中，这里可以集成社交媒体分享API)`);
+        });
+        
+        // 全局点击统计更新动画
+        function updateGlobalStats() {
+            const stats = ['6.2 CPS', '5.8 CPS', '6.5 CPS', '7.1 CPS', '6.9 CPS'];
+            let index = 0;
+            
+            setInterval(() => {
+                globalStats.innerHTML = `<i class="fas fa-globe"></i> 全球平均: ${stats[index]}`;
+                index = (index + 1) % stats.length;
+            }, 3000);
+        }
+        
+        // 初始化页面
+        function init() {
+            // 显示加载动画
+            loader.style.display = 'flex';
+            
+            // 加载数据
+            loadFromLocalStorage();
+            
+            // 设置初始计时器显示
+            timerDisplay.textContent = timeLeft.toFixed(2);
+            
+            // 启动全局统计更新
+            updateGlobalStats();
+            
+            // 添加点击区域鼠标移动效果
+            clickArea.addEventListener('mousemove', (e) => {
+                if (!isTesting) return;
+                
+                const rect = clickArea.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // 偶尔创建跟随粒子
+                if (Math.random() > 0.7) {
+                    createParticle(x, y, 'rgba(255, 255, 255, 0.3)');
+                }
+            });
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

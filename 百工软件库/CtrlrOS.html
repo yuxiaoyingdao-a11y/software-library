@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CtrlrOS</title>
+    <style>
+        /* 开机动画样式 */
+        #bootAnimation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #202124;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease-out;
+        }
+        .boot-logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        .boot-text {
+            margin-top: 30px;
+            font-size: 24px;
+            color: #fff;
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1s forwards;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* 原有样式保持不变 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+            color: #fff;
+            transition: background 0.3s, filter 0.3s;
+        }
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        /* 状态栏 */
+        .status-bar {
+            height: 45px;
+            padding: 0 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+        }
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status-model {
+            font-weight: 600;
+        }
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        /* 应用网格 */
+        .app-container {
+            padding: 30px 20px;
+            height: calc(100% - 120px);
+            overflow-y: auto;
+        }
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+        }
+        .app-icon .icon-bg {
+            width: 65px;
+            height: 65px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(3px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+        }
+        body.dark-mode .app-icon .icon-bg {
+            background: rgba(255,255,255,0.08);
+        }
+        .app-name {
+            font-size: 14px;
+        }
+        /* 底部Dock栏 */
+        .dock {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            height: 75px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        body.dark-mode .dock {
+            background: rgba(255,255,255,0.05);
+        }
+        .dock .app-icon .icon-bg {
+            width: 55px;
+            height: 55px;
+            font-size: 25px;
+        }
+        /* 功能窗口通用样式 */
+        .func-window {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f5f5f5;
+            color: #333;
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+        }
+        body.dark-mode .func-window {
+            background: #2d2d2d;
+            color: #f5f5f5;
+        }
+        .window-header {
+            height: 50px;
+            background: #667eea;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        .close-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .window-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        /* 计算器样式 */
+        #calculatorContent {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0;
+            background: #000;
+            color: #fff;
+        }
+        .calc-display {
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding: 0 20px;
+            font-size: 45px;
+            overflow: hidden;
+        }
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+        .calc-btn {
+            height: 80px;
+            border: none;
+            font-size: 25px;
+            background: #333;
+            color: #fff;
+            cursor: pointer;
+        }
+        .calc-btn.operator {
+            background: #ff9500;
+        }
+        .calc-btn.grey {
+            background: #a6a6a6;
+            color: #000;
+        }
+        /* 设置界面样式 */
+        .setting-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        body.dark-mode .setting-item {
+            border-bottom-color: #444;
+        }
+        .setting-label {
+            font-size: 16px;
+        }
+        .setting-value {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        body.dark-mode .setting-value {
+            color: #aaa;
+        }
+        .setting-switch {
+            width: 45px;
+            height: 25px;
+            border-radius: 25px;
+            background: #ccc;
+            position: relative;
+            cursor: pointer;
+        }
+        .setting-switch::after {
+            content: '';
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: #fff;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+        .setting-switch.active {
+            background: #667eea;
+        }
+        .setting-switch.active::after {
+            left: 22px;
+        }
+        .setting-arrow {
+            color: #ccc;
+            font-size: 18px;
+        }
+        body.dark-mode .setting-arrow {
+            color: #666;
+        }
+        /* 电话/短信本地界面 */
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .contact-item {
+            padding: 12px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        body.dark-mode .contact-item {
+            background: #444;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .contact-name {
+            font-size: 16px;
+        }
+        .contact-number {
+            color: #666;
+            font-size: 14px;
+        }
+        body.dark-mode .contact-number {
+            color: #aaa;
+        }
+        .contact-call {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* 相机本地预览 */
+        #cameraContent {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background: #000;
+            color: white;
+        }
+        .camera-preview {
+            width: 90%;
+            height: 60vh;
+            background: #333;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #aaa;
+            overflow: hidden;
+        }
+        .camera-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .camera-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: white;
+            border: 5px solid #ddd;
+            cursor: pointer;
+        }
+        .camera-save-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            display: none;
+        }
+        #cameraInput {
+            display: none;
+        }
+        /* 图库样式 */
+        #galleryContent {
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .gallery-item {
+            width: 100%;
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* 备忘录样式 */
+        #notesContent {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .notes-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        #noteInput {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: none;
+            height: 80px;
+            background: #fff;
+            color: #333;
+        }
+        body.dark-mode #noteInput {
+            background: #444;
+            color: #f5f5f5;
+            border-color: #555;
+        }
+        #saveNoteBtn {
+            padding: 0 16px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+        }
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .note-item {
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        body.dark-mode .note-item {
+            background: #444;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .note-item p {
+            word-break: break-all;
+            margin-bottom: 8px;
+        }
+        .note-item .note-time {
+            font-size: 12px;
+            color: #999;
+        }
+        .note-item .note-del {
+            margin-top: 8px;
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            background: #ff4444;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        /* 天气样式 */
+        #weatherContent {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            text-align: center;
+        }
+        .weather-icon {
+            font-size: 80px;
+        }
+        .weather-temp {
+            font-size: 40px;
+            font-weight: bold;
+        }
+        .weather-desc {
+            font-size: 20px;
+        }
+        /* 百度浏览器样式 */
+        #browserContent {
+            padding: 0 !important;
+            margin: 0 !important;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .baidu-search-bar {
+            padding: 15px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+        }
+        body.dark-mode .baidu-search-bar {
+            background: #2d2d2d;
+            border-bottom-color: #444;
+        }
+        #baiduSearchInput {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
+            background: #fff;
+            color: #333;
+        }
+        body.dark-mode #baiduSearchInput {
+            background: #444;
+            color: #f5f5f5;
+            border-color: #555;
+        }
+        #baiduSearchBtn {
+            margin-top: 10px;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 25px;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #baiduSearchResult {
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .result-card {
+            padding: 15px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        body.dark-mode .result-card {
+            background: #444;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .result-card p {
+            color: #666;
+            margin-bottom: 12px;
+        }
+        body.dark-mode .result-card p {
+            color: #aaa;
+        }
+        .result-card a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 开机动画 -->
+    <div id="bootAnimation">
+        <div class="boot-logo">C</div>
+        <div class="boot-text">CtrlrOS</div>
+    </div>
+
+    <!-- 状态栏 -->
+    <div class="status-bar">
+        <div class="status-left">
+            <span class="status-model">CtrlrOS</span>
+            <span id="time">13:45</span>
+        </div>
+        <div class="status-right">
+            <span>5G📶</span>
+            <span>中国电信</span>
+            <span>100%</span>
+        </div>
+    </div>
+
+    <!-- 应用网格 -->
+    <div class="app-container">
+        <div class="app-grid">
+            <!-- 电话 -->
+            <div class="app-icon" onclick="openWindow('phoneWindow')">
+                <div class="icon-bg">📞</div>
+                <div class="app-name">电话</div>
+            </div>
+            <!-- 短信 -->
+            <div class="app-icon" onclick="openWindow('smsWindow')">
+                <div class="icon-bg">📩</div>
+                <div class="app-name">短信</div>
+            </div>
+            <!-- 相机 -->
+            <div class="app-icon" onclick="openWindow('cameraWindow')">
+                <div class="icon-bg">📷</div>
+                <div class="app-name">相机</div>
+            </div>
+            <!-- 计算器 -->
+            <div class="app-icon" onclick="openWindow('calculatorWindow')">
+                <div class="icon-bg">🧮</div>
+                <div class="app-name">计算器</div>
+            </div>
+            <!-- 设置 -->
+            <div class="app-icon" onclick="openWindow('settingsWindow')">
+                <div class="icon-bg">⚙️</div>
+                <div class="app-name">设置</div>
+            </div>
+            <!-- 图库 -->
+            <div class="app-icon" onclick="openWindow('galleryWindow')">
+                <div class="icon-bg">🖼️</div>
+                <div class="app-name">图库</div>
+            </div>
+            <!-- 天气 -->
+            <div class="app-icon" onclick="openWindow('weatherWindow')">
+                <div class="icon-bg">☀️</div>
+                <div class="app-name">天气</div>
+            </div>
+            <!-- 备忘录 -->
+            <div class="app-icon" onclick="openWindow('notesWindow')">
+                <div class="icon-bg">📝</div>
+                <div class="app-name">备忘录</div>
+            </div>
+            <!-- 百度浏览器 -->
+            <div class="app-icon" onclick="openWindow('browserWindow')">
+                <div class="icon-bg">🌐</div>
+                <div class="app-name">浏览器</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部Dock栏 -->
+    <div class="dock">
+        <div class="app-icon" onclick="openWindow('phoneWindow')">
+            <div class="icon-bg">📞</div>
+        </div>
+        <div class="app-icon" onclick="openWindow('smsWindow')">
+            <div class="icon-bg">📩</div>
+        </div>
+        <div class="app-icon" onclick="openWindow('cameraWindow')">
+            <div class="icon-bg">📷</div>
+        </div>
+        <div class="app-icon" onclick="openWindow('calculatorWindow')">
+            <div class="icon-bg">🧮</div>
+        </div>
+    </div>
+
+    <!-- 电话功能窗口 -->
+    <div class="func-window" id="phoneWindow">
+        <div class="window-header">
+            <span>电话</span>
+            <button class="close-btn" onclick="closeWindow('phoneWindow')">×</button>
+        </div>
+        <div class="window-content">
+            <div class="contact-list">
+                <div class="contact-item">
+                    <div>
+                        <div class="contact-name">10086</div>
+                        <div class="contact-number">中国移动</div>
+                    </div>
+                    <button class="contact-call" onclick="alert('正在拨打 10086...')">📞</button>
+                </div>
+                <div class="contact-item">
+                    <div>
+                        <div class="contact-name">10010</div>
+                        <div class="contact-number">中国联通</div>
+                    </div>
+                    <button class="contact-call" onclick="alert('正在拨打 10010...')">📞</button>
+                </div>
+                <div class="contact-item">
+                    <div>
+                        <div class="contact-name">10000</div>
+                        <div class="contact-number">中国电信</div>
+                    </div>
+                    <button class="contact-call" onclick="alert('正在拨打 10000...')">📞</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 短信功能窗口 -->
+    <div class="func-window" id="smsWindow">
+        <div class="window-header">
+            <span>短信</span>
+            <button class="close-btn" onclick="closeWindow('smsWindow')">×</button>
+        </div>
+        <div class="window-content">
+            <div class="contact-list">
+                <div class="contact-item" onclick="alert('打开与 10086 的对话')">
+                    <div>
+                        <div class="contact-name">10086</div>
+                        <div class="contact-number">您的话费余额充足</div>
+                    </div>
+                </div>
+                <div class="contact-item" onclick="alert('打开与 快递小哥 的对话')">
+                    <div>
+                        <div class="contact-name">快递小哥</div>
+                        <div class="contact-number">快递已放门口</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 相机功能窗口 -->
+    <div class="func-window" id="cameraWindow">
+        <div class="window-header">
+            <span>相机</span>
+            <button class="close-btn" onclick="closeWindow('cameraWindow')">×</button>
+        </div>
+        <div class="window-content" id="cameraContent">
+            <div class="camera-preview" id="cameraPreview">点击下方按钮拍照</div>
+            <button class="camera-btn" onclick="document.getElementById('cameraInput').click()"></button>
+            <button class="camera-save-btn" id="savePhotoBtn" onclick="savePhoto()">保存照片</button>
+            <input type="file" accept="image/*" capture="camera" id="cameraInput" onchange="showPhoto(this)">
+        </div>
+    </div>
+
+    <!-- 计算器功能窗口 -->
+    <div class="func-window" id="calculatorWindow">
+        <div class="window-header">
+            <span>计算器</span>
+            <button class="close-btn" onclick="closeWindow('calculatorWindow')">×</button>
+        </div>
+        <div class="window-content" id="calculatorContent">
+            <div class="calc-display" id="calcDisplay">0</div>
+            <div class="calc-buttons">
+                <button class="calc-btn grey" onclick="calcAction('AC')">AC</button>
+                <button class="calc-btn grey" onclick="calcAction('DEL')">⌫</button>
+                <button class="calc-btn grey" onclick="calcAction('%')">%</button>
+                <button class="calc-btn operator" onclick="calcAction('/')">÷</button>
+                <button class="calc-btn" onclick="calcAction('7')">7</button>
+                <button class="calc-btn" onclick="calcAction('8')">8</button>
+                <button class="calc-btn" onclick="calcAction('9')">9</button>
+                <button class="calc-btn operator" onclick="calcAction('*')">×</button>
+                <button class="calc-btn" onclick="calcAction('4')">4</button>
+                <button class="calc-btn" onclick="calcAction('5')">5</button>
+                <button class="calc-btn" onclick="calcAction('6')">6</button>
+                <button class="calc-btn operator" onclick="calcAction('-')">-</button>
+                <button class="calc-btn" onclick="calcAction('1')">1</button>
+                <button class="calc-btn" onclick="calcAction('2')">2</button>
+                <button class="calc-btn" onclick="calcAction('3')">3</button>
+                <button class="calc-btn operator" onclick="calcAction('+')">+</button>
+                <button class="calc-btn" onclick="calcAction('00')">00</button>
+                <button class="calc-btn" onclick="calcAction('0')">0</button>
+                <button class="calc-btn" onclick="calcAction('.')">.</button>
+                <button class="calc-btn operator" onclick="calcAction('=')">=</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置功能窗口 -->
+    <div class="func-window" id="settingsWindow">
+        <div class="window-header">
+            <span>设置</span>
+            <button class="close-btn" onclick="closeWindow('settingsWindow')">×</button>
+        </div>
+        <div class="window-content" id="settingsContent">
+            <div class="setting-item">
+                <div class="setting-label">设备名称</div>
+                <div class="setting-value">CtrlrOS <span class="setting-arrow">></span></div>
+            </div>
+            <div class="setting-item">
+                <div class="setting-label">显示亮度</div>
+                <input type="range" min="0" max="100" value="50" style="width: 120px;" oninput="changeBrightness(this.value)">
+            </div>
+            <div class="setting-item">
+                <div class="setting-label">蓝牙</div>
+                <div class="setting-value">
+                    <div class="setting-switch" onclick="toggleSwitch(this)"></div>
+                </div>
+            </div>
+            <div class="setting-item">
+                <div class="setting-label">夜间模式</div>
+                <div class="setting-value">
+                    <div class="setting-switch" onclick="toggleDarkMode(this)"></div>
+                </div>
+            </div>
+            <div class="setting-item">
+                <div class="setting-label">锁屏密码</div>
+                <div class="setting-value"><span class="setting-arrow">></span></div>
+            </div>
+            <div class="setting-item">
+                <div class="setting-label">关于设备</div>
+                <div class="setting-value"><span class="setting-arrow">></span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图库功能窗口 -->
+    <div class="func-window" id="galleryWindow">
+        <div class="window-header">
+            <span>图库</span>
+            <button class="close-btn" onclick="closeWindow('galleryWindow')">×</button>
+        </div>
+        <div class="window-content" id="galleryContent">
+            <div style="text-align: center; color: #999;">暂无照片，请先拍照</div>
+        </div>
+    </div>
+
+    <!-- 天气功能窗口 -->
+    <div class="func-window" id="weatherWindow">
+        <div class="window-header">
+            <span>天气</span>
+            <button class="close-btn" onclick="closeWindow('weatherWindow')">×</button>
+        </div>
+        <div class="window-content" id="weatherContent">
+            <div class="weather-icon">☀️</div>
+            <div class="weather-temp">25℃</div>
+            <div class="weather-desc">晴</div>
+            <div>今日适宜出行</div>
+        </div>
+    </div>
+
+    <!-- 备忘录功能窗口 -->
+    <div class="func-window" id="notesWindow">
+        <div class="window-header">
+            <span>备忘录</span>
+            <button class="close-btn" onclick="closeWindow('notesWindow')">×</button>
+        </div>
+        <div class="window-content" id="notesContent">
+            <div class="notes-input-area">
+                <textarea id="noteInput" placeholder="输入备忘录内容..."></textarea>
+                <button id="saveNoteBtn" onclick="saveNote()">保存</button>
+            </div>
+            <div class="notes-list" id="notesList">
+                <div style="text-align: center; color: #999;">暂无备忘录</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 百度浏览器功能窗口 -->
+    <div class="func-window" id="browserWindow">
+        <div class="window-header">
+            <span>百度浏览器</span>
+            <button class="close-btn" onclick="closeWindow('browserWindow')">×</button>
+        </div>
+        <div class="window-content" id="browserContent">
+            <div class="baidu-search-bar">
+                <input type="text" id="baiduSearchInput" placeholder="请输入搜索关键词...">
+                <button id="baiduSearchBtn" onclick="doBaiduSearch()">百度一下</button>
+            </div>
+            <div id="baiduSearchResult">
+                <div style="text-align: center; color: #999;">输入关键词后点击"百度一下"开始搜索</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 开机动画逻辑
+        window.addEventListener('load', function() {
+            const bootAnimation = document.getElementById('bootAnimation');
+            // 显示开机动画3秒后自动隐藏
+            setTimeout(() => {
+                bootAnimation.style.opacity = '0';
+                setTimeout(() => {
+                    bootAnimation.style.display = 'none';
+                }, 800);
+            }, 3000);
+        });
+
+        // 全局变量
+        let currentPhoto = '';
+        let calcValue = '0';
+
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const hour = now.getHours().toString().padStart(2, '0');
+            const minute = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('time').textContent = `${hour}:${minute}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // 窗口开关
+        function openWindow(id) {
+            document.getElementById(id).style.display = 'flex';
+            // 打开图库时刷新
+            if(id === 'galleryWindow') loadGallery();
+            // 打开备忘录时刷新
+            if(id === 'notesWindow') loadNotes();
+        }
+        function closeWindow(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // 计算器逻辑
+        function calcAction(action) {
+            if (action === 'AC') {
+                calcValue = '0';
+            } else if (action === 'DEL') {
+                calcValue = calcValue.length > 1 ? calcValue.slice(0, -1) : '0';
+            } else if (action === '=') {
+                try {
+                    let expr = calcValue.replace('×', '*').replace('÷', '/');
+                    calcValue = eval(expr).toString();
+                } catch (e) {
+                    calcValue = 'Error';
+                }
+            } else {
+                calcValue = calcValue === '0' ? action : calcValue + action;
+            }
+            document.getElementById('calcDisplay').textContent = calcValue;
+        }
+
+        // 相机功能
+        function showPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentPhoto = e.target.result;
+                    const preview = document.getElementById('cameraPreview');
+                    preview.innerHTML = `<img src="${currentPhoto}" alt="预览照片">`;
+                    document.getElementById('savePhotoBtn').style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function savePhoto() {
+            if(!currentPhoto) return;
+            // 获取本地存储的照片数组
+            let photos = JSON.parse(localStorage.getItem('ctrlrPhotos') || '[]');
+            photos.unshift(currentPhoto);
+            localStorage.setItem('ctrlrPhotos', JSON.stringify(photos));
+            alert('照片保存成功！');
+            document.getElementById('savePhotoBtn').style.display = 'none';
+            document.getElementById('cameraPreview').innerHTML = '点击下方按钮拍照';
+            currentPhoto = '';
+        }
+
+        // 图库功能
+        function loadGallery() {
+            let photos = JSON.parse(localStorage.getItem('ctrlrPhotos') || '[]');
+            const galleryContent = document.getElementById('galleryContent');
+            if(photos.length === 0) {
+                galleryContent.innerHTML = '<div style="text-align: center; color: #999;">暂无照片，请先拍照</div>';
+                return;
+            }
+            galleryContent.innerHTML = '';
+            photos.forEach(photo => {
+                galleryContent.innerHTML += `
+                    <div class="gallery-item">
+                        <img src="${photo}" alt="照片">
+                    </div>
+                `;
+            });
+        }
+
+        // 备忘录功能
+        function saveNote() {
+            const noteInput = document.getElementById('noteInput');
+            const content = noteInput.value.trim();
+            if(!content) return alert('请输入内容！');
+            
+            const note = {
+                id: Date.now(),
+                content: content,
+                time: new Date().toLocaleString()
+            };
+
+            let notes = JSON.parse(localStorage.getItem('ctrlrNotes') || '[]');
+            notes.unshift(note);
+            localStorage.setItem('ctrlrNotes', JSON.stringify(notes));
+            
+            noteInput.value = '';
+            loadNotes();
+            alert('备忘录保存成功！');
+        }
+        function loadNotes() {
+            let notes = JSON.parse(localStorage.getItem('ctrlrNotes') || '[]');
+            const notesList = document.getElementById('notesList');
+            if(notes.length === 0) {
+                notesList.innerHTML = '<div style="text-align: center; color: #999;">暂无备忘录</div>';
+                return;
+            }
+            notesList.innerHTML = '';
+            notes.forEach(note => {
+                notesList.innerHTML += `
+                    <div class="note-item">
+                        <p>${note.content}</p>
+                        <div class="note-time">${note.time}</div>
+                        <button class="note-del" onclick="deleteNote(${note.id})">删除</button>
+                    </div>
+                `;
+            });
+        }
+        function deleteNote(id) {
+            let notes = JSON.parse(localStorage.getItem('ctrlrNotes') || '[]');
+            notes = notes.filter(note => note.id !== id);
+            localStorage.setItem('ctrlrNotes', JSON.stringify(notes));
+            loadNotes();
+        }
+
+        // 百度搜索功能
+        function doBaiduSearch() {
+            const keyword = document.getElementById('baiduSearchInput').value.trim();
+            if (!keyword) {
+                alert('请输入搜索关键词');
+                return;
+            }
+            const searchUrl = `https://www.baidu.com/s?wd=${encodeURIComponent(keyword)}`;
+            document.getElementById('baiduSearchResult').innerHTML = `
+                <div class="result-card">
+                    <h3>点击下方链接查看搜索结果</h3>
+                    <p>关键词：${keyword}</p>
+                    <a href="${searchUrl}" target="_blank">打开百度搜索结果页</a>
+                </div>
+            `;
+        }
+
+        // 设置功能
+        function toggleSwitch(el) {
+            el.classList.toggle('active');
+        }
+        function toggleDarkMode(el) {
+            el.classList.toggle('active');
+            document.body.classList.toggle('dark-mode');
+        }
+        function changeBrightness(value) {
+            document.body.style.filter = `brightness(${value}%)`;
+        }
+    </script>
+</body>
+</html>

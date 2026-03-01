@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+  <head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>语言翻译中心</title>
+	<script src="js/wc-3.0.6.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: url('icon.png') no-repeat center center;
+      background-size: cover;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 4px;
+      margin-top: 10px;
+      background: url('1758542851060.gif') no-repeat center;
+      background-size: cover;
+    }
+    .title {
+      font-size: 24px;
+      color: #fff;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+      width: 100%;
+      max-width: 500px;
+    }
+    /* 核心修改：把按钮改成蓝色 */
+    .button {
+      flex: 1 1 calc(50% - 15px);
+      min-width: 120px;
+      max-width: 220px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #1947b9; /* 深蓝色边框 */
+      background-color: #4169e1; /* 宝蓝色背景 */
+      border-radius: 8px;
+      color: #fff; /* 白色文字，和蓝色背景更搭 */
+      font-size: 16px;
+      text-decoration: none;
+      transition: background-color 0.3s; /* 悬浮动画过渡 */
+    }
+    /* 新增：鼠标悬浮时加深颜色，提升交互感 */
+    .button:hover {
+      background-color: #1947b9;
+    }
+  </style>
+</head>
+<body>
+  <div class="avatar"></div>
+  <div class="title">一款为在国外不懂他国语言设计的一款软件</div>
+  <div class="button-group">
+    <a href="摩斯密码翻译器.html" class="button">摩斯密码翻译器</a>
+    <a href="多语言翻译器.html" class="button">多语言翻译器</a>
+    <a href="中文翻译成英语.html" class="button">中文翻译成英语</a>
+    <a href="全球多语言翻译工具.html" class="button">全球多语言翻译工具</a>
+  </div>
+</body>
+</html>

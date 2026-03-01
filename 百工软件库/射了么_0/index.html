@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>射了么</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Noto Sans SC", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 15px;
+        color: #333;
+        overflow-x: hidden;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 900px;
+        background-color: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        padding: 25px 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eaeaea;
+      }
+
+      h1 {
+        color: #2c3e50;
+        font-size: 2rem;
+        margin-bottom: 8px;
+        background: linear-gradient(90deg, #3498db, #9b59b6);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .subtitle {
+        color: #7f8c8d;
+        font-size: 1rem;
+        font-weight: 500;
+      }
+
+      .main-content {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .button-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 15px;
+        background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .animation-area {
+        position: relative;
+        width: 100%;
+        height: 0;
+        padding-bottom: 100%; /* 保持正方形比例 */
+        margin: 15px 0;
+        border-radius: 15px;
+        background: linear-gradient(to bottom, #bbdefb, #f8bbd9);
+        overflow: hidden;
+        border: 2px solid #90caf9;
+      }
+
+      .animation-inner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .btn-image {
+        width: 25%;
+        max-width: 100px;
+        height: auto;
+        aspect-ratio: 1/1;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+      }
+
+      .btn-image:hover {
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+
+      .animate-btn {
+        background: linear-gradient(135deg, #3498db, #9b59b6);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        margin-top: 15px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        transition: all 0.3s ease;
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+      }
+
+      .animate-btn:hover,
+      .animate-btn:active {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+      }
+
+      /* 动画元素 */
+      .start-img {
+        position: absolute;
+        width: 20%;
+        max-width: 80px;
+        height: auto;
+        aspect-ratio: 1/1;
+        bottom: 2%;
+        left: 2%;
+        z-index: 5;
+        opacity: 0;
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+      }
+
+      .end-img {
+        position: absolute;
+        width: 25%;
+        max-width: 100px;
+        height: auto;
+        aspect-ratio: 1/1;
+        top: 2%;
+        right: 2%;
+        z-index: 2;
+        opacity: 0;
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+      }
+
+      .swimming-img {
+        position: absolute;
+        width: 20%;
+        max-width: 80px;
+        height: auto;
+        aspect-ratio: 1/1;
+        z-index: 4;
+        opacity: 0;
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+      }
+
+      /* 遮挡图片 */
+      .cover-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 20;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        border-radius: 15px;
+      }
+
+      /* 历史记录区域 */
+      .history-section {
+        padding: 15px;
+        background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .section-title {
+        font-size: 1.3rem;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .history-container {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        min-height: 250px;
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .history-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 15px;
+        color: #7f8c8d;
+      }
+
+      .history-item {
+        background: #f1f8ff;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-left: 5px solid #3498db;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .history-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      .history-date {
+        color: #3498db;
+      }
+
+      .history-amount {
+        font-size: 1.2rem;
+        color: #9b59b6;
+        margin: 8px 0;
+      }
+
+      .history-rating {
+        color: #f39c12;
+        font-size: 0.85rem;
+      }
+
+      .history-navigation {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+      }
+
+      .nav-btn {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.3s;
+        font-size: 0.9rem;
+      }
+
+      .nav-btn:hover:not(:disabled) {
+        background: #2980b9;
+      }
+
+      .nav-btn:disabled {
+        background: #bdc3c7;
+        cursor: not-allowed;
+      }
+
+      .no-data {
+        font-size: 1.1rem;
+        color: #95a5a6;
+        padding: 30px 15px;
+      }
+
+      .no-data i {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        color: #ecf0f1;
+      }
+
+      /* 弹窗样式 */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        padding: 15px;
+      }
+
+      .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal {
+        background: white;
+        border-radius: 15px;
+        width: 100%;
+        max-width: 500px;
+        padding: 25px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        transform: translateY(30px);
+        transition: transform 0.4s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-overlay.active .modal {
+        transform: translateY(0);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .modal-title {
+        font-size: 1.3rem;
+        color: #2c3e50;
+      }
+
+      .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #7f8c8d;
+        transition: color 0.3s;
+      }
+
+      .close-modal:hover {
+        color: #e74c3c;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+        color: #2c3e50;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border 0.3s;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+      }
+
+      .slider-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .slider-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #3498db;
+        min-width: 40px;
+        text-align: center;
+      }
+
+      input[type="range"] {
+        flex: 1;
+        height: 8px;
+        -webkit-appearance: none;
+        background: #ecf0f1;
+        border-radius: 4px;
+        outline: none;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #3498db;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      }
+
+      .rating-container {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .star {
+        font-size: 1.8rem;
+        color: #ddd;
+        cursor: pointer;
+        transition: color 0.3s, transform 0.2s;
+      }
+
+      .star:hover {
+        transform: scale(1.2);
+      }
+
+      .star.selected {
+        color: #f1c40f;
+      }
+
+      .submit-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #3498db, #9b59b6);
+        color: white;
+        border: none;
+        padding: 14px;
+        font-size: 1rem;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-top: 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+      }
+
+      footer {
+        margin-top: 25px;
+        text-align: center;
+        color: #7f8c8d;
+        font-size: 0.85rem;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+        width: 100%;
+      }
+
+      /* 响应式调整 */
+      @media (min-width: 768px) {
+        .main-content {
+          flex-direction: row;
+        }
+
+        .button-section,
+        .history-section {
+          flex: 1;
+        }
+
+        .animation-area {
+          padding-bottom: 300px;
+          height: 300px;
+        }
+
+        .animate-btn {
+          width: auto;
+        }
+      }
+
+      @media (max-width: 480px) {
+        h1 {
+          font-size: 1.7rem;
+        }
+
+        .section-title {
+          font-size: 1.2rem;
+        }
+
+        .animate-btn {
+          padding: 12px 25px;
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>今天您射了么</h1>
+        <p class="subtitle">射了么App，记录您的每一次射击体验，请节制射击。</p>
+      </header>
+
+      <div class="main-content">
+        <section class="button-section">
+          <div class="animation-area">
+            <div class="animation-inner">
+              <!-- 起始图片（左下角） -->
+              <img
+                src="fish1.png"
+                class="start-img"
+                alt="起始图片"
+                id="start-img"
+              />
+
+              <!-- 目标图片（右上角） -->
+              <img
+                src="fish2.png"
+                class="end-img"
+                alt="目标图片"
+                id="end-img"
+              />
+
+              <!-- 游动的图片 -->
+              <img
+                src="fish1.png"
+                class="swimming-img"
+                alt="游动图片"
+                id="swimming-img"
+              />
+
+              <!-- 点击按钮（中间位置） -->
+              <img
+                src="fish1.png"
+                class="btn-image"
+                alt="点击按钮"
+                id="btn-image"
+              />
+
+              <!-- 遮挡图片 -->
+              <img
+                src="cover.jpg"
+                class="cover-img"
+                alt="遮挡图片"
+                id="cover-img"
+              />
+            </div>
+          </div>
+
+          <button class="animate-btn" id="animate-btn">
+            <i class="fas fa-play"></i>发射
+          </button>
+        </section>
+
+        <section class="history-section">
+          <h2 class="section-title">
+            <i class="fas fa-history"></i>历史射击记录
+          </h2>
+
+          <div class="history-container">
+            <div class="history-content" id="history-content">
+              <!-- 历史记录将在这里动态显示 -->
+              <div class="no-data">
+                <i class="far fa-calendar-times"></i>
+                <p>暂无历史记录</p>
+                <p>开始记录您的第一次体验吧！</p>
+              </div>
+            </div>
+
+            <div class="history-navigation">
+              <button class="nav-btn" id="prev-btn" disabled>
+                <i class="fas fa-chevron-left"></i>上一个
+              </button>
+              <div id="history-counter">0/0</div>
+              <button class="nav-btn" id="next-btn" disabled>
+                下一个 <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 弹窗 -->
+      <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+          <div class="modal-header">
+            <h3 class="modal-title">记录您的体验</h3>
+            <button class="close-modal" id="close-modal">&times;</button>
+          </div>
+
+          <form id="data-form">
+            <div class="form-group">
+              <label class="form-label" for="date">日期</label>
+              <input type="date" id="date" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="time">时间</label>
+              <input type="time" id="time" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">饮用量 (毫升)</label>
+              <div class="slider-container">
+                <span class="slider-value" id="amount-value">0</span>
+                <input
+                  type="range"
+                  id="amount"
+                  min="0"
+                  max="100"
+                  value="0"
+                  class="form-input"
+                />
+                <span>100</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">满意度评价</label>
+              <div class="rating-container" id="rating-container">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+              </div>
+              <input type="hidden" id="rating" value="0" />
+            </div>
+
+            <button type="submit" class="submit-btn">
+              <i class="fas fa-paper-plane"></i> 提交记录
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <footer>
+        <p>数据将保存到本地浏览器缓存中 | 设计用于演示交互式历史记录功能|作者：巷</p>
+      </footer>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // 获取DOM元素
+        const animateBtn = document.getElementById("animate-btn");
+        const startImg = document.getElementById("start-img");
+        const endImg = document.getElementById("end-img");
+        const swimmingImg = document.getElementById("swimming-img");
+        const btnImage = document.getElementById("btn-image");
+        const coverImg = document.getElementById("cover-img");
+        const modalOverlay = document.getElementById("modal-overlay");
+        const closeModal = document.getElementById("close-modal");
+        const dataForm = document.getElementById("data-form");
+        const dateInput = document.getElementById("date");
+        const timeInput = document.getElementById("time");
+        const amountSlider = document.getElementById("amount");
+        const amountValue = document.getElementById("amount-value");
+        const ratingContainer = document.getElementById("rating-container");
+        const ratingInput = document.getElementById("rating");
+        const stars = document.querySelectorAll(".star");
+        const historyContent = document.getElementById("history-content");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const historyCounter = document.getElementById("history-counter");
+        const animationInner = document.querySelector(".animation-inner");
+
+        // 初始化变量
+        let historyData =
+          JSON.parse(localStorage.getItem("drinkHistory")) || [];
+        let currentHistoryIndex =
+          historyData.length > 0 ? historyData.length - 1 : -1;
+
+        // 设置默认日期和时间
+        const now = new Date();
+        const currentDate = now.toISOString().split("T")[0];
+        const currentTime =
+          now.getHours().toString().padStart(2, "0") +
+          ":" +
+          now.getMinutes().toString().padStart(2, "0");
+
+        dateInput.max = currentDate;
+        dateInput.value = currentDate;
+        timeInput.value = currentTime;
+
+        // 初始化历史记录显示
+        updateHistoryDisplay();
+
+        // 动画按钮点击事件
+        animateBtn.addEventListener("click", function () {
+          // 禁用按钮防止重复点击
+          animateBtn.disabled = true;
+          animateBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i>射击中...';
+
+          // 显示起始和结束图片（分别在左下角和右上角，距离边缘2%）
+          startImg.style.opacity = "1";
+          startImg.style.bottom = "2%";
+          startImg.style.left = "2%";
+
+          endImg.style.opacity = "1";
+          endImg.style.top = "2%";
+          endImg.style.right = "2%";
+
+          // 设置游泳图片的起始位置（左下角，与startImg位置相同）
+          swimmingImg.style.opacity = "1";
+          swimmingImg.style.left = "2%";
+          swimmingImg.style.bottom = "2%";
+          swimmingImg.style.width = "20%";
+          swimmingImg.style.transform = "rotate(0deg)";
+
+          // 隐藏中间按钮图片（点击后消失）
+          btnImage.style.opacity = "0";
+
+          // 获取动画区域实际尺寸
+          const containerWidth = animationInner.clientWidth;
+          const containerHeight = animationInner.clientHeight;
+
+          // 计算图片尺寸（百分比转换为像素）
+          const startImgWidth = containerWidth * 0.2; // 20%
+          const startImgHeight = startImgWidth; // 保持正方形
+          const endImgWidth = containerWidth * 0.25; // 25%
+          const endImgHeight = endImgWidth; // 保持正方形
+
+          // 计算位置（基于百分比转换为像素）
+          const startX = containerWidth * 0.02 + startImgWidth / 2; // 起始图片中心X
+          const startY =
+            containerHeight - (containerHeight * 0.02 + startImgHeight / 2); // 起始图片中心Y（从底部计算）
+
+          const targetX =
+            containerWidth - (containerWidth * 0.02 + endImgWidth / 2); // 目标图片中心X
+          const targetY = containerHeight * 0.02 + endImgHeight / 2; // 目标图片中心Y
+
+          // 目标垂直线：目标图片中间
+          const targetVerticalX = targetX;
+          // 目标点Y：目标图片底部一半位置
+          const targetYFinal = targetY + endImgHeight * 0.75;
+
+          const duration = 5000; // 5秒，更加自然
+          const startTime = Date.now();
+
+          // 抛物线函数参数
+          // 使用二次贝塞尔曲线模拟抛物线，控制点在中间偏下，形成从下往上的抛物线
+          const controlX = (startX + targetVerticalX) / 2; // 控制点X在中间
+          const controlY = containerHeight * 0.9; // 控制点Y在底部90%位置，形成从下往上的抛物线
+
+          // 动画函数
+          function animateSwimming() {
+            const currentTime = Date.now();
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+
+            // 使用缓动函数使动画更自然
+            const easeProgress = easeInOutQuad(progress);
+
+            // 计算贝塞尔曲线上的位置（抛物线路径）
+            let currentX, currentY;
+
+            if (easeProgress < 0.7) {
+              // 第一阶段：抛物线运动到目标垂直线（前70%的时间）
+              const stageProgress = easeProgress / 0.7;
+
+              currentX =
+                (1 - stageProgress) * (1 - stageProgress) * startX +
+                2 * (1 - stageProgress) * stageProgress * controlX +
+                stageProgress * stageProgress * targetVerticalX;
+
+              currentY =
+                (1 - stageProgress) * (1 - stageProgress) * startY +
+                2 * (1 - stageProgress) * stageProgress * controlY +
+                stageProgress * stageProgress * targetYFinal;
+            } else {
+              // 第二阶段：到达目标垂直线后向上垂直移动（后30%的时间）
+              const stageProgress = (easeProgress - 0.7) / 0.3;
+
+              // X坐标保持在目标垂直线上
+              currentX = targetVerticalX;
+
+              // 向上垂直移动
+              currentY = targetYFinal - targetYFinal * 0.7 * stageProgress;
+            }
+
+            // 计算当前大小（逐渐变小，最终完全消失）
+            const currentSizePercent = 20 * (1 - easeProgress * 0.9); // 从20%逐渐缩小
+            const currentSizePx = containerWidth * (currentSizePercent / 100);
+
+            // 计算透明度（逐渐变为0）
+            let currentOpacity;
+            if (easeProgress < 0.85) {
+              // 前85%保持完全可见
+              currentOpacity = 1;
+            } else {
+              // 后15%逐渐淡出
+              currentOpacity = 1 - (easeProgress - 0.85) / 0.15;
+            }
+
+            // 更新游泳图片位置（使用百分比定位适应不同屏幕）
+            swimmingImg.style.left = `calc(${currentX}px - ${
+              currentSizePx / 2
+            }px)`;
+            swimmingImg.style.bottom = `calc(${
+              containerHeight - currentY
+            }px - ${currentSizePx / 2}px)`;
+            swimmingImg.style.width = `${currentSizePx}px`;
+            swimmingImg.style.opacity = currentOpacity;
+
+            // 继续动画或结束
+            if (progress < 1) {
+              requestAnimationFrame(animateSwimming);
+            } else {
+              // 动画完成，显示遮挡图片1秒
+              coverImg.style.opacity = "1";
+
+              setTimeout(() => {
+                // 隐藏遮挡图片
+                coverImg.style.opacity = "0";
+
+                // 隐藏所有图片
+                startImg.style.opacity = "0";
+                endImg.style.opacity = "0";
+                swimmingImg.style.opacity = "0";
+
+                // 显示按钮图片
+                btnImage.style.opacity = "1";
+
+                // 启用按钮
+                animateBtn.disabled = false;
+                animateBtn.innerHTML = '<i class="fas fa-play"></i> 发射';
+
+                // 显示数据输入弹窗
+                setTimeout(() => {
+                  modalOverlay.classList.add("active");
+                }, 300);
+              }, 1000); // 遮挡图片显示1秒
+            }
+          }
+
+          // 缓动函数：缓入缓出二次函数（更平滑）
+          function easeInOutQuad(t) {
+            return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          }
+
+          // 开始动画
+          requestAnimationFrame(animateSwimming);
+        });
+
+        // 关闭弹窗
+        closeModal.addEventListener("click", function () {
+          modalOverlay.classList.remove("active");
+        });
+
+        // 点击弹窗外部关闭
+        modalOverlay.addEventListener("click", function (e) {
+          if (e.target === modalOverlay) {
+            modalOverlay.classList.remove("active");
+          }
+        });
+
+        // 滑块数值显示
+        amountSlider.addEventListener("input", function () {
+          amountValue.textContent = this.value;
+        });
+
+        // 星级评分
+        stars.forEach((star) => {
+          star.addEventListener("click", function () {
+            const value = parseInt(this.getAttribute("data-value"));
+            ratingInput.value = value;
+
+            // 更新星星样式
+            stars.forEach((s) => {
+              if (parseInt(s.getAttribute("data-value")) <= value) {
+                s.classList.add("selected");
+              } else {
+                s.classList.remove("selected");
+              }
+            });
+          });
+        });
+
+        // 日期变化时更新时间限制
+        dateInput.addEventListener("change", function () {
+          if (this.value === currentDate) {
+            // 如果是今天，时间不能大于当前时间
+            timeInput.max = currentTime;
+          } else {
+            // 如果是之前的日子，时间可以是任何值
+            timeInput.removeAttribute("max");
+          }
+        });
+
+        // 表单提交
+        dataForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          // 验证日期和时间
+          const selectedDate = dateInput.value;
+          const selectedTime = timeInput.value;
+
+          if (selectedDate === currentDate) {
+            // 如果是今天，检查时间是否大于当前时间
+            if (selectedTime > currentTime) {
+              alert("今天的时间不能晚于当前时间！");
+              return;
+            }
+          }
+
+          // 创建新记录
+          const newRecord = {
+            id: Date.now(),
+            date: selectedDate,
+            time: selectedTime,
+            amount: parseInt(amountSlider.value),
+            rating: parseInt(ratingInput.value),
+            timestamp: new Date().toISOString(),
+          };
+
+          // 添加到历史数据
+          historyData.push(newRecord);
+          currentHistoryIndex = historyData.length - 1;
+
+          // 保存到本地存储
+          localStorage.setItem("drinkHistory", JSON.stringify(historyData));
+
+          // 更新显示
+          updateHistoryDisplay();
+
+          // 重置表单
+          dateInput.value = currentDate;
+          timeInput.value = currentTime;
+          amountSlider.value = 0;
+          amountValue.textContent = "0";
+          ratingInput.value = 0;
+          stars.forEach((star) => star.classList.remove("selected"));
+
+          // 关闭弹窗
+          modalOverlay.classList.remove("active");
+
+          // 显示成功消息
+          alert("记录已成功保存！");
+        });
+
+        // 上一个记录
+        prevBtn.addEventListener("click", function () {
+          if (currentHistoryIndex > 0) {
+            currentHistoryIndex--;
+            updateHistoryDisplay();
+          }
+        });
+
+        // 下一个记录
+        nextBtn.addEventListener("click", function () {
+          if (currentHistoryIndex < historyData.length - 1) {
+            currentHistoryIndex++;
+            updateHistoryDisplay();
+          }
+        });
+
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+          // 清空内容
+          historyContent.innerHTML = "";
+
+          if (historyData.length === 0) {
+            // 没有数据
+            historyContent.innerHTML = `
+                        <div class="no-data">
+                            <i class="far fa-calendar-times"></i>
+                            <p>暂无历史记录</p>
+                            <p>开始记录您的第一次体验吧！</p>
+                        </div>
+                    `;
+
+            prevBtn.disabled = true;
+            nextBtn.disabled = true;
+            historyCounter.textContent = "0/0";
+            return;
+          }
+
+          // 显示当前记录
+          const record = historyData[currentHistoryIndex];
+          const historyItem = document.createElement("div");
+          historyItem.className = "history-item";
+
+          // 格式化日期
+          const dateObj = new Date(record.date);
+          const formattedDate = dateObj.toLocaleDateString("zh-CN", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+
+          // 生成星级评分
+          let starsHTML = "";
+          for (let i = 1; i <= 5; i++) {
+            starsHTML += i <= record.rating ? "★" : "☆";
+          }
+
+          historyItem.innerHTML = `
+                    <div class="history-header">
+                        <span class="history-date">${formattedDate}</span>
+                        <span class="history-time">${record.time}</span>
+                    </div>
+                    <div class="history-amount">${record.amount} 毫升</div>
+                    <div class="history-rating">满意度: ${starsHTML}</div>
+                    <div style="font-size: 0.8rem; color: #95a5a6; margin-top: 10px;">
+                        记录于: ${new Date(record.timestamp).toLocaleString(
+                          "zh-CN"
+                        )}
+                    </div>
+                `;
+
+          historyContent.appendChild(historyItem);
+
+          // 更新导航按钮状态
+          prevBtn.disabled = currentHistoryIndex === 0;
+          nextBtn.disabled = currentHistoryIndex === historyData.length - 1;
+
+          // 更新计数器
+          historyCounter.textContent = `${currentHistoryIndex + 1}/${
+            historyData.length
+          }`;
+        }
+
+        // 图片加载失败时使用备用图片
+        const images = document.querySelectorAll("img");
+        images.forEach((img) => {
+          img.onerror = function () {
+            // 根据图片角色设置不同的备用图片
+            if (
+              this.classList.contains("btn-image") ||
+              this.classList.contains("start-img") ||
+              this.classList.contains("swimming-img")
+            ) {
+              this.src =
+                "https://cdn-icons-png.flaticon.com/512/3079/3079165.png";
+            } else if (this.classList.contains("end-img")) {
+              this.src =
+                "https://cdn-icons-png.flaticon.com/512/3079/3079153.png";
+            } else if (this.classList.contains("cover-img")) {
+              this.src =
+                "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80";
+              this.onerror = null; // 防止备用图片也加载失败时无限循环
+            }
+          };
+        });
+
+        // 窗口大小变化时重新计算动画区域尺寸
+        let resizeTimeout;
+        window.addEventListener("resize", function () {
+          clearTimeout(resizeTimeout);
+          resizeTimeout = setTimeout(function () {
+            // 如果动画正在播放，这里可以添加重新计算的逻辑
+          }, 250);
+        });
+      });
+    </script>
+  </body>
+</html>

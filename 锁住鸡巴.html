@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High Fidelity Weather UI</title>
+    <!-- 引入 FontAwesome 用于预报小图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* 迈阿密场景色值 */
+            --miami-bg: linear-gradient(180deg, #2A3A5A 0%, #16213E 100%);
+            --miami-cloud: #4A5568;
+            /* 西伯利亚场景色值 */
+            --siberia-bg: linear-gradient(180deg, #3D4147 0%, #1A1C20 100%);
+            --siberia-cloud: #2D3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #0b0c0e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        /* 手机容器 */
+        .app-container {
+            width: 375px;
+            height: 780px;
+            border-radius: 50px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 40px 25px 25px 25px;
+            transition: background 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8), inset 0 0 2px rgba(255,255,255,0.1);
+        }
+
+        .theme-miami { background: var(--miami-bg); }
+        .theme-siberia { background: var(--siberia-bg); }
+
+        /* 城市与温度区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .city-name {
+            font-size: 26px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            opacity: 0.95;
+        }
+
+        .temp-display {
+            position: relative;
+            display: inline-block;
+        }
+
+        .temp-value {
+            font-size: 110px;
+            font-weight: 200;
+            line-height: 1;
+            letter-spacing: -4px;
+        }
+
+        .temp-unit {
+            position: absolute;
+            top: 15px;
+            right: -25px;
+            font-size: 45px;
+            font-weight: 200;
+        }
+
+        /* 核心拟物化 3D 图标区 */
+        .visual-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* 3D 立体云朵 */
+        .cloud-3d {
+            width: 170px;
+            height: 65px;
+            background: #4a5568;
+            border-radius: 50px;
+            position: relative;
+            /* 关键：内外多重阴影实现 3D 质感 */
+            box-shadow: 
+                inset 12px -12px 25px rgba(0,0,0,0.5), 
+                inset -6px 6px 15px rgba(255,255,255,0.12),
+                25px 35px 60px rgba(0,0,0,0.45);
+            transition: all 0.6s ease;
+            z-index: 2;
+        }
+
+        .cloud-3d::before {
+            content: '';
+            position: absolute;
+            width: 85px;
+            height: 85px;
+            background: inherit;
+            border-radius: 50%;
+            top: -45px;
+            left: 28px;
+            box-shadow: inset 6px 6px 15px rgba(255,255,255,0.1);
+        }
+
+        /* 闪电效果 (迈阿密) */
+        .lightning {
+            position: absolute;
+            width: 5px;
+            height: 55px;
+            background: #4facfe;
+            top: 75%;
+            left: 48%;
+            transform: skewX(-25deg);
+            box-shadow: 0 0 30px #00f2fe, 0 0 10px #fff;
+            filter: blur(0.5px);
+            opacity: 0;
+            transition: 0.4s;
+        }
+
+        /* 月亮效果 (西伯利亚) */
+        .moon-3d {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            background: #fdfdfd;
+            border-radius: 50%;
+            top: -20px;
+            right: -15px;
+            box-shadow: 
+                0 0 60px rgba(255,255,255,0.15),
+                inset -15px -15px 35px rgba(0,0,0,0.25);
+            opacity: 0;
+            transition: 0.6s;
+            z-index: 1;
+        }
+
+        /* 切换显示逻辑 */
+        .theme-miami .lightning { opacity: 1; }
+        .theme-siberia .moon-3d { opacity: 1; }
+        .theme-siberia .cloud-3d { 
+            background: #2d3748; 
+            transform: scale(0.85) translate(-40px, 30px);
+            opacity: 0.85;
+        }
+
+        /* 预报面板 (毛玻璃风格) */
+        .forecast-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 35px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .forecast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .forecast-grid {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .forecast-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .item-label {
+            font-size: 12px;
+            opacity: 0.5;
+        }
+
+        .item-icon-wrapper {
+            width: 46px;
+            height: 46px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: inset 1px 1px 2px rgba(255,255,255,0.1);
+        }
+
+        .item-temp {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0 5px 0;
+        }
+
+        .nav-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: rgba(255,255,255,0.25);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-icon.active {
+            color: white;
+            background: rgba(255,255,255,0.1);
+            box-shadow: 
+                6px 6px 15px rgba(0,0,0,0.2),
+                inset 1px 1px 2px rgba(255,255,255,0.1);
+        }
+
+        /* 浮动动画 */
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+        .visual-area { animation: floating 4s ease-in-out infinite; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container theme-miami" id="weatherApp">
+        <!-- 头部信息 -->
+        <div class="header">
+            <div class="city-name" id="cityText">Miami, FL</div>
+            <div class="temp-display">
+                <span class="temp-value" id="mainTemp">30</span>
+                <span class="temp-unit">°</span>
+            </div>
+        </div>
+
+        <!-- 3D 拟物图标展示区 -->
+        <div class="visual-area">
+            <div class="moon-3d"></div>
+            <div class="cloud-3d"></div>
+            <div class="lightning"></div>
+        </div>
+
+        <!-- 预报卡片 -->
+        <div class="forecast-card">
+            <div class="forecast-header">
+                <span id="forecastTitle">Forecast</span>
+                <i class="fas fa-chevron-down" style="font-size: 10px; opacity: 0.5;"></i>
+            </div>
+            <div class="forecast-grid" id="forecastGrid">
+                <!-- 由 JS 填充内容 -->
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="nav-icon active" onclick="changeScene('miami')">
+                <i class="fas fa-th-large"></i>
+            </div>
+            <div class="nav-icon" onclick="changeScene('siberia')">
+                <i class="fas fa-cog"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const weatherData = {
+            miami: {
+                city: "Miami, FL",
+                temp: "30",
+                title: "Weekly Forecast",
+                list: [
+                    { label: "Sun", icon: "fa-bolt", temp: "31" },
+                    { label: "Mon", icon: "fa-cloud-showers-heavy", temp: "29" },
+                    { label: "Tue", icon: "fa-cloud-rain", temp: "30" },
+                    { label: "Wed", icon: "fa-cloud-sun", temp: "31" }
+                ]
+            },
+            siberia: {
+                city: "Siberia, RU",
+                temp: "-15",
+                title: "Hourly Forecast",
+                list: [
+                    { label: "02:00", icon: "fa-moon", temp: "-16" },
+                    { label: "03:00", icon: "fa-cloud-moon", temp: "-16" },
+                    { label: "04:00", icon: "fa-snowflake", temp: "-17" },
+                    { label: "05:00", icon: "fa-snowflake", temp: "-17" }
+                ]
+            }
+        };
+
+        function changeScene(key) {
+            const container = document.getElementById('weatherApp');
+            const data = weatherData[key];
+
+            // 切换主题背景
+            container.className = `app-container theme-${key}`;
+            
+            // 更新文字内容
+            document.getElementById('cityText').innerText = data.city;
+            document.getElementById('mainTemp').innerText = data.temp;
+            document.getElementById('forecastTitle').innerText = data.title;
+
+            // 渲染预报项
+            const grid = document.getElementById('forecastGrid');
+            grid.innerHTML = data.list.map(item => `
+                <div class="forecast-item">
+                    <span class="item-label">${item.label}</span>
+                    <div class="item-icon-wrapper">
+                        <i class="fas ${item.icon}"></i>
+                    </div>
+                    <span class="item-temp">${item.temp}°</span>
+                </div>
+            `).join('');
+
+            // 更新导航按钮状态
+            const icons = document.querySelectorAll('.nav-icon');
+            icons.forEach((icon, index) => {
+                const isFirst = (key === 'miami' && index === 0);
+                const isSecond = (key === 'siberia' && index === 1);
+                icon.classList.toggle('active', isFirst || isSecond);
+            });
+        }
+
+        // 默认初始化
+        changeScene('miami');
+    </script>
+</body>
+</html>

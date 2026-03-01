@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>中华传统节日·古风全览</title>
+<style>
+/* 基础样式 */
+:root{
+  --ink:#2c2c2c;
+  --paper:#fdfcf7;
+  --accent:#b37c4a;
+  --radius:8px;
+  --trans:.45s ease;
+}
+*{
+  margin:0;padding:0;box-sizing:border-box;
+  font-family:"Ma Shan Zheng","Noto Serif SC",serif;
+}
+body{
+  background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.97 0 0 0 0 0.96 0 0 0 0 0.92 0 0 0 0.7 0"/></filter><rect width="100%" height="100%" filter="url(%23noise)"/></svg>');
+  color:var(--ink);
+}
+.container{
+  max-width:900px;margin:60px auto;padding:0 20px;
+}
+h1{
+  text-align:center;font-size:48px;letter-spacing:6px;
+  margin-bottom:50px;color:var(--accent);
+}
+/* 卡片 */
+.card{
+  background:var(--paper);
+  margin-bottom:30px;border-radius:var(--radius);
+  box-shadow:0 4px 14px rgba(0,0,0,.12);
+  overflow:hidden;cursor:pointer;
+  transition:var(--trans);
+}
+.card:hover{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.card-header{
+  padding:20px 30px;
+  font-size:28px;font-weight:bold;
+  border-bottom:1px solid #e6e0d4;
+  position:relative;
+}
+.card-header:after{
+  content:"+";position:absolute;right:30px;top:50%;
+  transform:translateY(-50%);font-size:32px;color:var(--accent);
+  transition:var(--trans);
+}
+.card.open .card-header:after{content:"−"}
+.card-body{
+  max-height:0;overflow:hidden;
+  transition:max-height var(--trans);
+  padding:0 30px;
+  line-height:1.9;font-size:17px;
+  background:linear-gradient(var(--paper) 90%,rgba(0,0,0,.02));
+}
+.card.open .card-body{max-height:800px;padding:20px 30px 30px}
+.section-title{
+  font-weight:bold;color:var(--accent);
+  margin:12px 0 4px;font-size:20px;
+}
+.section-title:first-of-type{margin-top:0}
+.section-title~p{margin-bottom:8px}
+blockquote{
+  border-left:3px solid var(--accent);
+  padding-left:12px;margin:8px 0;
+  font-style:italic;color:#555;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>中华节日</h1>
+
+<!-- 春节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">春节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>源于上古“腊祭”与“岁首祈年”，商周已有雏形，汉武帝定正月初一为岁首，唐宋后成全民盛典。</p>
+
+    <div class="section-title">习俗</div>
+    <p>贴春联、放爆竹、守岁、拜年、舞龙舞狮、发压岁钱、吃年糕饺子。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>“年”兽传说中年兽与“红纸灯火”的对抗形象；唐太宗李世民首倡贴门神。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>千门万户曈曈日，总把新桃换旧符。——王安石《元日》</blockquote>
+  </div>
+</div>
+
+<!-- 元宵节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">元宵节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>汉代“太一神祭”与佛教“燃灯表佛”融合，唐定为灯节。</p>
+
+    <div class="section-title">习俗</div>
+    <p>赏花灯、猜灯谜、舞龙狮、吃汤圆、走百病。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>汉武帝刘彻、东方朔（灯谜之祖）。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>去年元夜时，花市灯如昼。——欧阳修《生查子·元夕》</blockquote>
+  </div>
+</div>
+
+<!-- 清明节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">清明节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>周代寒食节与春祭合流，距今2500余年；晋文公定寒食后一日为清明[^5^]。</p>
+
+    <div class="section-title">习俗</div>
+    <p>扫墓祭祖、踏青插柳、放风筝、吃青团。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>介子推（割股奉君，寒食由来）。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>清明时节雨纷纷，路上行人欲断魂。——杜牧《清明》</blockquote>
+  </div>
+</div>
+
+<!-- 端午节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">端午节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>吴越龙图腾祭祀与纪念屈原说并行，战国末已盛行。</p>
+
+    <div class="section-title">习俗</div>
+    <p>赛龙舟、包粽子、悬艾草菖蒲、佩香囊、饮雄黄酒。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>屈原（楚国三闾大夫，投江殉国）。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>节分端午自谁言，万古传闻为屈原。——文秀《端午》</blockquote>
+  </div>
+</div>
+
+<!-- 七夕节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">七夕节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>源于牛郎织女星宿崇拜，汉代定型为乞巧节[^1^]。</p>
+
+    <div class="section-title">习俗</div>
+    <p>女子月下穿针乞巧、供奉“七姐”、晒衣晒书。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>织女（天孙）、牛郎（人间牧童）。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>银烛秋光冷画屏，轻罗小扇扑流萤。——杜牧《秋夕》</blockquote>
+  </div>
+</div>
+
+<!-- 中秋节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">中秋节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>上古秋祭与月神崇拜，唐初定八月十五为节，宋明以后普及[^1^]。</p>
+
+    <div class="section-title">习俗</div>
+    <p>赏月、祭月、吃月饼、赏桂花、观潮（浙江）。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>嫦娥（奔月传说）、吴刚（伐桂）、玉兔。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>但愿人长久，千里共婵娟。——苏轼《水调歌头》</blockquote>
+  </div>
+</div>
+
+<!-- 重阳节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">重阳节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>战国辟邪习俗与《易经》“重九”阳数相重，唐代定为节日。</p>
+
+    <div class="section-title">习俗</div>
+    <p>登高望远、插茱萸、赏菊、饮菊花酒、吃重阳糕。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>费长房（东汉道士，佩茱萸驱邪传说）。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>遥知兄弟登高处，遍插茱萸少一人。——王维《九月九日忆山东兄弟》</blockquote>
+  </div>
+</div>
+
+<!-- 冬至 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">冬至</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>二十四节气之一，周代以冬至为岁首，有“冬至大如年”之说。</p>
+
+    <div class="section-title">习俗</div>
+    <p>祭祖、吃汤圆（南方）、吃饺子（北方）、数九消寒。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>张仲景（东汉医圣，发明“祛寒娇耳汤”即饺子）。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>天时人事日相催，冬至阳生春又来。——杜甫《小至》</blockquote>
+  </div>
+</div>
+
+<!-- 除夕 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">除夕</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>源于先秦“逐傩”仪式，魏晋后定为岁末守岁之夜。</p>
+
+    <div class="section-title">习俗</div>
+    <p>年夜饭、贴春联、守岁、压岁钱、燃爆竹。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>“年”与“夕”两大上古怪兽传说。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>爆竹声中一岁除，春风送暖入屠苏。——王安石《元日》</blockquote>
+  </div>
+</div>
+
+<!-- 龙抬头 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">龙抬头</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>古人为祈求春雨与丰收，祭祀东方苍龙七宿，始于唐宋。</p>
+
+    <div class="section-title">习俗</div>
+    <p>剃龙头、吃龙食（春饼、龙须面）、祭土地。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>伏羲氏（传说“龙师”以龙纪官）。</p>
+
+    <div class="section-title">出名谚语</div>
+    <blockquote>二月二，龙抬头，大仓满，小仓流。</blockquote>
+  </div>
+</div>
+
+<!-- 寒食节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">寒食节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>春秋晋文公为纪念介子推而设“禁火寒食”，唐宋与清明合并。</p>
+
+    <div class="section-title">习俗</div>
+    <p>禁火冷食、踏青插柳、荡秋千。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>介子推（割股奉君、抱树而逝）。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>春城无处不飞花，寒食东风御柳斜。——韩翃《寒食》</blockquote>
+  </div>
+</div>
+
+<!-- 腊八节 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">腊八节</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>上古岁终祭先祖与百神，佛教传入后与“佛成道日”结合。</p>
+
+    <div class="section-title">习俗</div>
+    <p>喝腊八粥、泡腊八蒜、祭祀祖先。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>释迦牟尼（腊八凌晨睹明星成道）。</p>
+
+    <div class="section-title">出名诗词</div>
+    <blockquote>今朝佛粥更相馈，更觉江村节物新。——陆游《十二月八日步至西村》</blockquote>
+  </div>
+</div>
+
+<!-- 小年 -->
+<div class="card" onclick="toggle(this)">
+  <div class="card-header">小年</div>
+  <div class="card-body">
+    <div class="section-title">起源</div>
+    <p>源于先秦“五祀”之一祭灶，宋后固定在腊月廿三或廿四。</p>
+
+    <div class="section-title">习俗</div>
+    <p>祭灶王、扫尘土、剪窗花、吃灶糖。</p>
+
+    <div class="section-title">著名人物</div>
+    <p>灶君（民间称灶王爷，上天言好事之神）。</p>
+
+    <div class="section-title">出名童谣</div>
+    <blockquote>二十三，糖瓜粘；二十四，扫房子。</blockquote>
+  </div>
+</div>
+
+</div>
+
+<script>
+function toggle(card){
+  card.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人博客</title>
+    <style>
+        /* 默认暗色主题变量 */
+        :root {
+            --bg: #121212;
+            --text: #e0e0e0;
+            --muted: #aaaaaa;
+            --border: #333333;
+            --accent: #4a90e2;
+            --card: #1e1e1e;
+        }
+
+        /* 亮色主题覆盖 */
+        body.light {
+            --bg: #f7f7f7;
+            --text: #222222;
+            --muted: #666666;
+            --border: #e0e0e0;
+            --accent: #4a90e2;
+            --card: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            transition: background .3s, color .3s;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 0 40px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.1em;
+        }
+
+        /* 主题切换按钮 */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 0;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text);
+            transition: background .3s;
+        }
+
+        article {
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        article:last-of-type {
+            border-bottom: none;
+        }
+
+        .post-date {
+            color: var(--muted);
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            font-weight: 400;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        .post-excerpt {
+            color: var(--text);
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .read-more {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.95em;
+        }
+
+        .read-more:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            color: var(--muted);
+            font-size: 0.9em;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+
+        .qq-group {
+            margin-top: 10px;
+        }
+
+        .qq-group a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .qq-group a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="theme-toggle" id="themeToggle">切换主题</button>
+            <h1>我的极简博客</h1>
+            <p class="subtitle">记录生活，分享思考</p>
+        </header>
+
+        <main>
+            <article>
+                <div class="post-date">2026年1月15日</div>
+                <h2>开始新的旅程</h2>
+                <p class="post-excerpt">
+                    生活就像一本书，每一页都是新的开始。在这个快节奏的世界里，我们常常忘记停下来思考，忘记记录那些美好的瞬间。这个博客就是我记录生活、分享思考的地方...
+                </p>
+                <a href="#" class="read-more">阅读更多 →</a>
+            </article>
+
+            <article>
+                <div class="post-date">2026年1月10日</div>
+                <h2>极简主义的力量</h2>
+                <p class="post-excerpt">
+                    在这个信息爆炸的时代，我们被无数的事物包围着。极简主义不仅仅是一种生活方式，更是一种生活态度。通过减少物质的拥有，我们反而获得了更多的自由和清晰...
+                </p>
+                <a href="#" class="read-more">阅读更多 →</a>
+            </article>
+
+            <article>
+                <div class="post-date">2026年1月5日</div>
+                <h2>代码与诗意</h2>
+                <p class="post-excerpt">
+                    很多人认为编程是枯燥的，但在我看来，代码和诗歌有着惊人的相似之处。它们都需要精确的表达，都需要在约束中寻找美感。每一行代码都可以像诗句一样优雅...
+                </p>
+                <a href="#" class="read-more">阅读更多 →</a>
+            </article>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 我的博客. 用心记录，用爱分享.</p>
+            <div class="qq-group">
+                点击加入 <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=CesO76xAYEJsqsoVDaMc9YZeRWkLIQ6b8p%2Bkf2cT2yGkSAtLRq9ED%2FCiauZkstIY&busi_data=eyJncm91cENvZGUiOiI4NTkyNzg2ODYiLCJ0b2tlbiI6IlRRVGNhbXBEaWVLeGEvVkFuamJ6bXlyNDN5WXd5N3hHZWZYMnZyRWFtYWdHUG50bE94UUZ5R3prS2dzNVpOaUIiLCJ1aW4iOiIzNjM1NzE2NDM5In0%3D&data=9d_5EWlhgWs9lHcWXDH1JZIZDZi4bVdwC6mDfoWOXGfQppNpIUc9-KpmDuXoRmDfFIb0gFiBH2c-m_-N79dCGw&svctype=4&tempid=h5_group_info" target="_blank">QQ群</a>，一起交流学习！
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化主题
+        (function() {
+            const body = document.body;
+            const toggle = document.getElementById('themeToggle');
+            
+            if (localStorage.getItem('theme') === 'light') {
+              body.classList.add('light');
+              }
+            toggle.addEventListener('click', () => {
+              body.classList.toggle('light');
+              localStorage.setItem('theme', body.classList.contains('light') ?'light' :'dark');
+              });
+            })();
+          </script>
+          </body>
+          </html>

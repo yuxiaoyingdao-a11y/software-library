@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝奏云直链解析工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .notice {
+            background-color: #fff8e1;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+        
+        .notice h3 {
+            color: #ff8f00;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+        
+        input[type="text"] {
+            padding: 16px 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+            width: 100%;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3949ab;
+            box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 16px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(135deg, #3949ab 0%, #1a237e 100%);
+            color: white;
+        }
+        
+        .primary-btn:hover {
+            background: linear-gradient(135deg, #303f9f 0%, #151c5a 100%);
+            box-shadow: 0 5px 15px rgba(57, 73, 171, 0.4);
+        }
+        
+        .secondary-btn {
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .secondary-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-card {
+            border: 2px dashed #ddd;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .file-info {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .file-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: #3949ab;
+        }
+        
+        .file-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .file-details h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            word-break: break-all;
+        }
+        
+        .file-details p {
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .download-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            text-decoration: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #43A047 0%, #1B5E20 100%);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+            transform: translateY(-3px);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #3949ab;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .example-link {
+            color: #bbdefb;
+            text-decoration: none;
+            border-bottom: 1px dashed #bbdefb;
+        }
+        
+        .example-link:hover {
+            color: white;
+            border-bottom-color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 10px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .file-info {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .file-icon {
+                margin: 0 auto;
+            }
+            
+            button {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-cloud-download-alt"></i> 蓝奏云直链解析工具</h1>
+            <p>快速解析蓝奏云分享链接，获取文件直链下载地址</p>
+        </header>
+        
+        <main>
+            <div class="card">
+                <div class="notice">
+                    <h3><i class="fas fa-exclamation-circle"></i> 使用须知</h3>
+                    <p>1. 本工具仅支持解析<strong>单个文件</strong>的蓝奏云分享链接，不支持文件夹解析。</p>
+                    <p>2. 解析后的直链有效期有限，请尽快下载。</p>
+                    <p>3. 请确保输入的链接是有效的蓝奏云文件分享链接。</p>
+                </div>
+                
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="lanzou-url"><i class="fas fa-link"></i> 蓝奏云文件链接</label>
+                        <input type="text" id="lanzou-url" placeholder="请输入蓝奏云文件分享链接...">
+                        
+                        <div class="button-group">
+                            <button class="primary-btn" id="parse-btn">
+                                <i class="fas fa-bolt"></i> 解析直链
+                            </button>
+                            <button class="secondary-btn" id="clear-btn">
+                                <i class="fas fa-redo"></i> 清空输入
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>正在解析中，请稍候...</p>
+                </div>
+                
+                <div class="result-section" id="result-section">
+                    <h2><i class="fas fa-file-alt"></i> 解析结果</h2>
+                    <div class="result-card">
+                        <div class="file-info">
+                            <div class="file-icon" id="file-icon">
+                                <i class="fas fa-file"></i>
+                            </div>
+                            <div class="file-details">
+                                <h3 id="file-name">文件名称将显示在这里</h3>
+                                <p><i class="fas fa-hdd"></i> 文件大小: <span id="file-size">--</span></p>
+                                <p><i class="fas fa-download"></i> 解析状态: <span id="status">等待解析</span></p>
+                            </div>
+                        </div>
+                        
+                        <a href="#" class="download-btn" id="download-btn" target="_blank">
+                            <i class="fas fa-download"></i> 下载文件
+                        </a>
+                        
+                        <div style="margin-top: 20px; font-size: 0.9rem; color: #666;">
+                            <p><i class="fas fa-info-circle"></i> 提示：点击上方按钮下载文件，或右键复制链接地址</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>蓝奏云直链解析工具 &copy; 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const lanzouUrlInput = document.getElementById('lanzou-url');
+            const parseBtn = document.getElementById('parse-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const loading = document.getElementById('loading');
+            const resultSection = document.getElementById('result-section');
+            const fileNameElement = document.getElementById('file-name');
+            const fileSizeElement = document.getElementById('file-size');
+            const fileIconElement = document.getElementById('file-icon');
+            const downloadBtn = document.getElementById('download-btn');
+            const statusElement = document.getElementById('status');
+            
+
+            // 设置输入框示例值
+            lanzouUrlInput.placeholder = `请输入链接`;
+            
+            // 解析按钮点击事件
+            parseBtn.addEventListener('click', function() {
+                const url = lanzouUrlInput.value.trim();
+                
+                if (!url) {
+                    alert('请输入蓝奏云文件链接！');
+                    lanzouUrlInput.focus();
+                    return;
+                }
+                
+                // 验证是否为蓝奏云链接
+                if (!url.includes('lanzou') && !url.includes('lanzoux') && !url.includes('lanzoui')) {
+                    if (!confirm('您输入的链接可能不是蓝奏云链接，是否继续尝试解析？')) {
+                        return;
+                    }
+                }
+                
+                // 显示加载动画
+                loading.classList.add('active');
+                resultSection.classList.remove('active');
+                
+                // 构建API请求URL
+                const apiUrl = `https://xiaodi.jujukai.cn/Api/lzyjx.php/?url=${encodeURIComponent(url)}`;
+                
+                // 发送请求
+                fetch(apiUrl)
+                    .then(response => {
+                        // 尝试解析为JSON
+                        return response.json().catch(() => {
+                            // 如果解析JSON失败，尝试作为文本处理
+                            return response.text().then(text => {
+                                throw new Error('API返回格式错误: ' + text.substring(0, 100));
+                            });
+                        });
+                    })
+                    .then(data => {
+                        // 隐藏加载动画
+                        loading.classList.remove('active');
+                        
+                        // 检查返回的数据
+                        if (data.code === 0) {
+                            // 解析成功
+                            displayResult(data);
+                        } else {
+                            // 解析失败
+                            throw new Error(`解析失败，错误码: ${data.code}`);
+                        }
+                    })
+                    .catch(error => {
+                        // 隐藏加载动画
+                        loading.classList.remove('active');
+                        
+                        // 显示错误信息
+                        fileNameElement.textContent = "解析失败";
+                        fileSizeElement.textContent = "--";
+                        statusElement.textContent = `错误: ${error.message}`;
+                        statusElement.style.color = "#e53935";
+                        
+                        // 设置默认图标
+                        fileIconElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                        fileIconElement.style.color = "#e53935";
+                        
+                        // 禁用下载按钮
+                        downloadBtn.href = "#";
+                        downloadBtn.textContent = "解析失败，无法下载";
+                        downloadBtn.style.background = "#9e9e9e";
+                        downloadBtn.onclick = (e) => e.preventDefault();
+                        
+                        // 显示结果区域
+                        resultSection.classList.add('active');
+                    });
+            });
+            
+            // 显示解析结果
+            function displayResult(data) {
+                // 设置文件名
+                fileNameElement.textContent = data.name || "未知文件";
+                
+                // 设置文件大小
+                fileSizeElement.textContent = data.size || "未知大小";
+                
+                // 设置状态
+                statusElement.textContent = "解析成功";
+                statusElement.style.color = "#4CAF50";
+                
+                // 设置文件图标
+                if (data.img && data.img.startsWith('http')) {
+                    fileIconElement.innerHTML = `<img src="${data.img}" alt="文件图标" onerror="this.parentElement.innerHTML='<i class=\\'fas fa-file\\'></i>'">`;
+                } else {
+                    // 根据文件扩展名显示图标
+                    const fileName = data.name || "";
+                    const fileExt = fileName.split('.').pop().toLowerCase();
+                    fileIconElement.innerHTML = getFileIcon(fileExt);
+                }
+                
+                // 设置下载链接
+                if (data.url && data.url.startsWith('http')) {
+                    downloadBtn.href = data.url;
+                    downloadBtn.textContent = `下载文件 (${data.size || ''})`;
+                    downloadBtn.style.background = "linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%)";
+                    downloadBtn.onclick = null; // 移除之前的点击事件
+                } else {
+                    downloadBtn.href = "#";
+                    downloadBtn.textContent = "无效的下载链接";
+                    downloadBtn.style.background = "#9e9e9e";
+                    downloadBtn.onclick = (e) => e.preventDefault();
+                }
+                
+                // 显示结果区域
+                resultSection.classList.add('active');
+            }
+            
+            // 根据文件扩展名获取图标
+            function getFileIcon(ext) {
+                const iconMap = {
+                    'apk': 'fas fa-mobile-alt',
+                    'exe': 'fas fa-desktop',
+                    'zip': 'fas fa-file-archive',
+                    'rar': 'fas fa-file-archive',
+                    '7z': 'fas fa-file-archive',
+                    'pdf': 'fas fa-file-pdf',
+                    'doc': 'fas fa-file-word',
+                    'docx': 'fas fa-file-word',
+                    'xls': 'fas fa-file-excel',
+                    'xlsx': 'fas fa-file-excel',
+                    'ppt': 'fas fa-file-powerpoint',
+                    'pptx': 'fas fa-file-powerpoint',
+                    'txt': 'fas fa-file-alt',
+                    'jpg': 'fas fa-file-image',
+                    'jpeg': 'fas fa-file-image',
+                    'png': 'fas fa-file-image',
+                    'gif': 'fas fa-file-image',
+                    'mp3': 'fas fa-file-audio',
+                    'mp4': 'fas fa-file-video',
+                    'avi': 'fas fa-file-video',
+                    'mov': 'fas fa-file-video',
+                    'mkv': 'fas fa-file-video'
+                };
+                
+                const iconClass = iconMap[ext] || 'fas fa-file';
+                return `<i class="${iconClass}"></i>`;
+            }
+            
+            // 清空按钮点击事件
+            clearBtn.addEventListener('click', function() {
+                lanzouUrlInput.value = '';
+                lanzouUrlInput.focus();
+                resultSection.classList.remove('active');
+            });
+            
+            // 按Enter键触发解析
+            lanzouUrlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    parseBtn.click();
+                }
+            });
+            
+            // 初始示例（仅用于演示）
+            // 取消注释下一行可以在页面加载时自动填充示例链接
+            // lanzouUrlInput.value = exampleUrl;
+        });
+    </script>
+</body>
+</html>

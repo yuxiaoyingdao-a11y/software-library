@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>真实纹路地球月球视角</title>
+    <style>
+        * { margin: 0; padding: 0; }
+        body { background: #000; height: 100vh; overflow: hidden; }
+        #canvas { width: 100%; height: 100%; display: block; }
+        .ctrl {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background: #4285F4;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 10;
+        }
+        .title {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 18px;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 15px;
+            border-radius: 15px;
+            z-index: 10;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div class="title" id="title">真实地球视角</div>
+    <button class="ctrl" id="switchBtn">切换至月球视角</button>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        // 1. 初始化渲染器和场景
+        const canvas = document.getElementById('canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "low-power" });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 5;
+
+        // 2. 创建纹理加载器，使用Three.js官方示例纹理（稳定无跨域）
+        const textureLoader = new THREE.TextureLoader();
+        // 地球真实纹理：地形+云层
+        const earthMap = textureLoader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
+        const earthBump = textureLoader.load('https://threejs.org/examples/textures/planets/earth_bump_2048.jpg');
+        const earthCloud = textureLoader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png');
+        // 月球真实纹理：月表陨石坑
+        const moonMap = textureLoader.load('https://threejs.org/examples/textures/planets/moon_1024.jpg');
+
+        // 3. 真实地球模型
+        const earthGeo = new THREE.SphereGeometry(1, 64, 64);
+        const earthMat = new THREE.MeshPhongMaterial({
+            map: earthMap,
+            bumpMap: earthBump,
+            bumpScale: 0.05,
+            shininess: 15,
+            emissive: 0x051838,
+            emissiveIntensity: 0.1
+        });
+        const earth = new THREE.Mesh(earthGeo, earthMat);
+        scene.add(earth);
+
+        // 地球云层
+        const cloudMat = new THREE.MeshPhongMaterial({
+            map: earthCloud,
+            transparent: true,
+            opacity: 0.25,
+            blending: THREE.AdditiveBlending
+        });
+        const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.01, 64, 64), cloudMat);
+        earth.add(clouds);
+
+        // 4. 真实月球模型（初始隐藏）
+        const moonGeo = new THREE.SphereGeometry(0.27, 64, 64);
+        const moonMat = new THREE.MeshPhongMaterial({
+            map: moonMap,
+            shininess: 0,
+            emissive: 0x111111,
+            emissiveIntensity: 0.1
+        });
+        const moon = new THREE.Mesh(moonGeo, moonMat);
+        moon.visible = false;
+        scene.add(moon);
+
+        // 5. 光源配置（模拟真实光照）
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(5, 3, 7);
+        scene.add(dirLight);
+
+        // 6. 稳定交互控制器
+        const controls = new THREE.OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 1;
+        controls.maxDistance = 10;
+        controls.rotateSpeed = 0.8;
+        controls.zoomSpeed = 1.2;
+        controls.target.set(0, 0, 0);
+        controls.update();
+
+        // 7. 视角切换功能
+        let isEarthView = true;
+        document.getElementById('switchBtn').addEventListener('click', () => {
+            isEarthView = !isEarthView;
+            if (isEarthView) {
+                earth.visible = true;
+                moon.visible = false;
+                camera.position.z = 5;
+                document.getElementById('title').innerText = '真实地球视角';
+                document.getElementById('switchBtn').innerText = '切换至月球视角';
+            } else {
+                earth.visible = false;
+                moon.visible = true;
+                camera.position.z = 2;
+                document.getElementById('title').innerText = '真实月球视角';
+                document.getElementById('switchBtn').innerText = '返回地球视角';
+            }
+            controls.reset();
+        });
+
+        // 8. 自转动画+渲染循环
+        function animate() {
+            requestAnimationFrame(animate);
+            if (isEarthView) {
+                earth.rotation.y += 0.0003;
+                clouds.rotation.y += 0.0005;
+            } else {
+                moon.rotation.y += 0.0008;
+            }
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 9. 窗口适配
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 纹理加载失败兜底
+        earthMap.addEventListener('error', () => {
+            earthMat.map = null;
+            earthMat.color = 0x1976D2;
+            alert('纹理加载失败，切换为纯色地球');
+        });
+        moonMap.addEventListener('error', () => {
+            moonMat.map = null;
+            moonMat.color = 0xcccccc;
+            alert('纹理加载失败，切换为纯色月球');
+        });
+    </script>
+</body>
+</html>

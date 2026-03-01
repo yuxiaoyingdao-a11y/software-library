@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+  <head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>WebCat</title>
+    <style>
+      *{
+        margin:0;
+        padding:0;
+        }
+      .box{
+        width:100vw;
+        height:100vh;
+        background:url(bg.jpg);
+        background-size:100% 100%;
+        }
+       .p{
+         display:flex;
+         flex-direction:column;
+         justify-content:space-between;
+         position:absolute;
+         top:0;
+         left:85vw;
+         width:15vw;
+         height:100vh;
+        
+         }
+        .p > div{
+        
+          height:50%;
+          }
+         .mod{
+           width:105%;
+           height:92%;
+           margin-top:-2vh;
+          } 
+          .top .mod{
+            transform:rotate(180deg);
+           margin-bottom:-2vh;
+          }
+         .p .top{
+            height:20%;
+            
+           }
+          .p .bottom{
+            height:60%;
+            }
+           .bird{
+             position:absolute;
+             top:50vh;
+             left:10vw;
+             z-index:1;
+            }
+          .score{
+            position:absolute;
+            z-index:1;
+           }
+    </style>
+  </head>
+  <body>	
+	<div class="box">
+      <h1 class="score">得分:0</h1>
+      <img class="bird" src="bird.gif"/>
+      <div class="p">
+        <div class="top">
+          <img src="mod.png" class="mod"/>
+          <img src="top.png"/>
+        </div>
+        <div class="bottom">
+          <img src="bottom.png"/>
+          <img src="mod.png" class="mod"/>
+        </div>
+      </div>
+ 
+    </div>
+    
+    <script>
+    
+    //让水管移动
+    let p =document.querySelector(".p")
+    let bird = document.querySelector(".bird")
+    let i = 100
+    let j = 50
+    let stop = false
+    let score = 0
+    setInterval(()=>{
+       jc()
+       if(stop) return
+       if(i <= -16){
+         score++
+         i = 100
+         document.querySelector(".score").innerHTML = "得分:"+score
+         document.querySelector(".top").style.height = Math.floor(Math.random()*50) + "vh"
+         document.querySelector(".bottom").style.height = Math.floor(Math.random()*50) + "vh"
+       }
+       p.style.left = i + "vw"
+       bird.style.top = j + "vh"
+       i-=0.3
+       j+=0.3
+    },16)
+    
+    document.body.addEventListener("click",function(){
+        j -= 8
+    })
+     //碰撞检测
+     function jc(){
+        let top = document.querySelector(".top")
+        let bottom = document.querySelector(".bottom")
+        if(p.offsetLeft < bird.offsetLeft+bird.offsetWidth 
+        && bird.offsetLeft < p.offsetLeft+p.offsetWidth
+        ){
+          if(bird.offsetTop < top.offsetHeight
+             || bird.offsetTop+bird.offsetHeight > bottom.offsetTop
+            ){
+             stop = true
+           }
+        }
+     }
+       
+       
+    </script>
+  </body>
+</html>

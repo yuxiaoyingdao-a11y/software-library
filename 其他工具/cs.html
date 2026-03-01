@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星河工具箱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        /* 搜索框样式 */
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            outline: none;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* 搜索结果样式 */
+        .search-results {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .search-result-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-result-item:hover {
+            background: #f8f9ff;
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            background: #667eea;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        /* 分类网格样式 */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .category {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+        }
+
+        .category h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .tool-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 10px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            border: 1px solid #e8ecff;
+        }
+
+        .tool-item:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .tool-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .tool-name {
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.2;
+            font-weight: 500;
+        }
+
+        /* 无结果样式 */
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-results h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .tools-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                gap: 10px;
+            }
+
+            .tool-item {
+                padding: 12px 8px;
+            }
+
+            .tool-icon {
+                font-size: 20px;
+            }
+
+            .tool-name {
+                font-size: 11px;
+            }
+        }
+
+        /* 滚动条样式 */
+        .search-results::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .search-results::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .search-results::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .search-results::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🔧 星河软件库</h1>
+            <p>汇聚全网优质资源</p>
+        </div>
+
+        <!-- 搜索框 -->
+        <div class="search-container">
+            <input type="text" class="search-box" placeholder="星河软件库" id="searchInput">
+            <button class="search-btn" onclick="performSearch()">xh</button>
+        </div>
+
+        <!-- 搜索结果 -->
+        <div class="search-results" id="searchResults"></div>
+
+        <!-- 工具分类 -->
+        <div class="categories-grid" id="categoriesGrid">
+            <!-- 开发工具 -->
+            <div class="category">
+                <h3><span class="category-icon">⛩</span>开发工具</h3>
+                <div class="tools-grid">
+                    <a href="https://codepen.io/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎨</span>
+                        <span class="tool-name">CodePen</span>
+                    </a>
+                    <a href="https://jsfiddle.net/" target="_blank" class="tool-item">
+                        <span class="tool-icon">⚡</span>
+                        <span class="tool-name">JSFiddle</span>
+                    </a>
+                    <a href="https://github.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🐙</span>
+                        <span class="tool-name">GitHub</span>
+                    </a>
+                    <a href="https://gitlab.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🦊</span>
+                        <span class="tool-name">GitLab</span>
+                    </a>
+                    <a href="https://stackoverflow.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">❓</span>
+                        <span class="tool-name">Stack Overflow</span>
+                    </a>
+                    <a href="https://www.npmjs.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📦</span>
+                        <span class="tool-name">NPM</span>
+                    </a>
+                    <a href="https://www.jsdelivr.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">☁️</span>
+                        <span class="tool-name">jsDelivr</span>
+                    </a>
+                    <a href="https://regex101.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔤</span>
+                        <span class="tool-name">Regex101</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 设计工具 -->
+            <div class="category">
+                <h3><span class="category-icon">🎨</span>设计工具</h3>
+                <div class="tools-grid">
+                    <a href="https://www.canva.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🖼️</span>
+                        <span class="tool-name">Canva</span>
+                    </a>
+                    <a href="https://www.figma.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎭</span>
+                        <span class="tool-name">Figma</span>
+                    </a>
+                    <a href="https://www.adobe.com/express/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎪</span>
+                        <span class="tool-name">Adobe Express</span>
+                    </a>
+                    <a href="https://www.photoshop.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎨</span>
+                        <span class="tool-name">Photoshop</span>
+                    </a>
+                    <a href="https://www.illustrator.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">✏️</span>
+                        <span class="tool-name">Illustrator</span>
+                    </a>
+                    <a href="https://www.canva.com/design/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📐</span>
+                        <span class="tool-name">Canva设计</span>
+                    </a>
+                    <a href="https://www.remove.bg/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🖼️</span>
+                        <span class="tool-name">Remove.bg</span>
+                    </a>
+                    <a href="https://www.photopea.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎨</span>
+                        <span class="tool-name">Photopea</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 在线办公 -->
+            <div class="category">
+                <h3><span class="category-icon">📄</span>在线办公</h3>
+                <div class="tools-grid">
+                    <a href="https://docs.google.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📝</span>
+                        <span class="tool-name">Google Docs</span>
+                    </a>
+                    <a href="https://www.office.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📊</span>
+                        <span class="tool-name">Office 365</span>
+                    </a>
+                    <a href="https://www.wps.cn/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📋</span>
+                        <span class="tool-name">WPS Office</span>
+                    </a>
+                    <a href="https://notion.so/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🗂️</span>
+                        <span class="tool-name">Notion</span>
+                    </a>
+                    <a href="https://www.notion.so/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📓</span>
+                        <span class="tool-name">Notion笔记</span>
+                    </a>
+                    <a href="https://trello.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📋</span>
+                        <span class="tool-name">Trello</span>
+                    </a>
+                    <a href="https://www.processon.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔄</span>
+                        <span class="tool-name">ProcessOn</span>
+                    </a>
+                    <a href="https://www.draw.io/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📐</span>
+                        <span class="tool-name">Draw.io</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 图片处理 -->
+            <div class="category">
+                <h3><span class="category-icon">🖼️</span>图片处理</h3>
+                <div class="tools-grid">
+                    <a href="https://tinypng.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🗜️</span>
+                        <span class="tool-name">TinyPNG</span>
+                    </a>
+                    <a href="https://www.iloveimg.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">❤️</span>
+                        <span class="tool-name">iLoveIMG</span>
+                    </a>
+                    <a href="https://www.picresize.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📏</span>
+                        <span class="tool-name">PicResize</span>
+                    </a>
+                    <a href="https://www.fotor.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">✨</span>
+                        <span class="tool-name">Fotor</span>
+                    </a>
+                    <a href="https://www.canva.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎨</span>
+                        <span class="tool-name">Canva图片</span>
+                    </a>
+                    <a href="https://www.remove.bg/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🧹</span>
+                        <span class="tool-name">去背景</span>
+                    </a>
+                    <a href="https://www.photopea.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🖌️</span>
+                        <span class="tool-name">在线PS</span>
+                    </a>
+                    <a href="https://www.pixlr.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎨</span>
+                        <span class="tool-name">Pixlr</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 视频工具 -->
+            <div class="category">
+                <h3><span class="category-icon">🎬</span>视频工具</h3>
+                <div class="tools-grid">
+                    <a href="https://www.bilibili.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📺</span>
+                        <span class="tool-name">哔哩哔哩</span>
+                    </a>
+                    <a href="https://www.youtube.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">▶️</span>
+                        <span class="tool-name">YouTube</span>
+                    </a>
+                    <a href="https://www.veed.io/" target="_blank" class="tool-item">
+                        <span class="tool-icon">✂️</span>
+                        <span class="tool-name">Veed.io</span>
+                    </a>
+                    <a href="https://www.kapwing.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎞️</span>
+                        <span class="tool-name">Kapwing</span>
+                    </a>
+                    <a href="https://www.clipchamp.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">✂️</span>
+                        <span class="tool-name">Clipchamp</span>
+                    </a>
+                    <a href="https://www.online-video-cutter.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">✂️</span>
+                        <span class="tool-name">视频剪辑</span>
+                    </a>
+                    <a href="https://www.gifmaker.me/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎯</span>
+                        <span class="tool-name">GIF制作</span>
+                    </a>
+                    <a href="https://www.aconvert.com/cn/video/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔄</span>
+                        <span class="tool-name">视频转换</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 文档转换 -->
+            <div class="category">
+                <h3><span class="category-icon">🔄</span>文档转换</h3>
+                <div class="tools-grid">
+                    <a href="https://www.aconvert.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔄</span>
+                        <span class="tool-name">AConvert</span>
+                    </a>
+                    <a href="https://convertio.co/zh/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📄</span>
+                        <span class="tool-name">Convertio</span>
+                    </a>
+                    <a href="https://smallpdf.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📄</span>
+                        <span class="tool-name">SmallPDF</span>
+                    </a>
+                    <a href="https://www.ilovepdf.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📄</span>
+                        <span class="tool-name">iLovePDF</span>
+                    </a>
+                    <a href="https://www.zamzar.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔄</span>
+                        <span class="tool-name">Zamzar</span>
+                    </a>
+                    <a href="https://www.online-convert.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🌐</span>
+                        <span class="tool-name">Online-Convert</span>
+                    </a>
+                    <a href="https://cloudconvert.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">☁️</span>
+                        <span class="tool-name">CloudConvert</span>
+                    </a>
+                    <a href="https://www.pdf2doc.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📄</span>
+                        <span class="tool-name">PDF转Word</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 网络工具 -->
+            <div class="category">
+                <h3><span class="category-icon">🌐</span>网络工具</h3>
+                <div class="tools-grid">
+                    <a href="https://www.ping.chinaz.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔍</span>
+                        <span class="tool-name">站长工具</span>
+                    </a>
+                    <a href="https://whois.domaintools.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔗</span>
+                        <span class="tool-name">Whois查询</span>
+                    </a>
+                    <a href="https://www.ip138.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🌍</span>
+                        <span class="tool-name">IP查询</span>
+                    </a>
+                    <a href="https://www.speedtest.net/" target="_blank" class="tool-item">
+                        <span class="tool-icon">⚡</span>
+                        <span class="tool-name">网速测试</span>
+                    </a>
+                    <a href="https://www.urlencoder.org/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔒</span>
+                        <span class="tool-name">URL编码</span>
+                    </a>
+                    <a href="https://www.jsonformatter.org/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📦</span>
+                        <span class="tool-name">JSON格式化</span>
+                    </a>
+                    <a href="https://www.base64decode.org/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔐</span>
+                        <span class="tool-name">Base64编码</span>
+                    </a>
+                    <a href="https://www.qrcode-monkey.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔲</span>
+                        <span class="tool-name">二维码生成</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 密码与安全 -->
+            <div class="category">
+                <h3><span class="category-icon">🔒</span>密码安全</h3>
+                <div class="tools-grid">
+                    <a href="https://www.lastpass.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔐</span>
+                        <span class="tool-name">LastPass</span>
+                    </a>
+                    <a href="https://1password.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔑</span>
+                        <span class="tool-name">1Password</span>
+                    </a>
+                    <a href="https://www.douban.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔒</span>
+                        <span class="tool-name">密码生成</span>
+                    </a>
+                    <a href="https://www.random.org/passwords/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🎲</span>
+                        <span class="tool-name">随机密码</span>
+                    </a>
+                    <a href="https://www.md5online.org/md5-decrypt.html" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔍</span>
+                        <span class="tool-name">MD5解密</span>
+                    </a>
+                    <a href="https://www.sha1-online.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔐</span>
+                        <span class="tool-name">SHA1工具</span>
+                    </a>
+                    <a href="https://www.sslshopper.com/ssl-checker.html" target="_blank" class="tool-item">
+                        <span class="tool-icon">🛡️</span>
+                        <span class="tool-name">SSL检测</span>
+                    </a>
+                    <a href="https://haveibeenpwned.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">⚠️</span>
+                        <span class="tool-name">密码泄露</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 生活工具 -->
+            <div class="category">
+                <h3><span class="category-icon">🌟</span>生活工具</h3>
+                <div class="tools-grid">
+                    <a href="https://www.baidu.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🔍</span>
+                        <span class="tool-name">百度搜索</span>
+                    </a>
+                    <a href="https://www.google.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🌐</span>
+                        <span class="tool-name">Google</span>
+                    </a>
+                    <a href="https://translate.google.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🌍</span>
+                        <span class="tool-name">谷歌翻译</span>
+                    </a>
+                    <a href="https://fanyi.baidu.com/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🈲</span>
+                        <span class="tool-name">百度翻译</span>
+                    </a>
+                    <a href="https://www.weather.com.cn/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🌤️</span>
+                        <span class="tool-name">天气预报</span>
+                    </a>
+                    <a href="https://www.timeanddate.com/worldclock/" target="_blank" class="tool-item">
+                        <span class="tool-icon">⏰</span>
+                        <span class="tool-name">世界时钟</span>
+                    </a>
+                    <a href="https://www.calculator.net/" target="_blank" class="tool-item">
+                        <span class="tool-icon">🧮</span>
+                        <span class="tool-name">计算器</span>
+                    </a>
+                    <a href="https://www.unitconverters.net/" target="_blank" class="tool-item">
+                        <span class="tool-icon">📏</span>
+                        <span class="tool-name">单位转换</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 工具数据
+        const toolsData = [
+            // 开发工具
+            { name: 'CodePen', url: 'https://codepen.io/', category: '开发工具', icon: '🎨', keywords: ['codepen', '在线编辑', '代码', '前端'] },
+            { name: 'JSFiddle', url: 'https://jsfiddle.net/', category: '开发工具', icon: '⚡', keywords: ['jsfiddle', 'javascript', '代码', '测试'] },
+            { name: 'GitHub', url: 'https://github.com/', category: '开发工具', icon: '🐙', keywords: ['github', '代码托管', 'git', '开源'] },
+            { name: 'GitLab', url: 'https://gitlab.com/', category: '开发工具', icon: '🦊', keywords: ['gitlab', '代码托管', 'git'] },
+            { name: 'Stack Overflow', url: 'https://stackoverflow.com/', category: '开发工具', icon: '❓', keywords: ['stackoverflow', '问答', '编程', '技术'] },
+            { name: 'NPM', url: 'https://www.npmjs.com/', category: '开发工具', icon: '📦', keywords: ['npm', '包管理', 'javascript'] },
+            { name: 'jsDelivr', url: 'https://www.jsdelivr.com/', category: '开发工具', icon: '☁️', keywords: ['jsdelivr', 'cdn', 'javascript'] },
+            { name: 'Regex101', url: 'https://regex101.com/', category: '开发工具', icon: '🔤', keywords: ['regex', '正则表达式', '正则'] },
+
+            // 设计工具
+            { name: 'Canva', url: 'https://www.canva.com/', category: '设计工具', icon: '🖼️', keywords: ['canva', '设计', '海报', '图形'] },
+            { name: 'Figma', url: 'https://www.figma.com/', category: '设计工具', icon: '🎭', keywords: ['figma', '设计', 'UI', 'UX'] },
+            { name: 'Adobe Express', url: 'https://www.adobe.com/express/', category: '设计工具', icon: '🎪', keywords: ['adobe', '设计', '图片', '编辑'] },
+            { name: 'Photoshop', url: 'https://www.photoshop.com/', category: '设计工具', icon: '🎨', keywords: ['photoshop', 'ps', '图片编辑'] },
+            { name: 'Illustrator', url: 'https://www.illustrator.com/', category: '设计工具', icon: '✏️', keywords: ['illustrator', 'ai', '矢量图'] },
+            { name: 'Canva设计', url: 'https://www.canva.com/design/', category: '设计工具', icon: '📐', keywords: ['canva', '设计', '在线设计'] },
+            { name: 'Remove.bg', url: 'https://www.remove.bg/', category: '设计工具', icon: '🖼️', keywords: ['removebg', '去背景', '抠图'] },
+            { name: 'Photopea', url: 'https://www.photopea.com/', category: '设计工具', icon: '🎨', keywords: ['photopea', '在线ps', '图片编辑'] },
+
+            // 在线办公
+            { name: 'Google Docs', url: 'https://docs.google.com/', category: '在线办公', icon: '📝', keywords: ['google docs', '文档', '在线办公'] },
+            { name: 'Office 365', url: 'https://www.office.com/', category: '在线办公', icon: '📊', keywords: ['office', '办公', 'word', 'excel'] },
+            { name: 'WPS Office', url: 'https://www.wps.cn/', category: '在线办公', icon: '📋', keywords: ['wps', '办公', '文档'] },
+            { name: 'Notion', url: 'https://www.notion.so/', category: '在线办公', icon: '🗂️', keywords: ['notion', '笔记', '协作'] },
+            { name: 'Notion笔记', url: 'https://www.notion.so/', category: '在线办公', icon: '📓', keywords: ['notion', '笔记', '在线笔记'] },
+            { name: 'Trello', url: 'https://trello.com/', category: '在线办公', icon: '📋', keywords: ['trello', '项目管理', '看板'] },
+            { name: 'ProcessOn', url: 'https://www.processon.com/', category: '在线办公', icon: '🔄', keywords: ['processon', '流程图', '思维导图'] },
+            { name: 'Draw.io', url: 'https://www.draw.io/', category: '在线办公', icon: '📐', keywords: ['drawio', '流程图', '绘图'] },
+
+            // 图片处理
+            { name: 'TinyPNG', url: 'https://tinypng.com/', category: '图片处理', icon: '🗜️', keywords: ['tinypng', '图片压缩', 'png', 'jpg'] },
+            { name: 'iLoveIMG', url: 'https://www.iloveimg.com/', category: '图片处理', icon: '❤️', keywords: ['iloveimg', '图片处理', '编辑'] },
+            { name: 'PicResize', url: 'https://www.picresize.com/', category: '图片处理', icon: '📏', keywords: ['picresize', '图片大小', '调整'] },
+            { name: 'Fotor', url: 'https://www.fotor.com/', category: '图片处理', icon: '✨', keywords: ['fotor', '图片编辑', '美化'] },
+            { name: 'Canva图片', url: 'https://www.canva.com/', category: '图片处理', icon: '🎨', keywords: ['canva', '图片设计'] },
+            { name: '去背景', url: 'https://www.remove.bg/', category: '图片处理', icon: '🧹', keywords: ['removebg', '去背景', '抠图'] },
+            { name: '在线PS', url: 'https://www.photopea.com/', category: '图片处理', icon: '🖌️', keywords: ['photopea', '在线ps', '图片编辑'] },
+            { name: 'Pixlr', url: 'https://www.pixlr.com/', category: '图片处理', icon: '🎨', keywords: ['pixlr', '图片编辑', '在线编辑'] },
+
+            // 视频工具
+            { name: '哔哩哔哩', url: 'https://www.bilibili.com/', category: '视频工具', icon: '📺', keywords: ['bilibili', 'b站', '视频', '学习'] },
+            { name: 'YouTube', url: 'https://www.youtube.com/', category: '视频工具', icon: '▶️', keywords: ['youtube', '视频', '国外'] },
+            { name: 'Veed.io', url: 'https://www.veed.io/', category: '视频工具', icon: '✂️', keywords: ['veed', '视频编辑', '在线编辑'] },
+            { name: 'Kapwing', url: 'https://www.kapwing.com/', category: '视频工具', icon: '🎞️', keywords: ['kapwing', '视频编辑', '在线'] },
+            { name: 'Clipchamp', url: 'https://www.clipchamp.com/', category: '视频工具', icon: '✂️', keywords: ['clipchamp', '视频编辑', 'windows'] },
+            { name: '视频剪辑', url: 'https://www.online-video-cutter.com/', category: '视频工具', icon: '✂️', keywords: ['视频剪辑', '剪切', '编辑'] },
+            { name: 'GIF制作', url: 'https://www.gifmaker.me/', category: '视频工具', icon: '🎯', keywords: ['gif', '动画', '制作'] },
+            { name: '视频转换', url: 'https://www.aconvert.com/cn/video/', category: '视频工具', icon: '🔄', keywords: ['视频转换', '格式转换'] },
+
+            // 文档转换
+            { name: 'AConvert', url: 'https://www.aconvert.com/', category: '文档转换', icon: '�

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>资源空间</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #007acc;
+  --accent-light: #4ba3ff;
+  --bg: #f5f7fa;
+  --card: #ffffffcc;
+  --text: #222;
+  --sub: #666;
+  --shadow: 0 8px 32px rgba(0, 0, 0, .06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --card: #1e1e1ecc;
+    --text: #eee;
+    --sub: #aaa;
+    --shadow: 0 8px 32px rgba(0, 0, 0, .4);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background .3s;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: saturate(180%) blur(20px);
+  background: var(--card);
+  border-bottom: 1px solid rgba(255, 255, 255, .05);
+  padding: 1.2rem 2rem;
+}
+
+header h1 {
+  font-size: 1.6rem;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+
+header p {
+  margin: .3rem 0 0;
+  font-size: .9rem;
+  color: var(--sub);
+}
+
+main {
+  padding: 2rem 1rem 3rem;
+  max-width: 680px;
+  margin: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 1.2rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  transition: transform .25s, box-shadow .25s;
+}
+
+.row:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .12);
+}
+
+.info {
+  flex: 1;
+}
+
+.info h2 {
+  margin: 0 0 .3rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.info p {
+  margin: 0;
+  font-size: .9rem;
+  color: var(--sub);
+  line-height: 1.5;
+}
+
+.btn {
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: .3s;
+  box-shadow: 0 4px 14px rgba(0, 122, 204, .35);
+  position: relative;
+}
+
+.btn:hover {
+  filter: brightness(1.15) saturate(1.2);
+  box-shadow: 0 6px 20px rgba(0, 122, 204, .5);
+}
+
+.btn:active {
+  transform: scale(.94);
+}
+
+/* 呼吸灯效果 */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(.7);
+    opacity: .7;
+  }
+  70% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(.7);
+    opacity: 0;
+  }
+}
+
+/* 弹窗样式 */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 2000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background-color: var(--card);
+  padding: 20px;
+  border-radius: 18px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.modal h3 {
+  margin-bottom: 15px;
+  color: var(--accent);
+}
+
+.modal p {
+  margin-bottom: 20px;
+  color: var(--sub);
+}
+
+.modal button {
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 10px 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.vip-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: white;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>资源空间</h1>
+  <p>独家资源，包罗万象</p>
+</header>
+
+<main>
+  <div class="row">
+    <div class="info">
+      <h2>姓名身份证数据</h2>
+      <p>12 万身份证信息数据</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('开户社工库/files.txt')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>tg 社工频道大全</h2>
+      <p>数十个 tg 老牌频道</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('tg.html')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>青岛社工思路</h2>
+      <p>开盒思路，作者仅整理，非原创</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('sl.html')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>破解云注入弹窗思路</h2>
+      <p>独家思路</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('85.html')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>源码大全</h2>
+      <p>独家源码</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('山东微警务二要素核验.html')">→</button>
+  </div>
+
+</main>
+
+<!-- 弹窗 -->
+<div class="modal" id="vip-modal">
+  <div class="modal-content">
+    <h3>会员功能</h3>
+    <p>本功能为会员专属，购买会员后才能使用。</p>
+    <p>永久会员仅需8.8元。</p>
+    <button onclick="location.href='VIP.html'">立即购买</button>
+  </div>
+</div>
+
+<script>
+// 模拟会员状态存储
+let membershipData = localStorage.getItem('memberStatus') ? 
+    JSON.parse(localStorage.getItem('memberStatus')) : 
+    { isActive: false, expiryDate: null, isPermanent: false };
+
+// 检查VIP访问权限
+function checkVIPAccess(url) {
+  if (membershipData.isActive) {
+    window.open(url, '_blank');
+  } else {
+    document.getElementById('vip-modal').style.display = 'flex';
+  }
+}
+
+// 关闭弹窗
+function closeModal() {
+  document.getElementById('vip-modal').style.display = 'none';
+}
+
+// 点击模态框背景关闭模态框
+document.getElementById('vip-modal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeModal();
+  }
+});
+</script>
+</body>
+</html>

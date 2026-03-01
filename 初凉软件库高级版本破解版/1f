@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>滑下去获取更多资源</title>
+	    <script>
+        // 保存当前滚动位置
+        window.addEventListener('beforeunload', function() {
+            sessionStorage.setItem('scrollPosition', window.scrollY);
+        });
+
+        // 页面加载时恢复滚动位置
+        window.addEventListener('load', function() {
+            const scrollPosition = sessionStorage.getItem('scrollPosition');
+            if (scrollPosition) {
+                window.scrollTo(0, scrollPosition);
+                sessionStorage.removeItem('scrollPosition');
+            }
+        });
+
+        // 按钮点击事件
+        document.getElementById('myButton').addEventListener('click', function() {
+            // 模拟页面跳转
+            window.location.href = 'otherpage.html';
+        });
+    </script>
+	<style>
+		body {
+  background: linear-gradient(to);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+  animation: rainbow 10s infinite;
+}
+
+@keyframes rainbow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+		.tox {
+			text-align: center;
+			margin-top: 20px;
+		}
+
+		.tox img {
+			width: 100px;
+			height: 100px;
+			border-radius: 5px;
+			transition: transform 0.5s;
+		}
+
+		.tox img:hover {
+			transform: rotateY(180deg);
+		}
+
+		.gnlieb {
+			display: flex;
+			justify-content: space-evenly;
+			margin-top: 20px;
+		}
+
+		.gnlieb .card {
+			width: 150px;
+			height: 50px;
+			background-color: rgba(16, 52, 166, 0.7);
+			text-align: center;
+			border-radius: 10px;
+			font-size: 18px;
+			color: #fff;
+			box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+		}
+
+		.gnlieb .card:hover {
+			background-color: rgba(16, 52, 166, 0.9);
+			cursor: pointer;
+			transition: background-color 0.3s ease-in-out;
+		}
+
+		.gnlieb .card a {
+			color: #fff;
+			text-decoration: none;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 100%;
+		}
+
+#progress-bar {
+  width: 340px;
+  height: 10px;
+  border: 1px solid #ccc;
+  position: relative;
+  overflow: hidden;
+}
+
+#progress-bar hr {
+  height: 100%;
+  width: 0;
+  background-color: #00aaff;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: width 0.5s ease;
+}
+	</style>
+</head>
+<body>
+	<div class="tox">
+		<img src="3.jpg" alt="头像" />
+		<br /><br />
+		<h1>初凉软件库Pro版本【滑下去获取更多资源】</h1>
+	</div>
+<div id="progress-bar">
+  <hr>
+</div>
+
+
+
+
+
+
+
+
+<div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9ed">影视软件破解大全</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o96f">学习资料</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">初凉软件库QQ交流群</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9hg">三角洲行动</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9la">新手指南（新手一定要看）</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obbc">生死狙击</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9ji">和平精英</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9od">PUBG</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9nc">王者荣耀</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9uj">实用软件和实用工具大全</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882okaf">创造与魔法</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ocob">鸣潮</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9cb">加速器</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ocif">超自然行动</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9ed">漫画小说动漫软件破解大全</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oaje">开源交流</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obab">钓鱼类捕鱼类游戏大全</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oieh">部落冲突</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882odkd">纸飞机内置代理版</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oa6b">社工黑科技【开户】</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ojrg">传说对决~</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ohxa">狼人杀</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oksd">暗网【胆小勿入】</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oahc">桌球类游戏MOD直装</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oa3i">刷root权限教程</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oijc">gg修改器抓功能脚本教程</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obcd">香肠派对</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oa5a">修改器大全</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obde">穿越火线</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882olfg">高能英雄</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oaxi">暗区突围</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oa0f">抓端口和抓内防教程</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882okhc">太空杀</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc5c">太空行动</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oijc">破解辅助和制作辅助教程</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obab">小游戏MOD直装大全</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oaid">光遇</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oaaf">各种游戏端游区</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obta">落日余晖</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc0h">王牌战争文明重启</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oahc">桌球类游戏</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obef">超凡先锋</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc2j">元气骑士</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obri">原神</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ocjg">第五人格</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obvc">永劫无间</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882og3e"
+			>初凉软件库</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ob0b">防封【防检测的软件】</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">联系作者</a>
+		</div>
+		<div class="card">
+			<a href="1d">初凉软件库Pro版本</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9xc">使命召唤</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oceb">英雄联盟</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obkb">未来之役</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obpg">球球大作战</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882og3e">初凉软件库下载</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9la">下载不了解决方法</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc4b">逃跑吧少年</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ockh">QQ飞车</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9qf">虚拟机</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oa1g">黄鸟抓包教程</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9qf">全部框架合集</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obsj">我的世界</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc1i">元梦之星</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc7e">金铲铲</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oa8d">迷你世界</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882occj">萤火突击</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+
+
+
+
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obwd">火影忍者</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc6d">蛋仔派对</a>
+		</div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc3a">迷你枪战</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882obub">曙光英雄</a>
+		</div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oc8f">地铁跑酷</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ocah">明日之后</a>
+		</div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ocda">对峙2</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882ocif">超自然行动</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">交流群</a>
+		</div>
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882oa6b">锁坤生成器大全</a>
+		</div>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="gnlieb">
+		<div class="card">
+			<a href="https://wwaxd.lanzout.com/b01882o9uj">实用工具大全</a>
+		</div>
+		<div class="card">
+			<a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">jb总部群</a>
+		</div>
+  </div>
+<script>
+  var progressBar = document.querySelector("#progress-bar hr");
+  var width = 0;
+  var interval = setInterval(function() {
+    width += 5;
+    progressBar.style.width = width + "%";
+    if (width >= 100) {
+      clearInterval(interval);
+    }
+  }, 1000);
+
+ 
+</script>
+  <script src="https://cdn.staticfile.org/jquery/3.5.1/jquery.min.js"></script>
+  <link rel="stylesheet" id='font-awesome-css' href="https://cdn.staticfile.org/font-awesome/4.7.0/css/font-awesome.min.css" type='text/css' media='all'>
+  <div id="music" key="645ddfcb2affe" api="https://music.caonm.net"></div><script id="xplayer" src="https://music.caonm.net/Static/player9/js/player.js" ></script>
+
+</body>
+</html> 

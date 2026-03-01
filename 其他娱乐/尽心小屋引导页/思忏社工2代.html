@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>思忏科技查询系统</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0d0419 0%, #1e0a3a 100%);
+      color: #f8f9fa;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background: rgba(26, 9, 51, 0.85);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(142, 68, 173, 0.3);
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      background: linear-gradient(90deg, #8e44ad 0%, #6c3483 100%);
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #9b59b6, #3498db, #1abc9c);
+      animation: gradientAnimation 8s ease infinite;
+    }
+
+    @keyframes gradientAnimation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .logo-icon {
+      font-size: 32px;
+      margin-right: 15px;
+      color: #fff;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .logo-text {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      opacity: 0.9;
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.6;
+      color: #e0d6f0;
+    }
+
+    .main-page {
+      padding: 25px;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(142, 68, 173, 0.3);
+      position: relative;
+    }
+
+    .section-title h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #d2b4de;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .section-title::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 2px;
+      background: #9b59b6;
+    }
+
+    .function-module {
+      background: rgba(40, 20, 70, 0.5);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(142, 68, 173, 0.3);
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .function-module:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .function-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .function-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+    }
+
+    .function-icon i {
+      font-size: 20px;
+      color: white;
+    }
+
+    .function-header h3 {
+      font-size: 18px;
+      color: #d2b4de;
+      font-weight: 600;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #d2b4de;
+      font-size: 15px;
+    }
+
+    .input-box {
+      position: relative;
+    }
+
+    .input-box i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #d2b4de;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 14px 14px 14px 45px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(142, 68, 173, 0.3);
+      border-radius: 8px;
+      color: #f8f9fa;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+
+    .input-box input:focus {
+      outline: none;
+      border-color: #9b59b6;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 2px rgba(155, 89, 182, 0.2);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 20%;
+      height: 200%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: rotate(25deg);
+      transition: all 0.5s;
+    }
+
+    .btn:hover::after {
+      left: 140%;
+    }
+
+    .btn:hover {
+      box-shadow: 0 5px 15px rgba(142, 68, 173, 0.4);
+    }
+
+    .btn i {
+      margin-right: 8px;
+    }
+
+    .result-box {
+      background: rgba(26, 9, 51, 0.9);
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 20px;
+      min-height: 120px;
+      border: 1px solid rgba(142, 68, 173, 0.3);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-y: auto;
+      max-height: 300px;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .result-item {
+      display: flex;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(210, 180, 222, 0.2);
+    }
+
+    .result-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .result-icon {
+      min-width: 28px;
+      color: #d2b4de;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-content {
+      flex: 1;
+    }
+
+    .result-label {
+      font-weight: 600;
+      color: #d2b4de;
+      margin-bottom: 5px;
+      font-size: 15px;
+    }
+
+    .result-data {
+      color: #9b59b6;
+      font-weight: 500;
+    }
+
+    .data-tag {
+      display: inline-block;
+      background: rgba(142, 68, 173, 0.2);
+      border-radius: 5px;
+      padding: 5px 10px;
+      margin: 4px;
+      font-size: 13px;
+      color: #d2b4de;
+      transition: all 0.2s;
+    }
+
+    .data-tag:hover {
+      background: rgba(142, 68, 173, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .hotel-record {
+      background: rgba(40, 20, 70, 0.5);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      border: 1px solid rgba(142, 68, 173, 0.3);
+      transition: all 0.3s;
+    }
+
+    .hotel-record:hover {
+      transform: translateX(5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .hotel-record:last-child {
+      margin-bottom: 0;
+    }
+
+    .hotel-record-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(210, 180, 222, 0.2);
+    }
+
+    .hotel-name {
+      font-weight: 600;
+      color: #d2b4de;
+      font-size: 16px;
+    }
+
+    .hotel-time {
+      color: #b19cd9;
+      font-size: 14px;
+    }
+
+    .hotel-occupants {
+      margin-top: 10px;
+    }
+
+    .occupant-item {
+      display: flex;
+      margin-bottom: 8px;
+    }
+
+    .occupant-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .occupant-icon {
+      min-width: 24px;
+      color: #f39c12;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .security-notice {
+      text-align: center;
+      margin-top: 25px;
+      padding: 15px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.6);
+      border-top: 1px dashed rgba(210, 180, 222, 0.2);
+      background: rgba(20, 8, 40, 0.5);
+      border-radius: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 10px;
+      }
+      
+      .header {
+        padding: 15px;
+      }
+      
+      .logo-text {
+        font-size: 22px;
+      }
+      
+      .main-page {
+        padding: 15px;
+      }
+      
+      .function-module {
+        padding: 15px;
+      }
+      
+      .logo-icon {
+        font-size: 28px;
+      }
+    }
+    
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(142, 68, 173, 0.3);
+      border-top: 4px solid #9b59b6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon"><i class="fas fa-search"></i></div>
+        <div class="logo-text">思忏科技查询系统</div>
+      </div>
+      <p class="subtitle">专业数据查询 · 快速高效 · 安全可靠 · 无历史记录</p>
+    </div>
+
+    <div class="main-page" id="mainPage">
+      <div class="section-title">
+        <h2>核心查询功能</h2>
+      </div>
+
+      <!-- 手机号反查功能 -->
+      <div class="function-module">
+        <div class="function-header">
+          <div class="function-icon">
+            <i class="fas fa-mobile-alt"></i>
+          </div>
+          <h3>手机号反查</h3>
+        </div>
+        
+        <div class="input-group">
+          <label for="phoneNum">手机号码</label>
+          <div class="input-box">
+            <i class="fas fa-phone"></i>
+            <input type="text" id="phoneNum" placeholder="请输入11位手机号码" maxlength="11">
+          </div>
+        </div>
+        
+        <button class="btn" onclick="checkPhone()">
+          <i class="fas fa-search"></i> 查询
+        </button>
+        
+        <div class="result-box" id="phoneResult">
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-info-circle"></i></div>
+            <div class="result-content">
+              <div class="result-label">系统提示</div>
+              <div>请输入手机号查询关联信息</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QQ号查手机号功能 -->
+      <div class="function-module">
+        <div class="function-header">
+          <div class="function-icon">
+            <i class="fab fa-qq"></i>
+          </div>
+          <h3>QQ号查手机号</h3>
+        </div>
+        
+        <div class="input-group">
+          <label for="qqNum">QQ号码</label>
+          <div class="input-box">
+            <i class="fas fa-hashtag"></i>
+            <input type="text" id="qqNum" placeholder="请输入QQ号">
+          </div>
+        </div>
+        
+        <button class="btn" onclick="checkQq()">
+          <i class="fas fa-search"></i> 查询
+        </button>
+        
+        <div class="result-box" id="qqResult">
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-info-circle"></i></div>
+            <div class="result-content">
+              <div class="result-label">系统提示</div>
+              <div>请输入QQ号查询关联手机号</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 酒店记录查询功能 -->
+      <div class="function-module">
+        <div class="function-header">
+          <div class="function-icon">
+            <i class="fas fa-hotel"></i>
+          </div>
+          <h3>酒店记录查询</h3>
+        </div>
+        
+        <div class="input-group">
+          <label for="fullName">姓名</label>
+          <div class="input-box">
+            <i class="fas fa-user"></i>
+            <input type="text" id="fullName" placeholder="请输入姓名">
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <label for="idCard">身份证号</label>
+          <div class="input-box">
+            <i class="fas fa-id-card"></i>
+            <input type="text" id="idCard" placeholder="请输入身份证号">
+          </div>
+        </div>
+        
+        <button class="btn" onclick="checkHotelRecords()">
+          <i class="fas fa-search"></i> 查询开房记录
+        </button>
+        
+        <div class="result-box" id="hotelResult">
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-info-circle"></i></div>
+            <div class="result-content">
+              <div class="result-label">系统提示</div>
+              <div>请输入姓名和身份证号进行查询</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="security-notice">
+        <i class="fas fa-lock"></i> 所有查询均符合法律法规，数据加密传输，不保留任何历史记录
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 扩展姓氏库（共200个常见姓氏）
+    const surnames = [
+      '李', '王', '张', '刘', '陈', '杨', '赵', '黄', '周', '吴', 
+      '徐', '孙', '胡', '朱', '高', '林', '何', '郭', '马', '罗',
+      '梁', '宋', '郑', '谢', '韩', '唐', '冯', '于', '董', '萧',
+      '程', '曹', '袁', '邓', '许', '傅', '沈', '曾', '彭', '吕',
+      '苏', '卢', '蒋', '蔡', '贾', '丁', '魏', '薛', '叶', '阎',
+      '余', '潘', '杜', '戴', '夏', '钟', '汪', '田', '任', '姜',
+      '范', '方', '石', '姚', '谭', '廖', '邹', '熊', '金', '陆',
+      '郝', '孔', '白', '崔', '康', '毛', '邱', '秦', '江', '史',
+      '顾', '侯', '邵', '孟', '龙', '万', '段', '雷', '钱', '汤',
+      '尹', '黎', '易', '常', '武', '乔', '贺', '赖', '龚', '文',
+      '庞', '樊', '兰', '殷', '施', '陶', '洪', '翟', '安', '颜',
+      '倪', '严', '牛', '温', '芦', '季', '俞', '章', '鲁', '葛',
+      '伍', '申', '尤', '毕', '聂', '柴', '焦', '向', '柳', '邢',
+      '骆', '岳', '齐', '梅', '莫', '庄', '辛', '管', '祝', '左',
+      '涂', '谷', '祁', '时', '舒', '耿', '牟', '卜', '路', '詹',
+      '关', '苗', '凌', '费', '纪', '靳', '盛', '童', '欧', '甄',
+      '项', '曲', '成', '游', '阳', '裴', '席', '卫', '查', '屈',
+      '鲍', '位', '覃', '霍', '翁', '隋', '植', '甘', '景', '薄',
+      '单', '包', '司', '柏', '宁', '柯', '阮', '桂', '闵', '解',
+      '强', '华', '车', '冉', '房', '边', '辜', '吉', '饶', '刁',
+      '瞿', '戚', '丘', '古', '米', '池', '滕', '晋', '苑', '邬',
+      '臧', '畅', '宫', '来', '嵺', '苟', '全', '褚', '廉', '简'
+    ];
+    
+    // 名字库
+    const firstNames = [
+      "伟", "芳", "娜", "敏", "静", "强", "磊", "军", "洋", "勇",
+      "艳", "涛", "明", "超", "杰", "婷", "雪", "佳", "东", "涵",
+      "浩", "宇", "琳", "玲", "红", "华", "平", "建", "文", "莉",
+      "霞", "丹", "宁", "峰", "颖", "君", "倩", "楠", "阳", "鑫",
+      "慧", "洁", "欣", "博", "瑞", "怡", "瑜", "航", "晨", "思",
+      "悦", "乐", "凯", "旭", "薇", "倩", "莹", "翔", "晶", "俊",
+      "妍", "龙", "凤", "斌", "琪", "瑶", "婷", "达", "健", "智",
+      "琳", "欢", "森", "雨", "威", "琦", "青", "庆", "立", "成",
+      "旭", "剑", "锋", "燕", "萍", "玉", "梅", "云", "飞", "刚",
+      "兰", "英", "辉", "力", "健", "波", "超", "鹏", "颖", "怡"
+    ];
+    
+    // 扩展地区库（34个省级行政区）
+    const regions = {
+      "北京市": ["东城区", "西城区", "朝阳区", "丰台区", "石景山区", "海淀区", "门头沟区", "房山区", "通州区", "顺义区", "昌平区", "大兴区", "怀柔区", "平谷区", "密云区", "延庆区"],
+      "天津市": ["和平区", "河东区", "河西区", "南开区", "河北区", "红桥区", "东丽区", "西青区", "津南区", "北辰区", "武清区", "宝坻区", "滨海新区", "宁河区", "静海区", "蓟州区"],
+      "河北省": ["石家庄市", "唐山市", "秦皇岛市", "邯郸市", "邢台市", "保定市", "张家口市", "承德市", "沧州市", "廊坊市", "衡水市"],
+      "山西省": ["太原市", "大同市", "阳泉市", "长治市", "晋城市", "朔州市", "晋中市", "运城市", "忻州市", "临汾市", "吕梁市"],
+      "内蒙古自治区": ["呼和浩特市", "包头市", "乌海市", "赤峰市", "通辽市", "鄂尔多斯市", "呼伦贝尔市", "巴彦淖尔市", "乌兰察布市", "兴安盟", "锡林郭勒盟", "阿拉善盟"],
+      "辽宁省": ["沈阳市", "大连市", "鞍山市", "抚顺市", "本溪市", "丹东市", "锦州市", "营口市", "阜新市", "辽阳市", "盘锦市", "铁岭市", "朝阳市", "葫芦岛市"],
+      "吉林省": ["长春市", "吉林市", "四平市", "辽源市", "通化市", "白山市", "松原市", "白城市", "延边朝鲜族自治州"],
+      "黑龙江省": ["哈尔滨市", "齐齐哈尔市", "鸡西市", "鹤岗市", "双鸭山市", "大庆市", "伊春市", "佳木斯市", "七台河市", "牡丹江市", "黑河市", "绥化市", "大兴安岭地区"],
+      "上海市": ["黄浦区", "徐汇区", "长宁区", "静安区", "普陀区", "虹口区", "杨浦区", "闵行区", "宝山区", "嘉定区", "浦东新区", "金山区", "松江区", "青浦区", "奉贤区", "崇明区"],
+      "江苏省": ["南京市", "无锡市", "徐州市", "常州市", "苏州市", "南通市", "连云港市", "淮安市", "盐城市", "扬州市", "镇江市", "泰州市", "宿迁市"],
+      "浙江省": ["杭州市", "宁波市", "温州市", "嘉兴市", "湖州市", "绍兴市", "金华市", "衢州市", "舟山市", "台州市", "丽水市"],
+      "安徽省": ["合肥市", "芜湖市", "蚌埠市", "淮南市", "马鞍山市", "淮北市", "铜陵市", "安庆市", "黄山市", "滁州市", "阜阳市", "宿州市", "六安市", "亳州市", "池州市", "宣城市"],
+      "福建省": ["福州市", "厦门市", "莆田市", "三明市", "泉州市", "漳州市", "南平市", "龙岩市", "宁德市"],
+      "江西省": ["南昌市", "景德镇市", "萍乡市", "九江市", "新余市", "鹰潭市", "赣州市", "吉安市", "宜春市", "抚州市", "上饶市"],
+      "山东省": ["济南市", "青岛市", "淄博市", "枣庄市", "东营市", "烟台市", "潍坊市", "济宁市", "泰安市", "威海市", "日照市", "临沂市", "德州市", "聊城市", "滨州市", "菏泽市"],
+      "河南省": ["郑州市", "开封市", "洛阳市", "平顶山市", "安阳市", "鹤壁市", "新乡市", "焦作市", "濮阳市", "许昌市", "漯河市", "三门峡市", "南阳市", "商丘市", "信阳市", "周口市", "驻马店市"],
+      "湖北省": ["武汉市", "黄石市", "十堰市", "宜昌市", "襄阳市", "鄂州市", "荆门市", "孝感市", "荆州市", "黄冈市", "咸宁市", "随州市", "恩施土家族苗族自治州"],
+      "湖南省": ["长沙市", "株洲市", "湘潭市", "衡阳市", "邵阳市", "岳阳市", "常德市", "张家界市", "益阳市", "郴州市", "永州市", "怀化市", "娄底市", "湘西土家族苗族自治州"],
+      "广东省": ["广州市", "韶关市", "深圳市", "珠海市", "汕头市", "佛山市", "江门市", "湛江市", "茂名市", "肇庆市", "惠州市", "梅州市", "汕尾市", "河源市", "阳江市", "清远市", "东莞市", "中山市", "潮州市", "揭阳市", "云浮市"],
+      "广西壮族自治区": ["南宁市", "柳州市", "桂林市", "梧州市", "北海市", "防城港市", "钦州市", "贵港市", "玉林市", "百色市", "贺州市", "河池市", "来宾市", "崇左市"],
+      "海南省": ["海口市", "三亚市", "三沙市", "儋州市"],
+      "重庆市": ["万州区", "涪陵区", "渝中区", "大渡口区", "江北区", "沙坪坝区", "九龙坡区", "南岸区", "北碚区", "綦江区", "大足区", "渝北区", "巴南区", "黔江区", "长寿区", "江津区", "合川区", "永川区", "南川区", "璧山区", "铜梁区", "潼南区", "荣昌区", "开州区", "梁平区", "武隆区"],
+      "四川省": ["成都市", "自贡市", "攀枝花市", "泸州市", "德阳市", "绵阳市", "广元市", "遂宁市", "内江市", "乐山市", "南充市", "眉山市", "宜宾市", "广安市", "达州市", "雅安市", "巴中市", "资阳市", "阿坝藏族羌族自治州", "甘孜藏族自治州", "凉山彝族自治州"],
+      "贵州省": ["贵阳市", "六盘水市", "遵义市", "安顺市", "毕节市", "铜仁市", "黔西南布依族苗族自治州", "黔东南苗族侗族自治州", "黔南布依族苗族自治州"],
+      "云南省": ["昆明市", "曲靖市", "玉溪市", "保山市", "昭通市", "丽江市", "普洱市", "临沧市", "楚雄彝族自治州", "红河哈尼族彝族自治州", "文山壮族苗族自治州", "西双版纳傣族自治州", "大理白族自治州", "德宏傣族景颇族自治州", "怒江傈僳族自治州", "迪庆藏族自治州"],
+      "西藏自治区": ["拉萨市", "日喀则市", "昌都市", "林芝市", "山南市", "那曲市", "阿里地区"],
+      "陕西省": ["西安市", "铜川市", "宝鸡市", "咸阳市", "渭南市", "延安市", "汉中市", "榆林市", "安康市", "商洛市"],
+      "甘肃省": ["兰州市", "嘉峪关市", "金昌市", "白银市", "天水市", "武威市", "张掖市", "平凉市", "酒泉市", "庆阳市", "定西市", "陇南市", "临夏回族自治州", "甘南藏族自治州"],
+      "青海省": ["西宁市", "海东市", "海北藏族自治州", "黄南藏族自治州", "海南藏族自治州", "果洛藏族自治州", "玉树藏族自治州", "海西蒙古族藏族自治州"],
+      "宁夏回族自治区": ["银川市", "石嘴山市", "吴忠市", "固原市", "中卫市"],
+      "新疆维吾尔自治区": ["乌鲁木齐市", "克拉玛依市", "吐鲁番市", "哈密市", "昌吉回族自治州", "博尔塔拉蒙古自治州", "巴音郭楞蒙古自治州", "阿克苏地区", "克孜勒苏柯尔克孜自治州", "喀什地区", "和田地区", "伊犁哈萨克自治州", "塔城地区", "阿勒泰地区"],
+      "台湾省": ["台北市", "新北市", "桃园市", "台中市", "台南市", "高雄市"],
+      "香港特别行政区": ["中西区", "湾仔区", "东区", "南区", "油尖旺区", "深水埗区", "九龙城区", "黄大仙区", "观塘区", "北区", "大埔区", "沙田区", "西贡区", "荃湾区", "屯门区", "元朗区", "葵青区", "离岛区"],
+      "澳门特别行政区": ["花地玛堂区", "圣安多尼堂区", "大堂区", "望德堂区", "风顺堂区", "嘉模堂��", "路凼填海区", "圣方济各堂区"]
+    };
+    
+    // 酒店名称库
+    const hotels = {
+      "连锁品牌": ["如家酒店", "汉庭酒店", "7天连锁酒店", "锦江之星", "格林豪泰", "维也纳酒店", "全季酒店", "亚朵酒店"," 云栖澜庭酒店","星芒假日酒店","枕月山房酒店","铂悦甄选酒店"],
+      "国际品牌": ["希尔顿酒店", "万豪酒店", "洲际酒店", "喜来登酒店", "香格里拉酒店", "凯悦酒店", "四季酒店", "丽思卡尔顿"],
+      "精品酒店": ["悦榕庄", "安缦酒店", "柏悦酒店", "文华东方", "瑰丽酒店", "艾迪逊酒店", "康莱德酒店", "索菲特传奇"],
+      "商务酒店": ["万达嘉华", "富力万达", "碧桂园凤凰", "绿地铂瑞", "世茂希尔顿", "恒大酒店", "保利洲际", "华邑酒店","简约风尚酒店","纯色之境酒店" ],
+         
+    };
+
+    // 运营商库
+    const operators = [
+      {name: "中国移动", icon: "fas fa-signal"},
+      {name: "中国联通", icon: "fas fa-wifi"},
+      {name: "中国电信", icon: "fas fa-broadcast-tower"}
+    ];
+    
+    // 社交平台
+    const socialPlatforms = [
+      "微信", "QQ", "微博", "抖音", "快手", "小红书", "知乎", "B站", 
+      "淘宝", "京东", "拼多多", "支付宝", "美团", "滴滴", "高德地图", "携程"
+    ];
+    
+    // 生成随机姓名
+    function generateName() {
+      const surname = surnames[Math.floor(Math.random() * surnames.length)];
+      const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+      return surname + firstName;
+    }
+    
+    // 生成随机身份证号
+    function generateId() {
+      const provinceCode = Math.floor(11 + Math.random() * 40).toString().padStart(2, '0');
+      const cityCode = Math.floor(1 + Math.random() * 99).toString().padStart(2, '0');
+      const districtCode = Math.floor(1 + Math.random() * 99).toString().padStart(2, '0');
+      const birthYear = Math.floor(1960 + Math.random() * 40);
+      const birthMonth = Math.floor(1 + Math.random() * 12).toString().padStart(2, '0');
+      const birthDay = Math.floor(1 + Math.random() * 28).toString().padStart(2, '0');
+      const sequenceCode = Math.floor(100 + Math.random() * 900);
+      const checksum = Math.floor(0 + Math.random() * 10);
+      return `${provinceCode}${cityCode}${districtCode}${birthYear}${birthMonth}${birthDay}${sequenceCode}${checksum}`;
+    }
+    
+    // 生成随机地址
+    function generateAddress() {
+      const province = Object.keys(regions)[Math.floor(Math.random() * Object.keys(regions).length)];
+      const city = regions[province][Math.floor(Math.random() * regions[province].length)];
+      const roads = ["解放路", "中山路", "人民路", "建设路", "和平路", "光明路", "文化路", "胜利路","滨湖路","观海路",];
+      const road = roads[Math.floor(Math.random() * roads.length)];
+      const number = Math.floor(1 + Math.random() * 300);
+      return `${province}${city}${road}${number}号`;
+    }
+    
+    // 生成酒店名称
+    function generateHotelName() {
+      const category = Object.keys(hotels)[Math.floor(Math.random() * Object.keys(hotels).length)];
+      return hotels[category][Math.floor(Math.random() * hotels[category].length)];
+    }
+    
+    // 生成入住时间
+    function generateCheckinTime() {
+      const year = 2020 + Math.floor(Math.random() * 4);
+      const month = Math.floor(1 + Math.random() * 12);
+      const day = Math.floor(1 + Math.random() * 28);
+      const hour = Math.floor(12 + Math.random() * 12);
+      return `${year}年${month}月${day}日 ${hour}:00`;
+    }
+    
+    // 生成随机社交账号
+    function generateSocialAccount() {
+      const platform = socialPlatforms[Math.floor(Math.random() * socialPlatforms.length)];
+      let username = "user_" + Math.floor(100000000 + Math.random() * 900000000);
+      
+      return {
+        platform: platform,
+        username: username
+      };
+    }
+    
+    // 手机号反查逻辑
+    function checkPhone() {
+      const phoneNum = document.getElementById('phoneNum').value;
+      const phoneResult = document.getElementById('phoneResult');
+      
+      if (phoneNum.length !== 11 || isNaN(phoneNum)) {
+        phoneResult.innerHTML = `
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="result-content">
+              <div class="result-label">错误提示</div>
+              <div>请输入正确的11位手机号码</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      // 显示加载状态
+      phoneResult.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <div style="margin-left: 15px; color: #d2b4de;">正在查询中，请稍候...</div>
+        </div>
+      `;
+      
+      // 模拟查询延迟
+      setTimeout(() => {
+        // 生成模拟数据
+        const name = generateName();
+        const idCard = generateId();
+        const address = generateAddress();
+        const operator = operators[Math.floor(Math.random() * operators.length)];
+        
+        // 生成社交账号
+        let socialAccounts = "";
+        const numAccounts = Math.floor(Math.random() * 4) + 3; // 3-6个账号
+        for (let i = 0; i < numAccounts; i++) {
+          const account = generateSocialAccount();
+          socialAccounts += `<span class="data-tag">${account.platform}: ${account.username}</span>`;
+        }
+        
+        // 显示结果
+        phoneResult.innerHTML = `
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-user"></i></div>
+            <div class="result-content">
+              <div class="result-label">姓名</div>
+              <div class="result-data">${name}</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-id-card"></i></div>
+            <div class="result-content">
+              <div class="result-label">身份证号</div>
+              <div class="result-data">${idCard}</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="result-content">
+              <div class="result-label">户籍地址</div>
+              <div class="result-data">${address}</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-icon"><i class="${operator.icon}"></i></div>
+            <div class="result-content">
+              <div class="result-label">运营商</div>
+              <div class="result-data">${operator.name}</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-tags"></i></div>
+            <div class="result-content">
+              <div class="result-label">关联平台</div>
+              <div>${socialAccounts}</div>
+            </div>
+          </div>
+        `;
+      }, 1500);
+    }
+    
+    // QQ号查手机号逻辑
+    function checkQq() {
+      const qqNum = document.getElementById('qqNum').value;
+      const qqResult = document.getElementById('qqResult');
+      
+      if (!qqNum || isNaN(qqNum)) {
+        qqResult.innerHTML = `
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="result-content">
+              <div class="result-label">错误提示</div>
+              <div>请输入有效的QQ号码</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      // 显示加载状态
+      qqResult.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <div style="margin-left: 15px; color: #d2b4de;">正在查询中，请稍候...</div>
+        </div>
+      `;
+      
+      // 模拟查询延迟
+      setTimeout(() => {
+        // 生成随机11位手机号
+        const phone = '1' + Math.floor(3 + Math.random() * 7) + Math.floor(100000000 + Math.random() * 900000000).toString().substring(0, 9);
+        const operator = operators[Math.floor(Math.random() * operators.length)];
+        
+        // 显示结果
+        qqResult.innerHTML = `
+          <div class="result-item">
+            <div class="result-icon"><i class="fab fa-qq"></i></div>
+            <div class="result-content">
+              <div class="result-label">QQ号码</div>
+              <div class="result-data">${qqNum}</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-mobile-alt"></i></div>
+            <div class="result-content">
+              <div class="result-label">关联手机号</div>
+              <div class="result-data">${phone}</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-icon"><i class="${operator.icon}"></i></div>
+            <div class="result-content">
+              <div class="result-label">运营商</div>
+              <div class="result-data">${operator.name}</div>
+            </div>
+          </div>
+        `;
+      }, 1500);
+    }
+    
+    // 酒店记录查询逻辑
+    function checkHotelRecords() {
+      const fullName = document.getElementById('fullName').value;
+      const idCard = document.getElementById('idCard').value;
+      const hotelResult = document.getElementById('hotelResult');
+      
+      if (!fullName || !idCard) {
+        hotelResult.innerHTML = `
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="result-content">
+              <div class="result-label">错误提示</div>
+              <div>请输入姓名和身份证号</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      // 显示加载状态
+      hotelResult.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <div style="margin-left: 15px; color: #d2b4de;">正在查询酒店记录，请稍候...</div>
+        </div>
+      `;
+      
+      // 模拟查询延迟
+      setTimeout(() => {
+        // 生成随机记录数量（2-5条）
+        const numRecords = Math.floor(Math.random() * 4) + 2;
+        let recordsHTML = '';
+        
+        for (let i = 0; i < numRecords; i++) {
+          const hotelName = generateHotelName();
+          const checkinTime = generateCheckinTime();
+          
+          // 随机生成1-3名同房人员
+          const numOccupants = Math.floor(Math.random() * 3) + 1;
+          let occupantsHTML = '';
+          
+          for (let j = 0; j < numOccupants; j++) {
+            const occupantName = j === 0 ? fullName : generateName();
+            const occupantIdCard = j === 0 ? idCard : generateId();
+            
+            occupantsHTML += `
+              <div class="occupant-item">
+                <div class="occupant-icon"><i class="fas fa-user"></i></div>
+                <div class="result-content">
+                  <div>${occupantName}</div>
+                  <div class="result-label">${occupantIdCard}</div>
+                </div>
+              </div>
+            `;
+          }
+          
+          recordsHTML += `
+            <div class="hotel-record">
+              <div class="hotel-record-header">
+                <div class="hotel-name">${hotelName}</div>
+                <div class="hotel-time">${checkinTime}</div>
+              </div>
+              <div class="hotel-occupants">
+                <div class="result-label">同房人员 (${numOccupants}人)</div>
+                ${occupantsHTML}
+              </div>
+            </div>
+          `;
+        }
+        
+        hotelResult.innerHTML = `
+          <div class="result-item">
+            <div class="result-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="result-content">
+              <div class="result-label">查询成功</div>
+              <div>找到 ${numRecords} 条开房记录</div>
+            </div>
+          </div>
+          ${recordsHTML}
+        `;
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

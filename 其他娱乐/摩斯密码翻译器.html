@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>摩斯密码翻译器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: #5c6bc0;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .controls {
+            padding: 15px 20px;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .direction-selector {
+            display: flex;
+            background: #e0e0e0;
+            border-radius: 50px;
+            overflow: hidden;
+        }
+        
+        .direction-btn {
+            padding: 8px 15px;
+            border: none;
+            background: transparent;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .direction-btn.active {
+            background: #5c6bc0;
+            color: white;
+        }
+        
+        .input-area, .output-area {
+            padding: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #5c6bc0;
+            color: white;
+            flex: 2;
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            flex: 1;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .features {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            background: #f9f9f9;
+        }
+        
+        .feature-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            background: none;
+            border: none;
+            color: #5c6bc0;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .feature-btn i {
+            font-size: 20px;
+        }
+        
+        .history-panel {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .history-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .footer {
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #777;
+            background: #f5f5f5;
+        }
+        
+        /* 自定义帮助弹窗样式 */
+        .help-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .help-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            animation: modalFade 0.3s;
+        }
+        
+        @keyframes modalFade {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .help-header {
+            background: #5c6bc0;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .help-header h2 {
+            font-size: 22px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .help-body {
+            padding: 25px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .help-section {
+            margin-bottom: 25px;
+        }
+        
+        .help-section h3 {
+            color: #5c6bc0;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .help-section p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .morse-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .morse-table th, .morse-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .morse-table th {
+            background: #f5f5f5;
+        }
+        
+        .example {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        @media (max-width: 500px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .help-content {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>摩斯密码翻译器</h1>
+            <p>英文与摩斯密码互译工具</p>
+        </div>
+        
+        <div class="controls">
+            <div class="direction-selector">
+                <button class="direction-btn active" id="toMorseBtn">文本 → 摩斯码</button>
+                <button class="direction-btn" id="toTextBtn">摩斯码 → 文本</button>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <textarea id="inputText" placeholder="在此输入要转换的英文文本..."></textarea>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-primary" id="translateBtn">
+                <i class="fas fa-exchange-alt"></i>
+                翻译
+            </button>
+            <button class="btn btn-secondary" id="clearBtn">
+                <i class="fas fa-trash-alt"></i>
+                清除
+            </button>
+        </div>
+        
+        <div class="output-area">
+            <textarea id="outputText" readonly placeholder="翻译结果将显示在这里..."></textarea>
+        </div>
+        
+        <div class="features">
+            <button class="feature-btn" id="copyBtn">
+                <i class="fas fa-copy"></i>
+                复制结果
+            </button>
+            <button class="feature-btn" id="historyBtn">
+                <i class="fas fa-history"></i>
+                历史记录
+            </button>
+            <button class="feature-btn" id="helpBtn">
+                <i class="fas fa-question-circle"></i>
+                使用帮助
+            </button>
+        </div>
+        
+        <div class="history-panel" id="historyPanel">
+            <div class="history-item">
+                <div>Hello → .... . .-.. .-.. ---</div>
+                <small>刚刚</small>
+            </div>
+            <div class="history-item">
+                <div>SOS → ... --- ...</div>
+                <small>2分钟前</small>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>摩斯密码翻译器 &copy; 2023 | 专注于英文与摩斯密码转换</p>
+        </div>
+    </div>
+
+    <!-- 自定义帮助弹窗 -->
+    <div class="help-modal" id="helpModal">
+        <div class="help-content">
+            <div class="help-header">
+                <h2>摩斯密码翻译器使用指南</h2>
+                <button class="close-btn" id="closeHelp">&times;</button>
+            </div>
+            <div class="help-body">
+                <div class="help-section">
+                    <h3>基本使用方法</h3>
+                    <p>1. 选择转换方向：文本到摩斯码或摩斯码到文本</p>
+                    <p>2. 在输入框中输入您要转换的内容</p>
+                    <p>3. 点击"翻译"按钮获取转换结果</p>
+                    <p>4. 使用"复制"按钮将结果复制到剪贴板</p>
+                    <p>5. 使用"历史记录"查看之前的翻译</p>
+                </div>
+                
+                <div class="help-section">
+                    <h3>摩斯密码基础知识</h3>
+                    <p>摩斯密码是一种通过短信号（点）和长信号（划）的组合来表示字母、数字和标点符号的编码系统。</p>
+                    
+                    <h4>字母编码</h4>
+                    <table class="morse-table">
+                        <tr>
+                            <th>字母</th><th>摩斯码</th><th>字母</th><th>摩斯码</th>
+                        </tr>
+                        <tr>
+                            <td>A</td><td>.-</td><td>N</td><td>-.</td>
+                        </tr>
+                        <tr>
+                            <td>B</td><td>-...</td><td>O</td><td>---</td>
+                        </tr>
+                        <tr>
+                            <td>C</td><td>-.-.</td><td>P</td><td>.--.</td>
+                        </tr>
+                        <tr>
+                            <td>D</td><td>-..</td><td>Q</td><td>--.-</td>
+                        </tr>
+                        <tr>
+                            <td>E</td><td>.</td><td>R</td><td>.-.</td>
+                        </tr>
+                        <tr>
+                            <td>F</td><td>..-.</td><td>S</td><td>...</td>
+                        </tr>
+                        <tr>
+                            <td>G</td><td>--.</td><td>T</td><td>-</td>
+                        </tr>
+                        <tr>
+                            <td>H</td><td>....</td><td>U</td><td>..-</td>
+                        </tr>
+                        <tr>
+                            <td>I</td><td>..</td><td>V</td><td>...-</td>
+                        </tr>
+                        <tr>
+                            <td>J</td><td>.---</td><td>W</td><td>.--</td>
+                        </tr>
+                        <tr>
+                            <td>K</td><td>-.-</td><td>X</td><td>-..-</td>
+                        </tr>
+                        <tr>
+                            <td>L</td><td>.-..</td><td>Y</td><td>-.--</td>
+                        </tr>
+                        <tr>
+                            <td>M</td><td>--</td><td>Z</td><td>--..</td>
+                        </tr>
+                    </table>
+                    
+                    <h4>数字编码</h4>
+                    <table class="morse-table">
+                        <tr>
+                            <th>数字</th><th>摩斯码</th><th>数字</th><th>摩斯码</th>
+                        </tr>
+                        <tr>
+                            <td>0</td><td>-----</td><td>5</td><td>.....</td>
+                        </tr>
+                        <tr>
+                            <td>1</td><td>.----</td><td>6</td><td>-....</td>
+                        </tr>
+                        <tr>
+                            <td>2</td><td>..---</td><td>7</td><td>--...</td>
+                        </tr>
+                        <tr>
+                            <td>3</td><td>...--</td><td>8</td><td>---..</td>
+                        </tr>
+                        <tr>
+                            <td>4</td><td>....-</td><td>9</td><td>----.</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="help-section">
+                    <h3>常见示例</h3>
+                    <div class="example">
+                        <p><strong>SOS</strong> (国际求救信号): ... --- ...</p>
+                        <p><strong>HELLO</strong>: .... . .-.. .-.. ---</p>
+                        <p><strong>I LOVE YOU</strong>: .. / .-.. --- ...- . / -.-- --- ..-</p>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3>注意事项</h3>
+                    <p>• 摩斯密码不区分大小写，所有字母将被视为大写</p>
+                    <p>• 字母之间用空格分隔，单词之间用斜杠(/)分隔</p>
+                    <p>• 确保输入的摩斯码格式正确，否则可能导致翻译错误</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const toMorseBtn = document.getElementById('toMorseBtn');
+            const toTextBtn = document.getElementById('toTextBtn');
+            const inputText = document.getElementById('inputText');
+            const outputText = document.getElementById('outputText');
+            const translateBtn = document.getElementById('translateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const historyBtn = document.getElementById('historyBtn');
+            const helpBtn = document.getElementById('helpBtn');
+            const historyPanel = document.getElementById('historyPanel');
+            const helpModal = document.getElementById('helpModal');
+            const closeHelp = document.getElementById('closeHelp');
+            
+            // 摩斯密码映射表（英文）
+            const morseCodeMap = {
+                'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.', 
+                'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..', 
+                'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.', 
+                'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-', 
+                'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---', 
+                '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...', 
+                '8': '---..', '9': '----.', '.': '.-.-.-', ',': '--..--', '?': '..--..', 
+                "'": '.----.', '!': '-.-.--', '/': '-..-.', '(': '-.--.', ')': '-.--.-', 
+                '&': '.-...', ':': '---...', ';': '-.-.-.', '=': '-...-', '+': '.-.-.', 
+                '-': '-....-', '_': '..--.-', '"': '.-..-.', '$': '...-..-', '@': '.--.-.', 
+                ' ': '/'
+            };
+            
+            // 方向选择
+            toMorseBtn.addEventListener('click', function() {
+                toMorseBtn.classList.add('active');
+                toTextBtn.classList.remove('active');
+                updatePlaceholders();
+            });
+            
+            toTextBtn.addEventListener('click', function() {
+                toTextBtn.classList.add('active');
+                toMorseBtn.classList.remove('active');
+                updatePlaceholders();
+            });
+            
+            function updatePlaceholders() {
+                if (toMorseBtn.classList.contains('active')) {
+                    inputText.placeholder = '在此输入要转换的英文文本...';
+                    outputText.placeholder = '摩斯密码将显示在这里...';
+                } else {
+                    inputText.placeholder = '在此输入摩斯密码（用空格分隔字符）...';
+                    outputText.placeholder = '英文文本将显示在这里...';
+                }
+            }
+            
+            // 翻译功能
+            translateBtn.addEventListener('click', function() {
+                const text = inputText.value.trim();
+                if (!text) {
+                    outputText.value = '';
+                    return;
+                }
+                
+                if (toMorseBtn.classList.contains('active')) {
+                    outputText.value = textToMorse(text);
+                } else {
+                    outputText.value = morseToText(text);
+                }
+                
+                // 添加到历史记录
+                addToHistory();
+            });
+            
+            function textToMorse(text) {
+                text = text.toUpperCase();
+                let result = '';
+                
+                for (let char of text) {
+                    if (morseCodeMap[char]) {
+                        result += morseCodeMap[char] + ' ';
+                    } else {
+                        result += char + ' ';
+                    }
+                }
+                
+                return result.trim();
+            }
+            
+            function morseToText(morse) {
+                let result = '';
+                const morseWords = morse.split(' / ');
+                
+                for (let word of morseWords) {
+                    const morseChars = word.split(' ');
+                    for (let morseChar of morseChars) {
+                        let found = false;
+                        for (let [key, value] of Object.entries(morseCodeMap)) {
+                            if (value === morseChar) {
+                                result += key;
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (!found) result += morseChar;
+                    }
+                    result += ' ';
+                }
+                
+                return result.trim();
+            }
+            
+            // 清除按钮
+            clearBtn.addEventListener('click', function() {
+                inputText.value = '';
+                outputText.value = '';
+                inputText.focus();
+            });
+            
+            // 复制结果
+            copyBtn.addEventListener('click', function() {
+                if (!outputText.value) return;
+                
+                outputText.select();
+                document.execCommand('copy');
+                
+                // 显示复制成功提示
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+            
+            // 历史记录
+            let historyVisible = false;
+            historyBtn.addEventListener('click', function() {
+                historyVisible = !historyVisible;
+                historyPanel.style.display = historyVisible ? 'block' : 'none';
+            });
+            
+            function addToHistory() {
+                if (!inputText.value || !outputText.value) return;
+                
+                const now = new Date();
+                const timeString = now.toLocaleTimeString();
+                
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div>${inputText.value} → ${outputText.value}</div>
+                    <small>${timeString}</small>
+                `;
+                
+                historyPanel.insertBefore(historyItem, historyPanel.firstChild);
+                
+                // 限制历史记录数量
+                if (historyPanel.children.length > 10) {
+                    historyPanel.removeChild(historyPanel.lastChild);
+                }
+            }
+            
+            // 帮助弹窗
+            helpBtn.addEventListener('click', function() {
+                helpModal.style.display = 'flex';
+            });
+            
+            closeHelp.addEventListener('click', function() {
+                helpModal.style.display = 'none';
+            });
+            
+            // 点击蒙层关闭弹窗
+            helpModal.addEventListener('click', function(e) {
+                if (e.target === helpModal) {
+                    helpModal.style.display = 'none';
+                }
+            });
+            
+            // 初始化
+            updatePlaceholders();
+        });
+    </script>
+</body>
+</html>

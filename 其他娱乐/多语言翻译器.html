@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多语言翻译器</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+--light-color: #f8f9fa;
+--dark-color: #212529;
+--primary-color: #4361ee;
+--primary-hover: #3a56d4;
+--header-bg: transparent;
+--panel-bg: white;
+--text-color: #212529;
+--border-color: #ddd;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark-color);
+            transition: all 0.3s ease;
+        }
+        
+        .translator-container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--panel-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .header {
+            padding: 20px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background: var(--header-bg);
+        }
+        
+        .header h1 {
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header h1 i {
+            margin-right: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-weight: 300;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .color-cycle {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #4361ee, #3f37c9, #43DFF4, #43F4C5, #43F472, #90F443, #DFF443, #FF770F, #F44943, #F4437E, #F443BC, #4895ef, #7209b7, #f72585, #b5179e);
+            background-size: 600% 600%;
+            animation: gradientBG 15s ease infinite;
+            z-index: 1;
+            transition: opacity 0.3s ease;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .content {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+            background: var(--panel-bg);
+            color: var(--text-color);
+        }
+        
+        select.form-control {
+            appearance: none;
+-webkit-appearance: none;
+-moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 15px;
+            padding-right: 35px;
+        }
+        
+        textarea.form-control {
+            min-height: 150px;
+            resize: none;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .result-container {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--panel-bg);
+        }
+        
+        .result-header {
+            background: var(--light-color);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .result-header h3 {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            color: var(--text-color);
+        }
+        
+        .result-header h3 i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+        
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(67, 97, 238, 0.1);
+        }
+        
+        .copy-btn i {
+            margin-right: 5px;
+            font-size: 1rem;
+        }
+        
+        .result-content {
+            padding: 15px;
+            min-height: 150px;
+            background: var(--panel-bg);
+            color: var(--text-color);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--text-color);
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(67, 97, 238, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        /* 主题设置面板 */
+        .theme-panel {
+            padding: 15px;
+            background: var(--light-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .theme-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        
+        .theme-title i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+        
+        .theme-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .theme-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .theme-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .theme-option.active {
+            border-color: var(--dark-color);
+        }
+        
+        .theme-checkbox {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .theme-checkbox input {
+            margin-right: 8px;
+        }
+        
+        .theme-checkbox label {
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+        
+        /* 语言选择器样式 */
+        .language-flag {
+            width: 20px;
+            height: 15px;
+            margin-right: 10px;
+            object-fit: cover;
+            border-radius: 2px;
+        }
+        
+        /* 主题颜色定义 */
+        .theme-default {
+--primary-color: #4361ee;
+--primary-hover: #3a56d4;
+--panel-bg: white;
+--text-color: #212529;
+--border-color: #ddd;
+--header-bg: transparent;
+        }
+        
+        .theme-dark {
+--primary-color: #6c757d;
+--primary-hover: #5a6268;
+--panel-bg: #343a40;
+--text-color: #f8f9fa;
+--border-color: #454d55;
+--light-color: #454d55;
+--header-bg: #212529;
+        }
+        
+        .theme-light {
+--primary-color: #6c757d;
+--primary-hover: #5a6268;
+--panel-bg: #f8f9fa;
+--text-color: #212529;
+--border-color: #dee2e6;
+--light-color: #e9ecef;
+--header-bg: #e9ecef;
+        }
+        
+        .theme-blue {
+--primary-color: #4895ef;
+--primary-hover: #3a7bd5;
+--panel-bg: white;
+--text-color: #212529;
+--border-color: #dee2e6;
+--header-bg: #4895ef;
+        }
+        
+        .theme-green {
+--primary-color: #43aa8b;
+--primary-hover: #3a9277;
+--panel-bg: white;
+--text-color: #212529;
+--border-color: #dee2e6;
+--header-bg: #43aa8b;
+        }
+        
+        .theme-purple {
+--primary-color: #7209b7;
+--primary-hover: #5f079a;
+--panel-bg: white;
+--text-color: #212529;
+--border-color: #dee2e6;
+--header-bg: #7209b7;
+        }
+        
+        .theme-red {
+--primary-color: #f72585;
+--primary-hover: #d41a6f;
+--panel-bg: white;
+--text-color: #212529;
+--border-color: #dee2e6;
+--header-bg: #f72585;
+        }
+    </style>
+</head>
+<body class="theme-default">
+    <div class="translator-container">
+        <div class="header">
+            <div class="color-cycle"></div>
+            <h1><i class="material-icons">translate</i>多语言翻译器</h1>
+            <p>多语言智能翻译 · 支持30+种语言 · 作者：甚毅</p>
+        </div>
+        
+        <div class="theme-panel">
+            <div class="theme-title">
+                <i class="material-icons">palette</i>
+                <h3>主题设置(第一个是默认主题)</h3>
+            </div>
+            <div class="theme-options">
+                <div class="theme-option theme-default active" style="background: #4361ee;" data-theme="default"></div>
+                <div class="theme-option theme-dark" style="background: #343a40;" data-theme="dark"></div>
+                <div class="theme-option theme-light" style="background: #f8f9fa;" data-theme="light"></div>
+                <div class="theme-option theme-blue" style="background: #4895ef;" data-theme="blue"></div>
+                <div class="theme-option theme-green" style="background: #43aa8b;" data-theme="green"></div>
+                <div class="theme-option theme-purple" style="background: #7209b7;" data-theme="purple"></div>
+                <div class="theme-option theme-red" style="background: #f72585;" data-theme="red"></div>
+            </div>
+            <div class="theme-checkbox">
+                <input type="checkbox" id="gradient-toggle" checked>
+                <label for="gradient-toggle">渐变背景面板跟随主题</label>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="text">输入原文：</label>
+                    <textarea id="text" class="form-control" placeholder="请输入需要翻译的文字..."></textarea>
+                    <div class="char-count"><span id="charCount">0</span>/2000</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>源语言：</label>
+                    <select id="source_lang" class="form-control">
+                        <!-- 语言选项将通过JS动态生成 -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>目标语言：</label>
+                    <select id="target_lang" class="form-control">
+                        <!-- 语言选项将通过JS动态生成 -->
+                    </select>
+                </div>
+                
+                <button id="translateBtn" class="btn">
+                    <i class="material-icons">translate</i>立即翻译 
+                </button>
+            </div>
+            
+            <div class="output-section">
+                <div class="result-container">
+                    <div class="result-header">
+                        <h3><i class="material-icons">assignment</i>翻译结果</h3>
+                        <button class="copy-btn" id="copyBtn">
+                            <i class="material-icons">content_copy</i>复制 
+                        </button>
+                    </div>
+                    <div class="result-content" id="result">
+                        <p style="color: #999; text-align: center; margin-top: 60px;">翻译结果将显示在这里</p>
+                    </div>
+                    <div id="translationText" style="display: none;"></div>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                    <p>正在翻译中，请耐心等待...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 支持的语言列表
+            const languages = [
+                { code: 'auto', name: '自动检测', flag: 'un' },
+                { code: 'zh', name: '中文', flag: 'cn' },
+                { code: 'en', name: '英语', flag: 'gb' },
+                { code: 'ja', name: '日语', flag: 'jp' },
+                { code: 'ko', name: '韩语', flag: 'kr' },
+                { code: 'fr', name: '法语', flag: 'fr' },
+                { code: 'de', name: '德语', flag: 'de' },
+                { code: 'es', name: '西班牙语', flag: 'es' },
+                { code: 'pt', name: '葡萄牙语', flag: 'pt' },
+                { code: 'it', name: '意大利语', flag: 'it' },
+                { code: 'ru', name: '俄语', flag: 'ru' },
+                { code: 'ar', name: '阿拉伯语', flag: 'sa' },
+                { code: 'hi', name: '印地语', flag: 'in' },
+                { code: 'bn', name: '孟加拉语', flag: 'bd' },
+                { code: 'pa', name: '旁遮普语', flag: 'pk' },
+                { code: 'tr', name: '土耳其语', flag: 'tr' },
+                { code: 'nl', name: '荷兰语', flag: 'nl' },
+                { code: 'sv', name: '瑞典语', flag: 'se' },
+                { code: 'fi', name: '芬兰语', flag: 'fi' },
+                { code: 'da', name: '丹麦语', flag: 'dk' },
+                { code: 'no', name: '挪威语', flag: 'no' },
+                { code: 'pl', name: '波兰语', flag: 'pl' },
+                { code: 'uk', name: '乌克兰语', flag: 'ua' },
+                { code: 'cs', name: '捷克语', flag: 'cz' },
+                { code: 'ro', name: '罗马尼亚语', flag: 'ro' },
+                { code: 'hu', name: '匈牙利语', flag: 'hu' },
+                { code: 'th', name: '泰语', flag: 'th' },
+                { code: 'vi', name: '越南语', flag: 'vn' },
+                { code: 'id', name: '印尼语', flag: 'id' },
+                { code: 'ms', name: '马来语', flag: 'my' },
+                { code: 'he', name: '希伯来语', flag: 'il' },
+                { code: 'el', name: '希腊语', flag: 'gr' },
+                { code: 'fa', name: '波斯语', flag: 'ir' }
+            ];
+            
+            // 当前选择的语言 
+            let currentSourceLang = 'zh';
+            let currentTargetLang = 'en';
+            
+            // 初始化语言选择下拉框 
+            function initLanguageSelects() {
+                const sourceSelect = $('#source_lang');
+                const targetSelect = $('#target_lang');
+                
+                languages.forEach(lang => {
+                    // 创建option元素 
+                    const option = $(`<option value="${lang.code}" data-flag="${lang.flag}">${lang.name}</option>`);
+                    
+                    // 添加到源语言选择器 
+                    sourceSelect.append(option.clone());
+                    
+                    // 添加到目标语言选择器 
+                    targetSelect.append(option.clone());
+                    
+                    // 设置默认选中项 
+                    if (lang.code === currentSourceLang) {
+                        sourceSelect.val(lang.code);
+                    }
+                    if (lang.code === currentTargetLang) {
+                        targetSelect.val(lang.code);
+                    }
+                });
+                
+                // 为选择器添加change事件 
+                sourceSelect.on('change', function() {
+                    currentSourceLang = $(this).val();
+                });
+                
+                targetSelect.on('change', function() {
+                    currentTargetLang = $(this).val();
+                });
+            }
+            
+            // 初始化语言选择器 
+            initLanguageSelects();
+            
+            // 字符计数 
+            $('#text').on('input', function() {
+                const count = $(this).val().length;
+                $('#charCount').text(count);
+                $('#charCount').css('color', count > 2000 ? '#f44336' : '#6c757d');
+            });
+            
+            // 翻译功能 
+            $('#translateBtn').click(async function() {
+                const text = $('#text').val().trim();
+                if (!text) {
+                    alert('请输入要翻译的内容');
+                    return;
+                }
+                if (text.length > 2000) {
+                    alert('输入内容不能超过2000个字符');
+                    return;
+                }
+                
+                $('#loading').show();
+                $('#result').html('');
+                $('#translationText').html('').hide();
+                
+                // 获取当前选择的语言名称 
+                const sourceLangName = $('#source_lang option:selected').text();
+                const targetLangName = $('#target_lang option:selected').text();
+                
+                try {
+                    // 使用翻译API 
+                    const response = await Promise.race([
+                        fetch(`https://api.pearktrue.cn/api/translate/ai/?text=${encodeURIComponent(text)}&source_lang=${currentSourceLang}&target_lang=${currentTargetLang}`),
+                        new Promise((_, reject) => 
+                            setTimeout(() => reject(new Error('请求超时')), 3000)
+                        )
+                    ]);
+                    
+                    const data = await response.json();
+                    
+                    $('#loading').hide();
+                    if (data.code === 200) {
+                        const translatedText = data.data;
+                        $('#result').html(`
+                            <p><strong>${sourceLangName} → ${targetLangName}</strong></p>
+                            <p style="margin-top: 10px; white-space: pre-wrap;">${translatedText}</p>
+                        `);
+                        $('#translationText').text(translatedText).show();
+                    } else {
+                        $('#result').html(`<p style="color: #f44336;">翻译失败: ${data.message || '未知错误'}</p>`);
+                    }
+                } catch (error) {
+                    $('#loading').hide();
+                    // 如果第一个API失败，尝试备用API 
+                    try {
+                        const backupResponse = await fetch(`https://translate.argosopentech.com/translate`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                q: text,
+                                source: currentSourceLang,
+                                target: currentTargetLang 
+                            })
+                        });
+                        
+                        const backupData = await backupResponse.json();
+                        
+                        if (backupData.translatedText) {
+                            const translatedText = backupData.translatedText;
+                            $('#result').html(`
+                                <p><strong>${sourceLangName} → ${targetLangName}</strong></p>
+                                <p style="margin-top: 10px; white-space: pre-wrap;">${translatedText}</p>
+                            `);
+                            $('#translationText').text(translatedText).show();
+                        } else {
+                            $('#result').html(`<p style="color: #f44336;">翻译失败: ${error.message || '未知错误'}</p>`);
+                        }
+                    } catch (backupError) {
+                        $('#result').html(`<p style="color: #f44336;">网络请求失败: ${backupError.message}</p>`);
+                    }
+                }
+            });
+            
+            // 复制功能 - 只复制翻译后的纯文本 
+            $('#copyBtn').click(function() {
+                const resultText = $('#translationText').text().trim();
+                if (!resultText) {
+                    alert('没有可复制的内容');
+                    return;
+                }
+                
+                navigator.clipboard.writeText(resultText).then(() => {
+                    const originalText = $(this).html();
+                    $(this).html('<i class="material-icons">check</i>已复制');
+                    setTimeout(() => {
+                        $(this).html(originalText);
+                    }, 2000);
+                }).catch(err => {
+                    alert('复制失败: ' + err);
+                });
+            });
+            
+            // 主题切换功能 
+            $('.theme-option').click(function() {
+                const theme = $(this).data('theme');
+                $('body').attr('class', 'theme-' + theme);
+                $('.theme-option').removeClass('active');
+                $(this).addClass('active');
+                
+                // 如果勾选了渐变面板跟随主题，则更新 
+                if ($('#gradient-toggle').is(':checked')) {
+                    updateGradientVisibility(theme);
+                }
+            });
+            
+            // 渐变面板跟随主题切换 
+            $('#gradient-toggle').change(function() {
+                const currentTheme = $('body').attr('class').replace('theme-', '');
+                updateGradientVisibility(currentTheme);
+            });
+            
+            // 更新渐变面板可见性 
+            function updateGradientVisibility(theme) {
+                if ($('#gradient-toggle').is(':checked')) {
+                    $('.color-cycle').css('opacity', theme === 'default' ? 1 : 0);
+                } else {
+                    $('.color-cycle').css('opacity', 1);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

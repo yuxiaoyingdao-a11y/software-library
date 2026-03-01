@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYLTML文字转换器</title>
+    <style>
+        /* 标题栏样式 */
+        .header-wrapper {
+            max-width: 1200px;
+            margin: 20px auto 0;
+            padding: 0 20px;
+        }
+        .title-bar {
+            background: #4361ee;
+            color: white;
+            padding: 18px 25px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .title-text h1 {
+            font-size: 1.8rem;
+            margin: 0 0 5px 0;
+        }
+        .title-text p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+        .version-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        /* 主容器 */
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            min-height: calc(100vh - 160px);
+        }
+
+        /* 输入输出容器统一样式 */
+        .io-container {
+            width: 100%;
+            height: 150px;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: monospace;
+            box-sizing: border-box;
+            background: #f8f9fa;
+            margin: 1rem 0;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+
+        /* 进制选择器 */
+        .encoding-selector {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .encoding-toggle {
+            background: #4361ee;
+            color: white;
+            padding: 0.6rem 2rem 0.6rem 1.2rem;
+            border-radius: 8px;
+            position: relative;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+        .encoding-toggle::after {
+            content: "▾";
+            position: absolute;
+            right: 1rem;
+        }
+        .encoding-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            display: none;
+            z-index: 10;
+        }
+        .encoding-option {
+            padding: 0.8rem 1.2rem;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 0.95rem;
+        }
+        .encoding-option:hover {
+            background: #f8f9fa;
+        }
+        .show-options { display: block; }
+
+        /* 按钮组 */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .btn {
+            padding: 0.8rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        .btn-primary { background: #4361ee; color: white; }
+        .btn-danger { background: #f72585; color: white; }
+        .btn-success { background: #4cc9f0; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+
+        /* 状态栏 */
+        .status-bar {
+            padding: 1rem 2rem;
+            background: #f8f9fa;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .app-main {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            .title-bar {
+                padding: 15px;
+            }
+            .title-text h1 {
+                font-size: 1.5rem;
+            }
+            .btn {
+                width: 100%;
+            }
+            .io-container {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 标题栏 -->
+    <div class="header-wrapper">
+        <div class="title-bar">
+            <div class="title-text">
+                <h1>HTML文字转换器</h1>
+                <p>HTML实体编码与文字相互转换工具</p>
+                <p>&#20316;&#32773;&#65306;&#34013;&#26697;</p>
+            </div>
+            <div class="version-badge">v2.0</div>
+        </div>
+    </div>
+
+    <!-- 主功能界面 -->
+    <div class="app-container">
+        <main class="app-main">
+            <!-- 输入面板 -->
+            <div class="panel">
+                <div class="panel-content">
+                    <div class="encoding-selector">
+                        <button class="encoding-toggle" id="encodingToggle">十进制 (&#123;)</button>
+                        <div class="encoding-options" id="encodingOptions">
+                            <div class="encoding-option" data-type="decimal">十进制 (&#123;)</div>
+                            <div class="encoding-option" data-type="hex">十六进制 (&#x7B;)</div>
+                        </div>
+                    </div>
+
+                    <textarea 
+                        class="io-container" 
+                        id="input-text" 
+                        placeholder="输入文字或HTML实体编码..."
+                    ></textarea>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="convertText()">开始转换</button>
+                        <button class="btn btn-danger" onclick="clearInput()">清空内容</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 输出面板 -->
+            <div class="panel">
+                <div class="panel-content">
+                    <div 
+                        class="io-container" 
+                        id="output-text"
+                        contenteditable="true"
+                    ></div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="copyToClipboard()">复制结果</button>
+                        <button class="btn btn-secondary" onclick="swapConversion()">切换方向</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="status-bar">
+            <div>状态：<span id="status-message">准备就绪</span></div>
+            <div>字符数：<span id="char-count">0</span></div>
+        </div>
+    </div>
+
+    <script>
+        class TextConverter {
+            constructor() {
+                this.isEncodeMode = true;
+                this.encodingType = 'decimal';
+                this.init();
+            }
+
+            init() {
+                this.cacheElements();
+                this.bindEvents();
+                this.initEncodingSelector();
+                this.syncContainerHeights();
+            }
+
+            cacheElements() {
+                this.elements = {
+                    input: document.getElementById('input-text'),
+                    output: document.getElementById('output-text'),
+                    status: document.getElementById('status-message'),
+                    charCount: document.getElementById('char-count'),
+                    encodingToggle: document.getElementById('encodingToggle'),
+                    encodingOptions: document.getElementById('encodingOptions')
+                };
+            }
+
+            initEncodingSelector() {
+                this.elements.encodingToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.toggleEncodingMenu();
+                });
+
+                document.querySelectorAll('.encoding-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        this.setEncodingType(e.target.dataset.type);
+                        this.closeEncodingMenu();
+                    });
+                });
+
+                document.addEventListener('click', () => this.closeEncodingMenu());
+            }
+
+            syncContainerHeights() {
+                const syncHeight = () => {
+                    this.elements.output.style.height = 
+                        this.elements.input.offsetHeight + 'px';
+                };
+                
+                this.elements.input.addEventListener('input', syncHeight);
+                window.addEventListener('resize', syncHeight);
+                syncHeight();
+            }
+
+            toggleEncodingMenu() {
+                this.elements.encodingOptions.classList.toggle('show-options');
+            }
+
+            closeEncodingMenu() {
+                this.elements.encodingOptions.classList.remove('show-options');
+            }
+
+            setEncodingType(type) {
+                this.encodingType = type;
+                this.elements.encodingToggle.textContent = 
+                    type === 'decimal' ? '十进制 (&#123;)' : '十六进制 (&#x7B;)';
+                this.convertText();
+            }
+
+            bindEvents() {
+                this.elements.input.addEventListener('input', () => {
+                    this.updateCharCount();
+                });
+            }
+
+            updateCharCount() {
+                this.elements.charCount.textContent = this.elements.input.value.length;
+            }
+
+            convertText() {
+                try {
+                    const input = this.elements.input.value.trim();
+                    if (!input) throw new Error("请输入内容");
+                    
+                    const result = this.isEncodeMode 
+                        ? this.encode(input) 
+                        : this.decode(input);
+                    
+                    this.elements.output.textContent = result;
+                    this.setStatus("转换成功", "success");
+                } catch (error) {
+                    this.setStatus(error.message, "danger");
+                }
+            }
+
+            encode(text) {
+                return Array.from(text).map(char => {
+                    const code = char.charCodeAt(0);
+                    return this.encodingType === 'decimal' 
+                        ? `&#${code};` 
+                        : `&#x${code.toString(16)};`;
+                }).join('');
+            }
+
+            decode(text) {
+                return new DOMParser().parseFromString(text, 'text/html').body.textContent;
+            }
+
+            copyToClipboard() {
+                navigator.clipboard.writeText(this.elements.output.textContent)
+                    .then(() => this.setStatus("已复制到剪贴板", "success"))
+                    .catch(() => this.setStatus("复制失败", "danger"));
+            }
+
+            swapConversion() {
+                this.isEncodeMode = !this.isEncodeMode;
+                this.setStatus(this.isEncodeMode 
+                    ? '文字 → HTML实体' 
+                    : 'HTML实体 → 文字', "info");
+                this.convertText();
+            }
+
+            clearInput() {
+                this.elements.input.value = '';
+                this.elements.output.textContent = '';
+                this.elements.charCount.textContent = '0';
+                this.setStatus("已清空", "info");
+            }
+
+            setStatus(message, type) {
+                this.elements.status.textContent = message;
+                this.elements.status.style.color = 
+                    type === 'success' ? '#4cc9f0' :
+                    type === 'danger' ? '#f72585' :
+                    type === 'info' ? '#6c757d' : '#4361ee';
+            }
+        }
+
+        // 初始化转换器
+        const converter = new TextConverter();
+
+        // 全局方法
+        function convertText() { converter.convertText(); }
+        function copyToClipboard() { converter.copyToClipboard(); }
+        function swapConversion() { converter.swapConversion(); }
+        function clearInput() { converter.clearInput(); }
+    </script>
+</body>
+</html>

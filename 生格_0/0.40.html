@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>生格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            font-family: Arial, sans-serif;
+            gap: 15px;
+        }
+        /* 生格 游戏首页样式 - 全屏居中，简洁醒目 */
+        #gameHome {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+        .home-title {
+            font-size: min(20vw, 120px);
+            font-weight: 900;
+            background: linear-gradient(90deg, #ff0000, #0000ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 10px;
+        }
+        .start-game-btn {
+            padding: 15px 60px;
+            border: 4px solid #333;
+            border-radius: 12px;
+            background: #fff;
+            font-size: min(8vw, 36px);
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .start-game-btn:hover {
+            background: #333;
+            color: #fff;
+            transform: scale(1.05);
+        }
+        /* 顶部提示文字 */
+        .turn-tip {
+            font-size: 20px;
+            font-weight: bold;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            width: min(90vw, 500px);
+        }
+        /* 棋盘容器：相对定位，承载棋盘、大叉、路径画布 */
+        .chess-container {
+            position: relative;
+            width: min(90vw, 500px);
+            height: min(90vw, 500px);
+        }
+        /* 路径画布：层级在障碍之上，旗帜/传送门/玩家之下 */
+        #pathCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+        /* 15×15棋盘格 */
+        .chessboard {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            border: 2px solid #333;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+            z-index: 1;
+        }
+        /* 棋盘格子基础样式 */
+        .chess-cell {
+            background-color: #eee;
+            border: 1px solid #999;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: default;
+            user-select: none;
+            overflow: hidden;
+        }
+        /* 禁用格子（不可点击/穿过） */
+        .chess-cell.disabled {
+            cursor: not-allowed;
+        }
+        /* 大叉预览样式（阶段2） */
+        .chess-cell.preview {
+            background-color: #ddd;
+        }
+        /* 核心修改：可移动格子改为圆形绿色高亮，替代原正方形背景 */
+        .chess-cell.movable {
+            cursor: pointer;
+        }
+        .chess-cell.movable::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            height: 70%;
+            border-radius: 50%;
+            background-color: #b7f0b7;
+            z-index: 1;
+            pointer-events: none;
+        }
+        /* 出生点-对应阵容实心圆 */
+        .birth-point {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            border-radius: 50%;
+            z-index: 6;
+            pointer-events: none;
+        }
+        .birth-red {
+            background-color: #f00;
+        }
+        .birth-blue {
+            background-color: #00f;
+        }
+        /* 玩家当前位置标记 */
+        .player-pos {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50%;
+            height: 50%;
+            border-radius: 50%;
+            z-index: 7;
+            pointer-events: none;
+            border: 2px solid #fff;
+            box-shadow: 0 0 3px #333;
+        }
+        .player-red {
+            background-color: #f00;
+        }
+        .player-blue {
+            background-color: #00f;
+        }
+        /* 单叉障碍：黑色+居中+适配格子 */
+        .obstacle-s {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-size: min(5vw, 22px);
+            font-weight: 900;
+            z-index: 2;
+            pointer-events: none;
+        }
+        /* 大叉障碍：黑色+全局绝对定位+完全占满2×2四格+精准对齐 */
+        .obstacle-b {
+            position: absolute;
+            color: #000;
+            font-size: min(14vw, 60px);
+            font-weight: 900;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* 三角旗帜 */
+        .flag {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            z-index: 4;
+        }
+        .flag-red {
+            background-color: #f00;
+        }
+        .flag-blue {
+            background-color: #00f;
+        }
+        /* 传送门-空心圆 */
+        .portal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            border: 3px solid;
+            border-radius: 50%;
+            background-color: transparent;
+            z-index: 5;
+        }
+        .portal-red {
+            border-color: #f00;
+        }
+        .portal-blue {
+            border-color: #00f;
+        }
+        /* 技能展示栏 */
+        .chess-skill-show {
+            width: min(90vw, 500px);
+            height: 60px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 20px;
+            margin-top: 10px;
+        }
+        .skill-item-show {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .skill-side {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .skill-red {
+            color: #f00;
+        }
+        .skill-blue {
+            color: #00f;
+        }
+        .skill-content {
+            font-size: 18px;
+            font-weight: 900;
+            min-width: 60px;
+            text-align: center;
+        }
+        /* 技能选择面板 */
+        .skill-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(90vw, 480px);
+            background: #fff;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            z-index: 99;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+        .skill-title {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .skill-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .skill-item {
+            padding: 15px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .skill-item:hover {
+            border-color: #666;
+        }
+        .skill-selected {
+            border-color: #f00 !important;
+            background: #fef0f0;
+        }
+        .skill-selected-blue {
+            border-color: #00f !important;
+            background: #f0f0fe;
+        }
+        /* 通用按钮 */
+        .confirm-btn {
+            display: block;
+            margin: 0 auto;
+            padding: 8px 20px;
+            border: 2px solid #333;
+            border-radius: 6px;
+            background: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        /* 提示文字配色 */
+        .player1-tip {
+            color: #f00;
+        }
+        .player2-tip {
+            color: #00f;
+        }
+        .end-tip {
+            color: #666;
+            font-size: 18px;
+            font-weight: 900;
+        }
+        /* 遮罩层（仅技能选择） */
+        .mask {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 98;
+        }
+    </style>
+</head>
+<body>
+    <!-- 生格 游戏首页 -->
+    <div id="gameHome">
+        <div class="home-title">生格</div>
+        <button class="start-game-btn" id="startGameBtn">开始游戏</button>
+    </div>
+
+    <div class="turn-tip player1-tip" id="turnTip">【阶段1】红方：剩10</div>
+    <div class="chess-container" id="chessContainer">
+        <canvas id="pathCanvas"></canvas>
+        <div class="chessboard" id="chessboard"></div>
+    </div>
+    <div class="chess-skill-show" id="skillShow">
+        <div class="skill-item-show">
+            <div class="skill-side skill-red">红方技能</div>
+            <div class="skill-content skill-red" id="redSkill">未选择</div>
+        </div>
+        <div class="skill-item-show">
+            <div class="skill-side skill-blue">蓝方技能</div>
+            <div class="skill-content skill-blue" id="blueSkill">未选择</div>
+        </div>
+    </div>
+
+    <div class="mask" id="mask"></div>
+    <div class="skill-panel" id="skillPanel">
+        <div class="skill-title" id="skillTitle">红方选择技能（可选1个）</div>
+        <div class="skill-list">
+            <div class="skill-item" data-skill="闪现">
+                <div class="skill-name">闪现</div>
+                <div class="skill-desc"></div>
+            </div>
+            <div class="skill-item" data-skill="冲刺">
+                <div class="skill-name">冲刺</div>
+                <div class="skill-desc"></div>
+            </div>
+            <div class="skill-item" data-skill="竞走">
+                <div class="skill-name">竞走</div>
+                <div class="skill-desc"></div>
+            </div>
+            <div class="skill-item" data-skill="分裂">
+                <div class="skill-name">分裂</div>
+                <div class="skill-desc"></div>
+            </div>
+        </div>
+        <button class="confirm-btn" id="skillClose">确认选择</button>
+    </div>
+
+    <script>
+        // 首页DOM
+        const gameHome = document.getElementById('gameHome');
+        const startGameBtn = document.getElementById('startGameBtn');
+        // 基础DOM
+        const chessboard = document.getElementById('chessboard');
+        const chessContainer = document.getElementById('chessContainer');
+        const turnTip = document.getElementById('turnTip');
+        const redSkill = document.getElementById('redSkill');
+        const blueSkill = document.getElementById('blueSkill');
+        const mask = document.getElementById('mask');
+        const skillPanel = document.getElementById('skillPanel');
+        const skillTitle = document.getElementById('skillTitle');
+        const skillItems = document.querySelectorAll('.skill-item');
+        const skillClose = document.getElementById('skillClose');
+        const pathCanvas = document.getElementById('pathCanvas');
+        const ctx = pathCanvas.getContext('2d');
+
+        // 棋盘配置
+        const row = 15, col = 15;
+        const cellTotal = row * col;
+        const singleMax = 10;
+        let cellSize = 0;
+        function calcCellSize() {
+            cellSize = Math.floor(chessContainer.offsetWidth / col);
+            chessContainer.style.width = `${cellSize * col}px`;
+            chessContainer.style.height = `${cellSize * col}px`;
+            pathCanvas.width = cellSize * col;
+            pathCanvas.height = cellSize * col;
+        }
+        // 棋盘状态值
+        let chessState = new Array(cellTotal).fill(0);
+        // 玩家位置/路径/传送门/计数等核心状态
+        let playerPos = { red: [-1, -1], blue: [-1, -1] };
+        let count = { p1Single: 0, p2Single: 0, p1Big: 0, p2Big: 0, p1Flag1: 0, p2Flag1: 0, p1Flag2: 0, p2Flag2: 0, p1Portal: 0, p2Portal: 0 };
+        let skill = { red: '', blue: '' };
+        let flagIndexes = { red: [], blue: [] };
+        let birthIndex = { red: -1, blue: -1 };
+        let gameStage = 1;
+        let currentPlayer = 1;
+        let gameOver = false;
+        let isMoving = false;
+        let portals = { red: [], blue: [] };
+        let playerPath = { red: [], blue: [] };
+        const pathStyle = { red: { color: '#ff0000', width: 4 }, blue: { color: '#0000ff', width: 4 } };
+
+        // 首页开始游戏点击事件
+        startGameBtn.addEventListener('click', () => {
+            gameHome.style.display = 'none'; // 隐藏首页
+            initChessboard(); // 初始化游戏
+        });
+
+        // 初始化棋盘
+        function initChessboard() {
+            calcCellSize();
+            chessboard.innerHTML = '';
+            for (let i = 0; i < cellTotal; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'chess-cell';
+                cell.dataset.index = i;
+                cell.dataset.row = Math.floor(i / col);
+                cell.dataset.col = i % col;
+                cell.addEventListener('click', () => handleCellClick(i, cell));
+                cell.addEventListener('mouseenter', () => gameStage === 2 && !gameOver && showPreview(i));
+                cell.addEventListener('mouseleave', () => hidePreview());
+                chessboard.appendChild(cell);
+            }
+            bindAllEvents();
+            window.addEventListener('resize', () => {
+                calcCellSize();
+                initChessboard();
+                if (gameStage ===9) {
+                    drawPlayerPos();
+                    redrawAllPath();
+                }
+            });
+        }
+
+        // 格子点击总处理
+        function handleCellClick(index, cell) {
+            if (gameOver) return;
+            if (gameStage === 9 && isMoving) {
+                handleMoveClick(index, cell);
+                return;
+            }
+            if (gameStage === 7 && !isMoving) {
+                handleBirthSelect(index, cell);
+                return;
+            }
+            if (chessState[index] !== 0) return;
+            const isOverLimit = () => {
+                switch(gameStage) {
+                    case 1: return currentPlayer ===1 ? count.p1Single >=10 : count.p2Single >=10;
+                    case 2: return currentPlayer ===1 ? count.p1Big >=1 : count.p2Big >=1;
+                    case 3: return currentPlayer ===1 ? count.p1Flag1 >=1 : count.p2Flag1 >=1;
+                    case 4: return currentPlayer ===1 ? count.p1Portal >=2 : count.p2Portal >=2;
+                    case 6: return currentPlayer ===1 ? count.p1Flag2 >=1 : count.p2Flag2 >=1;
+                    default: return false;
+                }
+            }
+            if (isOverLimit()) return;
+            switch (gameStage) {
+                case 1: placeSingleObstacle(index, cell); break;
+                case 2: placeBigObstacle(index, cell); break;
+                case 3: placeFlag1(index, cell); break;
+                case 4: placePortal(index, cell); break;
+                case 6: placeFlag2(index, cell); break;
+                default: return;
+            }
+        }
+
+        // 放置单叉
+        function placeSingleObstacle(index, cell) {
+            const val = currentPlayer === 1 ? 1 : 2;
+            chessState[index] = val;
+            cell.classList.add('disabled');
+            const fork = document.createElement('div');
+            fork.className = `obstacle-s`;
+            fork.innerText = '×';
+            cell.appendChild(fork);
+            currentPlayer === 1 ? count.p1Single++ : count.p2Single++;
+            if (currentPlayer === 1 && count.p1Single === singleMax) currentPlayer = 2;
+            else if (currentPlayer === 2 && count.p2Single === singleMax) { gameStage = 2; currentPlayer = 1; }
+            updateStageTip();
+        }
+
+        // 放置大叉
+        function placeBigObstacle(index, cell) {
+            calcCellSize();
+            const r = parseInt(cell.dataset.row), c = parseInt(cell.dataset.col);
+            const val = currentPlayer === 1 ? 3 : 4;
+            const bigCells = [];
+            if (r + 1 >= row || c + 1 >= col) return;
+            for (let i = r; i <= r + 1; i++) {
+                for (let j = c; j <= c + 1; j++) {
+                    const idx = i * col + j;
+                    if (chessState[idx] !== 0) return;
+                    bigCells.push(idx);
+                }
+            }
+            bigCells.forEach(idx => {
+                chessState[idx] = val;
+                document.querySelector(`[data-index="${idx}"]`).classList.add('disabled');
+            });
+            const bigFork = document.createElement('div');
+            bigFork.className = `obstacle-b`;
+            bigFork.innerText = '×';
+            bigFork.style.left = `${c * cellSize}px`;
+            bigFork.style.top = `${r * cellSize}px`;
+            bigFork.style.width = `${cellSize * 2}px`;
+            bigFork.style.height = `${cellSize * 2}px`;
+            chessContainer.appendChild(bigFork);
+            currentPlayer === 1 ? count.p1Big++ : count.p2Big++;
+            if (currentPlayer === 1 && count.p1Big === 1) currentPlayer = 2;
+            else if (currentPlayer === 2 && count.p2Big === 1) { gameStage = 3; currentPlayer = 1; }
+            updateStageTip();
+        }
+
+        // 大叉预览/隐藏
+        function showPreview(index) {
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            const r = parseInt(cell.dataset.row), c = parseInt(cell.dataset.col);
+            if (r + 1 >= row || c + 1 >= col) return;
+            for (let i = r; i <= r + 1; i++) {
+                for (let j = c; j <= c + 1; j++) {
+                    const idx = i * col + j;
+                    const c = document.querySelector(`[data-index="${idx}"]`);
+                    if (chessState[idx] === 0) c.classList.add('preview');
+                }
+            }
+        }
+        function hidePreview() {
+            document.querySelectorAll('.chess-cell.preview').forEach(c => c.classList.remove('preview'));
+        }
+
+        // 放置第一轮旗帜
+        function placeFlag1(index, cell) {
+            const val = currentPlayer === 1 ? 5 : 6;
+            chessState[index] = val;
+            cell.classList.add('disabled');
+            const flag = document.createElement('div');
+            flag.className = `flag ${currentPlayer === 1 ? 'flag-red' : 'flag-blue'}`;
+            cell.appendChild(flag);
+            currentPlayer === 1 ? flagIndexes.red.push(index) : flagIndexes.blue.push(index);
+            currentPlayer === 1 ? count.p1Flag1++ : count.p2Flag1++;
+            if (currentPlayer === 1 && count.p1Flag1 === 1) currentPlayer = 2;
+            else if (currentPlayer === 2 && count.p2Flag1 === 1) { gameStage = 4; currentPlayer = 1; }
+            updateStageTip();
+        }
+
+        // 放置传送门
+        function placePortal(index, cell) {
+            const val = currentPlayer === 1 ? 7 : 8;
+            chessState[index] = val;
+            cell.classList.add('disabled');
+            const portal = document.createElement('div');
+            portal.className = `portal ${currentPlayer === 1 ? 'portal-red' : 'portal-blue'}`;
+            cell.appendChild(portal);
+            currentPlayer === 1 ? portals.red.push(index) : portals.blue.push(index);
+            currentPlayer === 1 ? count.p1Portal++ : count.p2Portal++;
+            if (currentPlayer === 1 && count.p1Portal === 2) currentPlayer = 2;
+            else if (currentPlayer === 2 && count.p2Portal === 2) { gameStage = 5; currentPlayer = 1; openSkillPanel(); }
+            updateStageTip();
+        }
+
+        // 技能选择
+        function openSkillPanel() {
+            mask.style.display = 'block';
+            skillPanel.style.display = 'block';
+            skillTitle.innerText = `${currentPlayer === 1 ? '红方' : '蓝方'}选择技能（可选1个）`;
+            skillItems.forEach(item => item.classList.remove('skill-selected', 'skill-selected-blue'));
+            const activeClass = currentPlayer === 1 ? 'skill-selected' : 'skill-selected-blue';
+            skillItems.forEach(item => {
+                item.onclick = () => {
+                    skillItems.forEach(i => i.classList.remove('skill-selected', 'skill-selected-blue'));
+                    item.classList.add(activeClass);
+                    tempSkill = item.dataset.skill;
+                };
+            });
+        }
+        let tempSkill = '';
+        function confirmSkillSelect() {
+            if (!tempSkill) return;
+            currentPlayer === 1 ? (skill.red = tempSkill, redSkill.innerText = tempSkill) : (skill.blue = tempSkill, blueSkill.innerText = tempSkill);
+            mask.style.display = 'none';
+            skillPanel.style.display = 'none';
+            if (currentPlayer === 1) { currentPlayer = 2; openSkillPanel(); }
+            else { gameStage = 6; currentPlayer = 1; }
+            updateStageTip();
+        }
+
+        // 放置第二轮旗帜
+        function placeFlag2(index, cell) {
+            const val = currentPlayer === 1 ? 9 : 10;
+            chessState[index] = val;
+            cell.classList.add('disabled');
+            const flag = document.createElement('div');
+            flag.className = `flag ${currentPlayer === 1 ? 'flag-red' : 'flag-blue'}`;
+            cell.appendChild(flag);
+            currentPlayer === 1 ? flagIndexes.red.push(index) : flagIndexes.blue.push(index);
+            currentPlayer === 1 ? count.p1Flag2++ : count.p2Flag2++;
+            if (currentPlayer === 1 && count.p1Flag2 === 1) currentPlayer = 2;
+            else if (currentPlayer === 2 && count.p2Flag2 === 1) { gameStage = 7; currentPlayer = 1; openBirthSelect(); }
+            updateStageTip();
+        }
+
+        // 出生点选择
+        function openBirthSelect() {
+            const selfFlags = currentPlayer === 1 ? flagIndexes.red : flagIndexes.blue;
+            selfFlags.forEach(idx => document.querySelector(`[data-index="${idx}"]`).style.cursor = 'pointer');
+        }
+        function handleBirthSelect(index, cell) {
+            const selfFlags = currentPlayer === 1 ? flagIndexes.red : flagIndexes.blue;
+            if (!selfFlags.includes(index)) return;
+            const birthVal = currentPlayer === 1 ? 11 : 12;
+            chessState[index] = birthVal;
+            currentPlayer === 1 ? birthIndex.red = index : birthIndex.blue = index;
+            cell.removeChild(cell.querySelector('.flag'));
+            const birth = document.createElement('div');
+            birth.className = `birth-point ${currentPlayer === 1 ? 'birth-red' : 'birth-blue'}`;
+            cell.appendChild(birth);
+            const otherIdx = selfFlags.find(idx => idx !== index);
+            if (otherIdx) {
+                const otherCell = document.querySelector(`[data-index="${otherIdx}"]`);
+                otherCell.removeChild(otherCell.querySelector('.flag'));
+                const fork = document.createElement('div');
+                fork.className = `obstacle-s`;
+                fork.innerText = '×';
+                otherCell.appendChild(fork);
+                chessState[otherIdx] = currentPlayer === 1 ? 1 : 2;
+            }
+            selfFlags.forEach(idx => document.querySelector(`[data-index="${idx}"]`).style.cursor = 'not-allowed');
+            if (birthIndex.red !== -1 && birthIndex.blue !== -1) { initMoveStage(); return; }
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            openBirthSelect();
+            updateStageTip();
+        }
+
+        // 初始化移动阶段
+        function initMoveStage() {
+            gameStage = 9;
+            isMoving = true;
+            playerPos.red = [Math.floor(birthIndex.red / col), birthIndex.red % col];
+            playerPos.blue = [Math.floor(birthIndex.blue / col), birthIndex.blue % col];
+            playerPath.red = [playerPos.red];
+            playerPath.blue = [playerPos.blue];
+            drawPlayerPos();
+            highlightMovableCells();
+            // 检查是否有可移动格子（极端情况）
+            checkMovableStatus();
+            updateStageTip();
+        }
+
+        // 绘制玩家位置
+        function drawPlayerPos() {
+            document.querySelectorAll('.player-pos').forEach(ele => ele.remove());
+            const redIdx = playerPos.red[0] * col + playerPos.red[1];
+            const redPlayer = document.createElement('div');
+            redPlayer.className = 'player-pos player-red';
+            document.querySelector(`[data-index="${redIdx}"]`).appendChild(redPlayer);
+            const blueIdx = playerPos.blue[0] * col + playerPos.blue[1];
+            const bluePlayer = document.createElement('div');
+            bluePlayer.className = 'player-pos player-blue';
+            document.querySelector(`[data-index="${blueIdx}"]`).appendChild(bluePlayer);
+        }
+
+        // 判断格子是否为路径（自身/对方路径均算障碍）
+        function isPathCell(r, c) {
+            const inRedPath = playerPath.red.some(([pr, pc]) => pr === r && pc === c);
+            const inBluePath = playerPath.blue.some(([pr, pc]) => pr === r && pc === c);
+            return inRedPath || inBluePath;
+        }
+
+        // 高亮可移动格子 - 路径不可穿过校验
+        function highlightMovableCells() {
+            document.querySelectorAll('.chess-cell.movable').forEach(c => c.classList.remove('movable'));
+            const [r, c] = currentPlayer === 1 ? playerPos.red : playerPos.blue;
+            const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+            dirs.forEach(([dr, dc]) => {
+                const nr = r + dr, nc = c + dc;
+                if (nr < 0 || nr >= row || nc < 0 || nc >= col) return;
+                if (isPathCell(nr, nc)) return;
+                const idx = nr * col + nc;
+                if (chessState[idx] === 0 || chessState[idx] ===7 || chessState[idx]===8) {
+                    document.querySelector(`[data-index="${idx}"]`).classList.add('movable');
+                }
+            });
+        }
+
+        // 坐标转换
+        function cellToCanvas(r, c) {
+            return {
+                x: c * cellSize + cellSize / 2,
+                y: r * cellSize + cellSize / 2
+            };
+        }
+
+        // 绘制单段路径
+        function drawSinglePath(color, startR, startC, endR, endC) {
+            const start = cellToCanvas(startR, startC);
+            const end = cellToCanvas(endR, endC);
+            ctx.beginPath();
+            ctx.strokeStyle = pathStyle[color].color;
+            ctx.lineWidth = pathStyle[color].width;
+            ctx.lineCap = 'round';
+            ctx.moveTo(start.x, start.y);
+            ctx.lineTo(end.x, end.y);
+            ctx.stroke();
+        }
+
+        // 重绘所有路径
+        function redrawAllPath() {
+            ctx.clearRect(0, 0, pathCanvas.width, pathCanvas.height);
+            for (let i = 1; i < playerPath.red.length; i++) {
+                const [prevR, prevC] = playerPath.red[i-1];
+                const [currR, currC] = playerPath.red[i];
+                drawSinglePath('red', prevR, prevC, currR, currC);
+            }
+            for (let i = 1; i < playerPath.blue.length; i++) {
+                const [prevR, prevC] = playerPath.blue[i-1];
+                const [currR, currC] = playerPath.blue[i];
+                drawSinglePath('blue', prevR, prevC, currR, currC);
+            }
+        }
+
+        // 检查当前玩家是否有可移动格子
+        function checkMovableStatus() {
+            if (gameOver || gameStage !==9) return;
+            const movableCells = document.querySelectorAll('.chess-cell.movable');
+            // 无任何可移动格子 → 判当前玩家输
+            if (movableCells.length === 0) {
+                const losePlayer = currentPlayer ===1 ? '红方' : '蓝方';
+                const winPlayer = currentPlayer ===1 ? '蓝方' : '红方';
+                gameOverHandler(losePlayer, winPlayer);
+            }
+        }
+
+        // 游戏结束处理（判输逻辑）
+        function gameOverHandler(losePlayer, winPlayer) {
+            gameOver = true; // 锁定所有操作
+            // 更新结束提示
+            turnTip.innerText = `${losePlayer}无路可走，${winPlayer}胜利！`;
+            turnTip.className = 'turn-tip end-tip';
+            // 清除所有可移动高亮
+            document.querySelectorAll('.chess-cell.movable').forEach(c => c.classList.remove('movable'));
+        }
+
+        // 处理移动点击 - 路径绘制+传送门互通+路径不可穿+判输检查
+        function handleMoveClick(index, cell) {
+            if (!cell.classList.contains('movable')) return;
+            const cellState = chessState[index];
+            const color = currentPlayer === 1 ? 'red' : 'blue';
+            const [prevR, prevC] = playerPos[color];
+            let currR = parseInt(cell.dataset.row);
+            let currC = parseInt(cell.dataset.col);
+
+            // 传送门逻辑
+            if (cellState === 7 || cellState === 8) {
+                const isRedPortal = cellState === 7;
+                const targetPortalList = isRedPortal ? portals.red : portals.blue;
+                const otherPortalIdx = targetPortalList.find(p => p !== index);
+                if (otherPortalIdx !== undefined) {
+                    currR = Math.floor(otherPortalIdx / col);
+                    currC = otherPortalIdx % col;
+                    drawSinglePath(color, prevR, prevC, parseInt(cell.dataset.row), parseInt(cell.dataset.col));
+                }
+            }
+
+            // 更新位置和路径，绘制线条
+            playerPos[color] = [currR, currC];
+            playerPath[color].push([currR, currC]);
+            if (cellState !== 7 && cellState !== 8) {
+                drawSinglePath(color, prevR, prevC, currR, currC);
+            }
+
+            // 通用后续操作
+            drawPlayerPos();
+            document.querySelectorAll('.chess-cell.movable').forEach(c => c.classList.remove('movable'));
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            highlightMovableCells();
+            // 切换玩家后检查是否有可移动格子，无则判输
+            checkMovableStatus();
+            updateStageTip();
+        }
+
+        // 更新顶部提示
+        function updateStageTip() {
+            if (gameOver) return; // 游戏结束后不更新提示
+            const stageMap = {
+                1: '【阶段1】红方：剩{num}',
+                2: '【阶段2】{side}：剩1',
+                3: '【阶段3】{side}：剩1',
+                4: '【阶段4】{side}：剩{num}',
+                5: '【阶段5】{side}选择技能',
+                6: '【阶段6】{side}：剩1',
+                7: '【阶段7】{side}选择出生点',
+                9: '【移动阶段】{side}移动（前后左右一格）'
+            };
+            const sideText = currentPlayer === 1 ? '红方' : '蓝方';
+            let numText = '';
+            if (gameStage === 1) numText = currentPlayer === 1 ? 10 - count.p1Single : 10 - count.p2Single;
+            if (gameStage === 4) numText = currentPlayer === 1 ? 2 - count.p1Portal : 2 - count.p2Portal;
+            if ([2,3,6].includes(gameStage)) numText = currentPlayer ===1 ? 
+                (gameStage===2 ? 1-count.p1Big : (gameStage===3 ?1-count.p1Flag1 :1-count.p1Flag2)) :
+                (gameStage===2 ? 1-count.p2Big : (gameStage===3 ?1-count.p2Flag2 :1-count.p2Flag2));
+            
+            let tipText = stageMap[gameStage];
+            if (gameStage !== 8) {
+                tipText = tipText.replace(/{side}/g, sideText).replace(/{num}/g, numText || 0);
+            }
+            turnTip.innerText = tipText;
+            turnTip.className = `turn-tip ${currentPlayer ===1 ? 'player1-tip' : 'player2-tip'}`;
+        }
+
+        // 绑定事件
+        function bindAllEvents() {
+            skillClose.addEventListener('click', confirmSkillSelect);
+            mask.addEventListener('click', (e) => e.stopPropagation());
+        }
+    </script>
+</body>
+</html>

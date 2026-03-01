@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>小视频</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#000;font-family: sans-serif}
+  video{position:absolute;width:100%;height:100%;object-fit:cover}
+  .tip{position:absolute;top:10px;left:0;width:100%;text-align:center;color:#fff;font-size:14px;opacity:.6;pointer-events:none}
+  .heart{
+    position:absolute;
+    width:40px;
+    height:40px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4477'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center/contain no-repeat;
+    pointer-events:none;
+    animation:fly 1s ease-out forwards;
+  }
+  @keyframes fly{
+    0%   {transform:translateY(0) scale(1);opacity:1}
+    100% {transform:translateY(-120px) scale(1.6);opacity:0}
+  }
+</style>
+</head>
+<body>
+<video id="v" autoplay muted loop playsinline></video>
+<div class="tip">上下滑动切换 · 双击点赞</div>
+
+<script>
+const v=document.getElementById('v');
+let locked=false,next='';
+async function getUrl(){
+  const r=await fetch('https://v2.xxapi.cn/api/meinv');
+  const j=await r.json();
+  return j.data.replace('http://','https://');
+}
+async function preload(){next=await getUrl();}
+async function switchVideo(){
+  if(locked||!next)return;
+  locked=true;
+  v.src=next;
+  v.onloadeddata=()=>{locked=false;preload();};
+}
+preload().then(()=>switchVideo());
+
+let y0=0;
+document.addEventListener('touchstart',e=>y0=e.touches[0].clientY);
+document.addEventListener('touchend',e=>{
+  const y1=e.changedTouches[0].clientY;
+  if(Math.abs(y1-y0)>50)switchVideo();
+});
+
+let lastTap=0;
+document.addEventListener('touchstart',e=>{
+  const now=Date.now();
+  if(now-lastTap<300){          
+    createHeart(e.touches[0].clientX, e.touches[0].clientY);
+  }
+  lastTap=now;
+});
+function createHeart(x,y){
+  const h=document.createElement('div');
+  h.className='heart';
+  h.style.left=(x-20)+'px';
+  h.style.top =(y-20)+'px';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),1000); 
+}
+</script>
+</body>
+</html>

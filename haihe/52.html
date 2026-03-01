@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时电影排行榜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            position: relative;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            background-color: #1e88e5;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+        }
+        
+        .movie-list {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .movie-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        
+        .movie-item:last-child {
+            border-bottom: none;
+        }
+        
+        .movie-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .rank {
+            font-size: 1.2rem;
+            font-weight: bold;
+            width: 30px;
+            text-align: center;
+            color: #1e88e5;
+        }
+        
+        .movie-info {
+            flex: 1;
+            margin-left: 10px;
+        }
+        
+        .movie-name {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .movie-stats {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .movie-stats p {
+            margin: 2px 0;
+        }
+        
+        .release-date {
+            color: #888;
+            font-size: 0.75rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 20px;
+            color: #f44336;
+        }
+        
+        .update-time {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 10px;
+        }
+        
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .notification.success {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .notification.error {
+            background-color: #f44336;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>实时电影排行榜</h1>
+    </header>
+    
+    <div class="movie-list" id="movieList">
+        <div class="loading">正在加载电影数据...</div>
+    </div>
+    
+    <div class="update-time" id="updateTime"></div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        const movieList = document.getElementById('movieList');
+        const updateTime = document.getElementById('updateTime');
+        const notification = document.getElementById('notification');
+        
+        // API接口地址
+        const API_URL = 'https://api.okcode.vip/api/ai/box_office?key=VYVq8f03zh6zdp04Ysjz2y0N';
+        
+        // 全局变量，用于存储自动刷新的定时器
+        let refreshInterval;
+        
+        // 获取电影排行数据
+        async function fetchMovieRanking() {
+            try {
+                movieList.innerHTML = '<div class="loading">正在加载电影数据...</div>';
+                
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error('网络请求失败，请稍后再试');
+                }
+                
+                const data = await response.json();
+                
+                if (data.code !== 200) {
+                    throw new Error(data.msg || '获取数据失败');
+                }
+                
+                displayMovieRanking(data.data);
+                
+                // 更新时间
+                const now = new Date();
+                updateTime.textContent = `数据更新时间: ${now.toLocaleString()}`;
+                
+                // 显示成功通知
+                showNotification('数据已更新', 'success');
+                
+            } catch (error) {
+                movieList.innerHTML = `<div class="error">加载失败: ${error.message}</div>`;
+                console.error('Error fetching movie ranking:', error);
+                
+                // 显示错误通知
+                showNotification('数据更新失败，点击重试', 'error');
+            }
+        }
+        
+        // 显示电影排行
+        function displayMovieRanking(movies) {
+            movieList.innerHTML = '';
+            
+            movies.forEach(movie => {
+                const movieItem = document.createElement('div');
+                movieItem.className = 'movie-item';
+                
+                movieItem.innerHTML = `
+                    <div class="rank">${movie.index}</div>
+                    <div class="movie-info">
+                        <div class="movie-name">${movie.movieName}</div>
+                        <div class="movie-stats">
+                            <p>票房: ${movie.sumSalesDesc}</p>
+                            <p>单日票房: ${movie.salesInWanDesc}</p>
+                            <p>上映天数: ${movie.releaseDays}天</p>
+                            <p>票房占比: ${movie.salesRateDesc}</p>
+                        </div>
+                        <div class="release-date">${movie.releaseInfo}</div>
+                    </div>
+                `;
+                
+                movieList.appendChild(movieItem);
+            });
+        }
+        
+        // 显示通知
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            
+            // 显示通知
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // 3秒后隐藏通知
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 初始加载
+        fetchMovieRanking();
+        
+        // 设置自动刷新（每15秒）
+        refreshInterval = setInterval(fetchMovieRanking, 15000);
+        
+        // 点击错误通知时重试
+        notification.addEventListener('click', () => {
+            if (notification.classList.contains('error')) {
+                fetchMovieRanking();
+            }
+        });
+    </script>
+</body>
+</html>

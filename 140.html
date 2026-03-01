@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"> 
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+       <title>快手AI图像生成器</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --error: #dc2626;
+            --success: #16a34a;
+            --warning: #d97706;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: #f8fafc;
+            line-height: 1.6;
+            color: #1e293b;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #result {
+            margin-top: 2rem;
+            min-height: 300px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 1.5rem;
+            color: #64748b;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: var(--error);
+        }
+
+        .success {
+            background: #dcfce7;
+            color: var(--success);
+        }
+
+        .warning {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+
+        #debug {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 0.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .debug-toggle {
+            color: #64748b;
+            font-size: 0.875rem;
+            cursor: pointer;
+            user-select: none;
+            margin-top: 1rem;
+            display: inline-block;
+        }
+
+        .image-container {
+            margin-top: 1.5rem;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .generated-image {
+            max-width: 100%;
+            height: auto; /* 新增：保持宽高比自适应 */
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .retry-button, .save-button {
+            margin-top: 1rem;
+            background: var(--warning);
+        }
+
+        .save-button {
+            background: #3b82f6; /* 新增：保存按钮颜色 */
+            margin-bottom: 0.5rem;
+        }
+
+        .image-info {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+       #floating-text {
+    position: fixed;
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    font-family: '华文行楷', '楷体', cursive;
+    pointer-events: none;
+    z-index: 9999;
+    animation: float 0.5s linear infinite;
+    white-space: nowrap;
+    filter: drop-shadow(0 0 5px rgba(78,205,196,0.5));
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translate(0, 0) rotate(-3deg);
+    }
+    25% {
+        transform: translate(2px, 2px) rotate(3deg);
+    }
+    50% {
+        transform: translate(-2px, -2px) rotate(-3deg);
+    }
+    75% {
+        transform: translate(1px, -1px) rotate(2deg);
+    }
+}
+    </style>
+</head>
+<body>
+  <a href="http://xiaoyao.nki.pw/">  <div class="container"></a>
+        <h1>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            AI图像生成器
+        </h1>
+        
+        <div class="input-group">
+            <textarea 
+                id="prompt" 
+                placeholder="请输入详细的画面描述（中英文均可），例如：月光下的热带岛屿，翡翠色海浪拍打着白色沙滩，远处有灯塔和渔船..."
+                autofocus
+            ></textarea>
+        </div>
+        
+        <button onclick="generateImage()" id="generateBtn">
+            <span id="btnText">生成图像</span>
+            <span id="btnSpinner" class="loading-spinner hidden"></span>
+        </button>
+        
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <div>正在生成图像，通常需要30-60秒...</div>
+            <div class="image-info" id="loadingInfo"></div>
+        </div>
+        
+        <div id="result"></div>
+        
+        <div class="debug-toggle" onclick="toggleDebug()">▼ 显示调试信息</div>
+        <div id="debug"></div>
+    </div>
+<script src="http://xiaoyao.nki.pw/Kwai-Kolors/Kwai-Kolors.js">
+ </script>
+    <script >
+
+
+        // 状态管理
+        const state = {
+            isGenerating: false,
+            debugVisible: false,
+            lastRequestId: null
+        };
+
+        // DOM元素引用
+        const el = {
+            prompt: document.getElementById('prompt'),
+            generateBtn: document.getElementById('generateBtn'),
+            btnText: document.getElementById('btnText'),
+            btnSpinner: document.getElementById('btnSpinner'),
+            loading: document.getElementById('loading'),
+            loadingInfo: document.getElementById('loadingInfo'),
+            result: document.getElementById('result'),
+            debug: document.getElementById('debug')
+        };
+
+        // 安全获取API密钥
+        function getApiKey() {
+            try {
+                if (!CONFIG.encodedKey) {
+                    throw new Error("未配置API密钥");
+                }
+
+                if (!/^[A-Za-z0-9+/]+={0,2}$/.test(CONFIG.encodedKey)) {
+                    throw new Error("API密钥格式无效");
+                }
+
+                const decodedKey = atob(CONFIG.encodedKey);
+                if (!decodedKey.startsWith("sk-")) {
+                    throw new Error("API密钥格式不正确");
+                }
+                
+                return decodedKey;
+            } catch (error) {
+                console.error("密钥解析失败:", error);
+                showMessage(`系统配置错误: ${error.message}`, "error");
+                return null;
+            }
+        }
+
+        // 显示状态消息
+        function showMessage(message, type = "info", duration = 0) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            el.result.appendChild(messageDiv);
+
+            if (duration > 0) {
+                setTimeout(() => messageDiv.remove(), duration);
+            }
+        }
+
+        // 调试日志
+        function logDebug(...messages) {
+            const timestamp = new Date().toLocaleTimeString();
+            const formatted = messages.map(msg => 
+                typeof msg === 'object' ? JSON.stringify(msg, null, 2) : String(msg)
+            );
+            el.debug.innerHTML += `[${timestamp}] ${formatted.join(" ")}\n`;
+        }
+
+        // 切换调试信息
+        function toggleDebug() {
+            state.debugVisible = !state.debugVisible;
+            el.debug.style.display = state.debugVisible ? "block" : "none";
+            document.querySelector(".debug-toggle").textContent = 
+                state.debugVisible ? "▲ 隐藏调试信息" : "▼ 显示调试信息";
+        }
+
+        // 图片加载超时处理
+        function loadImageWithTimeout(url, timeout = 30000) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const timer = setTimeout(() => {
+                    img.onload = img.onerror = null;
+                    reject(new Error(`图片加载超时 (${timeout}ms)`));
+                }, timeout);
+
+                img.onload = () => {
+                    clearTimeout(timer);
+                    resolve(img);
+                };
+                img.onerror = () => {
+                    clearTimeout(timer);
+                    reject(new Error("图片加载失败"));
+                };
+                img.src = url;
+            });
+        }
+
+        // 保存图片功能
+        function saveImage(imageSrc, fileName = 'generated-image.png') {
+            const a = document.createElement('a');
+            a.href = imageSrc;
+            a.download = fileName;
+            a.click();
+        }
+
+        // 显示Base64图片
+        function displayBase64Image(b64Data) {
+            el.result.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = `data:image/png;base64,${b64Data}`;
+            img.className = 'generated-image';
+            img.alt = '生成的AI图像';
+
+            // 创建保存按钮
+            const saveBtn = document.createElement('button');
+            saveBtn.className = 'save-button';
+            saveBtn.textContent = '保存图片';
+            saveBtn.onclick = () => saveImage(img.src);
+
+            const container = document.createElement('div');
+            container.className = 'image-container';
+            container.appendChild(img);
+            container.appendChild(saveBtn); // 添加保存按钮
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'image-info';
+            infoDiv.textContent = `图像尺寸: ${CONFIG.imageSize} | 格式: PNG`;
+            container.appendChild(infoDiv);
+
+            el.result.appendChild(container);
+        }
+
+        // 显示URL图片（带重试和保存功能）
+        async function displayImageWithRetry(imageUrl, attempt = 1) {
+            el.result.innerHTML = '';
+            const maxAttempts = 3;
+            
+            try {
+                el.loadingInfo.textContent = `正在加载图像 (尝试 ${attempt}/${maxAttempts})...`;
+                const img = await loadImageWithTimeout(imageUrl, 20000);
+
+                // 创建保存按钮（需要先获取图片数据）
+                const saveBtn = document.createElement('button');
+                saveBtn.className = 'save-button';
+                saveBtn.textContent = '保存图片';
+                saveBtn.onclick = async () => {
+                    // 处理URL图片的保存
+                    const response = await fetch(imageUrl);
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    saveImage(url, 'generated-image.jpg'); // 可能为JPEG格式
+                };
+
+                const container = document.createElement('div');
+                container.className = 'image-container';
+                container.appendChild(img);
+                container.appendChild(saveBtn); // 添加保存按钮
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'image-info';
+                infoDiv.textContent = `图像URL: ${imageUrl.substring(0, 50)}...`;
+                container.appendChild(infoDiv);
+
+                el.result.appendChild(container);
+                
+            } catch (error) {
+                console.error(`图像加载失败 (尝试 ${attempt}):`, error);
+                
+                if (attempt < maxAttempts) {
+                    await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+                    return displayImageWithRetry(imageUrl, attempt + 1);
+                } else {
+                    showMessage(`图像加载失败: ${error.message}`, "error");
+                    
+                    const retryBtn = document.createElement('button');
+                    retryBtn.className = 'retry-button';
+                    retryBtn.textContent = '重试加载';
+                    retryBtn.onclick = () => displayImageWithRetry(imageUrl, 1);
+                    el.result.appendChild(retryBtn);
+                    
+                    if (confirm("是否尝试使用Base64格式重新生成？")) {
+                        await generateImage(true);
+                    }
+                }
+            }
+        }
+
+        // 生成图像主函数
+        async function generateImage(forceBase64 = false) {
+            if (state.isGenerating) return;
+            
+            const prompt = el.prompt.value.trim();
+            if (!prompt) {
+                showMessage("请输入画面描述", "error", 3000);
+                return;
+            }
+
+            const apiKey = getApiKey();
+            if (!apiKey) return;
+
+            state.isGenerating = true;
+            state.lastRequestId = Date.now();
+            const currentRequestId = state.lastRequestId;
+            
+            el.generateBtn.disabled = true;
+            el.btnSpinner.classList.remove('hidden');
+            el.btnText.textContent = '生成中...';
+            el.loading.style.display = "block";
+            el.loadingInfo.textContent = "正在连接API服务器...";
+            el.result.innerHTML = "";
+            el.debug.innerHTML = "";
+            
+            const startTime = Date.now();
+            
+            try {
+                const requestBody = {
+                    model: CONFIG.model,
+                    prompt: prompt + CONFIG.defaultPromptSuffix,
+                    negative_prompt: CONFIG.defaultNegativePrompt,
+                    image_size: CONFIG.imageSize,
+                    batch_size: 1,
+                    seed: Math.floor(Math.random() * 1000000000),
+                    num_inference_steps: 25,
+                    guidance_scale: 7.5
+                };
+
+                if (forceBase64) {
+                    requestBody.response_format = "b64_json";
+                    el.loadingInfo.textContent = "使用Base64格式生成...";
+                }
+
+                logDebug("发送请求:", JSON.stringify(requestBody, null, 2));
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), CONFIG.timeout);
+                
+                const response = await fetch(CONFIG.apiEndpoint, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${apiKey}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(requestBody),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+                const responseTime = Date.now() - startTime;
+                logDebug(`⌛ 请求耗时: ${responseTime}ms`);
+                el.loadingInfo.textContent = `API响应时间: ${responseTime}ms`;
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => null);
+                    throw new Error(errorData?.error?.message || `HTTP错误 ${response.status}`);
+                }
+
+                const data = await response.json();
+                logDebug("API响应数据:", JSON.stringify(data, null, 2));
+
+                if (currentRequestId !== state.lastRequestId) {
+                    console.warn("忽略过期的响应");
+                    return;
+                }
+
+                if (data.data?.[0]?.b64_json) {
+                    displayBase64Image(data.data[0].b64_json);
+                    showMessage("图像生成成功！", "success", 3000);
+                } else if (data.data?.[0]?.url) {
+                    await displayImageWithRetry(data.data[0].url);
+                    showMessage("图像生成完成！", "success", 3000);
+                } else {
+                    throw new Error("API返回数据格式不符合预期");
+                }
+            } catch (error) {
+                if (currentRequestId !== state.lastRequestId) return;
+                
+                console.error("生成失败:", error);
+                const errorMsg = error.name === 'AbortError' 
+                    ? "请求超时，请稍后重试" 
+                    : error.message;
+                
+                showMessage(`生成失败: ${errorMsg}`, "error");
+                logDebug("错误详情:", error.toString());
+                
+                const retryBtn = document.createElement('button');
+                retryBtn.textContent = '重试生成';
+                retryBtn.onclick = () => generateImage();
+                retryBtn.style.marginTop = '1rem';
+                el.result.appendChild(retryBtn);
+            } finally {
+                if (currentRequestId === state.lastRequestId) {
+                    state.isGenerating = false;
+                    el.generateBtn.disabled = false;
+                    el.btnSpinner.classList.add('hidden');
+                    el.btnText.textContent = '生成图像';
+                    el.loading.style.display = "none";
+                }
+            }
+        }
+
+        // 初始化
+        document.addEventListener("DOMContentLoaded", () => {
+            el.prompt.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    generateImage();
+                }
+            });
+            
+            setTimeout(() => {
+                showMessage("注意：请勿询问黄赌毒", "warning", 10000);
+            }, 2000);
+        });
+       (function() {
+    const text = document.getElementById('floating-text');
+    let x = 50;
+    let y = 50;
+    let dx = 2;
+    let dy = 1.5;
+    let angle = 0;
+    
+    function updatePosition() {
+        const rect = text.getBoundingClientRect();
+        
+        // 边界检测
+        if (x + rect.width >= window.innerWidth || x <= 0) {
+            dx = -dx * 0.95;
+            text.style.background = getRandomGradient();
+        }
+        if (y + rect.height >= window.innerHeight || y <= 0) {
+            dy = -dy * 0.95;
+            text.style.background = getRandomGradient();
+        }
+        
+        x += dx;
+        y += dy;
+        angle += dx * 0.5;
+        
+        // 应用变换
+        text.style.transform = `
+            translate(${x}px, ${y}px)
+            rotate(${angle}deg)
+            scale(${1 + Math.abs(dx/20)})
+        `;
+        
+        requestAnimationFrame(updatePosition);
+    }
+
+    function getRandomGradient() {
+        const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeead'];
+        return `linear-gradient(${Math.random()*360}deg, 
+            ${colors[Math.floor(Math.random()*colors.length)]}, 
+            ${colors[Math.floor(Math.random()*colors.length)]})`;
+    }
+
+    // 初始随机位置
+    x = Math.random() * (window.innerWidth - 200);
+    y = Math.random() * (window.innerHeight - 100);
+    
+    updatePosition();
+    
+    // 窗口大小变化重置
+    window.addEventListener('resize', () => {
+        x = Math.random() * (window.innerWidth - 200);
+        y = Math.random() * (window.innerHeight - 100);
+    });
+})();
+    </script>
+</body>
+</html>

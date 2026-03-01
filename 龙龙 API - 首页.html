@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龙龙 API - 首页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+        
+        :root {
+            --bg-color: #f5f5f5;
+            --card-bg: transparent;
+            --text-color: #333333;
+            --accent-color: #2196F3;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --secondary-text: #666666;
+            --card-border: rgba(255, 255, 255, 0.8);
+        }
+        
+        .dark-theme {
+            --bg-color: #121212;
+            --card-bg: transparent;
+            --text-color: #ffffff;
+            --accent-color: #4CAF50;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --secondary-text: #cccccc;
+            --card-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            background-image: var(--bg-image);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.7);
+            z-index: -1;
+        }
+        
+        .dark-theme body::before {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 导航栏样式 */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .theme-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-theme .theme-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .menu-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-theme .menu-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100%;
+            background-color: var(--card-bg);
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .sidebar.active {
+            right: 0;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .close-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .shop-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .shop-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+        
+        .shop-card p {
+            font-size: 14px;
+            color: var(--secondary-text);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .shop-url {
+            font-size: 14px;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            word-break: break-all;
+            padding: 8px;
+            background-color: rgba(0, 0, 0, 0.05);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .dark-theme .shop-url {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .shop-url:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark-theme .shop-url:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .shop-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .copy-btn, .visit-btn {
+            flex: 1;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: opacity 0.3s;
+        }
+        
+        .copy-btn:hover, .visit-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .visit-btn {
+            background-color: var(--secondary-text);
+        }
+        
+        /* 主要内容区域 */
+        .hero {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+        
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            color: var(--secondary-text);
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+        
+        /* 搜索框 */
+        .search-container {
+            max-width: 500px;
+            margin: 0 auto 40px;
+            position: relative;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            color: var(--text-color);
+            font-size: 16px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-text);
+        }
+        
+        /* 部分标题 */
+        .section-title {
+            font-size: 24px;
+            margin: 40px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        /* API卡片网格 */
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        /* API卡片样式 - 完全透明 */
+        .api-card {
+            background-color: transparent;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .api-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark-theme .api-card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .api-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        
+        .api-card .api-description {
+            color: var(--secondary-text);
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .api-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .api-tag {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .api-stats {
+            color: var(--secondary-text);
+            font-size: 12px;
+        }
+        
+        .api-date {
+            color: var(--secondary-text);
+            font-size: 12px;
+        }
+        
+        /* 播放器 */
+        .player-container {
+            margin: 40px 0;
+            text-align: center;
+        }
+        
+        .player-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+        
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--secondary-text);
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+        
+        /* 遮罩层 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        /* 加载动画 */
+        .loading-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+        }
+        
+        .loading-dots {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            animation: bounce 1.5s infinite ease-in-out;
+        }
+        
+        .dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        
+        .dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* 卡片动画效果 */
+        .api-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 主题切换动画 */
+        .theme-toggle i {
+            transition: transform 0.5s ease;
+        }
+        
+        .theme-toggle:hover i {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay"></div>
+    
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">龙龙 API</div>
+                <div class="nav-controls">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">流量卡店铺</div>
+            <button class="close-sidebar" id="closeSidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="shop-card">
+            <h3>流量卡店铺1</h3>
+            <p>主要展示主推的全国大流量卡</p>
+            <div class="shop-url" id="shopUrl1">https://h5.lot-ml.com/ProductEn/Index/b750d8f352b57682</div>
+            <div class="shop-actions">
+                <button class="copy-btn" data-url="https://h5.lot-ml.com/ProductEn/Index/b750d8f352b57682">
+                    <i class="fas fa-copy"></i> 复制网址
+                </button>
+                <button class="visit-btn" data-url="https://h5.lot-ml.com/ProductEn/Index/b750d8f352b57682">
+                    <i class="fas fa-external-link-alt"></i> 访问店铺
+                </button>
+            </div>
+        </div>
+        
+        <div class="shop-card">
+            <h3>流量卡店铺2</h3>
+            <p>全国流量卡和省内流量卡集合地自由选择流量卡官方直发</p>
+            <div class="shop-url" id="shopUrl2">https://hy.yunhaoka.com/#/pages/micro_store/index?agent_id=bf8c54a6890519bd2210db56129c38e0</div>
+            <div class="shop-actions">
+                <button class="copy-btn" data-url="https://hy.yunhaoka.com/#/pages/micro_store/index?agent_id=bf8c54a6890519bd2210db56129c38e0">
+                    <i class="fas fa-copy"></i> 复制网址
+                </button>
+                <button class="visit-btn" data-url="https://hy.yunhaoka.com/#/pages/micro_store/index?agent_id=bf8c54a6890519bd2210db56129c38e0">
+                    <i class="fas fa-external-link-alt"></i> 访问店铺
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <section class="hero">
+            <h1>龙龙 API</h1>
+            <p>我们致力于为用户提供稳定、快速的免费API数据接口服务。</p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">347,889</div>
+                    <div class="stat-label">次接口服务</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">66</div>
+                    <div class="stat-label">个接口</div>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-box" placeholder="搜索API接口...">
+            </div>
+        </section>
+        
+        <section>
+            <h2 class="section-title">置顶API</h2>
+            <div class="api-grid">
+                <div class="api-card" data-url="https://h5.lot-ml.com/ProductEn/Index/b750d8f352b57682">
+                    <h3>Claude-3-7-Sonnet 大模型</h3>
+                    <p class="api-description">claude-3-7-sonnet 大模型来源于逆向工程。兼容OpenAI规范和流式输出！</p>
+                    <div class="api-card-footer">
+                        <span class="api-tag">RESTful</span>
+                        <span class="api-stats">100 次调用</span>
+                    </div>
+                </div>
+                
+                <div class="api-card" data-url="https://hy.yunhaoka.com/#/pages/micro_store/index?agent_id=bf8c54a6890519bd2210db56129c38e0">
+                    <h3>Claude-Sonnet-4 大模型</h3>
+                    <p class="api-description">Claude-Sonnet-4 大模型来源于逆向工程。兼容OpenAI规范和流式输出！</p>
+                    <div class="api-card-footer">
+                        <span class="api-tag">RESTful</span>
+                        <span class="api-stats">346 次调用</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <h2 class="section-title">最新API</h2>
+            <div class="api-grid">
+                <div class="api-card" data-url="https://h5.lot-ml.com/ProductEn/Index/b750d8f352b57682">
+                    <h3>gpt-oss-120b 大模型</h3>
+                    <p class="api-description">gpt-oss-120b 大模型来源于逆向工程。兼容OpenAI规范和流式输出，支持上下文！</p>
+                    <div class="api-card-footer">
+                        <div>
+                            <span class="api-tag">RESTful</span>
+                        </div>
+                        <div>
+                            <span class="api-date">1天前发布</span>
+                            <span class="api-stats">15 次调用</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <div class="player-container">
+            <div class="player-title">背景音乐</div>
+            <div id="player"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2025 龙龙 API. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 主题切换功能
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        // 默认白天模式
+        document.body.classList.remove('dark-theme');
+        themeIcon.className = 'fas fa-moon';
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            
+            if (document.body.classList.contains('dark-theme')) {
+                themeIcon.className = 'fas fa-sun';
+            } else {
+                themeIcon.className = 'fas fa-moon';
+            }
+        });
+        
+        // 侧边栏功能
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const overlay = document.getElementById('overlay');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.add('active');
+            overlay.classList.add('active');
+        });
+        
+        closeSidebar.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+        
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+        
+        // 复制链接功能
+        const copyButtons = document.querySelectorAll('.copy-btn');
+        
+        copyButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const url = button.getAttribute('data-url');
+                navigator.clipboard.writeText(url).then(() => {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                    
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                    }, 2000);
+                });
+            });
+        });
+        
+        // 访问店铺功能
+        const visitButtons = document.querySelectorAll('.visit-btn');
+        
+        visitButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const url = button.getAttribute('data-url');
+                window.open(url, '_blank');
+            });
+        });
+        
+        // 点击店铺链接跳转
+        const shopUrls = document.querySelectorAll('.shop-url');
+        
+        shopUrls.forEach(urlElement => {
+            urlElement.addEventListener('click', () => {
+                const url = urlElement.textContent;
+                window.open(url, '_blank');
+            });
+        });
+        
+        // API卡片点击跳转
+        const apiCards = document.querySelectorAll('.api-card');
+        
+        apiCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const url = card.getAttribute('data-url');
+                if (url) {
+                    window.open(url, '_blank');
+                }
+            });
+        });
+        
+        // 加载背景图片
+        async function loadBackgroundImage() {
+            try {
+                const response = await fetch('https://v2.xxapi.cn/api/baisi');
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    document.body.style.setProperty('--bg-image', `url(${data.data})`);
+                }
+            } catch (error) {
+                console.error('加载背景图片失败:', error);
+            }
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 显示加载动画
+            const heroSection = document.querySelector('.hero');
+            const loadingContainer = document.createElement('div');
+            loadingContainer.className = 'loading-container';
+            loadingContainer.innerHTML = `
+                <div class="loading-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            `;
+            heroSection.appendChild(loadingContainer);
+            
+            // 加载背景图片
+            loadBackgroundImage().then(() => {
+                // 隐藏加载动画
+                setTimeout(() => {
+                    loadingContainer.style.display = 'none';
+                }, 1000);
+            });
+            
+            // 加载播放器
+            const playerScript = document.createElement('script');
+            playerScript.type = 'text/javascript';
+            playerScript.id = 'myhk';
+            playerScript.src = 'https://myhkw.cn/api/player/174331734720';
+            playerScript.setAttribute('key', '174331734720');
+            playerScript.setAttribute('m', '1');
+            document.getElementById('player').appendChild(playerScript);
+        });
+    </script>
+</body>
+</html>

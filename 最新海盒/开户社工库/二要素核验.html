@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二要素核验</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 400px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        label {
+            font-size: 14px;
+            color: #666;
+            display: block;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .success {
+            color: #2ecc71;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+    <script>
+        async function submitForm() {
+            const name = document.getElementById("name").value;
+            const idnumber = document.getElementById("idnumber").value;
+
+            const payload = {
+                userId: "10011147", 
+                nickName: name,
+                mobile: "18031126320",  
+                idCard: idnumber,
+            };
+
+            const headers = {
+                "Content-Type": "application/json",
+                "accessToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxMDAxMzMyMCIsImV4cCI6MTc0MTEwNjEwN30.Devcfy5RAQybwVeXm7l2YAHYYhttHgXoMhaM5TuhVNE"
+            };
+
+            try {
+                const response = await fetch("https://www.zhilinxinda.com:8088/cashout/signContract", {
+                    method: "POST",
+                    headers: headers,
+                    body: JSON.stringify(payload),
+                });
+
+                const responseData = await response.json();
+
+                const resultMessage = document.getElementById("resultMessage");
+                resultMessage.classList.remove("error", "success");
+
+                if (responseData.code === 400 && responseData.message === "实名认证二要素不匹配") {
+                    resultMessage.textContent = name + " - " + idnumber + " - 核验失败";
+                    resultMessage.classList.add("error");
+                } else if (responseData.code === 200 && responseData.message === "操作成功") {
+                    const result = responseData.result || {};
+                    if (result.status === 0) {
+                        resultMessage.textContent = name + " - " + idnumber + " - 核验成功";
+                        resultMessage.classList.add("success");
+                    } else {
+                        resultMessage.textContent = "核验状态未知";
+                        resultMessage.classList.add("error");
+                    }
+                } else {
+                    resultMessage.textContent = "未知错误：" + responseData.message;
+                    resultMessage.classList.add("error");
+                }
+            } catch (error) {
+                alert("请求失败：" + error.message);
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>实名认证</h1>
+        <form onsubmit="event.preventDefault(); submitForm();">
+            <label for="name">姓名:</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="idnumber">身份证号:</label>
+            <input type="text" id="idnumber" name="idnumber" required>
+
+            <button type="submit">开始核验</button>
+        </form>
+        <div id="resultMessage"></div>
+    </div>
+</body>
+</html>

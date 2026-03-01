@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>网站运行时间</title>
+<style>
+:root{
+    --bg:#f5f7fa;
+    --card:#fff;
+    --text1:#1a202c;
+    --text2:#718096;
+    --accent:#667eea;
+}
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+body{
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.container{
+    width:90%;
+    max-width:700px;
+    text-align:center;
+    opacity:0;
+    transform:translateY(20px);
+    animation:fadeIn .8s ease forwards;
+}
+h1{
+    font-size:2.25rem;
+    color:var(--text1);
+    font-weight:600;
+}
+.subtitle{
+    color:var(--text2);
+    margin:8px 0 36px;
+}
+.time-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+}
+.time-item{
+    background:var(--card);
+    padding:24px 12px;
+    border-radius:12px;
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
+}
+.time-number{
+    font-size:2.6rem;
+    font-weight:700;
+    color:var(--accent);
+    line-height:1;
+}
+.time-label{
+    font-size:.8rem;
+    color:var(--text2);
+    margin-top:6px;
+    letter-spacing:1px;
+}
+@media(max-width:600px){
+    .time-grid{grid-template-columns:repeat(2,1fr)}
+    h1{font-size:1.8rem}
+    .time-number{font-size:2.2rem}
+}
+@keyframes fadeIn{to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>网站运行时间</h1>
+    <p class="subtitle">自 2026 年 1 月 1 日起持续运行</p>
+
+    <div class="time-grid">
+        <div class="time-item">
+            <span class="time-number" id="days">0</span>
+            <div class="time-label">天</div>
+        </div>
+        <div class="time-item">
+            <span class="time-number" id="hours">0</span>
+            <div class="time-label">小时</div>
+        </div>
+        <div class="time-item">
+            <span class="time-number" id="minutes">0</span>
+            <div class="time-label">分钟</div>
+        </div>
+        <div class="time-item">
+            <span class="time-number" id="seconds">0</span>
+            <div class="time-label">秒</div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ---------- 工具：平滑滚动数字 ---------- */
+function countUp(el,target,duration=1200){
+    let start=0,increment=target/(duration/16);
+    function step(){
+        start+=increment;
+        if(start<target){
+            el.textContent=Math.floor(start);
+            requestAnimationFrame(step);
+        }else{
+            el.textContent=target;
+        }
+    }
+    step();
+}
+
+/* ---------- 计算运行时间 ---------- */
+function getUptime(){
+    const start=new Date('2020-01-01T00:00:00');
+    const now=new Date();
+    const ms=now-start;
+    return{
+        d:Math.floor(ms/864e5),
+        h:Math.floor(ms/36e5)%24,
+        m:Math.floor(ms/6e4)%60,
+        s:Math.floor(ms/1e3)%60
+    };
+}
+
+/* ---------- 初次加载：滚动淡入 ---------- */
+window.addEventListener('load',()=>{
+    const t=getUptime();
+    countUp(document.getElementById('days'),t.d,1400);
+    countUp(document.getElementById('hours'),t.h,1200);
+    countUp(document.getElementById('minutes'),t.m,1000);
+    countUp(document.getElementById('seconds'),t.s,800);
+
+    /* 滚动完成后进入日常刷新 */
+    setTimeout(()=>setInterval(updateStatic,1000),1500);
+});
+
+/* ---------- 日常刷新（无动画） ---------- */
+function updateStatic(){
+    const t=getUptime();
+    document.getElementById('days').textContent=t.d;
+    document.getElementById('hours').textContent=t.h;
+    document.getElementById('minutes').textContent=t.m;
+    document.getElementById('seconds').textContent=t.s;
+}
+</script>
+</body>
+</html>

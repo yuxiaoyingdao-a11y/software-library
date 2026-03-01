@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快捷中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .header {
+            background-color: #fff;
+            padding: 16px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            margin-right: 16px;
+            color: #495057;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+        
+        .back-btn:hover {
+            background-color: #f1f3f5;
+        }
+        
+        .header-content h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #212529;
+        }
+        
+        .header-content p {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 8px;
+        }
+        
+        .shortcut-item {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .shortcut-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #adb5bd;
+        }
+        
+        .shortcut-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #212529;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .shortcut-url {
+            font-size: 14px;
+            color: #495057;
+            margin-bottom: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .shortcut-note {
+            font-size: 14px;
+            color: #6c757d;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .shortcut-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .shortcut-item:hover .shortcut-actions {
+            opacity: 1;
+        }
+        
+        .action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .action-btn:hover {
+            background: #e9ecef;
+            color: #212529;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            display: block;
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        
+        .empty-state p {
+            font-size: 16px;
+        }
+        
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+            transition: all 0.2s;
+            z-index: 100;
+            border: none;
+        }
+        
+        .fab:hover {
+            background: #0056b3;
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 123, 255, 0.4);
+        }
+        
+        .form-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 0;
+            background: #fff;
+            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transform: translateY(100%);
+            z-index: 1000;
+            border-top: 1px solid #dee2e6;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .form-container.active {
+            transform: translateY(0);
+        }
+        
+        .form-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .form-group {
+            flex: 1;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            background: #fff;
+            color: #212529;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+        
+        .form-input::placeholder {
+            color: #adb5bd;
+        }
+        
+        textarea.form-input {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid;
+        }
+        
+        .btn-secondary {
+            background: #fff;
+            color: #495057;
+            border-color: #ced4da;
+        }
+        
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: #fff;
+            border-color: #007bff;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+            border-color: #0056b3;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .shortcuts-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .fab {
+                bottom: 16px;
+                right: 16px;
+                width: 52px;
+                height: 52px;
+            }
+            
+            .form-inner {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <button class="back-btn" onclick="history.back()">❌️</button>
+        <div class="header-content">
+            <h1>快捷中心</h1>
+            <p>管理你的常用网站，一键直达</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div id="shortcuts-container">
+            <div class="empty-state" id="empty-state">
+                <i>🚀</i>
+                <p>点击右下角 + 按钮添加你的第一个快捷方式</p>
+            </div>
+            
+            <div class="shortcuts-grid" id="shortcuts-grid">
+                <!-- 快捷方式将在这里动态添加 -->
+            </div>
+        </div>
+    </div>
+    
+    <button class="fab" id="add-fab">+</button>
+    
+    <div class="form-container" id="form-container">
+        <div class="form-inner">
+            <div class="form-group">
+                <label class="form-label">网站名称</label>
+                <input type="text" class="form-input" id="site-name" placeholder="例如：百度">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">网站链接</label>
+                <input type="url" class="form-input" id="site-url" placeholder="https://www.baidu.com">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">备注（可选）</label>
+                <textarea class="form-input" id="site-note" placeholder="添加备注信息..."></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="cancel-btn">取消</button>
+                <button class="btn btn-primary" id="save-btn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addFab = document.getElementById('add-fab');
+            const formContainer = document.getElementById('form-container');
+            const cancelBtn = document.getElementById('cancel-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const siteNameInput = document.getElementById('site-name');
+            const siteUrlInput = document.getElementById('site-url');
+            const siteNoteInput = document.getElementById('site-note');
+            const shortcutsGrid = document.getElementById('shortcuts-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            // 从本地存储加载快捷方式
+            loadShortcuts();
+            
+            // 显示表单
+            addFab.addEventListener('click', function() {
+                formContainer.classList.add('active');
+                siteNameInput.focus();
+            });
+            
+            // 隐藏表单
+            cancelBtn.addEventListener('click', function() {
+                formContainer.classList.remove('active');
+                clearForm();
+            });
+            
+            // 保存快捷方式
+            saveBtn.addEventListener('click', function() {
+                const name = siteNameInput.value.trim();
+                const url = siteUrlInput.value.trim();
+                const note = siteNoteInput.value.trim();
+                
+                if (!name || !url) {
+                    alert('请输入网站名称和链接！');
+                    return;
+                }
+                
+                if (!isValidUrl(url)) {
+                    alert('请输入有效的URL格式！');
+                    return;
+                }
+                
+                addShortcut(name, url, note);
+                formContainer.classList.remove('active');
+                clearForm();
+                
+                if (shortcutsGrid.children.length > 0) {
+                    emptyState.style.display = 'none';
+                }
+            });
+            
+            // 点击外部关闭表单
+            document.addEventListener('click', function(e) {
+                if (formContainer.classList.contains('active') && 
+                    !formContainer.contains(e.target) && 
+                    e.target !== addFab) {
+                    formContainer.classList.remove('active');
+                    clearForm();
+                }
+            });
+            
+            function isValidUrl(string) {
+                try {
+                    new URL(string);
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+            
+            function clearForm() {
+                siteNameInput.value = '';
+                siteUrlInput.value = '';
+                siteNoteInput.value = '';
+            }
+            
+            function addShortcut(name, url, note) {
+                const shortcutItem = document.createElement('div');
+                shortcutItem.className = 'shortcut-item';
+                shortcutItem.dataset.url = url;
+                
+                shortcutItem.innerHTML = `
+                    <div class="shortcut-actions">
+                        <div class="action-btn delete-btn" title="删除">×</div>
+                    </div>
+                    <h3 class="shortcut-title">${name}</h3>
+                    <p class="shortcut-url">${url}</p>
+                    <p class="shortcut-note">${note || '无备注'}</p>
+                `;
+                
+                // 点击打开链接
+                shortcutItem.addEventListener('click', function(e) {
+                    if (!e.target.classList.contains('action-btn')) {
+                        window.open(url, '_blank');
+                    }
+                });
+                
+                // 删除快捷方式
+                const deleteBtn = shortcutItem.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (confirm('确定要删除这个快捷方式吗？')) {
+                        shortcutItem.style.transform = 'scale(0.95)';
+                        shortcutItem.style.opacity = '0';
+                        
+                        setTimeout(() => {
+                            shortcutItem.remove();
+                            saveShortcuts();
+                            
+                            if (shortcutsGrid.children.length === 0) {
+                                emptyState.style.display = 'block';
+                            }
+                        }, 200);
+                    }
+                });
+                
+                shortcutsGrid.appendChild(shortcutItem);
+                saveShortcuts();
+            }
+            
+            function saveShortcuts() {
+                const shortcuts = [];
+                document.querySelectorAll('.shortcut-item').forEach(item => {
+                    shortcuts.push({
+                        name: item.querySelector('.shortcut-title').textContent,
+                        url: item.dataset.url,
+                        note: item.querySelector('.shortcut-note').textContent === '无备注' ? '' : item.querySelector('.shortcut-note').textContent
+                    });
+                });
+                
+                localStorage.setItem('shortcuts', JSON.stringify(shortcuts));
+            }
+            
+            function loadShortcuts() {
+                const savedShortcuts = JSON.parse(localStorage.getItem('shortcuts') || '[]');
+                
+                if (savedShortcuts.length > 0) {
+                    emptyState.style.display = 'none';
+                    savedShortcuts.forEach(shortcut => {
+                        addShortcut(shortcut.name, shortcut.url, shortcut.note);
+                    });
+                }
+            }
+            
+            // 支持回车保存
+            siteNoteInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    saveBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

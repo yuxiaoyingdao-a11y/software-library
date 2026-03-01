@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>智能镜子</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #000;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #video-container {
+      flex: 1;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+    }
+    #video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #video-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+    .controls {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+    .button {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .button:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .button i {
+      font-size: 24px;
+    }
+    .slider-container {
+      flex: 1;
+      margin: 0 20px;
+    }
+    .slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+      border-radius: 2px;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .dropdown {
+      position: absolute;
+      bottom: 80px;
+      right: 16px;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 8px;
+      display: none;
+      z-index: 3;
+    }
+    .dropdown button {
+      display: block;
+      width: 100%;
+      padding: 8px 16px;
+      background: none;
+      border: none;
+      color: white;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .dropdown button:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div id="video-container">
+    <video id="video" autoplay muted playsinline></video>
+    <div id="video-overlay">加载中(首次使用需要退出软件)</div>
+  </div>
+  <div class="controls">
+    <button class="button" id="flip">
+      <i class="fas fa-sync-alt"></i>
+    </button>
+    <div class="slider-container">
+      <input type="range" class="slider" id="slider" min="0" max="200" value="100">
+    </div>
+    <button class="button" id="settings">
+      <i class="fas fa-sliders-h"></i>
+    </button>
+  </div>
+  <div class="dropdown" id="filterMenu">
+    <button onclick="selectFilter('brightness')">亮度</button>
+    <button onclick="selectFilter('blur')">模糊</button>
+  </div>
+
+  <script>
+    // 定义全局变量
+    let videoElement = document.getElementById('video');
+    let slider = document.getElementById('slider');
+    let overlay = document.getElementById('video-overlay');
+    let currentFilter = 'brightness';
+    let stream = null;
+
+    // 启动视频流
+    function startVideo() {
+      webapp.video(false); // 设置为自动播放
+
+      // 检查浏览器是否支持媒体设备
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        overlay.innerHTML = '设备不支持摄像头';
+        return;
+      }
+
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(mediaStream => {
+          stream = mediaStream;
+          videoElement.srcObject = stream;
+          videoElement.play().catch(err => {
+            console.error("自动播放失败:", err);
+            showPlayButton();
+          });
+          overlay.style.display = 'none';
+        })
+        .catch(err => {
+          console.error('摄像头访问失败:', err);
+          webapp.rights(); // 请求权限（假设适用于摄像头）
+          overlay.innerHTML = '请授予摄像头权限后重试';
+        });
+    }
+
+    // 显示播放按钮（如果自动播放失败）
+    function showPlayButton() {
+      overlay.style.display = 'flex';
+      overlay.innerHTML = '<button style="margin:auto;padding:20px" onclick="handleUserClick()">点击启动摄像头</button>';
+    }
+
+    // 用户手动点击启动视频
+    window.handleUserClick = function() {
+      videoElement.play().then(() => {
+        overlay.style.display = 'none';
+      }).catch(err => {
+        console.error('手动播放失败:', err);
+        overlay.innerHTML = '播放失败，请检查权限';
+      });
+      overlay.innerHTML = '';
+    };
+
+    // 错误处理
+    function handleError(error) {
+      console.error('媒体设备错误:', error);
+      overlay.innerHTML = '摄像头访问失败，请尝试退出应用并重新打开';
+    }
+
+    // 翻转视频镜像
+    document.getElementById('flip').addEventListener('click', () => {
+      videoElement.style.transform = videoElement.style.transform === 'scaleX(-1)' ? 'scaleX(1)' : 'scaleX(-1)';
+    });
+
+    // 滑块调节亮度或模糊
+    slider.addEventListener('input', (e) => {
+      const value = e.target.value;
+      if (currentFilter === 'brightness') {
+        videoElement.style.filter = `brightness(${value}%)`;
+      } else if (currentFilter === 'blur') {
+        videoElement.style.filter = `blur(${value / 10}px)`;
+      }
+    });
+
+    // 设置按钮显示/隐藏滤镜选项
+    document.getElementById('settings').addEventListener('click', () => {
+      const menu = document.getElementById('filterMenu');
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // 选择滤镜
+    window.selectFilter = function(filter) {
+      currentFilter = filter;
+      document.getElementById('filterMenu').style.display = 'none';
+      if (filter === 'brightness') {
+        slider.value = 100;
+        slider.max = 200;
+        videoElement.style.filter = `brightness(100%)`;
+      } else if (filter === 'blur') {
+        slider.value = 0;
+        slider.max = 100;
+        videoElement.style.filter = `blur(0px)`;
+      }
+    };
+
+    // 处理页面可见性变化
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+          stream = null;
+        }
+      } else {
+        if (!stream) {
+          startVideo();
+        }
+      }
+    });
+
+    // 监听权限变化（Webapp 回调）
+    webapp.behold("onPermissionChange");
+    function onPermissionChange(status) {
+      if (status === 0) { // 用户允许权限
+        startVideo();
+      } else if (status === 1) { // 用户拒绝权限
+        overlay.innerHTML = '摄像头权限被拒绝';
+      } else if (status === 2) { // 用户拒绝且不再提示
+        overlay.innerHTML = '请在设置中手动开启摄像头权限';
+      }
+    }
+
+    // 页面加载时初始化
+    window.onload = function() {
+      startVideo();
+      setTimeout(() => {
+        webapp.entire(true); // 延迟进入全屏模式
+      }, 1000);
+    };
+
+    // 页面卸载时释放资源
+    window.addEventListener('beforeunload', function() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+    });
+  </script>
+</body>
+</html>

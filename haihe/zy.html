@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>✨ 萌萌资源小窝 ✨</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #ff85a2;
+  --accent-light: #ffc0cb;
+  --bg: #fff0f5;
+  --card: #ffffffee;
+  --text: #333;
+  --sub: #888;
+  --shadow: 0 8px 32px rgba(255, 133, 162, .15);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #2c001e;
+    --card: #4a0a2fee;
+    --text: #ffe6f0;
+    --sub: #ffb6d9;
+    --shadow: 0 8px 32px rgba(255, 133, 162, .25);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background .3s;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: saturate(180%) blur(20px);
+  background: var(--card);
+  border-bottom: 2px dashed var(--accent-light);
+  padding: 1rem 1.5rem;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 1.8rem;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+
+header p {
+  margin: .2rem 0 0;
+  font-size: .9rem;
+  color: var(--sub);
+}
+
+main {
+  padding: 2rem 1rem 3rem;
+  max-width: 680px;
+  margin: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--card);
+  border-radius: 25px;
+  padding: 1.2rem 1.4rem 1.2rem 1rem;
+  margin-bottom: 1.2rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  transition: transform .25s, box-shadow .25s;
+  border: 2px solid transparent;
+  background-image: linear-gradient(var(--card), var(--card)),
+                    linear-gradient(135deg, var(--accent), var(--accent-light));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+.row:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 12px 40px rgba(255, 133, 162, .35);
+}
+
+.info {
+  flex: 1;
+}
+
+.info h2 {
+  margin: 0 0 .3rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.info p {
+  margin: 0;
+  font-size: .9rem;
+  color: var(--sub);
+}
+
+.btn {
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: .3s;
+  box-shadow: 0 4px 14px rgba(255, 133, 162, .45);
+  position: relative;
+}
+
+.btn:hover {
+  filter: brightness(1.1) saturate(1.2);
+  box-shadow: 0 6px 20px rgba(255, 133, 162, .6);
+  transform: scale(1.1);
+}
+
+.btn:active { transform: scale(.94); }
+
+/* 心跳动画 */
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.15); }
+  50% { transform: scale(1); }
+  75% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.btn::after {
+  content: '💗';
+  position: absolute;
+  font-size: 1.2rem;
+  animation: heartbeat 1.5s infinite;
+}
+
+/* 弹窗 */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(255, 133, 162, .3);
+  z-index: 2000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: var(--card);
+  border-radius: 30px;
+  padding: 30px 20px;
+  max-width: 360px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(255, 133, 162, .5);
+  border: 3px solid var(--accent);
+}
+
+.modal h3 {
+  margin: 0 0 15px;
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+
+.modal p {
+  margin-bottom: 15px;
+  color: var(--sub);
+  font-size: 1rem;
+}
+
+.modal button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 12px 30px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform .2s;
+}
+
+.modal button:hover {
+  transform: scale(1.1);
+}
+
+.vip-tag {
+  position: absolute;
+  top: 8px;
+  right: 15px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(255, 133, 162, .4);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>资源小窝</h1>
+  <p>包罗万象</p>
+</header>
+
+<main>
+  <div class="row">
+    <div class="info">
+      <h2>姓名身份证数据</h2>
+      <p>12 万身份证信息数据</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('https://wwaxd.lanzout.com/iQltX3g7w1ej')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>点我对接晴天易支付接口【费率低而且稳定】</h2>
+      <p>建议来对接我们的晴天易支付</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('https://docs.qq.com/doc/DRXp3cmNaTFRuQUhh')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>青岛社工思路</h2>
+      <p>开盒思路，作者仅整理，非原创</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('sl.html')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>破解云注入弹窗思路</h2>
+      <p>独家思路</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('85.html')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>软件网站源码大全</h2>
+      <p>独家源码</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('https://wwaxd.lanzout.com/b01882oaje')">→</button>
+  </div>
+
+  <div class="row">
+    <div class="info">
+      <h2>实用工具大全</h2>
+      <p>各种各样的实用工具</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('https://wwaxd.lanzout.com/b01882o9uj')">→</button>
+  </div>
+  
+  <div class="row">
+    <div class="info">
+      <h2>其他资源</h2>
+      <p>杂七杂八</p>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <button class="btn" onclick="checkVIPAccess('https://wwaxd.lanzout.com/b01882og3e')">→</button>
+  </div>
+</main>
+
+<!-- 弹窗 -->
+<div class="modal" id="vip-modal">
+  <div class="modal-content">
+    <h3>💖 会员专享</h3>
+    <p>本功能为会员专属，购买后才能解锁哦~</p>
+    <p>永久会员仅需 <strong>8.8元</strong></p>
+    <button onclick="location.href='VIP.html'">立即购买</button>
+  </div>
+</div>
+
+<script>
+let membershipData = localStorage.getItem('memberStatus') ? 
+    JSON.parse(localStorage.getItem('memberStatus')) : 
+    { isActive: false, expiryDate: null, isPermanent: false };
+
+function checkVIPAccess(url) {
+  if (membershipData.isActive) {
+    window.open(url, '_blank');
+  } else {
+    document.getElementById('vip-modal').style.display = 'flex';
+  }
+}
+
+function closeModal() {
+  document.getElementById('vip-modal').style.display = 'none';
+}
+
+document.getElementById('vip-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>

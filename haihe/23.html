@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>订单后台管理</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: black; /* 设置整体背景为黑色 */
+            overflow-y: auto; /* 允许页面内容垂直滚动 */
+        }
+
+        .header {
+            background-color: black;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 1.5em;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-radius: 0 0 20px 20px; /* 上平下圆角 */
+            height: calc(55vh / 10); /* 标题框占整体页面的1/7 */
+        }
+
+        .container {
+            padding: calc(100vh / 7 + 10px) 10px 10px; /* 调整内边距 */
+            margin-top: 0; /* 标题固定后，内容不需要向下移动 */
+        }
+
+        .search-bar {
+            background-color: #222; /* 搜索框背景颜色 */
+            border-radius: 20px; /* 大圆角 */
+            padding: 10px;
+            margin: 20px auto; /* 水平居中 */
+            width: 90%; /* 宽度占容器的90% */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-bar input[type="text"] {
+            background-color: #333; /* 输入框背景颜色 */
+            color: white; /* 输入框文字颜色 */
+            border: none;
+            border-radius: 20px; /* 输入框圆角 */
+            padding: 10px;
+            width: 70%; /* 输入框宽度 */
+            font-size: 1em;
+        }
+
+        .search-bar button {
+            background-color: #555; /* 按钮背景颜色 */
+            color: white; /* 按钮文字颜色 */
+            border: none;
+            border-radius: 20px; /* 按钮圆角 */
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        .search-bar button:hover {
+            background-color: #777; /* 按钮悬停背景颜色 */
+        }
+
+        .menu-icon {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #555;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .menu-icon:hover {
+            background-color: #777;
+        }
+
+        .menu-popup {
+            display: none;
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #222;
+            border-radius: 10px;
+            padding: 20px;
+            width: 250px; /* 调整宽度 */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            transition: transform 0.5s ease;
+        }
+
+        .menu-popup.show {
+            display: block;
+        }
+
+        .menu-popup ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .menu-popup li {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2em; /* 调整字体大小 */
+        }
+
+        .menu-popup li:last-child {
+            border-bottom: none;
+        }
+
+        .menu-popup li:hover {
+            background-color: #333;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #555;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1em;
+            display: none;
+            z-index: 1001;
+        }
+
+        .order-list-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1002;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .order-list-modal .modal-content {
+            background-color: #222;
+            border-radius: 10px;
+            padding: 20px;
+            width: 80%;
+            max-height: 80%;
+            overflow-y: auto;
+            color: white;
+        }
+
+        .order-list-modal .modal-content h2 {
+            margin-top: 0;
+        }
+
+        .order-list-modal .modal-content ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .order-list-modal .modal-content li {
+            padding: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .order-list-modal .modal-content li:last-child {
+            border-bottom: none;
+        }
+
+        .display-area {
+            background-color: #222;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px auto;
+            width: 90%;
+            display: none;
+        }
+
+        .display-area h3 {
+            margin-top: 0;
+            color: white;
+        }
+
+        .display-area p {
+            color: white;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        订单后台管理
+    </div>
+
+    <div class="container">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="请输入订单号查询订单">
+            <button onclick="searchOrder()">查询</button>
+        </div>
+    </div>
+
+    <div class="menu-icon" onclick="toggleMenu()">☰</div>
+    <div class="menu-popup" id="menuPopup">
+        <ul>
+            <li onclick="switchToEnterOrder()">录入订单</li>
+            <li onclick="switchToSearchOrder()">查询订单</li>
+            <li onclick="viewOrders()">订单列表</li>
+        </ul>
+    </div>
+
+    <div class="toast" id="toast">提示信息</div>
+
+    <div class="order-list-modal" id="orderListModal">
+        <div class="modal-content">
+            <h2>订单列表</h2>
+            <ul id="orderList"></ul>
+        </div>
+    </div>
+
+    <div class="display-area" id="displayArea">
+        <h3>订单详情</h3>
+        <p id="orderDetails"></p>
+    </div>
+    <script>
+        function searchOrder() {
+            const searchInput = document.getElementById('searchInput').value;
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const order = orders.find(order => order.orderNumber === searchInput);
+            if (order) {
+                const displayArea = document.getElementById('displayArea');
+                const orderDetails = document.getElementById('orderDetails');
+                orderDetails.textContent = `订单号: ${order.orderNumber}, 金额: ${order.amount}, 状态: ${order.status}`;
+                displayArea.style.display = 'block';
+            } else {
+                showToast('未找到订单');
+            }
+        }
+
+        function toggleMenu() {
+            const menuPopup = document.getElementById('menuPopup');
+            menuPopup.classList.toggle('show');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+
+        function switchToEnterOrder() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.placeholder = '请输入订单号录入订单';
+            searchInput.value = '';
+            const searchButton = document.querySelector('.search-bar button');
+            searchButton.textContent = '录入';
+            searchButton.onclick = saveOrderNumber;
+        }
+
+        function saveOrderNumber() {
+            const orderInput = document.getElementById('searchInput').value;
+            if (!orderInput) {
+                showToast('请输入订单号');
+                return;
+            }
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            orders.push({ orderNumber: orderInput, amount: null, status: '已发货' });
+            localStorage.setItem('orders', JSON.stringify(orders));
+            showToast('已录入订单号');
+            switchToEnterAmount(orderInput);
+        }
+
+        function switchToEnterAmount(orderNumber) {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.placeholder = '请输入金额';
+            searchInput.value = '';
+            const searchButton = document.querySelector('.search-bar button');
+            searchButton.textContent = '录入金额';
+            searchButton.onclick = function () {
+                const amount = searchInput.value;
+                if (!amount) {
+                    showToast('请输入金额');
+                    return;
+                }
+                const orders = JSON.parse(localStorage.getItem('orders')) || [];
+                const orderIndex = orders.findIndex(order => order.orderNumber === orderNumber);
+                if (orderIndex !== -1) {
+                    orders[orderIndex].amount = amount;
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                    showToast('数据已录入完毕');
+                    switchToSearchOrder(); // 切换回查询订单状态
+                }
+            };
+        }
+
+        function switchToSearchOrder() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.placeholder = '请输入订单号查询订单';
+            searchInput.value = '';
+            const searchButton = document.querySelector('.search-bar button');
+            searchButton.textContent = '查询';
+            searchButton.onclick = searchOrder;
+        }
+
+        function viewOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            if (orders.length === 0) {
+                showToast('暂无订单数据');
+                return;
+            }
+            const orderListModal = document.getElementById('orderListModal');
+            const orderList = document.getElementById('orderList');
+            orderList.innerHTML = '';
+            orders.forEach(order => {
+                if (order.amount !== null) { // 只显示已录入金额的订单
+                    const orderItem = document.createElement('li');
+                    orderItem.textContent = `订单号: ${order.orderNumber}, 金额: ${order.amount}, 状态: ${order.status}`;
+                    orderList.appendChild(orderItem);
+                }
+            });
+            orderListModal.style.display = 'flex';
+        }
+
+        // Close the order list modal when clicking outside of it
+        window.onclick = function (event) {
+            const orderListModal = document.getElementById('orderListModal');
+            if (event.target === orderListModal) {
+                orderListModal.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

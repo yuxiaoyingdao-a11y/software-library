@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QQ 音乐热歌榜</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .song-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .song-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .song-item:last-child {
+            border-bottom: none;
+        }
+        .song-title {
+            font-weight: bold;
+        }
+        .song-artist {
+            color: #666;
+            margin-top: 5px;
+        }
+        .song-link {
+            display: inline-block;
+            margin-top: 5px;
+            color: #2196F3;
+            text-decoration: none;
+        }
+        .song-link:hover {
+            text-decoration: underline;
+        }
+        .refresh-button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .refresh-button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>QQ 音乐热歌榜</h1>
+        <ul class="song-list" id="song-list">
+            <!-- 歌曲列表将通过 JavaScript 动态生成 -->
+        </ul>
+        <button class="refresh-button" id="refresh">刷新列表</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const songList = document.getElementById('song-list');
+            const refreshButton = document.getElementById('refresh');
+            
+            // 获取 QQ 音乐热歌数据
+            async function fetchHotSongs() {
+                try {
+                    const response = await fetch('http://api.yujn.cn/api/qq_music_hos.php?count=10');
+                    const data = await response.json();
+                    
+                    if (data.code === 1 && data.data) {
+                        // 清空列表
+                        songList.innerHTML = '';
+                        
+                        // 添加歌曲到列表
+                        data.data.forEach((song, index) => {
+                            const listItem = document.createElement('li');
+                            listItem.className = 'song-item';
+                            listItem.innerHTML = `
+                                <div class="song-title">${index + 1}. ${song.name} - ${song.albumname}</div>
+                                <div class="song-artist">歌手: ${song.name}</div>
+                                <a href="${song.link}" class="song-link" target="_blank">查看歌曲详情</a>
+                            `;
+                            songList.appendChild(listItem);
+                        });
+                    } else {
+                        songList.innerHTML = '<li>获取数据失败，请稍后再试。</li>';
+                    }
+                } catch (error) {
+                    console.error('获取 QQ 音乐热歌榜失败:', error);
+                    songList.innerHTML = '<li>获取数据失败，请检查网络连接。</li>';
+                }
+            }
+            
+            // 刷新按钮事件
+            refreshButton.addEventListener('click', fetchHotSongs);
+            
+            // 初始加载
+            fetchHotSongs();
+        });
+      <!--QQ交流群696690553作者:金玉满堂商城https://link3.cc/8682-->
+    </script>
+</body>
+</html>

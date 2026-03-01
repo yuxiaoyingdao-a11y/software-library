@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>海盒政务聚合·100个平台</title>
+<style>
+:root{--p:#0d47a1;--s:#667eea;--bg:#f8fafc;--c:#fff;--t:#1e293b;--m:#64748b;--r:18px;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+body{background:var(--bg);color:var(--t);padding:20px}
+.container{max-width:1200px;margin:0 auto}
+.header{position:sticky;top:0;z-index:1000;margin:0 auto 40px;text-align:center;background:var(--bg);padding:10px 0}
+.title{font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,var(--p),var(--s));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px}
+.card{background:var(--c);border-radius:var(--r);box-shadow:0 2px 12px rgba(0,0,0,.06);padding:18px 8px;text-align:center;cursor:pointer;transition:.35s;font-size:.9rem}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(0,0,0,.1)}
+@media(max-width:600px){.title{font-size:1.8rem}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header"><h1 class="title">国家政务</h1></header>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const sites = [
+// 1-10 中央门户
+{name:"中央人民政府",url:"https://www.gov.cn"},
+{name:"国家政务服务平台",url:"https://www.gjzwfw.gov.cn"},
+{name:"国务院政策文件库",url:"https://bmfw.www.gov.cn"},
+{name:"全国人大",url:"http://www.npc.gov.cn"},
+{name:"全国政协",url:"http://www.cppcc.gov.cn"},
+{name:"国家监察委",url:"http://www.ccdi.gov.cn"},
+{name:"最高人民法院",url:"https://www.court.gov.cn"},
+{name:"最高人民检察院",url:"https://www.spp.gov.cn"},
+{name:"外交部",url:"https://www.fmprc.gov.cn"},
+{name:"国家发改委",url:"https://www.ndrc.gov.cn"},
+
+// 11-20 国务院部门
+{name:"教育部",url:"https://www.moe.gov.cn"},
+{name:"科技部",url:"https://www.most.gov.cn"},
+{name:"工信部",url:"https://www.miit.gov.cn"},
+{name:"公安部",url:"https://www.mps.gov.cn"},
+{name:"民政部",url:"https://www.mca.gov.cn"},
+{name:"司法部",url:"http://www.moj.gov.cn"},
+{name:"财政部",url:"http://www.mof.gov.cn"},
+{name:"人社部",url:"http://www.mohrss.gov.cn"},
+{name:"自然资源部",url:"http://www.mnr.gov.cn"},
+{name:"生态环境部",url:"https://www.mee.gov.cn"},
+
+// 21-30 部委继续
+{name:"住建部",url:"http://www.mohurd.gov.cn"},
+{name:"交通运输部",url:"http://www.mot.gov.cn"},
+{name:"水利部",url:"http://www.mwr.gov.cn"},
+{name:"农业农村部",url:"http://www.moa.gov.cn"},
+{name:"商务部",url:"http://www.mofcom.gov.cn"},
+{name:"文旅部",url:"https://www.mct.gov.cn"},
+{name:"国家卫健委",url:"http://www.nhc.gov.cn"},
+{name:"退役军人部",url:"https://www.mva.gov.cn"},
+{name:"应急管理部",url:"https://www.mem.gov.cn"},
+{name:"中国人民银行",url:"http://www.pbc.gov.cn"},
+
+// 31-40 国家局
+{name:"海关总署",url:"http://www.customs.gov.cn"},
+{name:"税务总局",url:"https://www.chinatax.gov.cn"},
+{name:"市场监管总局",url:"https://www.samr.gov.cn"},
+{name:"金融监管总局",url:"https://www.cbirc.gov.cn"},
+{name:"证监会",url:"http://www.csrc.gov.cn"},
+{name:"广电总局",url:"http://www.nrta.gov.cn"},
+{name:"体育总局",url:"http://www.sport.gov.cn"},
+{name:"统计局",url:"http://www.stats.gov.cn"},
+{name:"知识产权局",url:"https://www.cnipa.gov.cn"},
+{name:"医保局",url:"http://www.nhsa.gov.cn"},
+
+// 41-50 其他中央
+{name:"国管局",url:"http://www.ggj.gov.cn"},
+{name:"中国气象局",url:"https://www.cma.gov.cn"},
+{name:"粮食和储备局",url:"http://www.lswz.gov.cn"},
+{name:"国家能源局",url:"http://www.nea.gov.cn"},
+{name:"国防科工局",url:"http://www.costind.gov.cn"},
+{name:"烟草专卖局",url:"http://www.tobacco.gov.cn"},
+{name:"国家移民管理局",url:"https://www.nia.gov.cn"},
+{name:"林草局",url:"http://www.forestry.gov.cn"},
+{name:"铁路局",url:"http://www.nra.gov.cn"},
+{name:"民航局",url:"http://www.caac.gov.cn"},
+
+// 51-60 公用事业
+{name:"国家邮政局",url:"http://www.spb.gov.cn"},
+{name:"文物局",url:"http://www.ncha.gov.cn"},
+{name:"矿山安监局",url:"http://www.chinacoal-safety.gov.cn"},
+{name:"药监局",url:"https://www.nmpa.gov.cn"},
+{name:"密码管理局",url:"http://www.oscca.gov.cn"},
+{name:"信访局",url:"https://www.gjxfj.gov.cn"},
+{name:"12306",url:"https://www.12306.cn"},
+{name:"国家医保App",url:"https://www.nhsa.gov.cn"},
+{name:"电子税务局",url:"https://fuwu.tax.gov.cn"},
+{name:"公积金查询",url:"https://zfgjj.cn"},
+
+// 61-70 信用与司法
+{name:"信用中国",url:"https://www.creditchina.gov.cn"},
+{name:"中国执行信息公开",url:"https://zxgk.court.gov.cn"},
+{name:"中国裁判文书网",url:"https://wenshu.court.gov.cn"},
+{name:"国家企业信用信息公示",url:"https://gsxt.samr.gov.cn"},
+{name:"商标网上服务",url:"https://sbj.cnipa.gov.cn"},
+{name:"专利查询系统",url:"https://pss-system.cnipa.gov.cn"},
+{name:"国家版权局",url:"https://www.ncac.gov.cn"},
+{name:"学信网",url:"https://my.chsi.com.cn"},
+{name:"教育部学历查询",url:"https://www.chsi.com.cn"},
+{name:"人社部官网",url:"https://www.mohrss.gov.cn"},
+
+// 71-80 民生办事
+{name:"国家社会保险公共服务平台",url:"https://si.12333.gov.cn"},
+{name:"人社政务服务平台",url:"https://www.12333.gov.cn"},
+{name:"社保权益查询小程序",url:"https://wxfw.gjzwfw.gov.cn"},
+{name:"婚姻登记预约",url:"https://zwfw.mca.gov.cn"},
+{name:"婚姻登记记录查询",url:"https://www.gjzwfw.gov.cn/scene/marriage"},
+{name:"民政部官网",url:"https://www.mca.gov.cn"},
+{name:"交通安全综合服务",url:"https://www.122.gov.cn"},
+{name:"交管12123 App",url:"https://m.122.gov.cn"},
+{name:"机动车违法查询",url:"https://www.gjzwfw.gov.cn/scene/vehicle"},
+{name:"驾驶证记分查询",url:"https://www.gjzwfw.gov.cn/scene/driver"},
+
+// 81-90 省级旗舰（10选）
+{name:"北京政务服务",url:"https://www.beijing.gov.cn"},
+{name:"上海一网通办",url:"https://www.shanghai.gov.cn"},
+{name:"天津政务服务",url:"https://www.tj.gov.cn"},
+{name:"重庆渝快办",url:"https://www.cq.gov.cn"},
+{name:"广东政务服务",url:"https://www.gd.gov.cn"},
+{name:"浙江浙里办",url:"https://www.zj.gov.cn"},
+{name:"江苏政务服务",url:"https://www.jiangsu.gov.cn"},
+{name:"山东政务服务",url:"https://www.shandong.gov.cn"},
+{name:"四川政务服务",url:"https://www.sc.gov.cn"},
+{name:"河南政务服务",url:"https://www.henan.gov.cn"},
+
+// 91-100 其他重点省市
+{name:"湖北政务服务",url:"https://www.hubei.gov.cn"},
+{name:"湖南政务服务",url:"https://www.hunan.gov.cn"},
+{name:"河北政务服务",url:"https://www.hebei.gov.cn"},
+{name:"山西政务服务",url:"https://www.shanxi.gov.cn"},
+{name:"陕西政务服务",url:"https://www.shaanxi.gov.cn"},
+{name:"福建政务服务",url:"https://www.fujian.gov.cn"},
+{name:"安徽政务服务",url:"https://www.ah.gov.cn"},
+{name:"江西政务服务",url:"https://www.jiangxi.gov.cn"},
+{name:"广西政务服务",url:"https://www.gxzf.gov.cn"},
+{name:"云南政务服务",url:"https://www.yn.gov.cn"}
+];
+
+const grid = document.getElementById('grid');
+grid.innerHTML = sites.map(s=>`<div class="card" onclick="window.open('${s.url}','_blank')">${s.name}</div>`).join('');
+</script>
+</body>
+</html>

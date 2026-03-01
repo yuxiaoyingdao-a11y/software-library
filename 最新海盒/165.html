@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片功能</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+        #container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 90%; /* 最大宽度 */
+            max-height: 90vh; /* 最大高度 */
+            overflow-y: auto;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+        .button-container {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap; /* 支持换行 */
+            justify-content: center;
+            gap: 10px;
+        }
+        button, select {
+            background-color: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            padding: 10px 15px; /* 调整内边距 */
+            cursor: pointer;
+            font-size: 1rem; /* 使用相对单位 */
+            border-radius: 5px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        button:hover, select:hover {
+            background-color: #b2ebf2;
+            border-color: #80deea;
+        }
+        #jkImage {
+            max-height: 500px; /* 或其他合适的高度 */
+            opacity: 0; /* 初始透明度为0 */
+        }
+        /* 进度条样式 */
+        #progressBar {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            height: 10px;
+            margin-top: 10px;
+            display: none; /* 初始隐藏 */
+        }
+        #progress {
+            height: 100%;
+            width: 0;
+            background-color: #76c7c0;
+            transition: width 0.5s ease;
+        }
+        select {
+            background-color: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            padding: 10px 15px; /* 调整内边距 */
+            cursor: pointer;
+            font-size: 1rem; /* 使用相对单位 */
+            border-radius: 5px;
+            transition: background-color 0.3s, border-color 0.3s;
+            width: 115px; /* 设置宽度为150px，调整根据需要 */
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1 id="title">美图大全</h1>
+        <img id="jkImage" src="" alt="未知错误，请到官方社区反馈" onload="this.style.opacity=1;"> <!-- 图片加载后变为可见 -->
+        <div class="button-container">
+            <select id="apiSelect">
+                <option value="http://api.yujn.cn/api/jk.php?">Jk</option>
+                <option value="http://shanhe.kim/api/tu/anime.php">竖屏壁纸</option>
+                <option value="https://sbtxqq.com/api/ytdm.php">幼态动漫</option>
+                <option value="txt">好看动漫</option>
+                <option value="https://www.loliapi.com/acg/">二次元</option>
+                <option value="https://a.aa.cab/cos.api">cos</option>
+                <option value="https://a.aa.cab/mn.api">随机小姐姐</option>
+                <option value="https://t.alcy.cc/fj">二次元风景</option>
+                <option value="https://api.mtyqx.cn/tapi/random.php">二次元</option>
+                <option value="https://www.loliapi.com/acg/pc/">电脑二次元</option>
+                <option value="https://www.loliapi.com/acg/pe/">移动二次元</option>
+                <option value="https://www.loliapi.com/bg/">随机二次元</option>
+                <option value="https://api.yujn.cn/api/gzl_ACG.php">ACG美图</option>
+                <option value="https://api.miaomc.cn/image/get">随机萌图</option>
+                <option value="https://sbtxqq.com/api/dmbz.php">动漫壁纸</option>
+                <option value="https://sbtxqq.com/api/pebizi.php">动漫壁纸</option>
+                <option value="https://api.71xk.com/api/picture/v4">星空图库</option>
+                <option value="https://sbtxqq.com/api/yscos.php">原神cos</option>
+                <option value="https://sbtxqq.com/api/tui.php">腿</option>
+                <option value="https://sbtxqq.com/api/xjjtp.php">小姐姐</option>
+                <option value="https://sbtxqq.com/api/sjvs.php">随机</option>
+                <option value="https://sbtxqq.com/api/mnjkt.php">jk</option>
+                <option value="http://api.yujn.cn/api/mjx.php">买家秀</option>
+                <option value="http://api.yujn.cn/api/baisi.php">白丝</option>
+                <option value="http://api.yujn.cn/api/xjjtp.php??">随机</option>
+                <option value="https://api.suyanw.cn/api/hs.php">黑丝</option>
+                <option value="http://api.yujn.cn/api/ksxjj.php?">快手</option>
+                <option value="http://api.yujn.cn/api/yscos.php?">COS</option>
+                <option value="http://api.yujn.cn/api/fujiimg.php??">腹肌</option>
+                <option value="http://api.yujn.cn/api/xianhua.php?">鲜花</option>
+                <option value="http://api.yujn.cn/api/ndmz.php?">你的名字</option>
+                <option value="https://t.alcy.cc/ysz">原神</option>
+                <option value="https://t.mwm.moe/pc">电脑壁纸</option>
+                <option value="https://t.mwm.moe/fj">二次元风景</option>
+                <option value="https://t.alcy.cc/mp">竖图</option>
+                <option value="https://t.alcy.cc/ai">AI生成</option>
+                <option value="https://t.alcy.cc/moez">萌版</option>
+                <option value="https://t.alcy.cc/ycy">二次元</option>
+                <option value="https://t.alcy.cc/aimp">AI生成②</option>
+                <option value="https://api.vvhan.com/api/wallpaper/mobileGirl">福利姬</option>
+                <option value="https://t.mwm.moe/mp">手机壁纸</option>
+                <option value="http://www.98qy.com/sjbz/api.php">随机壁纸</option>
+            </select>
+            <button onclick="changeImage()">下一个</button>
+            <button onclick="saveImage()">保存图片</button>
+        </div>
+        <!-- 进度条 -->
+        <div id="progressBar">
+            <div id="progress"></div>
+        </div>
+    </div>
+
+<script>
+    let currentImageUrl = "http://api.yujn.cn/api/jk.php?";
+    let preloadedImage = null;
+    let progressBar = document.getElementById('progressBar');
+    let progress = document.getElementById('progress');
+
+    // 好康动漫图片URL列表
+    const txtImageUrls = [
+        "https://pic.rmb.bdstatic.com/bjh/cf65ea4b38c7e16b1505a9bf22416ea3.png",
+        "https://pic.rmb.bdstatic.com/bjh/b4fb761e54dfa06ffac367ad9175efc6.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/62b80c52cdec0355b6ee8a6e07387ed0.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/b9ee655c1569f930f8589aa58d6f80ed.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/ac7ff9707dc33d289c71d01fa8102d44.png",
+        "https://pic.rmb.bdstatic.com/bjh/c59a94f9a8f174cb79ef00d5bc4b7605.png",
+        "https://pic.rmb.bdstatic.com/bjh/bc6c74ffb5bbe517c3f5cbcab161648b.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/b0b281569e88c610169fc869641d4d59.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/44126eee82d4c9cadd8b3fe84ae9fd8d.png",
+        "https://pic.rmb.bdstatic.com/bjh/da9b376e41f2be55606040ff4ff6f136.png",
+        "https://pic.rmb.bdstatic.com/bjh/ea621350ee93a74b87b29f92d0579f49.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/0d80cf05db4fee51daeeaf06cb83eccf.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/c44ae6687233e609781f746c784f1643.png",
+        "https://pic.rmb.bdstatic.com/bjh/6bb2a7abc9524d1470111cbc776a3a8f.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/aedd6499eceaffa641d53dc35f4b39a0.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/af38eb3f6991f9fbe491984bd4e61b7e.png",
+        "https://pic.rmb.bdstatic.com/bjh/2a44163abea02a8d24b0d5014301788a.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/a9a64095c50e110f399ea088a809451b.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/b27f8122656e05e0ea6ab2af3dc8f6fa.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/94ff7cdade09c34c4c6358cc38e586dd.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/a37c48b391f0e8c61d30b2556b23dd8f.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/0c887afe81e27511d9234655025aff3b.png",
+        "https://pic.rmb.bdstatic.com/bjh/44948398bbb1ecf731a58d49918fedd5.png",
+        "https://pic.rmb.bdstatic.com/bjh/11dc25268ce4ddad0b89765db30082d7.png",
+        "https://pic.rmb.bdstatic.com/bjh/1e1cb6fbea2123b8cc827ffe91f3080d.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/03da457d78c4e6d65bc3b955e4d56f68.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/da4c7bcac77e92b267db7d62f37430ac.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/b12a99642c04b40afce231a22ac6010f.png",
+        "https://pic.rmb.bdstatic.com/bjh/9730374b8c0ddeb3e41c1b9358e89172.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/89b852ec20116c640c1ae3c44a5c6a97.png",
+        "https://img.dexbug.com/i/2025/06/07/kdno9u.png",
+        "https://pic.rmb.bdstatic.com/bjh/289e13e3d96830ed39c5e5e38640241c.png",
+        "https://pic.rmb.bdstatic.com/bjh/96ed4a4b1e9e07bdc14795b52a402e1c.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/e783b5d3787da67b63cbc69903876da7.png",
+        "https://pic.rmb.bdstatic.com/bjh/c0e470980d936698fc40a97df6a5b7ae.png",
+        "https://pic.rmb.bdstatic.com/bjh/ba14c245b229cd402e0fbdcdd0a9edb3.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/c9eb1d8903bb2b9e5bab329932460af3.jpeg",
+        "https://pic.rmb.bdstatic.com/bjh/1442bcf94c89aa2a55bfc00d00de2a43.png",
+        "https://pic.rmb.bdstatic.com/bjh/6dd0f969b918173311d2ef85c99e8f69.png",
+        "https://pic.rmb.bdstatic.com/bjh/e077c9f3e3c5a8c3a948ce8f00d786a2.png"
+    ];
+
+    function preloadImage(url) {
+        showProgressBar();
+        const img = new Image();
+        img.crossOrigin = 'anonymous'; // 处理跨域请求
+        img.src = url;
+
+        img.onload = function() {
+            preloadedImage = img;
+            const imgElement = document.getElementById('jkImage');
+            imgElement.src = img.src;
+            imgElement.style.opacity = 1;
+            hideProgressBar();
+
+            // 确保点击事件绑定正确
+            imgElement.onclick = createToggleHandler();
+        };
+
+        img.onerror = function() {
+            // 静默处理加载失败
+            hideProgressBar();
+            preloadedImage = null;
+        };
+    }
+
+    function createToggleHandler() {
+        let isZoomed = false;
+        return function() {
+            const imgElement = document.getElementById('jkImage');
+            const titleElement = document.getElementById('title');
+            if (isZoomed) {
+                imgElement.style.maxHeight = '500px';
+                titleElement.innerText = 'API图片功能';
+            } else {
+                imgElement.style.maxHeight = 'none';
+                titleElement.innerText = '放大模式';
+            }
+            isZoomed = !isZoomed;
+        };
+    }
+
+    function showProgressBar() {
+        progressBar.style.display = 'block';
+        progress.style.width = '0%';
+        let width = 0;
+        const interval = setInterval(() => {
+            if (width >= 100) {
+                clearInterval(interval);
+            } else {
+                width++;
+                progress.style.width = width + '%';
+            }
+        }, 20);
+    }
+
+    function hideProgressBar() {
+        setTimeout(() => {
+            progressBar.style.display = 'none';
+        }, 200);
+    }
+
+    function changeImage() {
+        const selectedApi = document.getElementById('apiSelect').value;
+        let newImageUrl;
+        
+        if (selectedApi === 'txt') {
+            // 随机选择好看动漫图片
+            const randomIndex = Math.floor(Math.random() * txtImageUrls.length);
+            newImageUrl = txtImageUrls[randomIndex] + '?' + Date.now();
+        } else {
+            newImageUrl = selectedApi + '?' + Date.now();
+        }
+        
+        preloadImage(newImageUrl);
+    }
+
+    function saveImage() {
+        try {
+            const imgElement = document.getElementById('jkImage');
+            
+            // 检查图片是否有效
+            if (!imgElement.complete || !imgElement.naturalWidth || !preloadedImage) {
+                return; // 静默处理
+            }
+
+            // 创建离屏canvas处理大尺寸图片
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 限制最大尺寸防止内存溢出
+            const MAX_SIZE = 4000;
+            let width = imgElement.naturalWidth;
+            let height = imgElement.naturalHeight;
+            
+            if (width > MAX_SIZE || height > MAX_SIZE) {
+                const ratio = Math.min(MAX_SIZE / width, MAX_SIZE / height);
+                width = Math.floor(width * ratio);
+                height = Math.floor(height * ratio);
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(imgElement, 0, 0, width, height);
+
+            // 转为Blob处理大文件
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    return; // 静默处理
+                }
+                
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `image_${Date.now()}.png`;
+                
+                // 兼容性处理
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // 释放内存
+                setTimeout(() => URL.revokeObjectURL(url), 100);
+            }, 'image/png');
+            
+        } catch (error) {
+            // 静默处理所有异常
+            console.error('保存失败:', error);
+        }
+    }
+
+    // 初始化加载
+    changeImage();
+</script>
+</body>
+</html>

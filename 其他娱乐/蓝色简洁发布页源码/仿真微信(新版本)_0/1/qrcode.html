@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二维码生成器</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #72EDF2 10%, #5151E5 100%);
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #5151E5;
+        }
+        
+        button {
+            background-color: #5151E5;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background-color: #3a3ac7;
+        }
+        
+        #qrcode {
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>二维码生成器</h1>
+        <div class="input-group">
+            <input type="text" id="qr-content" placeholder="输入URL或文本">
+        </div>
+        <button id="generate-btn">生成二维码</button>
+        <div id="qrcode"></div>
+        <p class="instructions">输入URL或文本后点击"生成二维码"按钮</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const qrContent = document.getElementById('qr-content');
+            const generateBtn = document.getElementById('generate-btn');
+            const qrcodeContainer = document.getElementById('qrcode');
+            
+            let qrcode = new QRCode(qrcodeContainer, {
+                width: 200,
+                height: 200
+            });
+            
+            // 初始生成一个示例二维码
+            qrcode.makeCode('https://example.com');
+            
+            generateBtn.addEventListener('click', function() {
+                const content = qrContent.value.trim();
+                
+                if (!content) {
+                    alert('请输入URL或文本');
+                    return;
+                }
+                
+                // 清除现有二维码
+                qrcodeContainer.innerHTML = '';
+                
+                // 重新初始化QRCode对象
+                qrcode = new QRCode(qrcodeContainer, {
+                    text: content,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            });
+            
+            // 支持按回车键生成
+            qrContent.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    generateBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

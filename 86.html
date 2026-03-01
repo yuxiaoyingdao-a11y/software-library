@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>趣味消消乐 - 限时版</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 配置Tailwind自定义颜色和字体 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6366f1', // 主色调：靛蓝色
+            secondary: '#f97316', // 辅助色：橙色
+            tile1: '#ec4899', // 方块颜色1：粉色
+            tile2: '#3b82f6', // 方块颜色2：蓝色
+            tile3: '#10b981', // 方块颜色3：绿色
+            tile4: '#f59e0b', // 方块颜色4：黄色
+            tile5: '#8b5cf6', // 方块颜色5：紫色
+          },
+          fontFamily: {
+            game: ['"Comic Sans MS"', '"Marker Felt"', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .tile-shadow {
+        box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), 
+                    0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+      .game-container {
+        perspective: 1000px;
+      }
+      .tile-hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      }
+      .timer-progress {
+        height: 6px;
+        transition: width 1s linear;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 to-purple-50 min-h-screen font-game text-gray-800">
+  <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- 游戏标题 -->
+    <header class="text-center mb-6">
+      <h1 class="text-[clamp(2rem,5vw,3rem)] font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary mb-2">
+        趣味消消乐
+      </h1>
+      <p class="text-gray-600 text-lg">限时1分钟，匹配3个或更多相同颜色的方块</p>
+    </header>
+    
+    <!-- 时间进度条 -->
+    <div class="bg-gray-200 rounded-full h-6 mb-4 overflow-hidden">
+      <div id="timerProgress" class="timer-progress bg-gradient-to-r from-green-500 to-red-500 w-full"></div>
+    </div>
+    
+    <!-- 游戏信息面板 -->
+    <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+      <div class="bg-white rounded-xl shadow-md p-4 flex-1 min-w-[150px]">
+        <p class="text-gray-500 text-sm">当前分数</p>
+        <p class="text-2xl font-bold text-primary" id="score">0</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-md p-4 flex-1 min-w-[150px]">
+        <p class="text-gray-500 text-sm">剩余时间</p>
+        <p class="text-2xl font-bold text-red-500" id="timer">60</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-md p-4 flex-1 min-w-[150px]">
+        <p class="text-gray-500 text-sm">最高分</p>
+        <p class="text-2xl font-bold text-secondary" id="highScore">0</p>
+      </div>
+      <button id="restartBtn" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-xl shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 flex items-center gap-2">
+        <i class="fa fa-refresh"></i> 重新开始
+      </button>
+    </div>
+    
+    <!-- 游戏结束弹窗 (默认隐藏) -->
+    <div id="gameOverModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+      <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center shadow-2xl transform transition-all">
+        <h2 class="text-3xl font-bold text-primary mb-4">时间到！</h2>
+        <p class="text-xl mb-2">你的得分: <span id="finalScore" class="font-bold text-secondary">0</span></p>
+        <p class="text-xl mb-6">最高分: <span id="modalHighScore" class="font-bold text-secondary">0</span></p>
+        <button id="playAgainBtn" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95">
+          再玩一次
+        </button>
+      </div>
+    </div>
+    
+    <!-- 游戏容器 -->
+    <div class="game-container bg-white rounded-2xl shadow-lg p-4 md:p-6 mb-6">
+      <div id="gameBoard" class="grid grid-cols-8 gap-1 sm:gap-2 aspect-square max-w-full mx-auto"></div>
+    </div>
+    
+    <!-- 游戏说明 -->
+    <div class="bg-white rounded-xl shadow-md p-5">
+      <h2 class="text-xl font-bold text-primary mb-3 flex items-center">
+        <i class="fa fa-info-circle mr-2"></i> 游戏说明
+      </h2>
+      <ul class="list-disc pl-5 space-y-2 text-gray-700">
+        <li>点击一个方块，然后点击相邻的方块进行交换</li>
+        <li>成功匹配3个或更多相同颜色的方块即可消除</li>
+        <li>每消除一个方块得10分</li>
+        <li>游戏限时1分钟，超时结束</li>
+        <li>尝试获得更高的分数！</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // 游戏配置
+    const config = {
+      rows: 8,          // 行数
+      cols: 8,          // 列数
+      tileTypes: 5,     // 方块类型数量
+      pointsPerTile: 10, // 每个方块的分数
+      gameTime: 60      // 游戏时间(秒)
+    };
+    
+    // 游戏状态
+    const gameState = {
+      board: [],        // 游戏板数据
+      score: 0,         // 当前分数
+      highScore: 0,     // 最高分
+      selectedTile: null, // 选中的方块
+      isProcessing: false, // 是否正在处理消除
+      timeRemaining: config.gameTime, // 剩余时间
+      timerInterval: null, // 计时器
+      isGameActive: false // 游戏是否正在进行
+    };
+    
+    // DOM元素
+    const gameBoardEl = document.getElementById('gameBoard');
+    const scoreEl = document.getElementById('score');
+    const highScoreEl = document.getElementById('highScore');
+    const restartBtn = document.getElementById('restartBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    const timerEl = document.getElementById('timer');
+    const timerProgressEl = document.getElementById('timerProgress');
+    const gameOverModal = document.getElementById('gameOverModal');
+    const finalScoreEl = document.getElementById('finalScore');
+    const modalHighScoreEl = document.getElementById('modalHighScore');
+    
+    // 初始化游戏
+    function initGame() {
+      // 隐藏游戏结束弹窗
+      gameOverModal.classList.add('hidden');
+      
+      // 从本地存储加载最高分
+      gameState.highScore = localStorage.getItem('matchThreeHighScore') || 0;
+      highScoreEl.textContent = gameState.highScore;
+      
+      // 重置分数
+      gameState.score = 0;
+      scoreEl.textContent = '0';
+      
+      // 重置时间
+      resetTimer();
+      
+      // 创建游戏板数据
+      createBoard();
+      
+      // 渲染游戏板
+      renderBoard();
+      
+      // 检查并消除初始匹配
+      checkAndClearMatches();
+      
+      // 开始计时
+      startTimer();
+      
+      // 设置游戏状态为活跃
+      gameState.isGameActive = true;
+    }
+    
+    // 重置计时器
+    function resetTimer() {
+      // 清除之前的计时器
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+      }
+      
+      // 重置剩余时间
+      gameState.timeRemaining = config.gameTime;
+      timerEl.textContent = gameState.timeRemaining;
+      updateTimerProgress();
+    }
+    
+    // 开始计时器
+    function startTimer() {
+      gameState.timerInterval = setInterval(() => {
+        // 减少剩余时间
+        gameState.timeRemaining--;
+        timerEl.textContent = gameState.timeRemaining;
+        updateTimerProgress();
+        
+        // 时间到，结束游戏
+        if (gameState.timeRemaining <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+    
+    // 更新计时器进度条
+    function updateTimerProgress() {
+      const percentage = (gameState.timeRemaining / config.gameTime) * 100;
+      timerProgressEl.style.width = `${percentage}%`;
+      
+      // 时间不多时添加视觉提醒
+      if (gameState.timeRemaining <= 10) {
+        timerEl.classList.add('animate-pulse');
+        timerProgressEl.classList.add('bg-red-500');
+      } else {
+        timerEl.classList.remove('animate-pulse');
+        timerProgressEl.classList.remove('bg-red-500');
+      }
+    }
+    
+    // 结束游戏
+    function endGame() {
+      // 清除计时器
+      clearInterval(gameState.timerInterval);
+      gameState.isGameActive = false;
+      
+      // 更新最高分
+      if (gameState.score > gameState.highScore) {
+        gameState.highScore = gameState.score;
+        localStorage.setItem('matchThreeHighScore', gameState.highScore);
+      }
+      
+      // 更新弹窗信息
+      finalScoreEl.textContent = gameState.score;
+      modalHighScoreEl.textContent = gameState.highScore;
+      
+      // 显示游戏结束弹窗
+      gameOverModal.classList.remove('hidden');
+    }
+    
+    // 创建游戏板数据
+    function createBoard() {
+      gameState.board = [];
+      
+      for (let row = 0; row < config.rows; row++) {
+        const newRow = [];
+        for (let col = 0; col < config.cols; col++) {
+          // 确保新添加的方块不会立即形成3个匹配
+          let tileType;
+          do {
+            tileType = Math.floor(Math.random() * config.tileTypes) + 1;
+          } while (
+            // 检查水平方向是否会形成3个匹配
+            (col >= 2 && 
+             newRow[col - 1] === tileType && 
+             newRow[col - 2] === tileType) ||
+            // 检查垂直方向是否会形成3个匹配
+            (row >= 2 && 
+             gameState.board[row - 1][col] === tileType && 
+             gameState.board[row - 2][col] === tileType)
+          );
+          
+          newRow.push(tileType);
+        }
+        gameState.board.push(newRow);
+      }
+    }
+    
+    // 渲染游戏板
+    function renderBoard() {
+      // 清空游戏板
+      gameBoardEl.innerHTML = '';
+      
+      // 设置网格列数
+      gameBoardEl.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+      
+      // 渲染每个方块
+      for (let row = 0; row < config.rows; row++) {
+        for (let col = 0; col < config.cols; col++) {
+          const tileType = gameState.board[row][col];
+          const tileEl = document.createElement('div');
+          
+          // 设置方块样式和数据属性
+          tileEl.className = `tile rounded-lg transition-all duration-300 ease-in-out cursor-pointer tile-shadow flex items-center justify-center`;
+          tileEl.dataset.row = row;
+          tileEl.dataset.col = col;
+          
+          // 根据方块类型设置颜色和图标
+          setTileStyle(tileEl, tileType);
+          
+          // 添加点击事件
+          tileEl.addEventListener('click', () => handleTileClick(row, col));
+          
+          // 添加到游戏板
+          gameBoardEl.appendChild(tileEl);
+        }
+      }
+    }
+    
+    // 设置方块样式
+    function setTileStyle(tileEl, tileType) {
+      // 不同类型方块的样式
+      const tileStyles = {
+        1: { bg: 'bg-tile1', icon: 'fa-heart' },
+        2: { bg: 'bg-tile2', icon: 'fa-star' },
+        3: { bg: 'bg-tile3', icon: 'fa-leaf' },
+        4: { bg: 'bg-tile4', icon: 'fa-diamond' },
+        5: { bg: 'bg-tile5', icon: 'fa-bolt' }
+      };
+      
+      // 应用背景颜色
+      tileEl.className = `tile rounded-lg transition-all duration-300 ease-in-out cursor-pointer tile-shadow flex items-center justify-center ${tileStyles[tileType].bg}`;
+      
+      // 添加图标
+      tileEl.innerHTML = `<i class="fa ${tileStyles[tileType].icon} text-white text-xl"></i>`;
+    }
+    
+    // 处理方块点击
+    function handleTileClick(row, col) {
+      // 如果游戏已结束或正在处理消除，不响应点击
+      if (!gameState.isGameActive || gameState.isProcessing) return;
+      
+      // 如果没有选中的方块，选中当前方块
+      if (!gameState.selectedTile) {
+        selectTile(row, col);
+        return;
+      }
+      
+      // 如果点击的是已选中的方块，取消选中
+      if (gameState.selectedTile.row === row && gameState.selectedTile.col === col) {
+        deselectAllTiles();
+        return;
+      }
+      
+      // 检查是否是相邻方块
+      if (isAdjacent(gameState.selectedTile, { row, col })) {
+        // 交换方块
+        swapTiles(gameState.selectedTile, { row, col });
+        
+        // 检查交换后是否有匹配
+        const matches = findMatches();
+        
+        if (matches.length > 0) {
+          // 有匹配，处理消除
+          deselectAllTiles();
+          checkAndClearMatches();
+        } else {
+          // 没有匹配，交换回来
+          setTimeout(() => {
+            swapTiles({ row, col }, gameState.selectedTile);
+            deselectAllTiles();
+          }, 300);
+        }
+      } else {
+        // 不是相邻方块，选中新的方块
+        deselectAllTiles();
+        selectTile(row, col);
+      }
+    }
+    
+    // 选中方块
+    function selectTile(row, col) {
+      gameState.selectedTile = { row, col };
+      
+      // 高亮显示选中的方块
+      const tileEl = getTileElement(row, col);
+      tileEl.classList.add('tile-hover', 'ring-4', 'ring-yellow-400', 'z-10');
+    }
+    
+    // 取消所有选中的方块
+    function deselectAllTiles() {
+      if (!gameState.selectedTile) return;
+      
+      // 移除高亮
+      const tileEl = getTileElement(gameState.selectedTile.row, gameState.selectedTile.col);
+      tileEl.classList.remove('tile-hover', 'ring-4', 'ring-yellow-400', 'z-10');
+      
+      gameState.selectedTile = null;
+    }
+    
+    // 检查两个方块是否相邻
+    function isAdjacent(tile1, tile2) {
+      const rowDiff = Math.abs(tile1.row - tile2.row);
+      const colDiff = Math.abs(tile1.col - tile2.col);
+      
+      // 相邻条件：行差为1且列相同，或列差为1且行相同
+      return (rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1);
+    }
+    
+    // 交换两个方块
+    function swapTiles(tile1, tile2) {
+      // 交换数据
+      const temp = gameState.board[tile1.row][tile1.col];
+      gameState.board[tile1.row][tile1.col] = gameState.board[tile2.row][tile2.col];
+      gameState.board[tile2.row][tile2.col] = temp;
+      
+      // 更新UI
+      const tile1El = getTileElement(tile1.row, tile1.col);
+      const tile2El = getTileElement(tile2.row, tile2.col);
+      
+      // 添加交换动画
+      tile1El.classList.add('scale-0');
+      tile2El.classList.add('scale-0');
+      
+      setTimeout(() => {
+        setTileStyle(tile1El, gameState.board[tile1.row][tile1.col]);
+        setTileStyle(tile2El, gameState.board[tile2.row][tile2.col]);
+        
+        tile1El.classList.remove('scale-0');
+        tile2El.classList.remove('scale-0');
+      }, 150);
+    }
+    
+    // 查找所有匹配的方块
+    function findMatches() {
+      const matches = [];
+      
+      // 检查水平方向的匹配
+      for (let row = 0; row < config.rows; row++) {
+        let col = 0;
+        while (col < config.cols - 2) {
+          const currentType = gameState.board[row][col];
+          if (currentType === 0) {
+            col++;
+            continue;
+          }
+          
+          // 检查连续的相同类型方块
+          if (
+            gameState.board[row][col + 1] === currentType &&
+            gameState.board[row][col + 2] === currentType
+          ) {
+            let matchLength = 3;
+            let matchCols = [col, col + 1, col + 2];
+            
+            // 检查是否有更多连续的相同类型方块
+            while (col + matchLength < config.cols && gameState.board[row][col + matchLength] === currentType) {
+              matchCols.push(col + matchLength);
+              matchLength++;
+            }
+            
+            // 添加匹配的方块
+            matchCols.forEach(c => {
+              matches.push({ row, col: c });
+            });
+            
+            col += matchLength;
+          } else {
+            col++;
+          }
+        }
+      }
+      
+      // 检查垂直方向的匹配
+      for (let col = 0; col < config.cols; col++) {
+        let row = 0;
+        while (row < config.rows - 2) {
+          const currentType = gameState.board[row][col];
+          if (currentType === 0) {
+            row++;
+            continue;
+          }
+          
+          // 检查连续的相同类型方块
+          if (
+            gameState.board[row + 1][col] === currentType &&
+            gameState.board[row + 2][col] === currentType
+          ) {
+            let matchLength = 3;
+            let matchRows = [row, row + 1, row + 2];
+            
+            // 检查是否有更多连续的相同类型方块
+            while (row + matchLength < config.rows && gameState.board[row + matchLength][col] === currentType) {
+              matchRows.push(row + matchLength);
+              matchLength++;
+            }
+            
+            // 添加匹配的方块
+            matchRows.forEach(r => {
+              matches.push({ row: r, col });
+            });
+            
+            row += matchLength;
+          } else {
+            row++;
+          }
+        }
+      }
+      
+      return matches;
+    }
+    
+    // 检查并清除匹配的方块
+    function checkAndClearMatches() {
+      gameState.isProcessing = true;
+      
+      // 查找匹配
+      const matches = findMatches();
+      
+      if (matches.length === 0) {
+        // 没有匹配，结束处理
+        gameState.isProcessing = false;
+        return;
+      }
+      
+      // 计算得分
+      gameState.score += matches.length * config.pointsPerTile;
+      scoreEl.textContent = gameState.score;
+      
+      // 更新最高分
+      if (gameState.score > gameState.highScore) {
+        gameState.highScore = gameState.score;
+        highScoreEl.textContent = gameState.highScore;
+        localStorage.setItem('matchThreeHighScore', gameState.highScore);
+      }
+      
+      // 标记要消除的方块（设置为0）
+      matches.forEach(tile => {
+        gameState.board[tile.row][tile.col] = 0;
+      });
+      
+      // 动画显示消除效果
+      matches.forEach(tile => {
+        const tileEl = getTileElement(tile.row, tile.col);
+        tileEl.classList.add('scale-0', 'opacity-0');
+      });
+      
+      // 等待动画完成后处理下落和填充
+      setTimeout(() => {
+        // 处理方块下落
+        dropTiles();
+        
+        // 等待下落动画完成后检查新的匹配
+        setTimeout(() => {
+          gameState.isProcessing = false;
+          checkAndClearMatches();
+        }, 500);
+      }, 500);
+    }
+    
+    // 处理方块下落
+    function dropTiles() {
+      // 对每一列处理下落
+      for (let col = 0; col < config.cols; col++) {
+        // 收集非零方块（过滤掉已消除的）
+        const nonZeroTiles = [];
+        for (let row = 0; row < config.rows; row++) {
+          if (gameState.board[row][col] !== 0) {
+            nonZeroTiles.push(gameState.board[row][col]);
+          }
+        }
+        
+        // 计算需要填充的空白数量
+        const emptySpaces = config.rows - nonZeroTiles.length;
+        
+        // 创建新的列数据：空白（0）在上，非零方块在下
+        const newCol = Array(emptySpaces).fill(0).concat(nonZeroTiles);
+        
+        // 更新游戏板数据
+        for (let row = 0; row < config.rows; row++) {
+          gameState.board[row][col] = newCol[row];
+        }
+      }
+      
+      // 填充新方块到空白位置
+      fillEmptyTiles();
+      
+      // 重新渲染游戏板
+      renderBoard();
+    }
+    
+    // 填充空白位置
+    function fillEmptyTiles() {
+      for (let row = 0; row < config.rows; row++) {
+        for (let col = 0; col < config.cols; col++) {
+          if (gameState.board[row][col] === 0) {
+            // 生成新的方块类型
+            gameState.board[row][col] = Math.floor(Math.random() * config.tileTypes) + 1;
+          }
+        }
+      }
+    }
+    
+    // 获取指定位置的方块元素
+    function getTileElement(row, col) {
+      return gameBoardEl.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+    }
+    
+    // 重新开始游戏
+    function restartGame() {
+      // 添加按钮点击动画
+      restartBtn.classList.add('scale-90');
+      setTimeout(() => {
+        restartBtn.classList.remove('scale-90');
+      }, 200);
+      
+      initGame();
+    }
+    
+    // 事件监听
+    restartBtn.addEventListener('click', restartGame);
+    playAgainBtn.addEventListener('click', restartGame);
+    
+    // 初始化游戏
+    window.addEventListener('DOMContentLoaded', initGame);
+  </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微信登录 - 账号密码登录</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .wx-page {
+      width: 100%;
+      max-width: 400px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+
+    .wx-title {
+      font-size: 20px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 30px;
+      color: #333;
+    }
+
+    .wx-form-group {
+      margin-bottom: 15px;
+    }
+
+    .wx-form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .wx-form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .wx-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      margin-top: 10px;
+    }
+
+    .wx-btn-primary {
+      background-color: #1aad19;
+      color: #fff;
+    }
+
+    .wx-btn-primary:hover {
+      background-color: #179b16;
+    }
+
+    .wx-footer-links {
+      text-align: center;
+      margin-top: 20px;
+      color: #999;
+    }
+
+    .wx-footer-links a {
+      color: #1aad19;
+      text-decoration: none;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wx-page">
+    <div class="wx-title">微信号/QQ号/邮箱登录</div>
+    <div class="wx-form-group">
+      <label for="account">账号</label>
+      <input type="text" id="account" placeholder="请填写微信号/QQ号/邮箱" />
+    </div>
+    <div class="wx-form-group">
+      <label for="account-pwd">密码</label>
+      <input type="password" id="account-pwd" placeholder="请填写密码" />
+    </div>
+    <button class="wx-btn wx-btn-primary" onclick="alert('模拟登录流程，需后端实现')">同意并登录</button>
+    <div class="wx-footer-links">
+      <!-- 跳转至手机号登录页 -->
+      <a href="phone-login.html">用手机号登录</a>
+      <a href="#">找回密码</a>
+      <a href="#">冻结账号</a>
+      <!-- 跳转至更多选项页 -->
+      <a href="more-options.html">更多选项</a>
+    </div>
+  </div>
+</body>
+</html>

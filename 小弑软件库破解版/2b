@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>小弑软件库破解版</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            background:url(bj.png) no-repeat center center/cover;
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            padding:20px;
+            color:#000;
+            background-attachment:fixed
+        }
+        .container{max-width:1200px;margin:0 auto}
+        .header{text-align:center;margin-bottom:0;padding:10px 0}
+        .button-group{
+            display:grid;
+            grid-template-columns:repeat(4,1fr);
+            gap:15px;
+            margin-top:20px;
+            width:100%;
+            max-width:1000px
+        }
+        .button{
+            background:rgba(30,64,175,.4);
+            border:2px solid rgba(30,61,138,.4);
+            height:45px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:10px;
+            color:#fff;
+            font-size:16px;
+            font-weight:550;
+            text-decoration:none;
+            transition:.3s
+        }
+        .button:hover{background:rgba(30,64,175,.6)}
+        .tox{text-align:center;margin-top:20px}
+        .tox img{width:100px;height:100px;border-radius:5px;transition:transform .5s}
+        .tox img:hover{transform:rotateY(180deg)}
+        marquee{font-size:18px;color:red;margin:10px 0}
+        footer{text-align:center;margin-top:30px;font-weight:bold}
+    </style>
+</head>
+<body>
+    <div class="tox">
+        <img src="2.png" alt="头像">
+    </div>
+
+    <div class="header">
+        <h1>小弑软件库</h1>
+        <p>为您提供优质的破解软件资源</p>
+    </div>
+
+    <marquee>请把软件库分享出去谢谢</marquee>
+
+    <div class="container">
+        <!-- 1. 关于软件 -->
+        <h2 style="text-align:center;margin-top:25px">关于软件</h2>
+        <div class="button-group">
+            <a class="button" href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">联系作者</a>
+            <a class="button" href="恐怖视频胆小的不要下载_0/index.html">恐怖视频胆小的不要下载</a>
+            <a class="button" href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351">加入Q群</a>
+            <a class="button" href="让我们一起来跨年.html">让我们一起来跨年</a>
+
+            <a class="button" href="我的个人博客.html">我的个人博客</a>
+            <a class="button" href="真实临时邮箱 - 可收邮件.html">真实临时邮箱 - 可收邮件</a>
+            <a class="button" href="加载动画.html">加载动画</a>
+            <a class="button" href="星眠临时邮箱.html">星眠临时邮箱</a>
+        </div>
+
+        <!-- 2. 游戏破解 -->
+        <h2 style="text-align:center;margin-top:25px">游戏破解</h2>
+        <div class="button-group">
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9ji">和平精英</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9nc">王者荣耀</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oc3a">迷你枪战精英</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882obcd">香肠派对</a>
+
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oaid">光遇</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oa8d">迷你世界</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882obsj">我的世界</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882ocif">超自然</a>
+
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9od">PUBG</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882obri">原神</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9xc">使命召唤</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oaxi">暗区突围</a>
+
+            <a class="button" href="https://wwaxd.lanzout.com/b01882ob0b">防封端口</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882ocob">鸣潮</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oieh">部落冲突</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oodc">远光84</a>
+
+            <a class="button" href="https://wwaxd.lanzout.com/b01882ooba">无畏契约</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oc4b">逃跑吧少年</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oc2j">元气骑士</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9hg">三角洲</a>
+
+            <a class="button" href="https://wwaxd.lanzout.com/b01882obpg">球球大作战</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882ocmj">明日方舟</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882obkb">未来之役</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882occj">萤火突击</a>
+
+            <a class="button" href="https://wwaxd.lanzout.com/b01882obwd">火影忍者</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o96f">学习资料</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882oc7e">金铲铲</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882ocah">明日之后</a>
+        </div>
+
+        <!-- 3. 软件破解 -->
+        <h2 style="text-align:center;margin-top:25px">软件破解</h2>
+        <div class="button-group">
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9cb">科学上网</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9ed">影视破解</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882xaji">画质帧率助手</a>
+            <a class="button" href="https://wwaxd.lanzout.com/iQltX3g7w1ej">身份证大全</a>
+
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9ih">听歌破解</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9uj">MT破解版</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9uj">NP破解版</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9uj>破解下载</a>
+
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9uj">无限邮箱</a>
+            <a class="button" href="https://wwaxd.lanzout.com/b01882o9uj">破解浏览器</a>
+        </div>
+
+    <footer>© 作者-明月软件库 保留所有权利</footer>
+
+    <script src="http://cdn.sihuanyun.com/xfyybfqzdbf/xfyybfq.js"></script>
+</body>
+</html>

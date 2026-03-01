@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手机推箱子游戏</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            touch-action: manipulation;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        #game-board {
+            position: relative;
+            background-color: #333;
+            border: 2px solid #555;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        #level-info {
+            margin: 10px 0;
+            font-size: 1.2em;
+            color: #333;
+        }
+        
+        #controls {
+            display: flex;
+            flex-direction: column;
+            margin-top: 15px;
+        }
+        
+        .control-row {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        
+        .control-btn:active {
+            background-color: #45a049;
+        }
+        
+        #reset-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        #reset-btn:active {
+            background-color: #d32f2f;
+        }
+        
+        .tile {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            box-sizing: border-box;
+        }
+        
+        .wall {
+            background-color: #8B4513;
+            border: 2px solid #A0522D;
+        }
+        
+        .floor {
+            background-color: #CD853F;
+        }
+        
+        .target {
+            background-color: #CD853F;
+            border: 2px dashed #FFD700;
+        }
+        
+        .player {
+            background-color: #4169E1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .box {
+            background-color: #FFA500;
+            border: 2px solid #FF8C00;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8B4513;
+            font-weight: bold;
+        }
+        
+        .box-on-target {
+            background-color: #32CD32;
+            border: 2px solid #228B22;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="level-info">第 <span id="level-number">1</span> 关</div>
+        <div id="game-board"></div>
+        <div id="controls">
+            <div class="control-row">
+                <button class="control-btn" id="up-btn">↑</button>
+            </div>
+            <div class="control-row">
+                <button class="control-btn" id="left-btn">←</button>
+                <button class="control-btn" id="down-btn">↓</button>
+                <button class="control-btn" id="right-btn">→</button>
+            </div>
+            <button id="reset-btn">重置关卡</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            level: 0,
+            player: { x: 0, y: 0 },
+            boxes: [],
+            board: [],
+            targets: [],
+            cols: 0,
+            rows: 0
+        };
+
+        // 关卡数据
+        const levels = [
+            // 第1关
+            {
+                board: [
+                    '#######',
+                    '# .   #',
+                    '# # # #',
+                    '# #$# #',
+                    '#  @# #',
+                    '#     #',
+                    '#######'
+                ]
+            },
+            // 第2关
+            {
+                board: [
+                    ' ##### ',
+                    ' #   # ',
+                    ' #   # ',
+                    '##   # ',
+                    '#@$ .# ',
+                    '###### '
+                ]
+            },
+            // 第3关
+            {
+                board: [
+                    ' ##### ',
+                    ' #   # ',
+                    ' # $ # ',
+                    '##.$ # ',
+                    '#@.$ # ',
+                    '###### '
+                ]
+            },
+            // 第4关
+            {
+                board: [
+                    ' ###### ',
+                    ' #    # ',
+                    ' # $$ # ',
+                    '##.$  # ',
+                    '#@ .  # ',
+                    '######  '
+                ]
+            },
+            // 第5关
+            {
+                board: [
+                    ' ###### ',
+                    ' #    # ',
+                    ' # $$ # ',
+                    '##.$  # ',
+                    '#@ . ## ',
+                    '#   . # ',
+                    '########'
+                ]
+            },
+            // 第6关（新增）
+            {
+                board: [
+                    '#######',
+                    '#.   .#',
+                    '# $ $ #',
+                    '#  @  #',
+                    '# $ $ #',
+                    '#.   .#',
+                    '#######'
+                ]
+            },
+            // 第7关（新增）
+            {
+                board: [
+                    ' ##### ',
+                    ' #.  # ',
+                    '## $ # ',
+                    '# @$ # ',
+                    '# $ ## ',
+                    ' #  .# ',
+                    ' ##### '
+                ]
+            },
+            // 第8关（新增）
+            {
+                board: [
+                    ' ###### ',
+                    ' #    # ',
+                    ' # $$ # ',
+                    '##.$  # ',
+                    '#@ . ## ',
+                    '#   . # ',
+                    '########'
+                ]
+            },
+            // 第9关（新增）
+            {
+                board: [
+                    '   ###   ',
+                    '  ## ##  ',
+                    ' ##   ## ',
+                    '## $ $ ##',
+                    '#  $.@  #',
+                    '## $ $ ##',
+                    ' ##   ## ',
+                    '  ## ##  ',
+                    '   ###   '
+                ]
+            },
+            // 第10关（新增）
+            {
+                board: [
+                    '  ####### ',
+                    '###     # ',
+                    '#   $ $ # ',
+                    '# #. . .# ',
+                    '# @$ $ # ',
+                    '###     # ',
+                    '  ####### '
+                ]
+            },
+            // 第11关（新增）
+            {
+                board: [
+                    '  #####  ',
+                    '  #   #  ',
+                    '### $ ###',
+                    '#  $. .# ',
+                    '# $ $ @# ',
+                    '### $ ###',
+                    '  #   #  ',
+                    '  #####  '
+                ]
+            },
+            // 第12关（新增）
+            {
+                board: [
+                    '  ####### ',
+                    '  #     # ',
+                    '  # $ $ # ',
+                    '### . . # ',
+                    '#  @.$  # ',
+                    '# $ $ ### ',
+                    '#     #  ',
+                    '#######  '
+                ]
+            },
+            // 第13关（新增）
+            {
+                board: [
+                    '  ###### ',
+                    '###    # ',
+                    '#  $ $ # ',
+                    '# #. . # ',
+                    '#  @$  # ',
+                    '###   ## ',
+                    '  #####  '
+                ]
+            },
+            // 第14关（新增）
+            {
+                board: [
+                    '  #####  ',
+                    '###   ## ',
+                    '#  $ $ # ',
+                    '# .$. # ',
+                    '# $ @$ # ',
+                    '##   ### ',
+                    ' #####   '
+                ]
+            },
+            // 第15关（新增）
+            {
+                board: [
+                    '  ####### ',
+                    '  #     # ',
+                    '### $$  # ',
+                    '#   . . # ',
+                    '# $$ @  # ',
+                    '###   ### ',
+                    '  #####   '
+                ]
+            },
+            // 第16关（新增）
+            {
+                board: [
+                    '   #####   ',
+                    ' ###   ### ',
+                    ' #  $ $  # ',
+                    '## .$. .## ',
+                    '#  $ @ $  # ',
+                    '## .$. .## ',
+                    ' #  $ $  # ',
+                    ' ###   ### ',
+                    '   #####   '
+                ]
+            },
+            // 第17关（新增）
+            {
+                board: [
+                    '  ####### ',
+                    '  #  .  # ',
+                    '  # $ $ # ',
+                    '### . . # ',
+                    '#  @.$  # ',
+                    '# $ $ ### ',
+                    '#  .  #  ',
+                    '#######  '
+                ]
+            },
+            // 第18关（新增）
+            {
+                board: [
+                    '  ####### ',
+                    '  #     # ',
+                    '### $ $ # ',
+                    '#  . .  # ',
+                    '# $ @ $ # ',
+                    '#  . .  # ',
+                    '### $ $### ',
+                    '  #     # ',
+                    '  ####### '
+                ]
+            },
+            // 第19关（新增）
+            {
+                board: [
+                    '   #####   ',
+                    ' ###   ### ',
+                    ' #  $$$  # ',
+                    ' # . . . # ',
+                    '## $ @ $ ##',
+                    ' # . . . # ',
+                    ' #  $$$  # ',
+                    ' ###   ### ',
+                    '   #####   '
+                ]
+            },
+            // 第20关
+            {
+                board: [
+                    '    #####    ',
+                    '    #   #    ',
+                    '    # $ #    ',
+                    '  ### $ ###  ',
+                    '  #  $ $  #  ',
+                    '### # . # ###',
+                    '#   # . #   #',
+                    '# $  @  $ # ',
+                    '#   # . #   #',
+                    '### # . # ###',
+                    '  #  $ $  #  ',
+                    '  ### $ ###  ',
+                    '    # $ #    ',
+                    '    #   #    ',
+                    '    #####    '
+                ]
+            },
+            {
+    board: [
+        '    #############    ',
+        '    #     #     #    ',
+        '    # $ $ # $ $ #    ',
+        '    #     #     #    ',
+        '######### #########',
+        '#     .     .     #',
+        '# $ $ # $ $ # $ $ #',
+        '#     .     .     #',
+        '######### #########',
+        '    #     #     #    ',
+        '    # $ $ # $ $ #    ',
+        '    #     #     #    ',
+        '    #####  ######    ',
+        '         # #         ',
+        '         # #         ',
+        '         # #         ',
+        '         # #         ',
+        '         @ #         ',
+        '         ###         '
+    ]
+},            
+             {
+    board: [
+        '  ##############  ',
+        '  #..  #  #  ..#  ',
+        '  #.$  #  #  $.#  ',
+        '  #..  #  #  ..#  ',
+        '###  ###  ###  ###',
+        '#  $  .. ..  $  #',
+        '# ###  #  #  ### #',
+        '# #  $  ##  $  # #',
+        '# # ###    ### # #',
+        '# #  $  ##  $  # #',
+        '# ###  #  #  ### #',
+        '#  $  .. ..  $  #',
+        '###  ###  ###  ###',
+        '  #..  #  #  ..#  ',
+        '  #.$  #  #  $.#  ',
+        '  #..  #  @  ..#  ',
+        '  ##############  '
+    ]
+}
+
+                
+           
+            
+              
+        ];
+
+        // 初始化游戏
+        function initGame() {
+            loadLevel(gameState.level);
+            renderBoard();
+            setupControls();
+        }
+
+        // 加载关卡
+        function loadLevel(levelIndex) {
+            const level = levels[levelIndex];
+            gameState.board = [];
+            gameState.boxes = [];
+            gameState.targets = [];
+            
+            // 解析地图
+            for (let y = 0; y < level.board.length; y++) {
+                const row = level.board[y];
+                gameState.board[y] = [];
+                
+                for (let x = 0; x < row.length; x++) {
+                    const cell = row[x];
+                    
+                    switch (cell) {
+                        case '#': // 墙
+                            gameState.board[y][x] = 'wall';
+                            break;
+                        case '@': // 玩家
+                            gameState.board[y][x] = 'floor';
+                            gameState.player = { x, y };
+                            break;
+                        case '$': // 箱子
+                            gameState.board[y][x] = 'floor';
+                            gameState.boxes.push({ x, y });
+                            break;
+                        case '.': // 目标点
+                            gameState.board[y][x] = 'floor';
+                            gameState.targets.push({ x, y });
+                            break;
+                        case '+': // 玩家在目标点上
+                            gameState.board[y][x] = 'floor';
+                            gameState.player = { x, y };
+                            gameState.targets.push({ x, y });
+                            break;
+                        case '*': // 箱子在目标点上
+                            gameState.board[y][x] = 'floor';
+                            gameState.boxes.push({ x, y });
+                            gameState.targets.push({ x, y });
+                            break;
+                        default: // 空地
+                            gameState.board[y][x] = 'floor';
+                    }
+                }
+            }
+            
+            gameState.cols = level.board[0].length;
+            gameState.rows = level.board.length;
+            document.getElementById('level-number').textContent = levelIndex + 1;
+        }
+
+        // 渲染游戏板
+        function renderBoard() {
+            const boardElement = document.getElementById('game-board');
+            boardElement.innerHTML = '';
+            
+            // 设置游戏板大小
+            const tileSize = Math.min(
+                Math.floor(window.innerWidth * 0.8 / gameState.cols),
+                Math.floor(window.innerHeight * 0.6 / gameState.rows)
+            );
+            
+            boardElement.style.width = `${tileSize * gameState.cols}px`;
+            boardElement.style.height = `${tileSize * gameState.rows}px`;
+            
+            // 渲染每个格子
+            for (let y = 0; y < gameState.rows; y++) {
+                for (let x = 0; x < gameState.cols; x++) {
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    tile.style.width = `${tileSize}px`;
+                    tile.style.height = `${tileSize}px`;
+                    tile.style.left = `${x * tileSize}px`;
+                    tile.style.top = `${y * tileSize}px`;
+                    
+                    // 设置格子类型
+                    if (gameState.board[y][x] === 'wall') {
+                        tile.classList.add('wall');
+                    } else {
+                        tile.classList.add('floor');
+                        
+                        // 检查是否是目标点
+                        const isTarget = gameState.targets.some(t => t.x === x && t.y === y);
+                        if (isTarget) {
+                            tile.classList.add('target');
+                        }
+                    }
+                    
+                    boardElement.appendChild(tile);
+                }
+            }
+            
+            // 渲染箱子
+            gameState.boxes.forEach(box => {
+                const boxElement = document.createElement('div');
+                boxElement.className = 'tile box';
+                boxElement.style.width = `${tileSize}px`;
+                boxElement.style.height = `${tileSize}px`;
+                boxElement.style.left = `${box.x * tileSize}px`;
+                boxElement.style.top = `${box.y * tileSize}px`;
+                boxElement.textContent = '箱';
+                
+                // 检查箱子是否在目标点上
+                const isOnTarget = gameState.targets.some(t => t.x === box.x && t.y === box.y);
+                if (isOnTarget) {
+                    boxElement.classList.add('box-on-target');
+                }
+                
+                boardElement.appendChild(boxElement);
+            });
+            
+            // 渲染玩家
+            const playerElement = document.createElement('div');
+            playerElement.className = 'tile player';
+            playerElement.style.width = `${tileSize}px`;
+            playerElement.style.height = `${tileSize}px`;
+            playerElement.style.left = `${gameState.player.x * tileSize}px`;
+            playerElement.style.top = `${gameState.player.y * tileSize}px`;
+            playerElement.textContent = '人';
+            boardElement.appendChild(playerElement);
+        }
+
+        // 设置控制按钮
+        function setupControls() {
+            document.getElementById('up-btn').addEventListener('click', () => movePlayer(0, -1));
+            document.getElementById('down-btn').addEventListener('click', () => movePlayer(0, 1));
+            document.getElementById('left-btn').addEventListener('click', () => movePlayer(-1, 0));
+            document.getElementById('right-btn').addEventListener('click', () => movePlayer(1, 0));
+            document.getElementById('reset-btn').addEventListener('click', resetLevel);
+            
+            // 添加触摸事件支持
+            document.getElementById('up-btn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                movePlayer(0, -1);
+            });
+            document.getElementById('down-btn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                movePlayer(0, 1);
+            });
+            document.getElementById('left-btn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                movePlayer(-1, 0);
+            });
+            document.getElementById('right-btn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                movePlayer(1, 0);
+            });
+            document.getElementById('reset-btn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                resetLevel();
+            });
+        }
+
+        // 移动玩家
+        function movePlayer(dx, dy) {
+            const newX = gameState.player.x + dx;
+            const newY = gameState.player.y + dy;
+            
+            // 检查新位置是否有效
+            if (newX < 0 || newY < 0 || newX >= gameState.cols || newY >= gameState.rows) {
+                return; // 超出边界
+            }
+            
+            if (gameState.board[newY][newX] === 'wall') {
+                return; // 撞墙
+            }
+            
+            // 检查是否有箱子
+            const boxIndex = gameState.boxes.findIndex(b => b.x === newX && b.y === newY);
+            
+            if (boxIndex !== -1) {
+                // 尝试移动箱子
+                const newBoxX = newX + dx;
+                const newBoxY = newY + dy;
+                
+                // 检查箱子新位置是否有效
+                if (newBoxX < 0 || newBoxY < 0 || newBoxX >= gameState.cols || newBoxY >= gameState.rows) {
+                    return; // 箱子超出边界
+                }
+                
+                if (gameState.board[newBoxY][newBoxX] === 'wall') {
+                    return; // 箱子撞墙
+                }
+                
+                // 检查是否有其他箱子
+                const hasOtherBox = gameState.boxes.some(b => b.x === newBoxX && b.y === newBoxY);
+                if (hasOtherBox) {
+                    return; // 不能推动多个箱子
+                }
+                
+                // 移动箱子
+                gameState.boxes[boxIndex].x = newBoxX;
+                gameState.boxes[boxIndex].y = newBoxY;
+            }
+            
+            // 移动玩家
+            gameState.player.x = newX;
+            gameState.player.y = newY;
+            
+            // 重新渲染
+            renderBoard();
+            
+            // 检查是否完成关卡
+            if (checkLevelComplete()) {
+                setTimeout(() => {
+                    if (gameState.level < levels.length - 1) {
+                        gameState.level++;
+                        loadLevel(gameState.level);
+                        renderBoard();
+                    } else {
+                        alert('恭喜你完成了所有关卡！');
+                        gameState.level = 0;
+                        loadLevel(gameState.level);
+                        renderBoard();
+                    }
+                }, 300);
+            }
+        }
+
+        // 检查关卡是否完成
+        function checkLevelComplete() {
+            return gameState.targets.every(target => {
+                return gameState.boxes.some(box => box.x === target.x &&box.y === target.y);
+            });
+        }
+
+        // 重置当前关卡
+        function resetLevel() {
+            loadLevel(gameState.level);
+            renderBoard();
+        }
+
+        // 窗口大小改变时重新渲染
+        window.addEventListener('resize', renderBoard);
+
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>

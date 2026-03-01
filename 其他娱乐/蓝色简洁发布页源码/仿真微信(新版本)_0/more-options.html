@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>更多选项 - 微信登录</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f5f5f5;
+      padding-top: 20px;
+    }
+
+    .wx-page {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* 标题栏 */
+    .wx-header {
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      margin-bottom: 15px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: #000;
+      padding: 5px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .back-btn::before {
+      content: "←";
+      margin-right: 5px;
+      font-size: 18px;
+    }
+
+    .page-title {
+      flex: 1;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    /* 选项列表 */
+    .options-list {
+      background-color: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      padding: 15px 15px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+
+    .option-item:last-child {
+      border-bottom: none;
+    }
+
+    .option-icon {
+      width: 24px;
+      height: 24px;
+      background-color: #f0f0f0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      color: #1aad19;
+      font-size: 14px;
+    }
+
+    .option-text {
+      flex: 1;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .option-arrow {
+      color: #ccc;
+      font-size: 18px;
+    }
+
+    /* 底部取消按钮 */
+    .cancel-btn {
+      width: 100%;
+      padding: 12px 0;
+      margin-top: 20px;
+      background-color: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      font-size: 16px;
+      color: #333;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wx-page">
+    <!-- 标题栏（带返回按钮） -->
+    <div class="wx-header">
+      <button class="back-btn" onclick="window.location.href='init-login.html'">返回</button>
+      <div class="page-title">更多选项</div>
+      <div style="width: 40px;"></div> <!-- 占位，保持标题居中 -->
+    </div>
+
+    <!-- 选项列表 -->
+    <div class="options-list">
+      <!-- 注册新账号 -->
+      <div class="option-item" onclick="window.location.href='register.html'">
+        <div class="option-icon">✚</div>
+        <div class="option-text">注册新账号</div>
+        <div class="option-arrow">→</div>
+      </div>
+
+      <!-- 前往安全中心 -->
+      <div class="option-item" onclick="window.location.href='safe-center.html'">
+        <div class="option-icon">🔒</div>
+        <div class="option-text">前往安全中心</div>
+        <div class="option-arrow">→</div>
+      </div>
+
+      <!-- 反馈问题 -->
+      <div class="option-item" onclick="window.location.href='feedback.html'">
+        <div class="option-icon">💬</div>
+        <div class="option-text">反馈问题</div>
+        <div class="option-arrow">→</div>
+      </div>
+
+      <!-- 微信安全支付 -->
+      <div class="option-item" onclick="alert('微信安全支付中心')">
+        <div class="option-icon">💳</div>
+        <div class="option-text">微信安全支付</div>
+        <div class="option-arrow">→</div>
+      </div>
+
+      <!-- 关于微信 -->
+      <div class="option-item" onclick="alert('微信 版本 8.0.40')">
+        <div class="option-icon">i</div>
+        <div class="option-text">关于微信</div>
+        <div class="option-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- 取消按钮（返回地球初始页） -->
+    <button class="cancel-btn" onclick="window.location.href='index.html'">取消</button>
+  </div>
+</body>
+</html>

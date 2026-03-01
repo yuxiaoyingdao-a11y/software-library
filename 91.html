@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iAPP源码运行工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            padding: 15px;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #007aff;
+        }
+        .editor-container {
+            margin-bottom: 15px;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: none;
+            background-color: #fff;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            background-color: #007aff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:active {
+            background-color: #0062cc;
+        }
+        button.secondary {
+            background-color: #34c759;
+        }
+        button.danger {
+            background-color: #ff3b30;
+        }
+        .output {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fff;
+            min-height: 100px;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+        .success {
+            color: #34c759;
+        }
+        .error {
+            color: #ff3b30;
+        }
+        .hidden {
+            display: none;
+        }
+        iframe {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: white;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>iAPP源码运行工具</h1>
+        
+        <div class="editor-container">
+            <textarea id="sourceCode" placeholder="在此输入iAPP源码..."></textarea>
+        </div>
+        
+        <div class="button-group">
+            <button id="runBtn" class="secondary">运行代码</button>
+            <button id="clearBtn" class="danger">清空</button>
+        </div>
+        
+        <div id="loading" class="hidden">正在执行中，请稍候...</div>
+        
+        <h3>运行结果：</h3>
+        <div id="output" class="output"></div>
+        
+        <h3>运行预览：</h3>
+        <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sourceCodeEl = document.getElementById('sourceCode');
+            const runBtn = document.getElementById('runBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const outputEl = document.getElementById('output');
+            const loadingEl = document.getElementById('loading');
+            const previewFrame = document.getElementById('previewFrame');
+            
+            // 运行按钮点击事件
+            runBtn.addEventListener('click', function() {
+                const sourceCode = sourceCodeEl.value.trim();
+                
+                if (!sourceCode) {
+                    outputEl.innerHTML = '<span class="error">错误：请输入要运行的源码</span>';
+                    return;
+                }
+                
+                // 显示加载中
+                loadingEl.classList.remove('hidden');
+                outputEl.innerHTML = '';
+                
+                // 清空预览iframe
+                previewFrame.srcdoc = '';
+                
+                try {
+                    // 创建完整的HTML文档
+                    const fullHtml = `
+                        <!DOCTYPE html>
+                        <html>
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                            <title>iAPP运行结果</title>
+                            <style>
+                                body { font-family: -apple-system, sans-serif; padding: 15px; }
+                            </style>
+                        </head>
+                        <body>
+                            <div id="app"></div>
+                            <script>
+                                // 重写console方法捕获输出
+                                const originalConsole = {
+                                    log: console.log,
+                                    error: console.error,
+                                    warn: console.warn,
+                                    info: console.info
+                                };
+                                
+                                const capturedOutput = [];
+                                
+                                ['log', 'error', 'warn', 'info'].forEach(method => {
+                                    console[method] = function() {
+                                        originalConsole[method].apply(console, arguments);
+                                        capturedOutput.push({
+                                            type: method,
+                                            args: Array.from(arguments)
+                                        });
+                                    };
+                                });
+                                
+                                // 捕获全局错误
+                                window.onerror = function(message, source, lineno, colno, error) {
+                                    const errorInfo = {
+                                        message: message,
+                                        line: lineno,
+                                        column: colno,
+                                        error: error
+                                    };
+                                    
+                                    window.parent.postMessage({
+                                        type: 'runtimeError',
+                                        data: errorInfo
+                                    }, '*');
+                                    
+                                    return true; // 阻止默认错误处理
+                                };
+                                
+                                // 执行用户代码
+                                try {
+                                    ${sourceCode}
+                                } catch(e) {
+                                    window.parent.postMessage({
+                                        type: 'executionError',
+                                        data: {
+                                            message: e.message,
+                                            stack: e.stack
+                                        }
+                                    }, '*');
+                                }
+                                
+                                // 发送控制台输出
+                                setTimeout(() => {
+                                    window.parent.postMessage({
+                                        type: 'consoleOutput',
+                                        data: capturedOutput
+                                    }, '*');
+                                }, 100);
+                            <\/script>
+                        </body>
+                        </html>
+                    `;
+                    
+                    // 设置iframe内容
+                    previewFrame.srcdoc = fullHtml;
+                    
+                    // 监听iframe消息
+                    window.addEventListener('message', function(event) {
+                        if (event.source !== previewFrame.contentWindow) return;
+                        
+                        const data = event.data;
+                        
+                        if (data.type === 'consoleOutput') {
+                            let outputHtml = '';
+                            data.data.forEach(item => {
+                                const args = item.args.map(arg => 
+                                    typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
+                                ).join(' ');
+                                
+                                outputHtml += `<div class="${item.type}">[${item.type}] ${args}</div>`;
+                            });
+                            
+                            if (outputHtml) {
+                                outputEl.innerHTML = outputHtml;
+                            } else {
+                                outputEl.innerHTML = '<span class="success">代码执行完成，没有控制台输出</span>';
+                            }
+                        }
+                        else if (data.type === 'runtimeError') {
+                            outputEl.innerHTML = `
+                                <span class="error">运行时错误: ${data.data.message}</span><br>
+                                <span>位置: 第 ${data.data.line} 行, 第 ${data.data.column} 列</span>
+                            `;
+                        }
+                        else if (data.type === 'executionError') {
+                            outputEl.innerHTML = `
+                                <span class="error">执行错误: ${data.data.message}</span><br>
+                                <span>调用栈: ${data.data.stack || '无'}</span>
+                            `;
+                        }
+                        
+                        loadingEl.classList.add('hidden');
+                    });
+                    
+                } catch (e) {
+                    outputEl.innerHTML = `<span class="error">初始化错误: ${e.message}</span>`;
+                    loadingEl.classList.add('hidden');
+                }
+            });
+            
+            // 清空按钮点击事件
+            clearBtn.addEventListener('click', function() {
+                sourceCodeEl.value = '';
+                outputEl.innerHTML = '';
+                previewFrame.srcdoc = '';
+            });
+        });
+    </script>
+</body>
+</html>

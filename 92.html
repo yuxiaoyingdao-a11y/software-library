@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webcat个人主页跳转</title>
+    <style>
+        @font-face {
+            font-family: 'ZitiFont';
+            src: url('ziti.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'ZitiFont', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>');
+            background-size: 300px;
+            opacity: 0.5;
+            z-index: -1;
+            animation: floatBg 30s linear infinite;
+        }
+
+        @keyframes floatBg {
+            0% { background-position: 0 0; }
+            100% { background-position: 300px 300px; }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(20px) saturate(200%); /* 增强模糊效果 */
+            -webkit-backdrop-filter: blur(20px) saturate(200%);
+            background-color: rgba(255, 255, 255, 0.0); /* 完全透明背景 */
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateY(0);
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+            font-size: 2.2rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #444;
+            font-size: 1rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s 0.2s forwards;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.1); /* 极其透明的背景 */
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+            font-family: 'ZitiFont', sans-serif;
+            font-size: 1rem;
+            color: #333;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        #webcatId {
+            animation: fadeInUp 0.8s 0.4s forwards;
+        }
+
+        #uname {
+            animation: fadeInUp 0.8s 0.6s forwards;
+        }
+
+        .form-control:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.2); /* 聚焦时稍微亮一点 */
+            box-shadow: 0 0 0 3px rgba(179, 229, 252, 0.3);
+        }
+
+        .form-control::placeholder {
+            color: rgba(200, 200, 200, 0.8); /* 更淡的placeholder颜色 */
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #64b5f6 0%, #2196f3 100%);
+            color: white;
+            font-family: 'ZitiFont', sans-serif;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+            opacity: 0;
+            animation: fadeInUp 0.8s 0.8s forwards;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #42a5f5 0%, #1976d2 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+        }
+
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="container">
+        <h1>查看Webcat个人主页</h1>
+        <form id="jumpForm">
+            <div class="form-group">
+                <label for="webcatId">Webcat用户ID (必填)</label>
+                <input type="text" id="webcatId" class="form-control" placeholder="请输入你在Webcat的ID" required>
+            </div>
+            <div class="form-group">
+                <label for="uname">用户名 (选填)</label>
+                <input type="text" id="uname" class="form-control" placeholder="请输入用户名(可选)">
+            </div>
+            <button type="submit" class="btn">立即访问</button>
+        </form>
+    </div>
+
+    <script>
+        // 创建粒子效果
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 20;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                // 随机大小
+                const size = Math.random() * 10 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+
+                // 随机位置
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+
+                // 随机动画延迟
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                particle.style.animationDuration = `${Math.random() * 10 + 5}s`;
+
+                // 浮动动画
+                particle.style.animation = `float ${Math.random() * 10 + 5}s ease-in-out infinite`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // 处理表单提交
+        document.getElementById('jumpForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const webcatId = document.getElementById('webcatId').value.trim();
+            const uname = document.getElementById('uname').value.trim();
+            
+            if (!webcatId) {
+                alert('Webcat的ID为必填项');
+                return;
+            }
+            
+            // 修改为webcat个人主页跳转链接
+            let url = `http://api.xiaoxun.my/webcat/source.php?uid=${encodeURIComponent(webcatId)}`;
+            
+            if (uname) {
+                url += `&uname=${encodeURIComponent(uname)}`;
+            }
+            
+            // 添加点击动画效果
+            const btn = document.querySelector('.btn');
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                btn.style.transform = '';
+            }, 200);
+            
+            // 跳转到webcat个人主页
+            window.location.href = url;
+        });
+
+        // 页面加载完成后创建粒子
+        window.addEventListener('load', createParticles);
+    </script>
+</body>
+</html>

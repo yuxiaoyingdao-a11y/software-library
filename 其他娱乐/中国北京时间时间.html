@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--QQ源码群：392636349     软件库 ：https://share.feijipan.com/s/rE0RqCAu    商城https://link3.cc/8682-->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国北京时间 UTC+8</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(to bottom, #0a1128, #1a2a6c);
+            font-family: 'Arial', sans-serif;
+            color: white;
+        }
+        .container {
+            text-align: center;
+            padding: 30px;
+            border-radius: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            width: 80%;
+            max-width: 500px;
+        }
+        .title {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .date-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .year-month {
+            font-size: 20px;
+        }
+        .day-week {
+            font-size: 20px;
+        }
+        .time {
+            font-size: 80px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .quote {
+            font-style: italic;
+            margin-top: 30px;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        .author {
+            text-align: right;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">中国北京时间 UTC+8</div>
+        <div class="date-info">
+            <div class="year-month">2025 09-14</div>
+            <div class="day-week">星期日</div>
+        </div>
+        <div class="time">21:00:00</div>
+        <div class="quote">
+            云无心以出岫，鸟倦飞而知还。
+            <div class="author">—陶渊明《归去来兮辞》</div>
+        </div>
+    </div>
+
+    <script>
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            document.querySelector('.time').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <title>小慕软件库</title>
+    <!-- 预连接关键域名，减少DNS查询耗时 -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://qm.qq.com">
+    <link rel="preconnect" href="https://qun.qq.com">
+    <!-- 预加载关键字体和样式，优先渲染核心资源 -->
+    <link rel="preload" href="https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Mu4mxK.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://cdn.tailwindcss.com" as="style" onload="this.rel='stylesheet'">
+        <script>
+        // 保存当前滚动位置
+        window.addEventListener('beforeunload', function() {
+            sessionStorage.setItem('scrollPosition', window.scrollY);
+        });
+
+        // 页面加载时恢复滚动位置
+        window.addEventListener('load', function() {
+            const scrollPosition = sessionStorage.getItem('scrollPosition');
+            if (scrollPosition) {
+                window.scrollTo(0, scrollPosition);
+                sessionStorage.removeItem('scrollPosition');
+            }
+        });
+
+        // 按钮点击事件
+        document.getElementById('myButton').addEventListener('click', function() {
+            // 模拟页面跳转
+            window.location.href = 'otherpage.html';
+        });
+    </script>
+    <style>
+        *{
+            margin:0;padding:0;box-sizing:border-box;
+            /* 全局去除点击蓝光效果，兼容所有浏览器 */
+            -webkit-tap-highlight-color: transparent;
+            tap-highlight-color: transparent;
+            outline: none;
+        }
+        body{font-family:'Roboto',sans-serif;background:#FAFCFF;color:#1A1C1E;min-height:100vh;scroll-behavior:smooth;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+        body::-webkit-scrollbar{display:none}
+        body{-ms-overflow-style:none;scrollbar-width:none}
+        /* 分类标题：去除顶部margin，消除核心区上方空白 */
+        .category-title{
+            font-size: 1.375rem;
+            font-weight: 700;
+            padding: 1rem 0.5rem;
+            color: #1A1C1E;
+            margin-top: 0; /* 关键：移除顶部默认空白 */
+        }
+        /* 卡片添加点击缩放过渡，无hover效果 */
+        .md3-card{
+            background:#FFFFFF;border-radius:12px;
+            box-shadow:0 2px 4px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.1);
+            width:100%;
+            /* 启用硬件加速，提升过渡流畅度 */
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            /* 缩放过渡效果，仅点击时触发 */
+            transition: transform 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        /* 点击时缩放效果 */
+        .md3-card:active{
+            transform: scale(0.95); /* 点击缩小至95% */
+        }
+        /* 优化按钮样式，确保点击区域完整 */
+        .md3-btn{
+            background:#E2E8F0;color:#1A1C1E;border-radius:8px;
+            padding:0.75rem 1rem;font-size:0.875rem;font-weight:500;
+            display:flex;align-items:center;justify-content:center;text-decoration:none;
+            /* 消除移动端点击延迟+双重保障去除蓝光 */
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            /* 确保链接可点击，无遮挡 */
+            pointer-events: auto;
+        }
+        /* 分隔线样式 */
+        .divider{
+            width: 80%; /* 分隔线宽度，不贴边更美观 */
+            height: 1px; /* 分隔线粗细 */
+            background: rgba(26,28,30,0.15); /* 浅灰色，不突兀 */
+            margin: 1rem 0; /* 上下间距，与标题和内容区协调 */
+        }
+        /* 内联首屏必需样式，避免外部CSS阻塞 */
+        header{
+            padding:2.5rem 1.5rem 1rem; /* 底部内边距优化，适配分隔线 */
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            margin: 0;
+        }
+        header .avatar-container{
+            width:6rem;height:6rem;border-radius:50%;
+            overflow:hidden;box-shadow:0 4px 6px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.12);
+            margin-bottom:1rem;background:#FFFFFF;
+            padding: 0;
+        }
+        header img{width:100%;height:100%;object-fit:cover;transition:opacity 0.2s ease-in-out}
+        header h1{
+            font-size:clamp(1.5rem,4vw,2.2rem);
+            font-weight:700;text-align:center;color:#1A1C1E;
+            margin: 0 0 0.5rem 0; /* 底部间距适配分隔线 */
+        }
+        main{
+            max-width:28rem;margin:0 auto;padding: 0 1rem 5rem; /* 关键：顶部内边距设为0，去除空白 */
+            overflow: hidden;
+        }
+        .cards-grid{
+            display:grid;grid-template-columns:repeat(2,1fr);
+            gap:0.75rem;transform:translateZ(0);
+            will-change:transform;backface-visibility:hidden;
+            margin: 0;
+        }
+    </style>
+    <!-- 异步加载非关键字体，不阻塞首屏 -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body>
+    <header>
+        <div class="avatar-container">
+            <!-- 懒加载非首屏关键图片，优先渲染链接区域 -->
+            <img src="小慕头像.png" alt="头像" loading="lazy">
+        </div>
+        <h1>小慕软件库</h1>
+        <!-- 分隔线：位于标题下方 -->
+        <div class="divider"></div>
+    </header>
+    <main>
+        <h2 class="category-title">管理器</h2>
+        <div class="cards-grid mb-4">
+            <a href="https://wwaxd.lanzout.com/b01882o9uj" class="md3-card md3-btn" rel="noopener">MT破解版</a>
+            <a href="https://wwaxd.lanzout.com/b01882o9uj" class="md3-card md3-btn" rel="noopener">NP破解版</a>
+            <a href="https://wwaxd.lanzout.com/b01882o9uj" class="md3-card md3-btn" rel="noopener">MT老版本</a>
+            <a href="https://wwaxd.lanzout.com/b01882o9uj" class="md3-card md3-btn" rel="noopener">NP老版本</a>
+        </div>
+        <h2 class="category-title">科技区</h2>
+        <div class="cards-grid mb-4">
+            <a href="https://wwaxd.lanzout.com/b01882o9ji" class="md3-card md3-btn" rel="noopener">和平精英</a>
+            <a href="https://wwaxd.lanzout.com/b01882o9nc" class="md3-card md3-btn" rel="noopener">王者荣耀</a>
+            <a href="https://wwaxd.lanzout.com/b01882o9od" class="md3-card md3-btn" rel="noopener">PUBG</a>
+            <a href="https://wwaxd.lanzout.com/b01882obcd" class="md3-card md3-btn" rel="noopener">香肠派对</a>
+            <a href="https://wwaxd.lanzout.com/b01882oaid" class="md3-card md3-btn" rel="noopener">光遇</a>
+            <a href="https://wwaxd.lanzout.com/b01882oc7e" class="md3-card md3-btn" rel="noopener">金铲铲</a>
+            <a href="https://wwaxd.lanzout.com/b01882oc4b" class="md3-card md3-btn" rel="noopener">逃跑吧少年</a>
+            <a href="https://wwaxd.lanzout.com/b01882o9xc" class="md3-card md3-btn" rel="noopener">使命召唤</a>
+            <a href="https://wwaxd.lanzout.com/b01882oaxi" class="md3-card md3-btn" rel="noopener">暗区突围</a>
+            <a href="https://wwaxd.lanzout.com/b01882obwd" class="md3-card md3-btn" rel="noopener">火影忍者</a>
+            <a href="https://wwaxd.lanzout.com/b01882occj" class="md3-card md3-btn" rel="noopener">萤火突击</a>
+            <a href="https://wwaxd.lanzout.com/b01882olfg" class="md3-card md3-btn" rel="noopener">高能英雄</a>
+            <a href="https://wwaxd.lanzout.com/b01882ocli" class="md3-card md3-btn" rel="noopener">荒野行动</a>
+            <a href="https://wwaxd.lanzout.com/b01882oc8f" class="md3-card md3-btn" rel="noopener">地铁跑酷</a>
+            <a href="https://wwaxd.lanzout.com/b01882ocjg" class="md3-card md3-btn" rel="noopener">第五人格</a>
+            <a href="https://wwaxd.lanzout.com/b01882oc2j" class="md3-card md3-btn" rel="noopener">元气骑士</a>
+            <a href="https://wwaxd.lanzout.com/b01882oc6d" class="md3-card md3-btn" rel="noopener">蛋仔派对</a>
+            <a href="https://wwaxd.lanzout.com/b01882obpg" class="md3-card md3-btn" rel="noopener">球球大作战</a>
+            <a href="https://wwaxd.lanzout.com/b01882oc3a" class="md3-card md3-btn" rel="noopener">迷你枪战</a>
+            <a href="https://wwaxd.lanzout.com/b01882oa8d" class="md3-card md3-btn" rel="noopener">迷你世界</a>
+            <a href="https://wwaxd.lanzout.com/b01882obsj" class="md3-card md3-btn" rel="noopener">我的世界</a>
+        </div>
+            <h2 class="category-title">黑客赞助</h2>
+        <div class="cards-grid mb-4">
+            <a href="黑客赞助/微信解封方法1.html" class="md3-card md3-btn" rel="noopener">微信解封教程1</a>
+            <a href="黑客赞助/微信解封方法2.html" class="md3-card md3-btn" rel="noopener">微信解封教程2</a>
+        </div>
+        <h2 class="category-title">AI机器人</h2>
+        <div class="cards-grid mb-4">
+            <a href="https://www.doubao.com/chat/?channel=cnblogs&source=hw_db_cnbannerb&type=lunt&theme=bianc" class="md3-card md3-btn" rel="noopener">豆包</a>
+            <a href="https://yuanbao.tencent.com/chat/naQivTmsDa" class="md3-card md3-btn" rel="noopener">腾讯元宝</a>
+            <a href="https://www.kimi.com/?utm_from=www.ainav.cn" class="md3-card md3-btn" rel="noopener">Kimi</a>
+            <a href="https://www.qianwen.com/" class="md3-card md3-btn" rel="noopener">干问</a>
+            <a href="https://xinghuo.xfyun.cn/desk" class="md3-card md3-btn" rel="noopener">迅飞星火</a>
+            <a href="https://chatgpt.com/" class="md3-card md3-btn" rel="noopener">Chat GPT</a>
+        </div>
+        <h2 class="category-title">加固区</h2>
+        <div class="cards-grid mb-4">
+            <a href="https://jiagu.360.cn/#/global/help/149" class="md3-card md3-btn" rel="noopener">360加固</a>
+            <a href="https://cloud.ijiami.cn/#/product" class="md3-card md3-btn" rel="noopener">爱加密</a>
+            <a href="https://m.dun.163.com/product/android-reinforce?l" class="md3-card md3-btn" rel="noopener">网易易盾</a>
+            <a href="https://www.aliyun.com/product/mobilepaas/mpaas_ppm_public_cn" class="md3-card md3-btn" rel="noopener">阿里云应用加固</a>
+            <a href="https://dev.bangcle.com/home/help?id=2" class="md3-card md3-btn" rel="noopener">邦邦加固</a>
+            <a href="https://cloud.baidu.com/404.html?from=&target=%2Fproduct%2Fappbuilder" class="md3-card md3-btn" rel="noopener">百度智能云加固</a>
+            <a href="https://cloud.tencent.com/product/ms" class="md3-card md3-btn" rel="noopener">腾讯安全</a>
+            <a href="https://www.tongfudun.com/" class="md3-card md3-btn" rel="noopener">通付盾加固</a>
+        </div>
+        <h2 class="category-title">其他在线使用</h2>
+        <div class="cards-grid mb-4">
+            <a href="https://m.kuaishou.com/" class="md3-card md3-btn" rel="noopener">快手</a>
+            <a href="https://www.douyin.com/?is_from_mobile_home=1" class="md3-card md3-btn" rel="noopener">抖音</a>
+            <a href="https://m.ixigua.com/" class="md3-card md3-btn" rel="noopener">西瓜视频</a>
+            <a href="https://m.bilibili.com/" class="md3-card md3-btn" rel="noopener">哔哩哔哩</a>
+            <a href="https://www.quark.cn/" class="md3-card md3-btn" rel="noopener">夸克</a>
+            <a href="https://bclact.uc.cn/apps/7u7qVDCTX/routes/l9D0qhA_n?uc_param_str=dsdnfrpfbivesscpgimibtbmnijblauputogpintnwktprchmtkp&id=1226&tenantId=uc&planid=677021343&unitid=10928120122&a_keywordid=1009501272302&a_creative=110535805709&a_matchtype=2&a_dongtai=0&a_keyword=uc浏安全览器&from=bdsem&_extch=ucsem_pinpai_fp_bd_ucbdsem_zt_2&bd_vid=nHR4rHD4PWRknWf1n1nYPW6snHNxnWc1g17xnH0sg1wxnHDsPHndrj0dP104" class="md3-card md3-btn" rel="noopener">UC浏览器</a>
+        </div>
+    </main>
+</body>
+</html>
+
+
+

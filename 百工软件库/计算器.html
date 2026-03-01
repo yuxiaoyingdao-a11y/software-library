@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c 0%, #b21f1f 50%, #1a2a6c 100%);
+            padding: 15px;
+        }
+        .calculator {
+            background: #111827;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            width: 100%;
+            max-width: 520px;
+        }
+        #display {
+            width: 100%;
+            height: 85px;
+            margin-bottom: 15px;
+            padding: 15px 20px;
+            background: #1f2937;
+            color: #fff;
+            font-size: 32px;
+            text-align: right;
+            border: none;
+            border-radius: 10px;
+            outline: none;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .sci-buttons {
+            visibility: hidden;
+            height: 0;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .sci-buttons.active {
+            visibility: visible;
+            height: auto;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        button {
+            padding: 14px 8px;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #fff;
+            font-weight: 500;
+            min-height: 48px;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .sci-btn {
+            background: #3b82f6;
+            font-size: 14px;
+            padding: 14px 4px;
+        }
+        .sci-btn:hover {
+            background: #60a5fa;
+        }
+        .num-btn {
+            background: #374151;
+        }
+        .num-btn:hover {
+            background: #4b5563;
+        }
+        .op-btn {
+            background: #f97316;
+        }
+        .op-btn:hover {
+            background: #fb923c;
+        }
+        .clear-btn {
+            background: #ef4444;
+        }
+        .clear-btn:hover {
+            background: #f87171;
+        }
+        .equal-btn {
+            background: #10b981;
+            grid-column: span 2;
+        }
+        .equal-btn:hover {
+            background: #34d399;
+        }
+        .toggle-btn {
+            background: #8b5cf6;
+            grid-column: span 2;
+        }
+        .toggle-btn:hover {
+            background: #a78bfa;
+        }
+        .close-sci-btn {
+            background: #ec4899;
+            grid-column: span 5;
+            font-size: 15px;
+        }
+        .close-sci-btn:hover {
+            background: #f472b6;
+        }
+        @media (max-width: 450px) {
+            .calculator {
+                padding: 15px;
+                max-width: 100%;
+            }
+            .sci-buttons.active {
+                gap: 6px;
+            }
+            button {
+                padding: 12px 4px;
+                font-size: 14px;
+            }
+            .sci-btn {
+                font-size: 13px;
+                padding: 12px 2px;
+            }
+            #display {
+                font-size: 28px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <input type="text" id="display" readonly>
+        <div class="sci-buttons" id="sciButtons">
+            <button class="sci-btn" onclick="switchAngleMode()">角度°</button>
+            <button class="sci-btn" onclick="calculateFunc('sin')">sin</button>
+            <button class="sci-btn" onclick="calculateFunc('cos')">cos</button>
+            <button class="sci-btn" onclick="calculateFunc('tan')">tan</button>
+            <button class="sci-btn" onclick="calculateFunc('asin')">arcsin</button>
+            
+            <button class="sci-btn" onclick="calculateFunc('acos')">arccos</button>
+            <button class="sci-btn" onclick="calculateFunc('atan')">arctan</button>
+            <button class="sci-btn" onclick="calculateFunc('sqrt')">√</button>
+            <button class="sci-btn" onclick="calculateFunc('pow2')">x²</button>
+            <button class="sci-btn" onclick="calculateFunc('pow3')">x³</button>
+            
+            <button class="sci-btn" onclick="calculateFunc('exp')">eˣ</button>
+            <button class="sci-btn" onclick="calculateFunc('ln')">ln</button>
+            <button class="sci-btn" onclick="calculateFunc('log10')">log₁₀</button>
+            <button class="sci-btn" onclick="calculateFunc('factorial')">n!</button>
+            <button class="sci-btn" onclick="appendToDisplay('π')">π</button>
+            
+            <button class="sci-btn" onclick="appendToDisplay('e')">e</button>
+            <button class="sci-btn" onclick="calculateFunc('pow10')">10ˣ</button>
+            <button class="sci-btn" onclick="calculateFunc('reciproc')">1/x</button>
+            <button class="sci-btn" onclick="appendToDisplay('(')">(</button>
+            <button class="sci-btn" onclick="appendToDisplay(')')">)</button>
+            
+            <button class="close-sci-btn" onclick="toggleSciButtons()">关闭科学计算</button>
+        </div>
+        
+        <div class="buttons">
+            <button class="clear-btn" onclick="clearDisplay()">AC</button>
+            <button class="clear-btn" onclick="deleteLastChar()">←</button>
+            <button class="op-btn" onclick="appendToDisplay('%')">%</button>
+            <button class="op-btn" onclick="appendToDisplay('/')">÷</button>
+            
+            <button class="num-btn" onclick="appendToDisplay('7')">7</button>
+            <button class="num-btn" onclick="appendToDisplay('8')">8</button>
+            <button class="num-btn" onclick="appendToDisplay('9')">9</button>
+            <button class="op-btn" onclick="appendToDisplay('×')">×</button>
+            
+            <button class="num-btn" onclick="appendToDisplay('4')">4</button>
+            <button class="num-btn" onclick="appendToDisplay('5')">5</button>
+            <button class="num-btn" onclick="appendToDisplay('6')">6</button>
+            <button class="op-btn" onclick="appendToDisplay('-')">-</button>
+            
+            <button class="num-btn" onclick="appendToDisplay('1')">1</button>
+            <button class="num-btn" onclick="appendToDisplay('2')">2</button>
+            <button class="num-btn" onclick="appendToDisplay('3')">3</button>
+            <button class="op-btn" onclick="appendToDisplay('+')">+</button>
+            
+            <button class="num-btn" onclick="appendToDisplay('00')">00</button>
+            <button class="num-btn" onclick="appendToDisplay('0')">0</button>
+            <button class="num-btn" onclick="appendToDisplay('.')">.</button>
+            <button class="equal-btn" onclick="calculateResult()">=</button>
+            
+            <button class="toggle-btn" onclick="toggleSciButtons()">打开科学计算</button>
+        </div>
+    </div>
+
+    <script>
+        let angleMode = 'degree';
+        const PI = Math.PI;
+        const E = Math.E;
+        const sciButtons = document.getElementById('sciButtons');
+        const toggleBtn = document.querySelector('.toggle-btn');
+
+        function toggleSciButtons() {
+            sciButtons.classList.toggle('active');
+            toggleBtn.textContent = sciButtons.classList.contains('active') 
+                ? '关闭科学计算' 
+                : '打开科学计算';
+        }
+
+        function appendToDisplay(value) {
+            const display = document.getElementById('display');
+            if (value === 'π') display.value += PI;
+            else if (value === 'e') display.value += E;
+            else display.value += value;
+        }
+
+        function clearDisplay() {
+            document.getElementById('display').value = '';
+        }
+
+        function deleteLastChar() {
+            const display = document.getElementById('display');
+            display.value = display.value.slice(0, -1);
+        }
+
+        function switchAngleMode() {
+            const btn = document.querySelector('.sci-btn:first-child');
+            angleMode = angleMode === 'degree' ? 'radian' : 'degree';
+            btn.textContent = angleMode === 'degree' ? '角度°' : '弧度rad';
+        }
+
+        function calculateFunc(funcName) {
+            const display = document.getElementById('display');
+            let value = parseFloat(display.value);
+            let result;
+
+            if (isNaN(value)) {
+                display.value = '错误';
+                return;
+            }
+
+            if (['sin', 'cos', 'tan', 'asin', 'acos', 'atan'].includes(funcName) && angleMode === 'degree') {
+                value = value * PI / 180;
+            }
+
+            switch (funcName) {
+                case 'sin': result = Math.sin(value); break;
+                case 'cos': result = Math.cos(value); break;
+                case 'tan': result = Math.tan(value); break;
+                case 'asin': result = Math.asin(value); break;
+                case 'acos': result = Math.acos(value); break;
+                case 'atan': result = Math.atan(value); break;
+                case 'sqrt': result = Math.sqrt(value); break;
+                case 'pow2': result = Math.pow(value, 2); break;
+                case 'pow3': result = Math.pow(value, 3); break;
+                case 'exp': result = Math.exp(value); break;
+                case 'ln': result = Math.log(value); break;
+                case 'log10': result = Math.log10(value); break;
+                case 'factorial': result = factorial(value); break;
+                case 'pow10': result = Math.pow(10, value); break;
+                case 'reciproc': result = 1 / value; break;
+                default: result = '错误';
+            }
+
+            result = isFinite(result) ? parseFloat(result.toFixed(8)).toString() : '错误';
+            display.value = result;
+        }
+
+        function factorial(n) {
+            if (n < 0 || !Number.isInteger(n)) return NaN;
+            if (n === 0 || n === 1) return 1;
+            return n * factorial(n - 1);
+        }
+
+        function calculateResult() {
+            const display = document.getElementById('display');
+            try {
+                let expression = display.value.replace('×', '*').replace('÷', '/');
+                let result = eval(expression);
+                result = isFinite(result) ? parseFloat(result.toFixed(8)).toString() : '错误';
+                display.value = result;
+            } catch (error) {
+                display.value = '错误';
+            }
+        }
+    </script>
+</body>
+</html>

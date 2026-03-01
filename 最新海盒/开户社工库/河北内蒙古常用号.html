@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>河北内蒙古常用号</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 50px;
+        }
+        input {
+            padding: 8px;
+            width: 250px;
+            margin: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>河北内蒙古常用号</h2>
+    <input type="text" id="idCardInput" placeholder="请输入身份证号码">
+    <button onclick="queryID()">查询</button>
+
+    <div id="result"></div>
+
+    <script>
+        function getProvinceCodeFromID(idCard) {
+            if (idCard.length === 18) {
+                return idCard.substring(0, 6);
+            } else {
+                alert("身份证号码格式不正确⛔️");
+                return null;
+            }
+        }
+
+        function queryID() {
+            const idCard = document.getElementById("idCardInput").value;
+            const provinceCode = getProvinceCodeFromID(idCard);
+            if (!provinceCode) return;
+
+            const url = `https://dm.cdpc.org.cn/dmxcx/person/cloud/add/list?addQueryFlag=2&cardNumber=${idCard}&cardType=1&personCode=&provinceCode=${provinceCode.substring(0, 2)}`;
+
+            fetch(url, {
+                method: "GET",
+                headers: {
+                    "Host": "dm.cdpc.org.cn",
+                    "Connection": "keep-alive",
+                    "dmxcxToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJvcGVuSWQiOiJvbDVrMTVERzdIR2FCd3R5UWVKVXZKeU1DUkJ3IiwidGltZXN0YW1wIjoxNzM4OTc5OTMwNjY2fQ.zaUXIPQKHlKeA7FNL28QPpvJwp2M_93XddUF57y6u6w",
+                    "content-type": "application/json",
+                    "Accept-Encoding": "gzip,compress,br,deflate",
+                    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.50(0x1800323d) NetType/4G Language/zh_CN",
+                    "Referer": "https://servicewechat.com/wx51500ac89206cb24/32/page-frame.html"
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById("result");
+                if (data.code === 200 && data.result && data.result.length > 0) {
+                    const result = data.result[0];
+                    resultDiv.innerHTML = `
+                        <p><strong>身份证号:</strong> ${idCard}</p>
+                        <p><strong>姓名:</strong> ${result.name}</p>
+                        <p><strong>电话:</strong> ${result.phone}</p>
+                        <p><strong>城市:</strong> ${result.cityName}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p>身份证号: ${idCard} 没有找到与此身份证相关的人⛔</p>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById("result").innerHTML = `<p>没有找到⛔</p>`;
+                console.error("请求错误:", error);
+            });
+        }
+    </script>
+
+</body>
+</html>

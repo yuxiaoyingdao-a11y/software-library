@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机二要素</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: white;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+            position: relative;
+            display: inline-block;
+        }
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 2px;
+        }
+        .button-container {
+            margin: 30px 0;
+        }
+        button {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 117, 252, 0.3);
+            letter-spacing: 1px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(37, 117, 252, 0.4);
+        }
+        .output-container {
+            margin-top: 40px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: left;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .output-title {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        .output-title svg { margin-right: 10px; }
+        .output-content { font-size: 20px; color: #333; line-height: 1.6; font-weight: 500; }
+        .id-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        .id-card:hover { transform: translateY(-3px); }
+        .name {
+            font-weight: bold;
+            min-width: 100px;
+            color: #2575fc;
+            font-size: 22px;
+        }
+        .id-number {
+            font-family: 'Courier New', monospace;
+            letter-spacing: .5px;
+            color: #ff3333;
+            font-size: 16px;
+            flex-grow: 1;
+            text-align: center;
+            word-break: break-all;
+        }
+        .copy-btn {
+            background-color: transparent;
+            color: #2575fc;
+            border: 1px solid #2575fc;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .copy-btn:hover { background-color: #2575fc; color: white; }
+        .tooltip { position: relative; display: inline-block; }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 120px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 14px;
+        }
+        .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
+        .footer { margin-top: 40px; color: #888; font-size: 14px; }
+        @media (max-width: 600px) {
+            .container { padding: 25px; }
+            h1 { font-size: 24px; }
+            button { padding: 12px 30px; font-size: 15px; }
+            .id-card { flex-direction: column; align-items: center; text-align: center; }
+            .name { margin-bottom: 10px; }
+            .id-number { margin-bottom: 15px; font-size: 16px; }
+            .copy-btn { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>随机二要素</h1>
+        <div class="button-container">
+            <button id="refreshBtn">刷新数据</button>
+        </div>
+        <div class="output-container">
+            <div class="output-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                输出结果
+            </div>
+            <div class="output-content" id="output">
+                <p>点击上方"刷新数据"按钮生成随机身份证信息</p>
+            </div>
+        </div>
+        <div class="footer">
+            <p>海盒 &copy; 2023 - 仅供演示使用</p>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { name: "赵欣", id: "130702198908261224" },
+            { name: "成聪", id: "321002198707065217" },
+            { name: "杨大楼", id: "411330197003181518" },
+            { name: "谈佳伟", id: "310106198807120816" },
+            { name: "周瑞", id: "620102198210232118" },
+            { name: "于亮", id: "321324198202050073" },
+            { name: "孙艺侠", id: "210602198409024026" },
+            { name: "李建", id: "210727198006073010" },
+            { name: "邵仲华", id: "320107197311210336" },
+            { name: "张华", id: "640221197611195710" },
+            { name: "林文峰", id: "441822197109037218" },
+            { name: "陈志萍", id: "350301198402161413" },
+            { name: "姜园园", id: "320724198804151227" },
+            { name: "齐攀", id: "620102197712313618" },
+           { name: "郭一辰", id: "230119198703150190" },
+            { name: "闵师", id: "612401199001296043" },
+            { name: "石洪赢", id: "500110198701060843" },
+             { name: "魏兴隆", id: "321027197010275110" },
+             { name: "孙志红", id: "320423196307261212" },
+            { name: "郑莹", id: "320602198503312089" }
+        ];
+        const refreshBtn = document.getElementById('refreshBtn');
+        const output = document.getElementById('output');
+
+        refreshBtn.addEventListener('click', () => {
+            output.innerHTML = '';
+            const person = data[Math.floor(Math.random() * data.length)];
+            const idCard = document.createElement('div');
+            idCard.className = 'id-card';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'name';
+            nameSpan.textContent = person.name;
+
+            const idSpan = document.createElement('span');
+            idSpan.className = 'id-number';
+            idSpan.textContent = person.id;
+
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn tooltip';
+            copyBtn.textContent = '复制';
+            const tooltip = document.createElement('span');
+            tooltip.className = 'tooltiptext';
+            tooltip.textContent = '复制到剪贴板';
+            copyBtn.appendChild(tooltip);
+
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(person.id).then(() => {
+                    tooltip.textContent = '已复制!';
+                    setTimeout(() => tooltip.textContent = '复制到剪贴板', 2000);
+                });
+            });
+
+            idCard.append(nameSpan, idSpan, copyBtn);
+            output.appendChild(idCard);
+        });
+    </script>
+</body>
+</html>

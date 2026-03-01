@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>免费AI工具箱 · 海盒</title>
+<style>
+:root{
+  --p:#667eea;
+  --s:#764ba2;
+  --bg:#fafafa;
+  --c:#fff;
+  --t:#1e293b;
+  --m:#64748b;
+  --r:16px;
+  --vip-color:#d63031;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+body{background:var(--bg);color:var(--t);padding:20px}
+.container{max-width:840px;margin:0 auto}
+.header{
+  margin:0 auto 48px;
+  text-align:center;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  background:var(--bg);
+  padding:10px 0;
+}
+.title{
+  font-size:2.2rem;
+  font-weight:700;
+  background:linear-gradient(135deg,var(--p),var(--s));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.card{background:var(--c);border-radius:var(--r);box-shadow:0 2px 12px rgba(0,0,0,.06);padding:24px;cursor:pointer;position:relative;transition:.3s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(0,0,0,.1)}
+.name{font-weight:600;margin-bottom:6px}
+.desc{font-size:.9rem;color:var(--m);line-height:1.4;flex:1}
+.enter{
+  margin-top:12px;
+  background:linear-gradient(135deg,var(--p),var(--s));
+  color:#fff;
+  border:none;
+  border-radius:var(--r);
+  padding:8px 0;
+  font-size:.9rem;
+  cursor:pointer;
+}
+.back{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  width:52px;
+  height:52px;
+  background:linear-gradient(135deg,var(--p),var(--s));
+  color:#fff;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.4rem;
+  cursor:pointer;
+  transition:.25s;
+  box-shadow:0 4px 12px rgba(102,126,234,.4);
+}
+.back:hover{transform:scale(1.1)}
+.vip-tag{
+  position:absolute;
+  top:15px;
+  right:15px;
+  font-size:12px;
+  color:var(--vip-color);
+  background:rgba(0,0,0,0.1);
+  padding:2px 6px;
+  border-radius:10px;
+}
+.modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background-color:rgba(0,0,0,0.5);
+  z-index:2000;
+  justify-content:center;
+  align-items:center;
+}
+.modal-content{
+  background-color:var(--c);
+  padding:20px;
+  border-radius:var(--r);
+  max-width:400px;
+  width:90%;
+  text-align:center;
+}
+.modal h3{
+  margin-bottom:15px;
+  color:var(--vip-color);
+}
+.modal p{
+  margin-bottom:20px;
+}
+.modal button{
+  background-color:var(--p);
+  color:white;
+  border:none;
+  padding:10px 20px;
+  border-radius:var(--r);
+  cursor:pointer;
+  font-weight:bold;
+}
+@media (max-width:600px){.title{font-size:1.9rem}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header"><h1 class="title">AI空间</h1></header>
+  <div class="grid">
+    <!-- 原创-->
+     <div class="card">
+      <div class="name">海盒AI助手</div>
+      <div class="desc">海盒官方聚合AI</div>
+      <button class="enter" onclick="checkVIPAccess('AI8.html')">进入</button>
+      <div class="vip-tag">VIP</div>
+    </div>
+         <div class="card">
+      <div class="name">小海机器人plus</div>
+      <div class="desc">海盒官方AI</div>
+      <button class="enter" onclick="openUrl('AI.html')">进入</button>
+    </div>
+         <div class="card">
+      <div class="name">Phi-4</div>
+      <div class="desc">海盒官方AI</div>
+      <button class="enter" onclick="openUrl('AI6.html')">进入</button>
+    </div>
+       <div class="card">
+      <div class="name">超级聚合AI</div>
+      <div class="desc">需要自己去申请key</div>
+      <button class="enter" onclick="openUrl('133.html')">进入</button>
+    </div>
+     <div class="card">
+      <div class="name">AI生图</div>
+      <div class="desc">官方无限制AI生图，你懂的！</div>
+      <button class="enter" onclick="openUrl('140.html')">进入</button>
+      <div class="vip-tag">VIP</div>
+    </div>
+    <!-- 对话/写作 -->
+    <div class="card">
+      <div class="name">Kimi Chat</div>
+      <div class="desc">完全免费、无广告，200 万字长文总结神器。</div>
+      <button class="enter" onclick="openUrl('https://kimi.moonshot.cn')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">讯飞星火 Lite</div>
+      <div class="desc">每天免费 100 次，支持插件与 PPT 生成。</div>
+      <button class="enter" onclick="openUrl('https://xinghuo.xfyun.cn')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">通义千问</div>
+      <div class="desc">免费注册即用，中文问答效果佳。</div>
+      <button class="enter" onclick="openUrl('https://tongyi.aliyun.com/qianwen')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">豆包</div>
+      <div class="desc">字节跳动出品，免费多轮对话+语音输入。</div>
+      <button class="enter" onclick="openUrl('https://www.doubao.com')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">智谱清言</div>
+      <div class="desc">清华 GLM 模型，注册即无限免费使用。</div>
+      <button class="enter" onclick="openUrl('https://chatglm.cn')">进入</button>
+    </div>
+
+    <!-- 绘图 -->
+    <div class="card">
+      <div class="name">哩布哩布 Liblib</div>
+      <div class="desc">中文在线 Stable Diffusion，每日 100 张免费。</div>
+      <button class="enter" onclick="openUrl('https://www.liblib.art')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">MewXAI 小狸猫</div>
+      <div class="desc">微信扫码即用，每日 20 张免费高清图。</div>
+      <button class="enter" onclick="openUrl('https://www.mewx.art')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">Leonardo.ai</div>
+      <div class="desc">每日 150 代币，可商用高质量出图。</div>
+      <button class="enter" onclick="openUrl('https://leonardo.ai')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">Playground</div>
+      <div class="desc">免费 1000 张/月，中文提示词友好。</div>
+      <button class="enter" onclick="openUrl('https://playgroundai.com')">进入</button>
+    </div>
+
+    <!-- 视频 -->
+    <div class="card">
+      <div class="name">PixVerse</div>
+      <div class="desc">每日 30 次免费 AI 视频生成，支持中文。</div>
+      <button class="enter" onclick="openUrl('https://pixverse.ai')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">Pika</div>
+      <div class="desc">免费 30 积分/天，文本一键成片。</div>
+      <button class="enter" onclick="openUrl('https://pika.art')">进入</button>
+    </div>
+
+    <!-- 语音/音乐 -->
+    <div class="card">
+      <div class="name">Riffusion</div>
+      <div class="desc">完全免费在线 AI 作曲，实时生成。</div>
+      <button class="enter" onclick="openUrl('https://www.riffusion.com')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">TTSMaker</div>
+      <div class="desc">免注册文字转语音，支持 50+ 音色。</div>
+      <button class="enter" onclick="openUrl('https://ttsmaker.com')">进入</button>
+    </div>
+
+    <!-- 效率/插件 -->
+    <div class="card">
+      <div class="name">AIPPT</div>
+      <div class="desc">一键生成 PPT，免费模板无限下载。</div>
+      <button class="enter" onclick="openUrl('https://www.aippt.cn')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">WPS AI 预览版</div>
+      <div class="desc">金山办公内测，Word/Excel/PPT 全免费。</div>
+      <button class="enter" onclick="openUrl('https://ai.wps.cn')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">沉浸式翻译</div>
+      <div class="desc">浏览器插件，网页/视频双语免费翻译。</div>
+      <button class="enter" onclick="openUrl('https://immersivetranslate.com')">进入</button>
+    </div>
+
+    <!-- 编程 -->
+    <div class="card">
+      <div class="name">Codeium</div>
+      <div class="desc">VS Code 插件，个人开发者永久免费。</div>
+      <button class="enter" onclick="openUrl('https://codeium.com')">进入</button>
+    </div>
+    <div class="card">
+      <div class="name">Replit AI</div>
+      <div class="desc">在线 IDE 内置 AI，免费额度充足。</div>
+      <button class="enter" onclick="openUrl('https://replit.com')">进入</button>
+    </div>
+  </div>
+</div>
+
+<div class="back" onclick="history.back()">←</div>
+
+<!-- 弹窗 -->
+<div class="modal" id="vip-modal">
+  <div class="modal-content">
+    <h3>会员功能</h3>
+    <p>本功能为会员专属，购买会员后才能使用。</p>
+    <p>永久会员仅需8.8元。</p>
+    <button onclick="location.href='VIP.html'">立即购买</button>
+  </div>
+</div>
+
+<script>
+// 模拟会员状态存储
+let membershipData = localStorage.getItem('memberStatus') ? 
+    JSON.parse(localStorage.getItem('memberStatus')) : 
+    { isActive: false, expiryDate: null, isPermanent: false };
+
+// 检查VIP访问权限
+function checkVIPAccess(url) {
+  if (membershipData.isActive) {
+    window.open(url, '_blank');
+  } else {
+    document.getElementById('vip-modal').style.display = 'flex';
+  }
+}
+
+// 关闭弹窗
+function closeModal() {
+  document.getElementById('vip-modal').style.display = 'none';
+}
+
+// 页面加载时检查会员状态并渲染工具列表
+window.onload = function() {
+  renderTools();
+};
+
+// 点击模态框背景关闭模态框
+document.getElementById('vip-modal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeModal();
+  }
+});
+
+// 打开链接
+function openUrl(url) {
+  window.open(url, '_blank');
+}
+
+// 渲染工具列表（如果有需要动态渲染的逻辑可以在这里添加）
+function renderTools() {
+  // 这里可以添加筛选或渲染逻辑
+}
+</script>
+</body>
+</html>

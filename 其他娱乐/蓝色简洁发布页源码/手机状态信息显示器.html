@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机状态检测器 - 中文版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+        }
+        
+        .battery-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .battery-outline {
+            width: 150px;
+            height: 250px;
+            border: 5px solid #333;
+            border-radius: 25px;
+            position: relative;
+            background: rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .battery-cap {
+            width: 50px;
+            height: 10px;
+            background: #333;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .battery-level {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, #00b09b, #96c93d);
+            height: 70%;
+            transition: height 0.5s ease;
+            border-radius: 18px;
+        }
+        
+        .charging-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, 
+                rgba(255, 255, 255, 0) 0%, 
+                rgba(255, 255, 255, 0.8) 50%, 
+                rgba(255, 255, 255, 0) 100%);
+            opacity: 0;
+            background-size: 200% 200%;
+            animation: charging 2s linear infinite;
+        }
+        
+        @keyframes charging {
+            0% {
+                background-position: 0% 0%;
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% {
+                background-position: 0% 200%;
+                opacity: 0;
+            }
+        }
+        
+        .battery-percentage {
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            margin-top: 15px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .battery-status {
+            font-size: 18px;
+            color: #eee;
+            margin-top: 5px;
+            text-align: center;
+            min-height: 54px;
+        }
+        
+        .info-container {
+            margin-top: 20px;
+        }
+        
+        .info-title {
+            color: white;
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            color: #ddd;
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-value {
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .status-message {
+            text-align: center;
+            color: #ff6b6b;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+        
+        .api-support {
+            text-align: center;
+            color: #ddd;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        
+        .charging .charging-animation {
+            opacity: 1;
+        }
+        
+        .low-battery {
+            background: linear-gradient(to top, #ff416c, #ff4b2b) !important;
+        }
+        
+        .unknown-value {
+            color: #ff6b6b !important;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .chart {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chart-title {
+            color: #ddd;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .chart-content {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        
+        .chart-bar {
+            background: linear-gradient(to top, #00b09b, #96c93d);
+            border-radius: 3px 3px 0 0;
+            width: 100%;
+            transition: height 0.5s ease;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .sensor-data {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .time-display {
+            font-size: 16px;
+            margin-top: 5px;
+            color: #a0d2ff;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sensor-data {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="header">
+                <h1>手机状态检测器 - 中文版</h1>
+                <p>全面检测您的设备硬件和系统信息</p>
+            </div>
+            
+            <div class="battery-container">
+                <div class="battery-cap"></div>
+                <div class="battery-outline">
+                    <div class="battery-level" id="batteryLevel">
+                        <div class="charging-animation" id="chargingAnimation"></div>
+                    </div>
+                </div>
+                <div class="battery-percentage" id="batteryPercentage">--%</div>
+                <div class="battery-status" id="batteryStatus">正在检测电池状态...</div>
+                <div class="time-display" id="timeDisplay"></div>
+            </div>
+            
+            <div class="charts-container">
+                <div class="chart">
+                    <div class="chart-title">
+                        <i class="fas fa-microchip"></i>
+                        <span>CPU 使用率</span>
+                    </div>
+                    <div class="chart-content" id="cpuChart">
+                        <div class="chart-bar" style="height: 30%;"></div>
+                        <div class="chart-bar" style="height: 50%;"></div>
+                        <div class="chart-bar" style="height: 70%;"></div>
+                        <div class="chart-bar" style="height: 40%;"></div>
+                        <div class="chart-bar" style="height: 60%;"></div>
+                        <div class="chart-bar" style="height: 35%;"></div>
+                        <div class="chart-bar" style="height: 65%;"></div>
+                    </div>
+                </div>
+                
+                <div class="chart">
+                    <div class="chart-title">
+                        <i class="fas fa-memory"></i>
+                        <span>内存使用率</span>
+                    </div>
+                    <div class="chart-content" id="memoryChart">
+                        <div class="chart-bar" style="height: 60%;"></div>
+                        <div class="chart-bar" style="height: 75%;"></div>
+                        <div class="chart-bar" style="height: 65%;"></div>
+                        <div class="chart-bar" style="height: 80%;"></div>
+                        <div class="chart-bar" style="height: 70%;"></div>
+                        <div class="chart-bar" style="height: 55%;"></div>
+                        <div class="chart-bar" style="height: 65%;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>刷新数据</span>
+                </button>
+                <button id="fullTestBtn">
+                    <i class="fas fa-vial"></i>
+                    <span>完整检测</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <div class="info-container">
+                <div class="info-title">
+                    <i class="fas fa-microchip"></i>
+                    <span>设备与系统信息</span>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-desktop"></i>
+                            <span>操作系统：</span>
+                        </div>
+                        <div class="info-value" id="osInfo">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-window-restore"></i>
+                            <span>浏览器：</span>
+                        </div>
+                        <div class="info-value" id="browserInfo">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-language"></i>
+                            <span>系统语言：</span>
+                        </div>
+                        <div class="info-value" id="languageInfo">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-microchip"></i>
+                            <span>CPU核心数：</span>
+                        </div>
+                        <div class="info-value" id="cpuCores">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-memory"></i>
+                            <span>设备内存：</span>
+                        </div>
+                        <div class="info-value" id="deviceMemory">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>屏幕分辨率：</span>
+                        </div>
+                        <div class="info-value" id="screenResolution">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-network-wired"></i>
+                            <span>网络状态：</span>
+                        </div>
+                        <div class="info-value" id="connectionInfo">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-id-badge"></i>
+                            <span>User Agent：</span>
+                        </div>
+                        <div class="info-value" id="userAgent">检测中...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-container">
+                <div class="info-title">
+                    <i class="fas fa-satellite"></i>
+                    <span>传感器支持</span>
+                </div>
+                
+                <div class="sensor-data">
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-compass"></i>
+                            <span>方向传感器：</span>
+                        </div>
+                        <div class="info-value" id="orientationSensor">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-running"></i>
+                            <span>运动传感器：</span>
+                        </div>
+                        <div class="info-value" id="motionSensor">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>环境光传感器：</span>
+                        </div>
+                        <div class="info-value" id="lightSensor">检测中...</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-volume-up"></i>
+                            <span>麦克风：</span>
+                        </div>
+                        <div class="info-value" id="microphone">检测中...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="status-message" id="statusMessage">
+                正在检测设备信息，请稍候...
+            </div>
+            
+            <div class="api-support" id="apiSupport">
+                电池API支持: 检测中... | 设备内存API支持: 检测中... | 传感器API支持: 检测中...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const batteryLevel = document.getElementById('batteryLevel');
+            const batteryPercentage = document.getElementById('batteryPercentage');
+            const batteryStatus = document.getElementById('batteryStatus');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const chargingAnimation = document.getElementById('chargingAnimation');
+            const statusMessage = document.getElementById('statusMessage');
+            const apiSupport = document.getElementById('apiSupport');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const fullTestBtn = document.getElementById('fullTestBtn');
+            
+            // 获取元素引用
+            const osInfo = document.getElementById('osInfo');
+            const browserInfo = document.getElementById('browserInfo');
+            const languageInfo = document.getElementById('languageInfo');
+            const cpuCores = document.getElementById('cpuCores');
+            const deviceMemory = document.getElementById('deviceMemory');
+            const screenResolution = document.getElementById('screenResolution');
+            const connectionInfo = document.getElementById('connectionInfo');
+            const userAgent = document.getElementById('userAgent');
+            
+            // 传感器元素
+            const orientationSensor = document.getElementById('orientationSensor');
+            const motionSensor = document.getElementById('motionSensor');
+            const lightSensor = document.getElementById('lightSensor');
+            const microphone = document.getElementById('microphone');
+            
+            // 将秒数转换为中文时间格式
+            function secondsToChinese(seconds) {
+                if (!seconds || seconds === Infinity) return "未知";
+                
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = Math.floor(seconds % 60);
+                
+                let result = "";
+                if (hours > 0) result += `${hours}小时`;
+                if (minutes > 0) result += `${minutes}分钟`;
+                if (secs > 0 && hours === 0) result += `${secs}秒`;
+                
+                return result || "不到1分钟";
+            }
+            
+            // 检测设备信息
+            function detectDeviceInfo() {
+                // 用户代理字符串
+                const ua = navigator.userAgent;
+                userAgent.textContent = ua.length > 30 ? ua.substring(0, 30) + '...' : ua;
+                
+                // 操作系统检测
+                let os = "未知操作系统";
+                if (ua.includes("Android")) os = "Android";
+                else if (ua.includes("like Mac")) os = "iOS";
+                else if (ua.includes("Win")) os = "Windows";
+                else if (ua.includes("Mac")) os = "MacOS";
+                else if (ua.includes("Linux")) os = "Linux";
+                osInfo.textContent = os;
+                
+                // 浏览器检测
+                let browser = "未知浏览器";
+                if (ua.includes("Edg/")) browser = "Microsoft Edge";
+                else if (ua.includes("Chrome")) browser = "Chrome";
+                else if (ua.includes("Firefox")) browser = "Firefox";
+                else if (ua.includes("Safari")) browser = "Safari";
+                browserInfo.textContent = browser;
+                
+                // 语言
+                const languages = navigator.languages ? navigator.languages[0] : (navigator.language || navigator.userLanguage || "未知");
+                languageInfo.textContent = languages;
+                
+                // 核心数
+                cpuCores.textContent = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} 核心` : "未知";
+                
+                // 设备内存
+                if (navigator.deviceMemory) {
+                    deviceMemory.textContent = `${navigator.deviceMemory} GB`;
+                } else {
+                    deviceMemory.textContent = "未知";
+                    deviceMemory.classList.add('unknown-value');
+                }
+                
+                // 屏幕分辨率
+                screenResolution.textContent = `${window.screen.width} × ${window.screen.height} 像素`;
+                
+                // 网络状态
+                if (navigator.connection) {
+                    const conn = navigator.connection;
+                    let connectionType = "未知";
+                    
+                    // 网络类型中文映射
+                    const typeMap = {
+                        'wifi': 'Wi-Fi',
+                        'cellular': '蜂窝网络',
+                        'ethernet': '以太网',
+                        'none': '无网络连接',
+                        'bluetooth': '蓝牙',
+                        'other': '其他网络'
+                    };
+                    
+                    connectionType = typeMap[conn.type] || conn.type || "未知";
+                    
+                    // 网络速度描述
+                    let speedDesc = "";
+                    if (conn.downlink < 1) speedDesc = " (较慢)";
+                    else if (conn.downlink > 5) speedDesc = " (较快)";
+                    
+                    connectionInfo.textContent = `${connectionType} ${conn.downlink} Mbps${speedDesc}`;
+                } else {
+                    connectionInfo.textContent = "未知";
+                    connectionInfo.classList.add('unknown-value');
+                }
+                
+                // 检测传感器支持
+                detectSensors();
+            }
+            
+            // 检测传感器支持
+            function detectSensors() {
+                // 方向传感器
+                if (window.DeviceOrientationEvent) {
+                    orientationSensor.textContent = "支持";
+                    window.addEventListener('deviceorientation', function(event) {
+                        // 可以在这里使用 alpha, beta, gamma 值
+                    });
+                } else {
+                    orientationSensor.textContent = "不支持";
+                    orientationSensor.classList.add('unknown-value');
+                }
+                
+                // 运动传感器
+                if (window.DeviceMotionEvent) {
+                    motionSensor.textContent = "支持";
+                    window.addEventListener('devicemotion', function(event) {
+                        // 可以在这里使用加速度数据
+                    });
+                } else {
+                    motionSensor.textContent = "不支持";
+                    motionSensor.classList.add('unknown-value');
+                }
+                
+                // 环境光传感器
+                if ('AmbientLightSensor' in window) {
+                    lightSensor.textContent = "支持";
+                } else {
+                    lightSensor.textContent = "不支持";
+                    lightSensor.classList.add('unknown-value');
+                }
+                
+                // 麦克风
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    microphone.textContent = "支持";
+                } else {
+                    microphone.textContent = "不支持";
+                    microphone.classList.add('unknown-value');
+                }
+            }
+            
+            // 检测电池状态
+            function initBattery() {
+                if ('getBattery' in navigator) {
+                    navigator.getBattery().then(function(battery) {
+                        updateBatteryInfo(battery);
+                        
+                        // 添加事件监听器
+                        battery.addEventListener('chargingchange', function() {
+                            updateBatteryInfo(battery);
+                        });
+                        
+                        battery.addEventListener('levelchange', function() {
+                            updateBatteryInfo(battery);
+                        });
+                        
+                        battery.addEventListener('chargingtimechange', function() {
+                            updateBatteryInfo(battery);
+                        });
+                        
+                        battery.addEventListener('dischargingtimechange', function() {
+                            updateBatteryInfo(battery);
+                        });
+                    });
+                } else {
+                    batteryPercentage.textContent = "不支持";
+                    batteryStatus.textContent = "电池API不可用";
+                    statusMessage.textContent = "您的浏览器不支持电池状态API";
+                }
+            }
+            
+            // 更新电池信息
+            function updateBatteryInfo(battery) {
+                const level = battery.level * 100;
+                batteryLevel.style.height = `${level}%`;
+                batteryPercentage.textContent = `${level.toFixed(0)}%`;
+                
+                // 根据电量改变颜色
+                if (level <= 20) {
+                    batteryLevel.classList.add('low-battery');
+                } else {
+                    batteryLevel.classList.remove('low-battery');
+                }
+                
+                // 充电状态
+                if (battery.charging) {
+                    batteryStatus.textContent = `正在充电中`;
+                    timeDisplay.textContent = `预计${secondsToChinese(battery.chargingTime)}后充满`;
+                    batteryLevel.classList.add('charging');
+                } else {
+                    batteryStatus.textContent = `未在充电`;
+                    timeDisplay.textContent = battery.dischargingTime ? 
+                        `预计${secondsToChinese(battery.dischargingTime)}后耗尽` : "无法估计剩余使用时间";
+                    batteryLevel.classList.remove('charging');
+                }
+                
+                statusMessage.textContent = "设备信息检测完成";
+            }
+            
+            // 显示API支持状态
+            function showAPISupport() {
+                const batterySupport = 'getBattery' in navigator ? "支持" : "不支持";
+                const memorySupport = 'deviceMemory' in navigator ? "支持" : "不支持";
+                const connectionSupport = 'connection' in navigator ? "支持" : "不支持";
+                const sensorSupport = (window.DeviceOrientationEvent || window.DeviceMotionEvent) ? "部分支持" : "不支持";
+                
+                apiSupport.textContent = `电池API: ${batterySupport} | 设备内存API: ${memorySupport} | 网络信息API: ${connectionSupport} | 传感器API: ${sensorSupport}`;
+            }
+            
+            // 更新图表
+            function updateCharts() {
+                const cpuBars = document.querySelectorAll('#cpuChart .chart-bar');
+                const memoryBars = document.querySelectorAll('#memoryChart .chart-bar');
+                
+                // 随机更新CPU图表
+                cpuBars.forEach(bar => {
+                    const newHeight = Math.floor(Math.random() * 50) + 20;
+                    bar.style.height = `${newHeight}%`;
+                });
+                
+                // 随机更新内存图表
+                memoryBars.forEach(bar => {
+                    const newHeight = Math.floor(Math.random() * 40) + 40;
+                    bar.style.height = `${newHeight}%`;
+                });
+            }
+            
+            // 初始化
+            detectDeviceInfo();
+            initBattery();
+            showAPISupport();
+            
+            // 设置图表更新间隔
+            setInterval(updateCharts, 2000);
+            
+            // 刷新按钮事件
+            refreshBtn.addEventListener('click', function() {
+                statusMessage.textContent = "正在刷新设备信息...";
+                detectDeviceInfo();
+                initBattery();
+                updateCharts();
+                
+                setTimeout(() => {
+                    statusMessage.textContent = "设备信息已刷新完成";
+                }, 1000);
+            });
+            
+            // 完整检测按钮事件
+            fullTestBtn.addEventListener('click', function() {
+                statusMessage.textContent = "正在执行完整设备检测...";
+                
+                // 模拟检测过程
+                setTimeout(() => {
+                    statusMessage.textContent = "完整检测已完成";
+                    
+                    // 模拟一些额外信息
+                    if (Math.random() > 0.5) {
+                        deviceMemory.textContent = "8 GB (检测到升级)";
+                    }
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

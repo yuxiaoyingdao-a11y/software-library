@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇幻宝石对决</title>
+    <style>
+        :root {
+            --rock-color: #8B4513;
+            --paper-color: #F5DEB3;
+            --scissors-color: #4682B4;
+            --energy-color: #FFD700;
+            --dark-bg: #1A1A2E;
+            --light-text: #E6E6FA;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255,215,0,0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(70,130,180,0.1) 0%, transparent 20%);
+        }
+        
+        .game-container {
+            width: 95%;
+            max-width: 500px;
+            background: rgba(26, 26, 46, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                transparent 45%,
+                rgba(255, 215, 0, 0.1) 50%,
+                transparent 55%
+            );
+            animation: shine 8s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes shine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            background: linear-gradient(to right, #FFD700, #4682B4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+        
+        .character-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .character {
+            text-align: center;
+            width: 45%;
+        }
+        
+        .character-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .player .character-img {
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iI0ZGQ0M0QyIvPjxjaXJjbGUgY3g9IjM1IiBjeT0iNDAiIHI9IjUiIGZpbGw9IiM2NjYiLz48Y2lyY2xlIGN4PSI2NSIgY3k9IjQwIiByPSI1IiBmaWxsPSIjNjY2Ii8+PHBhdGggZD0iTTQwIDcwIHEyMCAxMCAyMCAxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==');
+            border: 3px solid var(--energy-color);
+            box-shadow: 0 0 15px var(--energy-color);
+        }
+        
+        .opponent .character-img {
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iI0I4Q0NGRiIvPjxjaXJjbGUgY3g9IjM1IiBjeT0iNDAiIHI9IjUiIGZpbGw9IiM2NjYiLz48Y2lyY2xlIGN4PSI2NSIgY3k9IjQwIiByPSI1IiBmaWxsPSIjNjY2Ii8+PHBhdGggZD0iTTQwIDcwIHEyMCAxMCAyMCAxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==');
+            border: 3px solid #B22222;
+            box-shadow: 0 0 15px #B22222;
+        }
+        
+        .character-name {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .level {
+            font-size: 0.9rem;
+            color: #AAAAAA;
+        }
+        
+        .energy-bar {
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(to right, #FF8C00, #FFD700);
+            width: 100%;
+            transition: width 0.5s ease;
+        }
+        
+        .energy-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                rgba(255,255,255,0) 0%, 
+                rgba(255,255,255,0.3) 50%, 
+                rgba(255,255,255,0) 100%);
+            animation: energyShine 2s infinite;
+        }
+        
+        @keyframes energyShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .choices {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+        }
+        
+        .choice {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background-size: 60%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+        }
+        
+        .choice:hover {
+            transform: translateY(-5px);
+        }
+        
+        .choice::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            animation: pulse 2s infinite;
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        .choice:hover::after {
+            opacity: 1;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            70% { transform: scale(1.1); opacity: 0; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+        
+        .rock {
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjOEI0NTEzIiBkPSJNNDY0IDI1NkEyMDggMjA4IDAgMSAxIDQ4IDI1NkEyMDggMjA4IDAgMSAxIDQ2NCAyNTZ6Ii8+PC9zdmc+');
+            border-color: var(--rock-color);
+        }
+        
+        .rock:hover::after {
+            border-color: var(--rock-color);
+        }
+        
+        .paper {
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjRjVERSIzIiBkPSJNNDgwIDI1NkEyMjQgMjI0IDAgMSAxIDMyIDI1NkEyMjQgMjI0IDAgMSAxIDQ4MCAyNTZ6Ii8+PC9zdmc+');
+            border-color: var(--paper-color);
+        }
+        
+        .paper:hover::after {
+            border-color: var(--paper-color);
+        }
+        
+        .scissors {
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjNDY4MkI0IiBkPSJNNDY0IDI1NkEyMDggMjA4IDAgMSAxIDQ4IDI1NkEyMDggMjA4IDAgMSAxIDQ2NCAyNTZ6Ii8+PC9zdmc+');
+            border-color: var(--scissors-color);
+        }
+        
+        .scissors:hover::after {
+            border-color: var(--scissors-color);
+        }
+        
+        .battle-area {
+            min-height: 150px;
+            margin: 20px 0;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .battle-result {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.5s ease;
+            position: absolute;
+            width: 100%;
+        }
+        
+        .battle-result.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .win {
+            color: var(--energy-color);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .lose {
+            color: #FF6B6B;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+        
+        .draw {
+            color: #AAAAAA;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--energy-color);
+        }
+        
+        .combo-meter {
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            margin-top: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .combo-fill {
+            height: 100%;
+            background: linear-gradient(to right, #FF1493, #FF69B4);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .combo-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            color: white;
+        }
+        
+        @media (max-width: 500px) {
+            .choices {
+                flex-wrap: wrap;
+            }
+            
+            .choice {
+                width: 70px;
+                height: 70px;
+                margin: 5px;
+            }
+            
+            .character-img {
+                width: 80px;
+                height: 80px;
+            }
+        }
+        
+        /* 特效动画 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        /* 宝石爆炸特效 */
+        .gem-explosion {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .gem-particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>奇幻宝石对决</h1>
+        
+        <div class="character-container">
+            <div class="character player">
+                <div class="character-img float"></div>
+                <div class="character-name">宝石勇者</div>
+                <div class="level">Lv.1</div>
+                <div class="energy-bar">
+                    <div class="energy-fill" id="player-energy"></div>
+                </div>
+            </div>
+            
+            <div class="character opponent">
+                <div class="character-img"></div>
+                <div class="character-name">水晶魔灵</div>
+                <div class="level">Lv.1</div>
+                <div class="energy-bar">
+                    <div class="energy-fill" id="opponent-energy"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="battle-area" id="battle-area">
+            <div class="battle-result" id="battle-result"></div>
+        </div>
+        
+        <div class="choices">
+            <div class="choice rock" data-choice="rock" title="岩石之力"></div>
+            <div class="choice paper" data-choice="paper" title="纸之结界"></div>
+            <div class="choice scissors" data-choice="scissors" title="剪刀旋风"></div>
+        </div>
+        
+        <div class="combo-meter">
+            <div class="combo-fill" id="combo-fill"></div>
+            <div class="combo-text" id="combo-text">连击: 0</div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div>胜利</div>
+                <div class="stat-value" id="wins">0</div>
+            </div>
+            <div class="stat">
+                <div>连击</div>
+                <div class="stat-value" id="combo">0</div>
+            </div>
+            <div class="stat">
+                <div>能量</div>
+                <div class="stat-value" id="energy">100%</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 游戏状态
+            const gameState = {
+                wins: 0,
+                losses: 0,
+                draws: 0,
+                combo: 0,
+                maxCombo: 0,
+                playerEnergy: 100,
+                opponentEnergy: 100,
+                playerLevel: 1,
+                opponentLevel: 1,
+                choices: ['rock', 'paper', 'scissors'],
+                choiceNames: {
+                    rock: '岩石之力',
+                    paper: '纸之结界',
+                    scissors: '剪刀旋风'
+                },
+                choiceColors: {
+                    rock: '#8B4513',
+                    paper: '#F5DEB3',
+                    scissors: '#4682B4'
+                }
+            };
+            
+            // DOM元素
+            const playerEnergyEl = document.getElementById('player-energy');
+            const opponentEnergyEl = document.getElementById('opponent-energy');
+            const battleResultEl = document.getElementById('battle-result');
+            const battleAreaEl = document.getElementById('battle-area');
+            const winsEl = document.getElementById('wins');
+            const comboEl = document.getElementById('combo');
+            const energyEl = document.getElementById('energy');
+            const comboFillEl = document.getElementById('combo-fill');
+            const comboTextEl = document.getElementById('combo-text');
+            const choices = document.querySelectorAll('.choice');
+            const playerImg = document.querySelector('.player .character-img');
+            const opponentImg = document.querySelector('.opponent .character-img');
+            
+            // 初始化游戏
+            function initGame() {
+                updateStats();
+                resetBattleResult();
+            }
+            
+            // 更新统计数据
+            function updateStats() {
+                winsEl.textContent = gameState.wins;
+                comboEl.textContent = gameState.combo;
+                energyEl.textContent = `${gameState.playerEnergy}%`;
+                comboTextEl.textContent = `连击: ${gameState.combo}`;
+                comboFillEl.style.width = `${Math.min(100, gameState.combo * 10)}%`;
+                
+                // 更新能量条
+                playerEnergyEl.style.width = `${gameState.playerEnergy}%`;
+                opponentEnergyEl.style.width = `${gameState.opponentEnergy}%`;
+            }
+            
+            // 重置战斗结果显示
+            function resetBattleResult() {
+                battleResultEl.classList.remove('show', 'win', 'lose', 'draw');
+                battleResultEl.textContent = '';
+            }
+            
+            // 电脑随机选择
+            function computerPlay() {
+                // 根据电脑能量调整难度
+                const difficulty = gameState.opponentEnergy < 30 ? 0.7 : 
+                                 gameState.opponentEnergy < 70 ? 0.5 : 0.3;
+                
+                // 有概率根据玩家模式选择克制选项
+                if (Math.random() > difficulty && gameState.combo > 2) {
+                    // 找出能击败玩家最近选择的选项
+                    const lastPlayerChoice = localStorage.getItem('lastPlayerChoice');
+                    if (lastPlayerChoice) {
+                        if (lastPlayerChoice === 'rock') return 'paper';
+                        if (lastPlayerChoice === 'paper') return 'scissors';
+                        if (lastPlayerChoice === 'scissors') return 'rock';
+                    }
+                }
+                
+                // 否则随机选择
+                const randomIndex = Math.floor(Math.random() * gameState.choices.length);
+                return gameState.choices[randomIndex];
+            }
+            
+            // 判断胜负
+            function playRound(playerSelection, computerSelection) {
+                if (playerSelection === computerSelection) {
+                    return 'draw';
+                }
+                
+                if (
+                    (playerSelection === 'rock' && computerSelection === 'scissors') ||
+                    (playerSelection === 'paper' && computerSelection === 'rock') ||
+                    (playerSelection === 'scissors' && computerSelection === 'paper')
+                ) {
+                    return 'win';
+                }
+                
+                return 'lose';
+            }
+            
+            // 创建宝石粒子特效
+            function createGemParticles(color, x, y, count = 20) {
+                const explosion = document.createElement('div');
+                explosion.className = 'gem-explosion';
+                explosion.style.left = `${x}px`;
+                explosion.style.top = `${y}px`;
+                
+                for (let i = 0; i < count; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'gem-particle';
+                    particle.style.backgroundColor = color;
+                    particle.style.left = '50%';
+                    particle.style.top = '50%';
+                    
+                    // 随机速度和方向
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = 2 + Math.random() * 3;
+                    const size = 5 + Math.random() * 10;
+                    
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    let posX = 0;
+                    let posY = 0;
+                    let opacity = 1;
+                    
+                    const animate = () => {
+                        posX += Math.cos(angle) * velocity;
+                        posY += Math.sin(angle) * velocity;
+                        opacity -= 0.02;
+                        
+                        particle.style.transform = `translate(${posX}px, ${posY}px)`;
+                        particle.style.opacity = opacity;
+                        
+                        if (opacity > 0) {
+                            requestAnimationFrame(animate);
+                        } else {
+                            particle.remove();
+                        }
+                    };
+                    
+                    explosion.appendChild(particle);
+                    requestAnimationFrame(animate);
+                }
+                
+                battleAreaEl.appendChild(explosion);
+                setTimeout(() => explosion.remove(), 1000);
+            }
+            
+            // 处理玩家选择
+            function handlePlayerChoice(e) {
+                const choiceElement = e.currentTarget;
+                const playerChoice = choiceElement.dataset.choice;
+                const computerChoice = computerPlay();
+                const result = playRound(playerChoice, computerChoice);
+                
+                // 存储玩家选择
+                localStorage.setItem('lastPlayerChoice', playerChoice);
+                
+                // 添加点击动画
+                choiceElement.classList.add('shake');
+                setTimeout(() => choiceElement.classList.remove('shake'), 500);
+                
+                // 显示战斗结果
+                battleResultEl.textContent = `${gameState.choiceNames[playerChoice]} vs ${gameState.choiceNames[computerChoice]}`;
+                battleResultEl.className = 'battle-result';
+                
+                // 根据结果更新状态
+                switch (result) {
+                    case 'win':
+                        gameState.wins++;
+                        gameState.combo++;
+                        gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
+                        gameState.playerEnergy = Math.min(100, gameState.playerEnergy + 10);
+                        gameState.opponentEnergy -= 15;
+                        
+                        battleResultEl.classList.add('win');
+                        battleResultEl.textContent += '\n胜利！';
+                        
+                        // 添加胜利特效
+                        playerImg.classList.add('float');
+                        createGemParticles(gameState.choiceColors[playerChoice], 
+                                         battleAreaEl.offsetWidth / 2, 
+                                         battleAreaEl.offsetHeight / 2);
+                        
+                        // 检查是否击败对手
+                        if (gameState.opponentEnergy <= 0) {
+                            setTimeout(() => {
+                                battleResultEl.textContent = '击败对手！\n获得经验值！';
+                                gameState.playerLevel++;
+                                gameState.opponentLevel++;
+                                gameState.opponentEnergy = 100;
+                                document.querySelector('.player .level').textContent = `Lv.${gameState.playerLevel}`;
+                                document.querySelector('.opponent .level').textContent = `Lv.${gameState.opponentLevel}`;
+                            }, 1000);
+                        }
+                        break;
+                        
+                    case 'lose':
+                        gameState.losses++;
+                        gameState.combo = 0;
+                        gameState.playerEnergy -= 15;
+                        gameState.opponentEnergy = Math.min(100, gameState.opponentEnergy + 10);
+                        
+                        battleResultEl.classList.add('lose');
+                        battleResultEl.textContent += '\n失败！';
+                        
+                        // 添加失败特效
+                        opponentImg.classList.add('shake');
+                        setTimeout(() => opponentImg.classList.remove('shake'), 500);
+                        break;
+                        
+                    case 'draw':
+                        gameState.draws++;
+                        battleResultEl.classList.add('draw');
+                        battleResultEl.textContent += '\n平局！';
+                        break;
+                }
+                
+                // 确保能量值在合理范围
+                gameState.playerEnergy = Math.max(0, Math.min(100, gameState.playerEnergy));
+                gameState.opponentEnergy = Math.max(0, Math.min(100, gameState.opponentEnergy));
+                
+                // 更新UI
+                updateStats();
+                
+                // 显示结果
+                battleResultEl.classList.add('show');
+                
+                // 3秒后重置结果显示
+                setTimeout(resetBattleResult, 2000);
+            }
+            
+            // 事件监听
+            choices.forEach(choice => {
+                choice.addEventListener('click', handlePlayerChoice);
+            });
+            
+            // 初始化游戏
+            initGame();
+        });
+    </script>
+</body>
+</html>

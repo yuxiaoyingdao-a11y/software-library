@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交互式世界观</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-dark: #0a0e17;
+            --secondary-dark: #121826;
+            --accent-blue: #00a8e8;
+            --accent-purple: #9d4edd;
+            --accent-cyan: #00ffcc;
+            --accent-gold: #ffd700;
+            --text-primary: #e6f1ff;
+            --text-secondary: #a8b2d1;
+            --timeline-color: rgba(157, 78, 221, 0.3);
+        }
+        
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(157, 78, 221, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 168, 232, 0.05) 0%, transparent 20%),
+                linear-gradient(45deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .time-river-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: 
+                linear-gradient(90deg, transparent 95%, var(--accent-cyan) 100%),
+                linear-gradient(0deg, transparent 95%, var(--accent-purple) 100%);
+            background-size: 50px 50px, 50px 50px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            padding: 3rem 0;
+            text-align: center;
+            position: relative;
+            border-bottom: 1px solid rgba(0, 168, 232, 0.3);
+            margin-bottom: 3rem;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .time-levels {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 2rem 0;
+        }
+        
+        .level-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .level-badge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 255, 204, 0.2);
+        }
+        
+        .level-unknown { background: linear-gradient(90deg, #8b0000, #4a0000); }
+        .level-sss { background: linear-gradient(90deg, #ff4500, #cc3700); }
+        .level-ss { background: linear-gradient(90deg, #ffa500, #cc8400); }
+        .level-s { background: linear-gradient(90deg, #ffd700, #cca700); }
+        .level-a { background: linear-gradient(90deg, #9acd32, #7aad28); }
+        .level-ap { background: linear-gradient(90deg, #7cfc00, #5adc00); }
+        .level-b { background: linear-gradient(90deg, #4169e1, #3159c1); }
+        .level-c { background: linear-gradient(90deg, #9370db, #7350bb); }
+        
+        .nav-container {
+            position: sticky;
+            top: 0;
+            background-color: rgba(10, 14, 23, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 168, 232, 0.3);
+            padding: 15px 0;
+        }
+        
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            background-color: rgba(0, 255, 204, 0.1);
+        }
+        
+        .section {
+            margin-bottom: 4rem;
+            padding: 2rem;
+            border-radius: 10px;
+            background-color: rgba(18, 24, 38, 0.7);
+            border-left: 4px solid var(--accent-purple);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        h2 {
+            font-size: 2.2rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1.5rem;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 168, 232, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        h2 i {
+            color: var(--accent-gold);
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            color: var(--accent-purple);
+            margin: 1.5rem 0 1rem;
+        }
+        
+        h4 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin: 1rem 0 0.5rem;
+        }
+        
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        ul, ol {
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+        
+        .highlight {
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 2rem 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--accent-purple), var(--accent-blue));
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-left: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 5px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: var(--accent-cyan);
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+        
+        .time-epoch {
+            font-weight: bold;
+            color: var(--accent-gold);
+            margin-bottom: 5px;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 2rem 0;
+        }
+        
+        .card {
+            background-color: rgba(30, 35, 50, 0.7);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 168, 232, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+        }
+        
+        .card-title {
+            color: var(--accent-cyan);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: var(--accent-purple);
+        }
+        
+        .law-hierarchy {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 2rem 0;
+        }
+        
+        .law-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: rgba(30, 35, 50, 0.5);
+            border-left: 5px solid;
+        }
+        
+        .law-unknown { border-left-color: #8b0000; }
+        .law-sss { border-left-color: #ff4500; }
+        .law-ss { border-left-color: #ffa500; }
+        .law-s { border-left-color: #ffd700; }
+        .law-a { border-left-color: #9acd32; }
+        .law-ap { border-left-color: #7cfc00; }
+        .law-b { border-left-color: #4169e1; }
+        .law-c { border-left-color: #9370db; }
+        
+        .law-level {
+            font-weight: bold;
+            min-width: 100px;
+            text-align: center;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-right: 20px;
+        }
+        
+        .conflict-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 2rem 0;
+        }
+        
+        .conflict-item {
+            flex: 1;
+            min-width: 300px;
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: rgba(30, 35, 50, 0.7);
+            border-top: 4px solid;
+        }
+        
+        .conflict-repair {
+            border-top-color: var(--accent-cyan);
+        }
+        
+        .conflict-dominate {
+            border-top-color: var(--accent-purple);
+        }
+        
+        .quote {
+            font-style: italic;
+            padding: 2rem;
+            margin: 2rem 0;
+            border-left: 4px solid var(--accent-gold);
+            background-color: rgba(255, 215, 0, 0.05);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(0, 168, 232, 0.3);
+            color: var(--text-secondary);
+        }
+        
+        .final-question {
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            margin-bottom: 2rem;
+            text-align: center;
+            padding: 1.5rem;
+            background-color: rgba(0, 255, 204, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+        }
+        
+        /* 新增样式：时间法则 */
+        .law-level-section {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(157, 78, 221, 0.3);
+        }
+        
+        .law-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 15px;
+            margin-top: 1.5rem;
+        }
+        
+        .law-card {
+            background: rgba(30, 35, 50, 0.6);
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid;
+            transition: transform 0.3s ease;
+        }
+        
+        .law-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .law-card-unknown { border-left-color: #8b0000; }
+        .law-card-sss { border-left-color: #ff4500; }
+        .law-card-ss { border-left-color: #ffa500; }
+        .law-card-s { border-left-color: #ffd700; }
+        .law-card-a { border-left-color: #9acd32; }
+        .law-card-ap { border-left-color: #7cfc00; }
+        .law-card-b { border-left-color: #4169e1; }
+        .law-card-c { border-left-color: #9370db; }
+        
+        .law-name {
+            font-weight: bold;
+            color: var(--accent-cyan);
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .law-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        .law-count {
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        /* 新增样式：时间法则等级导航 */
+        .law-level-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 2rem 0;
+            position: sticky;
+            top: 80px;
+            background-color: rgba(10, 14, 23, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 168, 232, 0.2);
+            z-index: 50;
+        }
+        
+        .law-level-nav a {
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .law-level-nav a:hover {
+            transform: translateY(-3px);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav-links {
+                gap: 10px;
+            }
+            
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .section {
+                padding: 1.5rem;
+            }
+            
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .law-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .law-level {
+                margin-bottom: 10px;
+                margin-right: 0;
+            }
+            
+            .law-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .law-level-nav {
+                top: 70px;
+                padding: 10px;
+            }
+        }
+        
+        .time-animation {
+            animation: timeFlow 3s infinite alternate;
+        }
+        
+        @keyframes timeFlow {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景时间河流效果 -->
+    <div class="time-river-bg"></div>
+    
+    <div class="container">
+        <header>
+            <h1 class="time-animation">时序纪元</h1>
+            <p class="subtitle">基于分级时间法则的完整世界观设定</p>
+            
+            <div class="time-levels">
+                <span class="level-badge level-unknown">?级 (未知/概念级)</span>
+                <span class="level-badge level-sss">SSS级 (神迹/法则级)</span>
+                <span class="level-badge level-ss">SS级 (战略/领域级)</span>
+                <span class="level-badge level-s">S级 (战术/强力级)</span>
+                <span class="level-badge level-ap">A+级 (精锐/高效级)</span>
+                <span class="level-badge level-a">A级 (实用/标准级)</span>
+                <span class="level-badge level-b">B级 (辅助/特化级)</span>
+                <span class="level-badge level-c">C级 (基础/入门级)</span>
+            </div>
+        </header>
+        
+        <div class="nav-container">
+            <nav class="nav-links">
+                <a href="#section-1" class="nav-link active"><i class="fas fa-atom"></i> 宇宙本源</a>
+                <a href="#section-laws" class="nav-link"><i class="fas fa-gavel"></i> 时间法则</a>
+                <a href="#section-2" class="nav-link"><i class="fas fa-history"></i> 历史纪元</a>
+                <a href="#section-3" class="nav-link"><i class="fas fa-layer-group"></i> 社会结构</a>
+                <a href="#section-4" class="nav-link"><i class="fas fa-mountain"></i> 地理与异常</a>
+                <a href="#section-5" class="nav-link"><i class="fas fa-user-graduate"></i> 修炼体系</a>
+                <a href="#section-6" class="nav-link"><i class="fas fa-balance-scale"></i> 核心冲突</a>
+                <a href="#section-7" class="nav-link"><i class="fas fa-home"></i> 日常生活</a>
+            </nav>
+        </div>
+        
+        <main>
+            <!-- 宇宙本源部分 -->
+            <section id="section-1" class="section">
+                <h2><i class="fas fa-atom"></i> Ⅰ. 宇宙本源：时空法则层级</h2>
+                
+                <h3>1. 底层结构</h3>
+                
+                <h4><span class="highlight">时间之河 (River of Time)</span></h4>
+                <p>宇宙的基础时间流，无数可能性分支构成其暗流。每个决定、每个事件都会在时间之河中产生新的支流，但主时间流始终保持相对稳定。</p>
+                
+                <h4><span class="highlight">因果织网 (Causal Weave)</span></h4>
+                <p>维系现实稳定性的无形网络，每条丝线代表一个因果关联。强大的时间法师能够感知并操纵这些因果线，但过度干预会导致织网破损，引发现实崩溃。</p>
+                
+                <h4><span class="highlight">存在性锚点 (Existential Anchor)</span></h4>
+                <p>每个智慧生命特有的"存在权重"，抵抗时间篡改的天然防御。锚点越强，越难被时间法术影响或从历史中抹除。</p>
+                
+                <h3>2. 法则层级</h3>
+                
+                <div class="law-hierarchy">
+                    <div class="law-item law-unknown">
+                        <div class="law-level level-unknown">?级 (未知/概念级)</div>
+                        <div>触及时间本质的禁忌知识，使用即污染使用者与现实的关联。掌握者逐渐丧失人性，最终成为时间结构的一部分。</div>
+                    </div>
+                    
+                    <div class="law-item law-sss">
+                        <div class="law-level level-sss">SSS级 (神迹/法则级)</div>
+                        <div>文明级战略能力，每一次施展都会在时间线上留下永久性"疤痕"。通常只有时序领主能够驾驭，如"时之圣殿"、"时间原点重构"。</div>
+                    </div>
+                    
+                    <div class="law-item law-ss">
+                        <div class="law-level level-ss">SS级 (战略/领域级)</div>
+                        <div>战场决定性力量，需要复数时间法师协同或巨大能量源驱动。例如"因果切断"、"熵增炮"、"历史投影"。</div>
+                    </div>
+                    
+                    <div class="law-item law-s">
+                        <div class="law-level level-s">S级 (战术/强力级)</div>
+                        <div>精锐战斗法师的招牌能力，构成高阶战术体系的核心。包括"时间琥珀"、"因果点杀"、"时间替身"等。</div>
+                    </div>
+                    
+                    <div class="law-item law-ap">
+                        <div class="law-level level-ap">A+级 (精锐/高效级)</div>
+                        <div>高级时间法师的专精技能，在专业领域内极为高效。包括"创伤逆转"、"昨日之身"、"状态保存/加载"等。</div>
+                    </div>
+                    
+                    <div class="law-item law-a">
+                        <div class="law-level level-a">A级 (实用/标准级)</div>
+                        <div>专业时间法师的常用法术，如"瞬时记忆"、"因果连接感知"、"年龄模拟"。广泛应用于军事、医疗、教育等领域。</div>
+                    </div>
+                    
+                    <div class="law-item law-b">
+                        <div class="law-level level-b">B级 (应用级)</div>
+                        <div>日常生活中较复杂的时间操控，如"时间冻结保鲜"、"创伤逆转"、"效率领域"。需要经过系统学习才能掌握。</div>
+                    </div>
+                    
+                    <div class="law-item law-c">
+                        <div class="law-level level-c">C级 (基础级)</div>
+                        <div>基础时间感知与微调，如"时间感知"、"时之预兆"、"加速愈合"。大部分公民通过基础教育都能掌握。</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 时间法则部分 -->
+            <section id="section-laws" class="section">
+                <h2><i class="fas fa-gavel"></i> Ⅱ. 时间法则：200种时序力量</h2>
+                <p>以下是时序纪元中已知的200种时间法则，按危险程度与掌握难度分为八个等级。每个法则都是时间操控艺术的具体表现，构成了这个世界的魔法体系基础。</p>
+                
+                <!-- 时间法则等级导航 -->
+                <div class="law-level-nav">
+                    <a href="#law-unknown" class="level-unknown">?级 (8种)</a>
+                    <a href="#law-sss" class="level-sss">SSS级 (14种)</a>
+                    <a href="#law-ss" class="level-ss">SS级 (15种)</a>
+                    <a href="#law-s" class="level-s">S级 (25种)</a>
+                    <a href="#law-ap" class="level-ap">A+级 (30种)</a>
+                    <a href="#law-a" class="level-a">A级 (40种)</a>
+                    <a href="#law-b" class="level-b">B级 (45种)</a>
+                    <a href="#law-c" class="level-c">C级 (23种)</a>
+                </div>
+                
+                <!-- ?级法则 -->
+                <div class="law-level-section" id="law-unknown">
+                    <h3><span class="level-badge level-unknown">?级 (未知/概念级) - 8种法则</span></h3>
+                    <p class="law-count">禁忌知识，触及时间本质，使用即污染使用者与现实的关联</p>
+                    
+                    <div class="law-list">
+                        <div class="law-card law-card-unknown">
+                            <div class="law-name">1. 因果剥离（Causality Stripping）【？级】</div>
+                            <div class="law-description">暂时剥离某事件的因果关系，使其结果不发生而原因保留。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-unknown">
+                            <div class="law-name">2. 必然之果（Inevitable Effect）【？级】</div>
+                            <div class="law-description">将某种结果固定在时间线上，使其必然发生，无视当前条件。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-unknown">
+                            <div class="law-name">3. 可能性坍缩（Possibility Collapse）【？级】</div>
+                            <div class="law-description">将多种可能的时间线收束为一种，用于稳定混乱的时间结构。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-unknown">
+                            <div class="law-name">4. 永恒静滞（Eternal Stasis）【？级】</div>
+                            <div class="law-description">将一片区域永久置于时间静止中，只有特定咒语可解除。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-unknown">
+                            <div class="law-name">5. 存在性否定（Existential Negation）【？级】</div>
+                            <div class="law-description">将目标从时间线的"过去"中暂时抹除，使其"现在"的存在变得不稳定。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-unknown">
+                            <div class="law-name">6. 逻辑闭环（Logical Closed Loop）【？级】</div>
+                            <div class="law-description">创造一个时间上的逻辑悖论区域，任何进入其中的常规因果律都会失效。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-unknown">
+                            <div class="law-name">7. 时间原点重构（Temporal Origin Reconstruction）【？级】</div>
+                            <div class="law-description">重新定义某一事件为时间线的"起点"，改写其后续的所有衍生历史。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-unknown">
+                            <div class="law-name">8. 无限递归牢笼（Infinite Recursion Cage）【？级】</div>
+                            <div class="law-description">将目标的意识投入一个时间无限循环且每次循环都叠加记忆的思维牢笼。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SSS级法则 -->
+                <div class="law-level-section" id="law-sss">
+                    <h3><span class="level-badge level-sss">SSS级 (神迹/法则级) - 14种法则</span></h3>
+                    <p class="law-count">文明级战略能力，每一次施展都会在时间线上留下永久性"疤痕"</p>
+                    
+                    <div class="law-list">
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">1. 命运岔路（Fork of Fate）【SSS级】</div>
+                            <div class="law-description">创造短暂的时间分支，允许在两种可能的结果中自由选择。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">2. 时光缝合（Temporal Suture）【SSS级】</div>
+                            <div class="law-description">将断裂的时间线暂时缝合，阻止因时间断裂造成的空间撕裂或因果紊乱。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">3. 时之圣殿（Sanctum of Time）【SSS级】</div>
+                            <div class="law-description">创造一片时间流速独立的空间，内部时间可由施法者调节。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">4. 时光门扉（Time Gateway）【SSS级】</div>
+                            <div class="law-description">打开一扇通往过去或未来的临时通道，仅允许信息或能量通过。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">5. 岁月剥夺（Age Drain）【SSS级】</div>
+                            <div class="law-description">吸取目标的时间生命力，使其迅速衰老，同时恢复施法者自身活力。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">6. 历史帷幕（Veil of History）【SSS级】</div>
+                            <div class="law-description">将一片区域或事件从当前时间线上"遮蔽"，使其对外部观察者如同从未发生。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">7. 时间线收割（Timeline Harvest）【SSS级】</div>
+                            <div class="law-description">从平行可能性中汲取能量或物质，短暂汇聚于主时间线。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">8. 文明兴衰（Rise and Fall of Civilization）【SSS级】</div>
+                            <div class="law-description">对一个种族或文明群体施加时间洪流，使其在瞬间经历完整的诞生、鼎盛与衰亡。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">9. 因果律武器（Causality Weapon）【SSS级】</div>
+                            <div class="law-description">制造一个自洽的因果炸弹：先设定一个毁灭性的"果"，再将其"因"投射到目标身上。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">10. 时空断层（Space-Time Fault）【SSS级】</div>
+                            <div class="law-description">制造一个时间与空间同时紊乱的绝对混乱地带，吞噬并分解其中的一切。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">11. 轮回之契（Pact of Samsara）【SSS级】</div>
+                            <div class="law-description">与目标强制缔结时间契约，使其下一次死亡后，灵魂将在时间线上随机一个过去时刻重生。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">12. 绝对时序锁（Absolute Chrono-Lock）【SSS级】</div>
+                            <div class="law-description">锁定整个星球或巨大领域的时间流，禁止任何形式的时间魔法在其中生效。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">13. 创世余响（Echo of Creation）【SSS级】</div>
+                            <div class="law-description">召唤时间开端之初的原始能量碎片，对现实进行无差别的"重置"或"湮灭"。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-sss">
+                            <div class="law-name">14. 终末预言（Prophesied End）【SSS级】</div>
+                            <div class="law-description">将一个必定实现的"终结"概念植入目标的时间线尽头，使其命运指向注定的消亡。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SS级法则 -->
+                <div class="law-level-section" id="law-ss">
+                    <h3><span class="level-badge level-ss">SS级 (战略/领域级) - 15种法则</span></h3>
+                    <p class="law-count">战场决定性力量，需要复数时间法师协同或巨大能量源驱动</p>
+                    
+                    <div class="law-list">
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">1. 刹那永恒（Eternal Moment）【SS级】</div>
+                            <div class="law-description">将自身周围的时间完全停止，仅施法者可在静止时间中行动，持续时间极短。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">2. 时序混乱（Time Entropy）【SS级】</div>
+                            <div class="law-description">扰乱区域内的时间流，使法术释放延迟、攻击顺序错乱。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">3. 时之牢笼（Chrono Cage）【SS级】</div>
+                            <div class="law-description">将目标封锁在时间循环的牢笼中，不断重复同一秒的经历。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">4. 瞬息万载（Instant Epoch）【SS级】</div>
+                            <div class="law-description">极速加速目标的时间，使其在瞬间经历漫长岁月，可用于使生物衰老或物品风化。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">5. 时序分身（Chrono Duplicate）【SS级】</div>
+                            <div class="law-description">从不同时间线召唤自身的分身协同作战，分身具有独立意识但实力较弱。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">6. 时间冻土（Frozen Time Earth）【SS级】</div>
+                            <div class="law-description">将大地的时间流速降至近乎为零，使其上的所有敌军陷入近乎永恒的停滞。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">7. 战场回溯（Battlefield Regression）【SS级】</div>
+                            <div class="law-description">将整个战场区域的状态（包括地形、人员位置、伤势）回溯到数分钟前。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">8. 历史投影（Historical Projection）【SS级】</div>
+                            <div class="law-description">召唤某个历史著名战役的幻影军团投入现世战场，具有部分原型的实力与特性。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">9. 衰老力场（Aging Field）【SS级】</div>
+                            <div class="law-description">展开一个持续性的广域力场，范围内的所有生命会持续加速衰老。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">10. 时间琥珀风暴（Time Amber Storm）【SS级】</div>
+                            <div class="law-description">释放大量微型的"时间琥珀"力场，随机冻结战场上的单位或区域。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">11. 因果切断（Sever Causality）【SS级】</div>
+                            <div class="law-description">暂时切断敌军指挥体系或协同攻击中的"因果联系"，使其配合失灵、命令无法传达。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">12. 时光长廊（Corridor of Time）【SS级】</div>
+                            <div class="law-description">创造一条时间流速异常的长廊，穿过者会随机被送往数小时前或数小时后的位置。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">13. 熵增炮（Entropy Cannon）【SS级】</div>
+                            <div class="law-description">发射一道加速目标熵值的时间光束，使物质结构迅速崩坏瓦解。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">14. 集体记忆覆写（Collective Memory Overwrite）【SS级】</div>
+                            <div class="law-description">修改一个大型群体对过去某一事件的共同记忆。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ss">
+                            <div class="law-name">15. 时间锚点爆破（Time Anchor Detonation）【SS级】</div>
+                            <div class="law-description">在关键地点设置时间锚点后引爆，造成局部时间结构的剧烈震荡与撕裂。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- S级法则 -->
+                <div class="law-level-section" id="law-s">
+                    <h3><span class="level-badge level-s">S级 (战术/强力级) - 25种法则</span></h3>
+                    <p class="law-count">精锐战斗法师的招牌能力，构成高阶战术体系的核心</p>
+                    
+                    <div class="law-list">
+                        <div class="law-card law-card-s">
+                            <div class="law-name">1. 时间琥珀（Time Amber）【S级】</div>
+                            <div class="law-description">将目标封入时间静止的透明力场中，外部可观察但无法干涉。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">2. 重置原点（Reset Origin）【S级】</div>
+                            <div class="law-description">将目标的状态重置为施法时的初始状态，清除所有后续影响。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">3. 未来投影（Future Projection）【S级】</div>
+                            <div class="law-description">召唤未来某一时刻自身的幻影协助战斗，幻影具有部分实力但无法被伤害。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">4. 缓速领域（Deceleration Field）【S级】</div>
+                            <div class="law-description">创造一片时间流速减缓的区域，进入者的动作与思维都会变慢。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">5. 时光幼虫（Chrono Larva）【S级】</div>
+                            <div class="law-description">将目标的时间生命阶段回溯至幼年或胚胎状态，大幅削弱其能力。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">6. 时之刃（Blade of Time）【S级】</div>
+                            <div class="law-description">凝聚时间之力形成的武器，可无视防御直接攻击目标的"时间存在"。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">7. 致命快进（Lethal Fast-Forward）【S级】</div>
+                            <div class="law-description">使目标的伤势（如流血、中毒）在瞬间经历数小时或数天的恶化过程。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">8. 时间护盾（Time Shield）【S级】</div>
+                            <div class="law-description">在身前展开一个时间流速极慢的护盾，大幅度迟滞并削弱穿透的攻击。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">9. 动作预支（Action Advance）【S级】</div>
+                            <div class="law-description">预支未来几秒内自己的行动力，在当下瞬间做出复数次攻击或移动。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">10. 存在滞后（Existence Lag）【S级】</div>
+                            <div class="law-description">使目标的物理存在滞后于时间流，其攻击与防御在生效前会有可预测的延迟。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">11. 时光回溯弹（Time Reversal Round）【S级】</div>
+                            <div class="law-description">射出的弹药在命中后，会将命中点小范围的状态回溯到数秒前，可用于解除防御工事或治愈盟友伤口。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">12. 疲劳汲取（Fatigue Drain）【S级】</div>
+                            <div class="law-description">汲取目标未来的"疲劳"叠加于其当下，使其立刻陷入精疲力竭的状态。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">13. 瞬时风化（Instant Weathering）【S级】</div>
+                            <div class="law-description">触碰非生命体，使其在数秒内经历数百年的自然风化过程而脆化粉碎。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">14. 时间替身（Time Substitute）【S级】</div>
+                            <div class="law-description">在过去一秒的某个位置留下一个时间残像，在受到致命攻击时与残像互换位置。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">15. 因果点杀（Causal Point Kill）【S级】</div>
+                            <div class="law-description">锁定目标过去的一个微小失误或薄弱时刻，在当前发起攻击，使伤害无法被常规防御。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">16. 时停陷阱（Time-Stop Trap）【S级】</div>
+                            <div class="law-description">预设一个触发式的时间静止陷阱，触发后小范围内时间停止极短瞬间。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">17. 年龄窃取（Age Theft）【S级】</div>
+                            <div class="law-description">直接偷取目标数年的生理时间，附加于自身或他者，实现短暂的年轻化或衰老。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">18. 时序切割（Chrono Slash）【S级】</div>
+                            <div class="law-description">斩出一道时间裂缝，被切割的物体其断口两侧的时间流速将产生巨大差异，导致结构崩坏。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">19. 未来恐惧（Future Phobia）【S级】</div>
+                            <div class="law-description">向目标灌输其未来某种悲惨结局的短暂而强烈的预感，引发精神震慑与恐慌。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">20. 时间借贷（Time Loan）【S级】</div>
+                            <div class="law-description">向未来的自己"借贷"时间能量，短时间内极大提升能力，之后会陷入对应时长的虚弱。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">21. 腐朽波纹（Decay Ripple）【S级】</div>
+                            <div class="law-description">释放一道环形时间波，被波及的非生命体会迅速锈蚀、腐烂。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">22. 瞬发冷却（Instant Cooldown）【S级】</div>
+                            <div class="law-description">将自己或盟友一个法术/技能的冷却时间瞬间清零，可立即再次使用。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">23. 历史伤痕（Historical Scar）【S级】</div>
+                            <div class="law-description">将目标过去所受的一次重伤"疤痕"在当下重现，造成真实伤害。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">24. 时间坐标扰乱（Time Coordinate Scramble）【S级】</div>
+                            <div class="law-description">扰乱大范围内所有物体的"时间坐标"，使其运动轨迹和落点变得完全随机且无法预测。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-s">
+                            <div class="law-name">25. 群体年龄操作（Mass Age Manipulation）【S级】</div>
+                            <div class="law-description">对一个中型群体（如一支军队）同时进行衰老或年轻化操作。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- A+级法则 -->
+                <div class="law-level-section" id="law-ap">
+                    <h3><span class="level-badge level-ap">A+级 (精锐/高效级) - 30种法则</span></h3>
+                    <p class="law-count">高级时间法师的专精技能，在专业领域内极为高效</p>
+                    
+                    <div class="law-list">
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">1. 创伤逆转（Wound Reversal）【A+级】</div>
+                            <div class="law-description">让目标的伤势回溯到受伤前的状态，实现快速治愈。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">2. 昨日之身（Body of Yesterday）【A+级】</div>
+                            <div class="law-description">将自身的状态替换为过去某一时刻的状态，恢复体力或清除负面效果。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">3. 镜像回环（Mirror Loop）【A+级】</div>
+                            <div class="law-description">创造时间镜像，使敌人的攻击被反射回过去攻击其自身。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">4. 行动剥离（Action Stripping）【A+级】</div>
+                            <div class="law-description">剥夺目标下一段时间内的行动能力，使其处于"未发生"的状态。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">5. 时序爆破（Chrono Blast）【A+级】</div>
+                            <div class="law-description">释放时间能量爆破，击中目标后引发其个体时间紊乱，随机加速或倒退其状态。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">6. 精准预判（Precise Anticipation）【A+级】</div>
+                            <div class="law-description">高度专注地预判目标未来2-3秒内的确切动作。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">7. 状态保存/加载（Save/Load State）【A+级】</div>
+                            <div class="law-description">为自身保存一个"状态存档"，在之后可快速加载恢复该状态（冷却时间长）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">8. 时间加速箭（Time-Accelerated Arrow）【A+级】</div>
+                            <div class="law-description">射出的箭矢在其飞行路径上时间流速极快，几乎瞬间命中。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">9. 思维迟滞（Mind Lag）【A+级】</div>
+                            <div class="law-description">使单一目标的思维速度大幅降低，难以进行复杂思考或快速反应。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">10. 物品修复术（Item Mending）【A+级】</div>
+                            <div class="law-description">将破损物品的时间回溯到完好状态，对魔法物品或过于复杂的机械效果有限。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">11. 短暂时停（Momentary Stasis）【A+级】</div>
+                            <div class="law-description">使单一目标或小范围区域时间停止1-2秒。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">12. 年龄伪装（Age Disguise）【A+级】</div>
+                            <div class="law-description">暂时改变自身或他人的外貌年龄，效果持续数小时。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">13. 攻击回溯（Attack Rewind）【A+级】</div>
+                            <div class="law-description">将敌人刚刚完成的一次攻击（如挥剑、发射法术）的效果回溯，使其无效化。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">14. 时间锁链（Time Chain）【A+级】</div>
+                            <div class="law-description">用时间能量构成的锁链束缚目标，使其动作变得异常缓慢。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">15. 效率领域（Efficiency Field）【A+级】</div>
+                            <div class="law-description">小范围内加速盟友的新陈代谢与神经反应，提升工作效率或战斗协同。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">16. 因果误导（Causal Misdirection）【A+级】</div>
+                            <div class="law-description">制造一个虚假的"因"，引导敌人的攻击或侦查指向错误的方向或目标。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">17. 瞬时记忆（Instant Memory）【A+级】</div>
+                            <div class="law-description">将大量信息在极短时间内压缩并注入目标脑海，常用于快速学习或传递情报。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">18. 疲劳清除（Fatigue Purge）【A+级】</div>
+                            <div class="law-description">将自身当前的疲劳感转移到未来某个时刻，立刻恢复精神。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">19. 时间标记追踪（Chrono-Mark Tracking）【A+级】</div>
+                            <div class="law-description">标记一个目标后，可以无视障碍，持续感知其随时间变化的位置。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">20. 硬化加速（Hardening Acceleration）【A+级】</div>
+                            <div class="law-description">加速混凝土、金属等材料的固化或冷却过程。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">21. 酿酒速成（Rapid Brew）【A+级】</div>
+                            <div class="law-description">加速发酵或陈化过程，在短时间内制造出美酒或药剂。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">22. 预言性闪避（Prophetic Dodge）【A+级】</div>
+                            <div class="law-description">基于对接下来一秒的预知，身体自动做出最优的闪避动作。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">23. 时光涟漪盾（Chrono Ripple Shield）【A+级】</div>
+                            <div class="law-description">激活后，任何接触盾牌的攻击都会被时间涟漪抵消部分动能并延迟生效。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">24. 局部时流操控（Local Flow Control）【A+级】</div>
+                            <div class="law-description">精细操控身体某一部位（如手臂）的时间流速，实现超高速运动或超慢速稳定。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">25. 短暂失忆脉冲（Brief Amnesia Pulse）【A+级】</div>
+                            <div class="law-description">释放一道脉冲，使中者短暂失去最近数秒到数分钟的记忆。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">26. 伤口时间隔离（Wound Temporal Isolation）【A+级】</div>
+                            <div class="law-description">将伤口的"恶化时间"与身体其他部分隔离，暂时阻止其流血、感染或扩散。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">27. 同步破坏（Synchronization Break）【A+级】</div>
+                            <div class="law-description">破坏敌人精密配合（如合击技、法阵）的时间同步性，使其失败或反噬。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">28. 能量衰减加速（Energy Decay Acceleration）【A+级】</div>
+                            <div class="law-description">加速敌方法术护盾或能量结构的自然衰减过程，使其迅速崩溃。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">29. 时间复写（Time Overwrite）【A+级】</div>
+                            <div class="law-description">用自己过去一秒内的某个动作（如攻击、格挡）覆盖掉当前现实中的动作。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-ap">
+                            <div class="law-name">30. 因果律偏折（Causality Deflection）【A+级】</div>
+                            <div class="law-description">小幅修改即将发生在自己身上的不利事件的"因"，使其结果发生偏转（如致命伤变擦伤）。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- A级法则 -->
+                <div class="law-level-section" id="law-a">
+                    <h3><span class="level-badge level-a">A级 (实用/标准级) - 40种法则</span></h3>
+                    <p class="law-count">专业时间法师的常用法术，广泛应用于军事、医疗、教育等领域</p>
+                    
+                    <div class="law-list">
+                        <div class="law-card law-card-a">
+                            <div class="law-name">1. 战斗节奏（Combat Tempo）【A级】</div>
+                            <div class="law-description">短暂提升自身或盟友的时间流速，增加攻击速度与反应能力。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">2. 思维超频（Mind Overclock）【A级】</div>
+                            <div class="law-description">仅加速自身思维时间，在短时间内进行深度思考或规划。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">3. 片刻跃迁（Moment Leap）【A级】</div>
+                            <div class="law-description">将自身或目标向前跳跃数秒，避开当前时间点的攻击或效果。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">4. 昨日重现（Yesterday Once More）【A级】</div>
+                            <div class="law-description">让特定场景或物品恢复到较短时间前的状态，可用于修复破损物品。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">5. 岁月结界（Chrono Barrier）【A级】</div>
+                            <div class="law-description">阻挡时间魔法影响的防护结界，也可延缓外部攻击的时间流速。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">6. 腐朽之触（Touch of Decay）【A级】</div>
+                            <div class="law-description">接触目标并加速其局部时间，造成瞬间老化或腐朽。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">7. 加速愈合（Accelerated Healing）【A级】</div>
+                            <div class="law-description">加速自身或盟友的自然愈合过程。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">8. 减速术（Slow）【A级】</div>
+                            <div class="law-description">降低单个目标或小型物体的时间流速。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">9. 时间加速（Haste）【A级】</div>
+                            <div class="law-description">提升单个目标或小型物体的时间流速。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">10. 短暂预见（Brief Foresight）【A级】</div>
+                            <div class="law-description">清晰看到未来1-2秒内关于自身的单一事件。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">11. 物品保鲜（Preserve Object）【A级】</div>
+                            <div class="law-description">停止物品的时间流逝，使其长期保持新鲜或不腐。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">12. 年龄探测（Age Detection）【A级】</div>
+                            <div class="law-description">准确感知目标生物的生理年龄。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">13. 时间印记（Temporal Mark）【A级】</div>
+                            <div class="law-description">在物体或地点留下一个持续数天的时间标记，可被远程感知或用于传送定位。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">14. 动作回放（Action Replay）【A级】</div>
+                            <div class="law-description">在视野中回放指定地点过去几分钟内发生的影像（无声）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">15. 延迟爆发（Delayed Burst）【A级】</div>
+                            <div class="law-description">将一次法术或攻击的能量储存，设定在数秒后爆发。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">16. 同步术（Synchronize）【A级】</div>
+                            <div class="law-description">使多个独立个体（或机械部件）的动作达到完美的时间同步。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">17. 时间幻影（Temporal Phantom）【A级】</div>
+                            <div class="law-description">制造一个持续数秒的自身幻影，沿直线前进吸引注意力。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">18. 感官延时（Sensory Delay）【A级】</div>
+                            <div class="law-description">短暂延迟目标对外界刺激（如疼痛、强光）的感知，使其反应变慢。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">19. 快速阅读（Speed Reading）【A级】</div>
+                            <div class="law-description">极短时间内阅读并理解大量文字信息。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">20. 时间之尘（Dust of Time）【A级】</div>
+                            <div class="law-description">撒出魔法尘埃，使沾染的小型物体迅速蒙尘、锈蚀或褪色。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">21. 恒定时刻（Constant Moment）【A级】</div>
+                            <div class="law-description">维持一个简单动作或状态（如持剑格挡）的时间消耗降至极低，几乎不费力。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">22. 时效延长（Duration Extension）【A级】</div>
+                            <div class="law-description">延长另一个非时间类法术或效果的持续时间。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">23. 时间反冲（Temporal Backlash）【A级】</div>
+                            <div class="law-description">当受到时间魔法影响时，自动向施法者反馈一个轻微的时序紊乱效果。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">24. 记忆备份（Memory Backup）【A级】</div>
+                            <div class="law-description">将短期重要记忆"备份"到过去某个时间点，防止被抹除或篡改。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">25. 精准计时（Precise Timing）【A级】</div>
+                            <div class="law-description">获得对时间流逝的绝对精准感知，误差在毫秒级。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">26. 疲劳推迟（Fatigue Postponement）【A级】</div>
+                            <div class="law-description">将困意或肌肉酸痛推迟数小时爆发。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">27. 时间伪装网（Temporal Camouflage Net）【A级】</div>
+                            <div class="law-description">生成一片区域，其内部的视觉影像比外部慢半秒，用于制造视觉错位隐藏部队。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">28. 因果连接感知（Causal Link Sense）【A级】</div>
+                            <div class="law-description">感知到两个事件之间是否存在因果关系（例如，感知陷阱的触发机关）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">29. 时间锚（Time Anchor）【A级】</div>
+                            <div class="law-description">在当前位置设定一个时间锚点，短时间内可以无视部分时间紊乱效果的影响，或更容易返回该点。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">30. 加速生长术（Accelerated Growth）【A级】</div>
+                            <div class="law-description">促进农作物或花园植物的生长周期。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">31. 时间净化（Temporal Purge）【A级】</div>
+                            <div class="law-description">清除物体或生物上附着的非自然时间效应（如其他时间魔法残留）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">32. 瞬时反应（Instant Response）【A级】</div>
+                            <div class="law-description">在受到特定类型刺激（如偷袭）时，身体自动以超常速度做出预设反应。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">33. 时间循环录音（Time Loop Recording）【A级】</div>
+                            <div class="law-description">将一小段（如10秒）声音或影像存入时间循环，在该地点持续播放。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">34. 年龄冻结（Age Freeze）【A级】</div>
+                            <div class="law-description">停止目标生物的生理衰老进程，效果持续数年，可续期。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">35. 时序校准（Chrono Calibration）【A级】</div>
+                            <div class="law-description">校准因时间旅行或魔法而紊乱的个人时间线，消除轻微的"存在感不适"。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">36. 时间银行（Time Bank）【A级】</div>
+                            <div class="law-description">将当前"多余"的时间（如休息时间）存储起来，在需要时提取以加速特定活动。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">37. 短暂时差（Brief Jet Lag）【A级】</div>
+                            <div class="law-description">对目标施加类似长途飞行后的时差感，导致精神萎靡和判断力下降。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">38. 时间透镜（Time Lens）【A级】</div>
+                            <div class="law-description">聚焦时间感知，可以极其缓慢地"观看"一个瞬间发生的事件（如箭矢飞行的每一帧）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">39. 因果残影（Causal Afterimage）【A级】</div>
+                            <div class="law-description">看到目标近期（几分钟内）所采取关键行动留下的微弱"因果轨迹"。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-a">
+                            <div class="law-name">40. 时间共鸣（Temporal Resonance）【A级】</div>
+                            <div class="law-description">让两个物体或生物的时间状态产生短暂共鸣，一方的状态变化会轻微影响另一方。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- B级法则 -->
+                <div class="law-level-section" id="law-b">
+                    <h3><span class="level-badge level-b">B级 (辅助/特化级) - 45种法则</span></h3>
+                    <p class="law-count">日常生活中较复杂的时间操控，需要经过系统学习才能掌握</p>
+                    
+                    <div class="law-list">
+                        <div class="law-card law-card-b">
+                            <div class="law-name">1. 命运一瞥（Glimpse of Fate）【B级】</div>
+                            <div class="law-description">随机获取目标未来某一时刻的模糊画面，信息可能不完整但具有启示性。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">2. 记忆溯源（Memory Trace）【B级】</div>
+                            <div class="law-description">追溯目标的记忆片段，重现其过去的经历。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">3. 岁月回响（Echo of Ages）【B级】</div>
+                            <div class="law-description">倾听某一地点过去残留的声音与影像，重现历史片段。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">4. 残影叠时（Afterimage Stack）【B级】</div>
+                            <div class="law-description">在过去几秒的位置留下时间残影，干扰敌人判断。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">5. 时光印记（Chrono Imprint）【B级】</div>
+                            <div class="law-description">在物品或生物上留下时间标记，可远程感知其状态与位置随时间的变化。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">6. 时流感知（Flow Sense）【B级】</div>
+                            <div class="law-description">感知周围时间流速的异常，侦测是否被时间魔法影响。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">7. 古董鉴定术（Antique Appraisal）【B级】</div>
+                            <div class="law-description">准确感知物品的真实年龄和制造年代。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">8. 时间信标（Time Beacon）【B级】</div>
+                            <div class="law-description">设置一个信标，向过去或未来的自己传递一个简短的预定义信号（如"危险"或"安全"）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">9. 季节感知（Season Sense）【B级】</div>
+                            <div class="law-description">感知一个区域在时间长河中经历的主要季节变迁历史。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">10. 时间循环闹钟（Time Loop Alarm）【B级】</div>
+                            <div class="law-description">设定一个条件，当满足时，在自身时间线上制造一个微弱的"提醒"回响。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">11. 时间粘胶（Temporal Glue）【B级】</div>
+                            <div class="law-description">让两个接触的物体时间流速暂时强制同步，难以分离。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">12. 滞后影像（Lagging Image）【B级】</div>
+                            <div class="law-description">使自己或目标的影像滞后于本体半秒显示，用于迷惑远程射手。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">13. 时间泡泡（Time Bubble）【B级】</div>
+                            <div class="law-description">创造一个极小的、与外界时间流速不同的气泡，常用于保存易损品或进行微型实验。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">14. 年龄层视界（Age Layer Vision）【B级】</div>
+                            <div class="law-description">看到生物身体上不同部位的"年龄层"，可识别旧伤或新生组织。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">15. 时间迷宫指针（Chrono-Labyrinth Pointer）【B级】</div>
+                            <div class="law-description">在时间魔法造成的复杂循环或迷宫中，指示"当下"真实时间的方向。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">16. 瞬时干燥（Instant Dry）【B级】</div>
+                            <div class="law-description">加速物体表面水分的蒸发时间。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">17. 时间回声定位（Time Echo Location）【B级】</div>
+                            <div class="law-description">通过发送和接收短促的时间脉冲回声，在黑暗中或非可视环境下定位物体轮廓。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">18. 因果链视觉（Causal Chain Vision）【B级】</div>
+                            <div class="law-description">短暂看到导致当前状况的一系列直接因果事件（仅限于物理层面，非常简单）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">19. 时间调味（Time Seasoning）【B级】</div>
+                            <div class="law-description">加速食物的"入味"过程，使其在烹饪中更快达到最佳风味。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">20. 时间回溯清洁术（Time-Reversal Cleaning）【B级】</div>
+                            <div class="law-description">将灰尘、污渍从物体表面剥离，回溯到其未附着前的状态。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">21. 梦境时间拉伸（Dream Time Dilation）【B级】</div>
+                            <div class="law-description">使自身或他人的梦境体验时间远长于实际睡眠时间。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">22. 时间冻结保鲜盒（Stasis Preservation Box）【B级】</div>
+                            <div class="law-description">制作一个小型容器，其内部时间近乎静止，用于保存药剂、样本等。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">23. 历史足迹显形（Historical Footprint Reveal）【B级】</div>
+                            <div class="law-description">让过去24小时内某一地点留下的足迹暂时显形。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">24. 时间同步共享（Temporal Sync Share）【B级】</div>
+                            <div class="law-description">与一个自愿的目标共享时间感知，让你们对时间流逝的感觉完全同步。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">25. 时间错位感（Temporal Displacement Sense）【B级】</div>
+                            <div class="law-description">感知自身时间线是否被微小地扰动过（如被预知或轻微回溯）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">26. 时间剪影戏（Chrono Silhouette Play）【B级】</div>
+                            <div class="law-description">用光影再现某个物体过去一小时内的运动剪影。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">27. 瞬时发酵（Instant Fermentation）【B级】</div>
+                            <div class="law-description">让面团或酿酒原料在数秒内完成发酵。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">28. 因果性涂鸦（Causal Graffiti）【B级】</div>
+                            <div class="law-description">在一个地方留下标记，使其在未来一段时间内，更容易成为某些随机事件的"因"（如更容易被注意到）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">29. 时间黏性力场（Temporal Adhesive Field）【B级】</div>
+                            <div class="law-description">小范围力场，使进入的物体运动时受到来自"过去位置"的轻微拖拽力。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">30. 年龄模拟（Age Simulation）【B级】</div>
+                            <div class="law-description">短暂改变自身外貌，模拟出特定年龄段的特征，但无法改变实际生理状态。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">31. 时间涟漪探测（Time Ripple Detection）【B级】</div>
+                            <div class="law-description">探测近期（几小时内）是否有较强的时间魔法在附近被施展。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">32. 滞后传声（Lagging Message）【B级】</div>
+                            <div class="law-description">说出一段话，声音将在数秒后于指定位置响起。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">33. 时间循环备忘录（Time Loop Memo）【B级】</div>
+                            <div class="law-description">为自己设置一个简单的记忆循环，在接下来一段时间内反复想起某件事。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">34. 瞬时冷却（Instant Cooling）【B级】</div>
+                            <div class="law-description">加速物体的散热过程，使其迅速降至环境温度。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">35. 时间顺序梳理（Chronological Order Sorting）【B级】</div>
+                            <div class="law-description">自动将一堆杂乱事件或物品，按照其发生或制造的先后顺序进行排列。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">36. 时间共鸣寻物（Temporal Resonance Finding）【B级】</div>
+                            <div class="law-description">通过一个物体碎片，寻找并感知其本体在当前时间的位置（距离有限）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">37. 因果概率微调（Causal Probability Tweaking）【B级】</div>
+                            <div class="law-description">极微小地提高或降低某个简单随机事件（如抛硬币）的发生概率。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">38. 时间减速带（Time Speed Bump）【B级】</div>
+                            <div class="law-description">在地面设置一条不可见的线，穿越者会感到一瞬间的轻微减速。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">39. 历史温度感知（Historical Temperature Sense）【B级】</div>
+                            <div class="law-description">感知某个地点在过去一天内经历的最高和最低温度。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">40. 时间锁定日记（Time-Locked Diary）【B级】</div>
+                            <div class="law-description">写下的日记内容，只有到达设定的未来时间点后才能被阅读。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">41. 瞬时开花（Instant Bloom）【B级】</div>
+                            <div class="law-description">促使花蕾在瞬间绽放。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">42. 时间错位脚步声（Out-of-Sync Footsteps）【B级】</div>
+                            <div class="law-description">使自己的脚步声比实际步伐滞后或提前零点几秒响起，干扰听声辨位。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">43. 时间冗余备份（Temporal Redundancy Backup）【B级】</div>
+                            <div class="law-description">对一段简短的信息（如密码、坐标）进行时间备份，即使当前被抹除，也能从"过去"找回一次。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">44. 因果性误导信标（Causal Misdirection Beacon）【B级】</div>
+                            <div class="law-description">放置一个信标，会吸引周围低智能生物或自动化系统将其误认为某个重要事件的"因"而去处理。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-b">
+                            <div class="law-name">45. 时间循环练习室（Time Loop Practice Room）【B级】</div>
+                            <div class="law-description">创造一个持续几分钟的微型时间循环，仅限精神练习，循环内无实际消耗。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- C级法则 -->
+                <div class="law-level-section" id="law-c">
+                    <h3><span class="level-badge level-c">C级 (基础/入门级) - 23种法则</span></h3>
+                    <p class="law-count">基础时间感知与微调，大部分公民通过基础教育都能掌握</p>
+                    
+                    <div class="law-list">
+                        <div class="law-card law-card-c">
+                            <div class="law-name">1. 时之预兆（Omen of Time）【C级】</div>
+                            <div class="law-description">施法者能短暂窥见未来几秒内的片段，用于预判攻击或事件走向。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">2. 成长催化（Growth Catalyst）【C级】</div>
+                            <div class="law-description">加速植物或幼兽的生长过程，使其在短时间内成熟。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">3. 青春永驻（Ageless Beauty）【C级】</div>
+                            <div class="law-description">停止目标的生理时间，使其不再衰老。（注：此为维持类法术，需定期施展）</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">4. 加速自愈（Accelerated Self-Healing）【C级】</div>
+                            <div class="law-description">被动小幅提升自身的自然愈合速度。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">5. 延时照明（Delayed Illumination）【C级】</div>
+                            <div class="law-description">创造一个光球，可以在设定时间后亮起。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">6. 定时发声（Timed Sound）【C级】</div>
+                            <div class="law-description">记录一段简短声音，在设定时间点播放。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">7. 时间感知（Sense Time）【C级】</div>
+                            <div class="law-description">无需参照物即可准确感知当前时间（时、分）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">8. 轻微减速（Minor Slow）【C级】</div>
+                            <div class="law-description">微弱降低一个很小目标（如飞虫、掉落苹果）的速度。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">9. 轻微加速（Minor Haste）【C级】</div>
+                            <div class="law-description">微弱提升一个很小目标或自身单一肢体的速度。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">10. 物品时间测定（Object Time Dating）【C级】</div>
+                            <div class="law-description">大致判断一个无生命物体的制造或存在年限（误差较大）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">11. 时间凝固（Temporal Coagulation）【C级】</div>
+                            <div class="law-description">让溅洒的液体（如水、酒）在空气中短暂凝固一秒再落下。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">12. 瞬间干燥术（Momentary Dry）【C级】</div>
+                            <div class="law-description">快速蒸发衣物或头发表面的水分。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">13. 定时苏醒（Timed Awakening）【C级】</div>
+                            <div class="law-description">为自己设定一个精确的生物钟，在预定时间自然醒来。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">14. 时间复写板（Temporal Slate）【C级】</div>
+                            <div class="law-description">一块特制的板子，上面书写的内容会在一段时间后自动消失恢复空白。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">15. 季节指示（Season Indicator）【C级】</div>
+                            <div class="law-description">通过触摸植物或土地，感知当前所处的季节。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">16. 时间循环沙漏（Looping Hourglass）【C级】</div>
+                            <div class="law-description">制造一个魔法沙漏，其沙流完后会自动翻转并重新开始，循环数次。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">17. 因果联系直觉（Causal Link Intuition）【C级】</div>
+                            <div class="law-description">对"眼前两件事是否直接相关"产生模糊的直觉（正确率不高）。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">18. 历史回音（Historical Echo）【C级】</div>
+                            <div class="law-description">在极其安静且历史悠久的场所，有低概率听到过去声音的微弱碎片。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">19. 时间标记笔（Chrono-Marker Pen）【C级】</div>
+                            <div class="law-description">用此笔做的标记，只有施法者本人能看到其被标记的时间点。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">20. 延时影像（Delayed Image）【C级】</div>
+                            <div class="law-description">在镜面或水面上留下一个自身的静止影像，数秒后显示。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">21. 时间节拍器（Temporal Metronome）【C级】</div>
+                            <div class="law-description">在心中创造一个绝对精准的节拍，用于音乐练习或节奏引导。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">22. 瞬时解冻（Instant Thaw）【C级】</div>
+                            <div class="law-description">加速冰冻物体的融解过程。</div>
+                        </div>
+                        
+                        <div class="law-card law-card-c">
+                            <div class="law-name">23. 年龄显示（Age Reveal）【C级】</div>
+                            <div class="law-description">让目标的真实生理年龄以数字形式短暂浮现在其额头（需目标配合或无力抵抗）。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quote">
+                    "时间法则并非冰冷的规则，而是宇宙呼吸的韵律。掌握法则者，即是与时间共舞的诗人。每一道法则都是时间之河中的一朵浪花，承载着过去，映照着未来，同时也定义着现在。"
+                </div>
+            </section>
+            
+            <!-- 历史纪元部分 -->
+            <section id="section-2" class="section">
+                <h2><i class="fas fa-history"></i> Ⅲ. 历史纪元：被时间雕刻的文明</h2>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="time-epoch">第一纪元：时序黎明（距今约5000年前）</div>
+                        <p><span class="highlight">大发现时代：</span>初代"时脉觉醒者"感知到时间流动，开发出C-B级基础法术。</p>
+                        <p><span class="highlight">时匠王朝兴起：</span>掌握"加速愈合""年龄冻结"等技术的法师成为贵族阶层。</p>
+                        <p><span class="highlight">第一次时间战争：</span>滥用"衰老力场""时序混乱"导致文明断层，70%人口消亡。</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="time-epoch">第二纪元：因果律约（距今3000-500年）</div>
+                        <p><span class="highlight">《时序公约》签订：</span>禁止对历史进行超过百年的回溯，设立因果律法庭。</p>
+                        <p><span class="highlight">深时档案馆建立：</span>用"永恒静滞"封存危险时间遗物，用"历史帷幕"遮蔽禁忌知识。</p>
+                        <p><span class="highlight">时间科技革命：</span>"效率领域"用于生产，"时间银行"成为金融基础，"时序校准"治愈时间旅行后遗症。</p>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="time-epoch">第三纪元：现在进行时（公元纪年重启后至今）</div>
+                        <p><span class="highlight">时间民主化运动：</span>A-C级法术普及教育，时间感知成为第六种基本感官。</p>
+                        <p><span class="highlight">跨纪元外交：</span>通过"时光门扉"与平行时间线文明建立有限接触。</p>
+                        <p><span class="highlight">深时危机预警：</span>监测到时间线因过度使用高阶法术出现"结构性疲劳"。</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 社会结构部分 -->
+            <section id="section-3" class="section">
+                <h2><i class="fas fa-layer-group"></i> Ⅳ. 社会结构：时间能力决定阶层</h2>
+                
+                <h3>1. 统治阶层：时序领主</h3>
+                <p><span class="highlight">能力要求：</span>至少掌握3项SSS级法术，能稳定施展"时之圣殿"。</p>
+                <p><span class="highlight">职责：</span>维护主时间线稳定，裁决重大因果纠纷，抵御"深时低语"（来自时间结构外的侵蚀）。</p>
+                <p><span class="highlight">特权：</span>可在"绝对时序锁"保护的私人时间流中生活，寿命延长至千年。</p>
+                
+                <h3>2. 军事精英：时轨卫队</h3>
+                <p><span class="highlight">核心战术：</span>"刹那永恒"+"因果点杀"的刺客组合；"战场回溯"+"历史投影"的指挥官。</p>
+                <p><span class="highlight">编制：</span></p>
+                <ul>
+                    <li><span class="highlight">时停特勤组：</span>专精S级"时间琥珀""时停陷阱"</li>
+                    <li><span class="highlight">因果打击旅：</span>专精SS级"因果切断""熵增炮"</li>
+                    <li><span class="highlight">深时守望者：</span>专精?级异常现象监测与收容</li>
+                </ul>
+                
+                <h3>3. 民用体系</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-hammer"></i> 时匠行会</div>
+                        <p>提供"创伤逆转""物品修复""加速生长"等服务的工匠组织。成员需通过时间操控精度测试。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-gavel"></i> 因果律法庭</div>
+                        <p>审理时间犯罪（如非法使用"存在性否定""集体记忆覆写"）。法官需掌握"历史回放"能力。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-graduation-cap"></i> 时间教育院</div>
+                        <p>从C级"时间感知"开始系统培养，天赋决定上限。每年举行时脉觉醒仪式。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-save"></i> 记忆备份中心</div>
+                        <p>公民付费使用"记忆备份"服务，防止重要记忆被篡改或遗忘。高级套餐提供实时记忆同步。</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 地理与异常部分 -->
+            <section id="section-4" class="section">
+                <h2><i class="fas fa-mountain"></i> Ⅴ. 地理与异常区域</h2>
+                
+                <h3>1. 七大时间奇观</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-water"></i> 永恒镜湖</div>
+                        <p>被"永恒静滞"笼罩，湖面倒映万年前星空。时间在此处完全静止，进入者会被冻结直至法术解除。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-puzzle-piece"></i> 因果迷宫</div>
+                        <p>"逻辑闭环"自然形成，进入者会陷入无限因果悖论。只有切断自身因果链才能逃脱。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-stairs"></i> 时光阶梯</div>
+                        <p>每级台阶时间流速不同，攀登者经历幼至老完整生命周期。常用于时间哲学领悟试炼。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-echo"></i> 历史回声谷</div>
+                        <p>自然产生"岁月回响"，随机播放历史片段的沉浸式体验。历史学家常在此处进行研究。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-waterfall"></i> 可能性瀑布</div>
+                        <p>"时间线收割"过度导致的时空裂缝，能看到平行自我的不同人生选择及其结果。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-mountain"></i> 原点圣山</div>
+                        <p>传说中"时间原点重构"的遗迹，山顶时间流向随机。朝圣者在此寻找时间起源的启示。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-pray"></i> 递归忏悔室</div>
+                        <p>宗教场所，罪人被施以"无限递归牢笼"体验轮回。用于极刑或深度精神净化。</p>
+                    </div>
+                </div>
+                
+                <h3>2. 时间异常灾害</h3>
+                <ul>
+                    <li><span class="highlight">时序风暴：</span>SS级"时序混乱"失控产生的自然现象，区域内时间随机快慢，可能导致物体年龄瞬间变化。</li>
+                    <li><span class="highlight">因果瘟疫：</span>滥用"因果律武器"导致的传染性逻辑错误，感染者行为与结果脱节，行动无法产生预期效果。</li>
+                    <li><span class="highlight">存在性空洞：</span>"存在性否定"残留区域，进入者会逐渐被时间遗忘，最终从所有记录和记忆中消失。</li>
+                    <li><span class="highlight">记忆潮汐：</span>"集体记忆覆写"法术泄露，导致整座城市间歇性失忆，居民可能突然忘记自己是谁。</li>
+                </ul>
+            </section>
+            
+            <!-- 修炼体系部分 -->
+            <section id="section-5" class="section">
+                <h2><i class="fas fa-user-graduate"></i> Ⅵ. 修炼体系：时脉觉醒之路</h2>
+                
+                <h3>1. 天赋觉醒（16岁仪式）</h3>
+                <p><span class="highlight">时间感知度测试：</span>感知"时间之尘"流动的精度决定起点。精度越高，潜力越大。</p>
+                <p><span class="highlight">时脉类型鉴定：</span></p>
+                <ul>
+                    <li><span class="highlight">因果型：</span>擅长A+级"因果误导"、S级"因果点杀"</li>
+                    <li><span class="highlight">存在型：</span>擅长A+级"昨日之身"、S级"时间替身"</li>
+                    <li><span class="highlight">历史型：</span>擅长SS级"历史投影"、S级"历史伤痕"</li>
+                    <li><span class="highlight">流速型：</span>擅长SS级"刹那永恒"、S级"时间琥珀"</li>
+                </ul>
+                
+                <h3>2. 晋升路径</h3>
+                <ul>
+                    <li><span class="highlight">C→B级：</span>理论学习+基础操控，需通过"时间透镜"微观考试</li>
+                    <li><span class="highlight">B→A级：</span>实战应用+创造组合技，需在"时间循环练习室"完成百次模拟</li>
+                    <li><span class="highlight">A→S级：</span>理解时间哲学，承受"短暂失忆脉冲"后仍保持自我连续</li>
+                    <li><span class="highlight">S→SS级：</span>参与真实时间线修复，在"时空断层"边缘完成试炼</li>
+                    <li><span class="highlight">SS→SSS级：</span>必须得到至少三位时序领主推荐，并在深时档案馆宣誓</li>
+                    <li><span class="highlight">SSS→?级：</span>理论上存在，但所有尝试者均陷入"逻辑闭环"或自我"存在性否定"</li>
+                </ul>
+                
+                <h3>3. 禁忌与代价</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-hand-holding-usd"></i> 时间借贷的复利</div>
+                        <p>频繁使用"时间借贷"会导致未来时间线被永久压缩，最终可能丧失所有未来可能性。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-user-clock"></i> 衰老逆转的反弹</div>
+                        <p>"年龄窃取"超过十年会引发"年龄层混乱"，身体各部分年龄不同，器官衰竭速度不一致。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-eye"></i> 预知疲劳</div>
+                        <p>过度使用"短暂预见"会逐渐失去对"现在"的感知，陷入过去与未来的夹缝中。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-clone"></i> 分身同化危机</div>
+                        <p>长期使用"时序分身"可能导致多重自我意识融合，分不清本体与分身的区别。</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 核心冲突部分 -->
+            <section id="section-6" class="section">
+                <h2><i class="fas fa-balance-scale"></i> Ⅶ. 核心冲突与哲学命题</h2>
+                
+                <h3>1. 两大阵营</h3>
+                <div class="conflict-container">
+                    <div class="conflict-item conflict-repair">
+                        <h4>修复派</h4>
+                        <p>主张最低限度干预时间，专注于"时光缝合""时序校准"，认为时间应自然流动。他们视时间为神圣的自然法则，过度操纵必遭反噬。</p>
+                    </div>
+                    
+                    <div class="conflict-item conflict-dominate">
+                        <h4>主宰派</h4>
+                        <p>主张智慧生命有权塑造时间，推崇"命运岔路""时间线收割"，追求最优可能性。他们认为时间是工具，文明进步的标志就是征服时间。</p>
+                    </div>
+                </div>
+                
+                <h3>2. 三大悖论争议</h3>
+                <ul>
+                    <li><span class="highlight">祖父悖论的现实解：</span>本世界法则默认"存在性锚点"保护，但"因果剥离"可制造临时漏洞，允许有限度的历史干预。</li>
+                    <li><span class="highlight">自由意志与宿命：</span>"必然之果"与"可能性坍缩"技术引发关于命运本质的大辩论——如果未来可以预知，选择是否还有意义？</li>
+                    <li><span class="highlight">记忆与存在的同一性：</span>若"集体记忆覆写"改变所有人对某人的记忆，此人是否算存在过？存在是基于客观事实还是集体认知？</li>
+                </ul>
+                
+                <h3>3. 终极危机预兆</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-tint"></i> 时间之河的"干涸"</div>
+                        <p>监测显示基础时间流速在百万年尺度上减缓0.0003%，可能预示着时间能量正在衰竭。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-ghost"></i> 深时低语实体化</div>
+                        <p>部分时间法师报告听到时间结构本身的"声音"，听到者逐渐掌握?级知识但丧失人性。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-door-open"></i> 平行时间线侵略</div>
+                        <p>通过"时光门扉"发现存在掠夺性文明，专门"收割"其他时间线资源，威胁主时间线安全。</p>
+                    </div>
+                </div>
+                
+                <div class="quote">
+                    "时间不再是不可触及的维度，而是可塑的介质、可驾驭的力量、同时也是最危险的深渊。掌握时间者，必须回答一个终极问题：当你能够改变一切时，你该为什么负责？"
+                </div>
+            </section>
+            
+            <!-- 日常生活部分 -->
+            <section id="section-7" class="section">
+                <h2><i class="fas fa-home"></i> Ⅷ. 日常生活：时间魔法渗透的细节</h2>
+                
+                <h3>1. 时间经济</h3>
+                <ul>
+                    <li><span class="highlight">时币系统：</span>以"标准化时间能量单位"为货币，可兑换为"时间银行"存储时长。</li>
+                    <li><span class="highlight">职业时间税：</span>高阶时间法师需每年缴纳"时间锚点维护税"（提供公共服务抵扣）。</li>
+                    <li><span class="highlight">时间遗产：</span>富人可将剩余寿命通过"轮回之契"转给后代（限制三代内，需因果律法庭审批）。</li>
+                </ul>
+                
+                <h3>2. 文化习俗</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-heart"></i> 时序婚礼</div>
+                        <p>新人交换"时间印记"，承诺在彼此时间线中永远锚定对方。分离需要双方同意解除印记。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-monument"></i> 记忆葬礼</div>
+                        <p>逝者生平通过"岁月回响"向亲友播放，后施以"历史帷幕"让生者能继续生活而不受过度悲伤影响。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-calendar-alt"></i> 年节仪式</div>
+                        <p>新年午夜全国施展"时间净化"，清除旧年累积的时间异常，迎接新的时间循环。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-walking"></i> 成人礼</div>
+                        <p>在"时光长廊"中行走，随机回到过去或未来片段，考验心性。通过者获得完整时间公民权。</p>
+                    </div>
+                </div>
+                
+                <h3>3. 时间科技产品</h3>
+                <div class="grid-container">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-hat-wizard"></i> 瞬时学习头盔</div>
+                        <p>A+级"瞬时记忆"民用版，每天限用30分钟防脑过载。常用于紧急技能学习。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-mask"></i> 年龄调节面膜</div>
+                        <p>B级"年龄模拟"技术，可临时体验不同年龄段外貌。流行于娱乐业和时尚界。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-map-signs"></i> 因果导航仪</div>
+                        <p>A级"因果连接感知"应用，规划出行路线避开意外高发因果链。标准车辆配备。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-box-open"></i> 时停保鲜盒</div>
+                        <p>B级"时间冻结保鲜盒"家用版，保持食材永久新鲜。厨房必备神器。</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-shield-alt"></i> 预判运动护具</div>
+                        <p>C级"时之预兆"集成，在碰撞前0.5秒发出警告。大幅降低运动伤害率。</p>
+                    </div>
+                </div>
+            </section>
+            
+            <div class="final-question">
+                <p>"如果时间可以操控，我们究竟想创造怎样的明天？"</p>
+            </div>
+            
+            <div class="quote">
+                <p>当修复派与主宰派的理念冲突日益激烈，当深时低语在耳边越来越清晰，当时空结构本身开始显现裂痕——时序纪元的居民们站在了文明存续的岔路口。他们手中的时间魔法，既是拯救之钥，也可能是毁灭之匙。</p>
+            </div>
+        </main>
+        
+        <footer>
+            <p>时序纪元世界观设定，主页有更多好玩的</p>
+            <p>本世界中的每个人都是时间织网上的一个节点，每个选择都在编织因果。</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 导航栏交互效果
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // 移除所有active类
+                document.querySelectorAll('.nav-link').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // 添加当前active类
+                this.classList.add('active');
+                
+                // 滚动到对应部分
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                const headerOffset = 80;
+                const elementPosition = targetSection.offsetTop;
+                const offsetPosition = elementPosition - headerOffset;
+                
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // 滚动时更新导航栏active状态
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // 卡片悬停效果增强
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // 时间法则卡片悬停效果
+        document.querySelectorAll('.law-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // 时间河流背景动画
+        const timeRiver = document.querySelector('.time-river-bg');
+        let offset = 0;
+        
+        function animateRiver() {
+            offset = (offset + 0.2) % 100;
+            timeRiver.style.backgroundPosition = `${offset}px ${offset}px`;
+            requestAnimationFrame(animateRiver);
+        }
+        
+        animateRiver();
+        
+        // 等级徽章悬停效果
+        document.querySelectorAll('.level-badge').forEach(badge => {
+            badge.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.1)';
+            });
+            
+            badge.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+        
+        // 时间法则等级导航点击效果
+        document.querySelectorAll('.law-level-nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                const headerOffset = 140;
+                const elementPosition = targetSection.offsetTop;
+                const offsetPosition = elementPosition - headerOffset;
+                
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

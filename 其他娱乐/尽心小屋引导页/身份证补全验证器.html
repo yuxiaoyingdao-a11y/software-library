@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>身份证补全验证器</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            width: 100%;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            min-height: 20px;
+        }
+        .valid {
+            color: #4CAF50;
+        }
+        .invalid {
+            color: #f44336;
+        }
+        .info {
+            color: #2196F3;
+        }
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .progress {
+            flex-grow: 1;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .progress-percent {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            min-width: 50px;
+            text-align: right;
+        }
+        .status {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+        .detail-info {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+        }
+        .valid-list {
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .valid-item {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .valid-item:hover {
+            background-color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>身份证补全验证器</h1>
+        <form id="idCardForm">
+            <div class="form-group">
+                <label for="idCardInput">身份证号码（10-17位补全，18位验证）</label>
+                <input type="text" id="idCardInput" name="idCardInput" 
+                       placeholder="请输入10-18位身份证号码" maxlength="18">
+                <div id="inputStatus" class="error"></div>
+            </div>
+            <button type="button" id="actionBtn">开始验证/补全</button>
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-percent" id="progressPercent">0%</div>
+            </div>
+            <div id="status" class="status"></div>
+            <div id="result" class="result" style="display: none;"></div>
+            <div id="validList" class="valid-list" style="display: none;"></div>
+            <div id="detailInfo" class="detail-info" style="display: none;"></div>
+        </form>
+    </div>
+
+    <script>
+        // 省级行政区划代码
+        const PROVINCE_CODES = {
+            '11': '北京市', '12': '天津市', '13': '河北省', '14': '山西省', '15': '内蒙古自治区',
+            '21': '辽宁省', '22': '吉林省', '23': '黑龙江省', '31': '上海市', '32': '江苏省',
+            '33': '浙江省', '34': '安徽省', '35': '福建省', '36': '江西省', '37': '山东省',
+            '41': '河南省', '42': '湖北省', '43': '湖南省', '44': '广东省', '45': '广西壮族自治区',
+            '46': '海南省', '50': '重庆市', '51': '四川省', '52': '贵州省', '53': '云南省',
+            '54': '西藏自治区', '61': '陕西省', '62': '甘肃省', '63': '青海省', '64': '宁夏回族自治区',
+            '65': '新疆维吾尔自治区', '71': '台湾省', '81': '香港特别行政区', '82': '澳门特别行政区'
+        };
+
+        class IDValidator {
+            /**
+             * 严格验证身份证号码
+             * @param {string} idCard 身份证号码
+             * @returns {boolean} 是否有效
+             */
+            static validate(idCard) {
+                return this._checkLength(idCard) &&
+                       this._checkFormat(idCard) &&
+                       this._checkAreaCode(idCard) &&
+                       this._checkBirthDate(idCard) &&
+                       this._checkCheckCode(idCard);
+            }
+
+            /** 验证长度 */
+            static _checkLength(idCard) {
+                return idCard.length === 18;
+            }
+
+            /** 验证基本格式 */
+            static _checkFormat(idCard) {
+                return /^[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dX]$/i.test(idCard);
+            }
+
+            /** 验证行政区划代码 */
+            static _checkAreaCode(idCard) {
+                const provinceCode = idCard.substring(0, 2);
+                return !!PROVINCE_CODES[provinceCode];
+            }
+
+            /** 验证出生日期 */
+            static _checkBirthDate(idCard) {
+                const dateStr = `${idCard.substr(6, 4)}-${idCard.substr(10, 2)}-${idCard.substr(12, 2)}`;
+                const date = new Date(dateStr);
+                
+                return !isNaN(date) && 
+                       date.getFullYear() === parseInt(idCard.substr(6, 4)) &&
+                       (date.getMonth() + 1) === parseInt(idCard.substr(10, 2)) &&
+                       date.getDate() === parseInt(idCard.substr(12, 2)) &&
+                       date <= new Date();
+            }
+
+            /** 验证校验码 */
+            static _checkCheckCode(idCard) {
+                const actual = idCard.slice(-1).toUpperCase();
+                const expected = this._calculateCheckCode(idCard.slice(0, 17));
+                return actual === expected;
+            }
+
+            /** 计算校验码 */
+            static _calculateCheckCode(partial) {
+                const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+                const codes = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2'];
+                
+                let sum = 0;
+                for (let i = 0; i < 17; i++) {
+                    sum += parseInt(partial[i]) * weights[i];
+                }
+                return codes[sum % 11];
+            }
+
+            /** 获取地区信息 */
+            static getAreaInfo(idCard) {
+                const provinceCode = idCard.substring(0, 2);
+                return PROVINCE_CODES[provinceCode] || '未知地区';
+            }
+
+            /** 获取出生日期 */
+            static getBirthDate(idCard) {
+                const year = idCard.substr(6, 4);
+                const month = idCard.substr(10, 2);
+                const day = idCard.substr(12, 2);
+                return `${year}年${month}月${day}日`;
+            }
+
+            /** 获取性别 */
+            static getGender(idCard) {
+                return parseInt(idCard.charAt(16)) % 2 === 1 ? '男' : '女';
+            }
+        }
+
+        class IDCompletor {
+            /**
+             * 补全身份证号码
+             * @param {string} partial 不完整号码
+             * @param {function} progressCallback 进度回调
+             * @returns {Promise<string[]>} 有效号码数组
+             */
+            static async complete(partial, progressCallback) {
+                const missingDigits = 18 - partial.length;
+                if (missingDigits < 1 || missingDigits > 8) return [];
+
+                const total = Math.pow(10, missingDigits - 1) * (missingDigits > 1 ? 11 : 1);
+                let checked = 0;
+                const results = [];
+
+                // 特别优化17位补全（只需计算校验位）
+                if (missingDigits === 1) {
+                    const checkCode = this._calculateCheckCode(partial);
+                    const candidate = partial + checkCode;
+                    if (IDValidator.validate(candidate)) {
+                        results.push(candidate);
+                    }
+                    return results;
+                }
+
+                // 常规补全流程
+                for (let i = 0; i < Math.pow(10, missingDigits - 1); i++) {
+                    const middle = String(i).padStart(missingDigits - 1, '0');
+                    const lastDigits = (missingDigits === 1) ? [''] : ['0','1','2','3','4','5','6','7','8','9','X'];
+
+                    for (const last of lastDigits) {
+                        const candidate = partial + middle + last;
+                        if (IDValidator.validate(candidate)) {
+                            results.push(candidate);
+                        }
+                        
+                        checked++;
+                        if (checked % 100 === 0) {
+                            progressCallback(checked / total * 100, checked, total, results.length);
+                        }
+                    }
+                }
+                return results;
+            }
+
+            /** 计算校验码 */
+            static _calculateCheckCode(partial) {
+                const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+                const codes = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2'];
+                
+                let sum = 0;
+                for (let i = 0; i < 17; i++) {
+                    sum += parseInt(partial[i]) * weights[i];
+                }
+                return codes[sum % 11];
+            }
+        }
+
+        class UIController {
+            constructor() {
+                this.input = document.getElementById('idCardInput');
+                this.btn = document.getElementById('actionBtn');
+                this.resultDiv = document.getElementById('result');
+                this.validList = document.getElementById('validList');
+                this.detailDiv = document.getElementById('detailInfo');
+                this.progressBar = document.getElementById('progressBar');
+                this.progressPercent = document.getElementById('progressPercent');
+                this.statusDiv = document.getElementById('status');
+                this.progressContainer = document.getElementById('progressContainer');
+                this.inputStatus = document.getElementById('inputStatus');
+
+                this._bindEvents();
+            }
+
+            _bindEvents() {
+                // 实时输入验证
+                this.input.addEventListener('input', () => this._validateInput());
+
+                // 按钮点击事件
+                this.btn.addEventListener('click', () => this._handleAction());
+            }
+
+            _validateInput() {
+                const value = this.input.value.trim().toUpperCase();
+                
+                // 自动格式化（小写x转大写）
+                if (value !== this.input.value) {
+                    this.input.value = value;
+                }
+
+                // 清除状态
+                this._clearStatus();
+                this.resultDiv.style.display = 'none';
+                this.validList.style.display = 'none';
+                this.detailDiv.style.display = 'none';
+
+                if (value.length === 0) {
+                    this.btn.textContent = '开始验证/补全';
+                    return;
+                }
+
+                // 格式验证
+                if (!/^[\dX]+$/.test(value)) {
+                    this._showInputStatus('只能包含数字和X', 'invalid');
+                    this.btn.textContent = '开始验证/补全';
+                    return;
+                }
+
+                if (value.length < 10 || value.length > 18) {
+                    this._showInputStatus('需要10-18位数字', 'invalid');
+                    this.btn.textContent = '开始验证/补全';
+                    return;
+                }
+
+                // 自动更新按钮文本
+                this.btn.textContent = value.length === 18 ? '验证身份证' : '补全身份证';
+
+                // 如果是18位，实时验证
+                if (value.length === 18) {
+                    const isValid = IDValidator.validate(value);
+                    this._showInputStatus(
+                        isValid ? '格式正确，点击按钮验证详细信息' : '格式不正确',
+                        isValid ? 'valid' : 'invalid'
+                    );
+                } else {
+                    this._showInputStatus('输入中...', 'info');
+                }
+            }
+
+            async _handleAction() {
+                const input = this.input.value.trim();
+                
+                // 输入验证
+                if (input.length < 10 || input.length > 18) {
+                    this._showInputStatus('请输入10-18位身份证号码', 'invalid');
+                    return;
+                }
+
+                // 准备界面
+                this._clearStatus();
+                this.resultDiv.style.display = 'none';
+                this.validList.style.display = 'none';
+                this.detailDiv.style.display = 'none';
+                this.btn.disabled = true;
+                
+                try {
+                    // 如果是18位，直接验证
+                    if (input.length === 18) {
+                        const isValid = IDValidator.validate(input);
+                        
+                        this.resultDiv.style.display = 'block';
+                        this.resultDiv.textContent = isValid ? 
+                            '✅ 身份证号码有效' : '❌ 身份证号码无效';
+                        this.resultDiv.className = isValid ? 'result valid' : 'result invalid';
+                        
+                        if (isValid) {
+                            this.detailDiv.style.display = 'block';
+                            this.detailDiv.innerHTML = `
+                                <h3>详细信息：</h3>
+                                <p>号码：${input}</p>
+                                <p>地区：${IDValidator.getAreaInfo(input)}</p>
+                                <p>出生日期：${IDValidator.getBirthDate(input)}</p>
+                                <p>性别：${IDValidator.getGender(input)}</p>
+                                <p>校验码：${input.slice(-1)}</p>
+                            `;
+                        }
+                    } 
+                    // 否则进行补全
+                    else {
+                        this.progressContainer.style.display = 'flex';
+                        this.btn.textContent = '计算中...';
+                        
+                        const startTime = Date.now();
+                        const results = await IDCompletor.complete(input, 
+                            (progress, checked, total, found) => {
+                                this.progressBar.style.width = `${progress}%`;
+                                this.progressPercent.textContent = `${progress.toFixed(1)}%`;
+                                this.statusDiv.textContent = `已检查 ${checked}/${total}，找到 ${found} 个有效号码`;
+                            }
+                        );
+
+                        const time = ((Date.now() - startTime) / 1000).toFixed(2);
+                        this._showCompletionResults(results, time, input.length);
+                    }
+                } catch (error) {
+                    this._showInputStatus(`发生错误: ${error.message}`, 'invalid');
+                } finally {
+                    this.btn.disabled = false;
+                    this.progressContainer.style.display = 'none';
+                    this.btn.textContent = input.length === 18 ? '验证身份证' : '补全身份证';
+                }
+            }
+
+            _showCompletionResults(results, time, inputLength) {
+                this.resultDiv.style.display = 'block';
+                
+                if (results.length === 0) {
+                    this.resultDiv.textContent = `❌ 未找到有效号码（耗时 ${time} 秒）`;
+                    this.resultDiv.className = 'result invalid';
+                    return;
+                }
+
+                // 显示统计信息
+                this.resultDiv.textContent = `✅ 找到 ${results.length} 个有效号码（耗时 ${time} 秒）`;
+                this.resultDiv.className = 'result valid';
+                
+                // 显示有效号码列表
+                this.validList.style.display = 'block';
+                this.validList.innerHTML = '';
+                
+                // 特别优化17位补全结果的显示
+                if (inputLength === 17) {
+                    const item = document.createElement('div');
+                    item.className = 'valid-item';
+                    item.textContent = results[0];
+                    item.addEventListener('click', () => {
+                        this._showDetails(results[0]);
+                    });
+                    this.validList.appendChild(item);
+                } 
+                // 其他长度的补全结果
+                else {
+                    results.forEach(result => {
+                        const item = document.createElement('div');
+                        item.className = 'valid-item';
+                        item.textContent = result;
+                        item.addEventListener('click', () => {
+                            this._showDetails(result);
+                        });
+                        this.validList.appendChild(item);
+                    });
+                }
+            }
+
+            _showDetails(idCard) {
+                this.detailDiv.style.display = 'block';
+                this.detailDiv.innerHTML = `
+                    <h3>详细信息：</h3>
+                    <p>号码：${idCard}</p>
+                    <p>地区：${IDValidator.getAreaInfo(idCard)}</p>
+                    <p>出生日期：${IDValidator.getBirthDate(idCard)}</p>
+                    <p>性别：${IDValidator.getGender(idCard)}</p>
+                    <p>校验码：${idCard.slice(-1)}</p>
+                `;
+            }
+
+            _showInputStatus(message, type = 'neutral') {
+                this.inputStatus.textContent = message;
+                this.inputStatus.className = `error ${type}`;
+            }
+
+            _clearStatus() {
+                this.inputStatus.textContent = '';
+                this.inputStatus.className = 'error';
+                this.statusDiv.textContent = '';
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            new UIController();
+        });
+    </script>
+</body>
+</html>

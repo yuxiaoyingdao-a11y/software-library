@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国象棋 AI 对战 </title>
+    <style>
+        :root {
+            --board-bg: #e4d0a8;
+            --line-color: #5a3a22;
+            --red-color: #e60000;
+            --black-color: #000;
+            --highlight-color: #00aaff;
+            --valid-move-color: rgba(34, 177, 76, 0.5);
+            --last-move-color: #ff8800;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            color: var(--line-color);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        #board-container {
+            width: 100%;
+            position: relative;
+            /* Aspect ratio for a Chinese Chess board (9 units wide, 10 units high) */
+            aspect-ratio: 9 / 10; 
+            background-color: var(--board-bg);
+            border: 2px solid var(--line-color);
+            box-sizing: border-box;
+        }
+        
+        #board {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+
+        .piece {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            background-color: #fff1d5;
+            border: 2px solid #a9886d;
+            box-sizing: border-box;
+        }
+
+        .piece:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+        
+        .red { color: var(--red-color); }
+        .black { color: var(--black-color); }
+
+        .selected {
+            border-color: var(--highlight-color);
+            box-shadow: 0 0 15px var(--highlight-color), 0 4px 8px rgba(0,0,0,0.5);
+        }
+
+        .valid-move {
+            position: absolute;
+            border-radius: 50%;
+            background-color: var(--valid-move-color);
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+        }
+        
+        .last-move-marker {
+             position: absolute;
+             border-radius: 50%;
+             border: 3px dashed var(--last-move-color);
+             pointer-events: none;
+             box-sizing: border-box;
+        }
+
+        /* Styles for drawing the board grid */
+        .board-line {
+            position: absolute;
+            background-color: var(--line-color);
+            pointer-events: none;
+        }
+        .river {
+            position: absolute;
+            width: 100%;
+            height: 11.11%; /* one cell height */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5vw;
+            color: var(--line-color);
+            pointer-events: none;
+        }
+         @media (min-width: 500px) {
+            .river { font-size: 24px; }
+        }
+
+
+        #status {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--red-color);
+            min-height: 36px;
+        }
+
+        #restart-btn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            background-color: var(--line-color);
+            color: white;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        #restart-btn:hover {
+            background-color: #7b5b43;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1>中国象棋 AI 对战</h1>
+    <div id="board-container">
+        <div id="board"></div>
+    </div>
+    <div id="status">红方先行</div>
+    <button id="restart-btn">重新开始</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const boardContainer = document.getElementById('board-container');
+    const boardElement = document.getElementById('board');
+    const statusElement = document.getElementById('status');
+    const restartBtn = document.getElementById('restart-btn');
+
+    const COLS = 9;
+    const ROWS = 10;
+    let CELL_SIZE = 0; // Will be calculated dynamically
+
+    const PIECES = {
+        'r_c': { name: '俥', side: 'red' }, 'r_m': { name: '馬', side: 'red' }, 'r_x': { name: '相', side: 'red' },
+        'r_s': { name: '仕', side: 'red' }, 'r_j': { name: '帥', side: 'red' }, 'r_p': { name: '炮', side: 'red' },
+        'r_b': { name: '兵', side: 'red' },
+        'b_c': { name: '車', side: 'black' }, 'b_m': { name: '馬', side: 'black' }, 'b_x': { name: '象', side: 'black' },
+        'b_s': { name: '士', side: 'black' }, 'b_j': { name: '將', side: 'black' }, 'b_p': { name: '砲', side: 'black' },
+        'b_b': { name: '卒', side: 'black' }
+    };
+    const PIECE_VALUES = { 'j': 9999, 'c': 900, 'p': 450, 'm': 400, 'x': 200, 's': 200, 'b': 100 };
+
+    let board = [];
+    let currentPlayer = 'red';
+    let selectedPiece = null;
+    let validMoves = [];
+    let gameOver = false;
+    let lastMove = { from: null, to: null };
+
+    const initialBoard = [
+        ['b_c', 'b_m', 'b_x', 'b_s', 'b_j', 'b_s', 'b_x', 'b_m', 'b_c'],
+        [null, null, null, null, null, null, null, null, null],
+        [null, 'b_p', null, null, null, null, null, 'b_p', null],
+        ['b_b', null, 'b_b', null, 'b_b', null, 'b_b', null, 'b_b'],
+        [null, null, null, null, null, null, null, null, null],
+        [null, null, null, null, null, null, null, null, null],
+        ['r_b', null, 'r_b', null, 'r_b', null, 'r_b', null, 'r_b'],
+        [null, 'r_p', null, null, null, null, null, 'r_p', null],
+        [null, null, null, null, null, null, null, null, null],
+        ['r_c', 'r_m', 'r_x', 'r_s', 'r_j', 'r_s', 'r_x', 'r_m', 'r_c']
+    ];
+
+    function initGame() {
+        board = JSON.parse(JSON.stringify(initialBoard));
+        currentPlayer = 'red';
+        selectedPiece = null;
+        validMoves = [];
+        gameOver = false;
+        lastMove = { from: null, to: null };
+        updateStatus('红方回合');
+        resizeGame();
+    }
+    
+    function resizeGame() {
+        const boardWidth = boardContainer.clientWidth;
+        CELL_SIZE = boardWidth / COLS;
+        drawBoardGrid();
+        renderBoard();
+    }
+    
+    function drawBoardGrid() {
+        const gridHtml = [];
+        const h_margin = CELL_SIZE / 2;
+        const v_margin = CELL_SIZE / 2;
+
+        // Draw horizontal lines
+        for (let i = 0; i < ROWS; i++) {
+            gridHtml.push(`<div class="board-line" style="top: ${v_margin + i * CELL_SIZE}px; left: ${h_margin}px; width: ${8 * CELL_SIZE}px; height: 1px;"></div>`);
+        }
+
+        // Draw vertical lines
+        for (let i = 0; i < COLS; i++) {
+             gridHtml.push(`<div class="board-line" style="top: ${v_margin}px; left: ${h_margin + i * CELL_SIZE}px; width: 1px; height: ${4 * CELL_SIZE}px;"></div>`);
+             gridHtml.push(`<div class="board-line" style="top: ${v_margin + 5 * CELL_SIZE}px; left: ${h_margin + i * CELL_SIZE}px; width: 1px; height: ${4 * CELL_SIZE}px;"></div>`);
+        }
+        // Redraw edge lines to be thicker
+        gridHtml.push(`<div class="board-line" style="top: ${v_margin}px; left: ${h_margin}px; width: ${8 * CELL_SIZE}px; height: 2px;"></div>`);
+        gridHtml.push(`<div class="board-line" style="top: ${v_margin + 9 * CELL_SIZE}px; left: ${h_margin}px; width: ${8 * CELL_SIZE}px; height: 2px;"></div>`);
+        gridHtml.push(`<div class="board-line" style="top: ${v_margin}px; left: ${h_margin}px; width: 2px; height: ${9 * CELL_SIZE}px;"></div>`);
+        gridHtml.push(`<div class="board-line" style="top: ${v_margin}px; left: ${h_margin + 8 * CELL_SIZE}px; width: 2px; height: ${9 * CELL_SIZE}px;"></div>`);
+        
+        // Draw palaces
+        const palaceLine = (r1, c1, r2, c2) => `<div class="board-line" style="transform-origin: top left; transform: rotate(${Math.atan2(r2-r1, c2-c1) * 180 / Math.PI}deg); top: ${v_margin+r1*CELL_SIZE}px; left: ${h_margin+c1*CELL_SIZE}px; width: ${Math.sqrt(Math.pow((c2-c1)*CELL_SIZE,2) + Math.pow((r2-r1)*CELL_SIZE,2))}px; height: 1px;"></div>`;
+        gridHtml.push(palaceLine(0,3,2,5));
+        gridHtml.push(palaceLine(0,5,2,3));
+        gridHtml.push(palaceLine(7,3,9,5));
+        gridHtml.push(palaceLine(7,5,9,3));
+
+        // Draw river
+        gridHtml.push(`<div class="river" style="top: ${4.5 * CELL_SIZE}px; left: ${CELL_SIZE}px; width: ${7*CELL_SIZE}px; height: ${CELL_SIZE}px;">楚 河      漢 界</div>`);
+
+        boardElement.innerHTML = gridHtml.join('');
+    }
+
+    function renderBoard() {
+        // Clear only pieces and markers, not the grid
+        const elementsToRemove = boardElement.querySelectorAll('.piece, .valid-move, .last-move-marker');
+        elementsToRemove.forEach(el => el.remove());
+        
+        const pieceSize = CELL_SIZE * 0.9;
+        const pieceOffset = (CELL_SIZE - pieceSize) / 2;
+        
+        if (lastMove.from) {
+            createMarker(lastMove.from.row, lastMove.from.col);
+            createMarker(lastMove.to.row, lastMove.to.col);
+        }
+        
+        for (let row = 0; row < ROWS; row++) {
+            for (let col = 0; col < COLS; col++) {
+                const pieceName = board[row][col];
+                if (pieceName) {
+                    const piece = PIECES[pieceName];
+                    const pieceEl = document.createElement('div');
+                    pieceEl.className = `piece ${piece.side}`;
+                    pieceEl.textContent = piece.name;
+                    pieceEl.style.width = `${pieceSize}px`;
+                    pieceEl.style.height = `${pieceSize}px`;
+                    pieceEl.style.fontSize = `${pieceSize * 0.7}px`;
+                    pieceEl.style.left = `${col * CELL_SIZE + pieceOffset}px`;
+                    pieceEl.style.top = `${row * CELL_SIZE + pieceOffset}px`;
+                    pieceEl.dataset.row = row;
+                    pieceEl.dataset.col = col;
+
+                    if (selectedPiece && selectedPiece.row === row && selectedPiece.col === col) {
+                        pieceEl.classList.add('selected');
+                    }
+                    
+                    pieceEl.addEventListener('click', onPieceClick);
+                    boardElement.appendChild(pieceEl);
+                }
+            }
+        }
+        
+        validMoves.forEach(move => {
+            const moveSize = pieceSize * 0.7;
+            const moveOffset = (CELL_SIZE - moveSize) / 2;
+            const moveEl = document.createElement('div');
+            moveEl.className = 'valid-move';
+            moveEl.style.width = `${moveSize}px`;
+            moveEl.style.height = `${moveSize}px`;
+            moveEl.style.left = `${move.col * CELL_SIZE + CELL_SIZE / 2}px`;
+            moveEl.style.top = `${move.row * CELL_SIZE + CELL_SIZE / 2}px`;
+            moveEl.dataset.row = move.row;
+            moveEl.dataset.col = move.col;
+            moveEl.addEventListener('click', onMoveClick);
+            boardElement.appendChild(moveEl);
+        });
+    }
+    
+    function createMarker(row, col) {
+        const markerSize = CELL_SIZE * 0.95;
+        const markerOffset = (CELL_SIZE - markerSize) / 2;
+        const marker = document.createElement('div');
+        marker.className = 'last-move-marker';
+        marker.style.width = `${markerSize}px`;
+        marker.style.height = `${markerSize}px`;
+        marker.style.left = `${col * CELL_SIZE + markerOffset}px`;
+        marker.style.top = `${row * CELL_SIZE + markerOffset}px`;
+        boardElement.appendChild(marker);
+    }
+
+    function onPieceClick(event) {
+        if (gameOver) return;
+        event.stopPropagation();
+        const target = event.currentTarget;
+        const row = parseInt(target.dataset.row);
+        const col = parseInt(target.dataset.col);
+        const pieceName = board[row][col];
+        const pieceSide = getPieceSide(pieceName);
+        
+        if (currentPlayer === 'red' && pieceSide === 'red') {
+            selectedPiece = { row, col, name: pieceName };
+            validMoves = getValidMoves(row, col);
+            renderBoard();
+        } else if (selectedPiece && pieceSide !== 'red') {
+            const isValidMove = validMoves.some(m => m.row === row && m.col === col);
+            if(isValidMove){
+                 movePiece(selectedPiece.row, selectedPiece.col, row, col);
+            }
+        }
+    }
+    
+    function onMoveClick(event){
+        if(gameOver || !selectedPiece) return;
+        event.stopPropagation();
+        const target = event.currentTarget;
+        const row = parseInt(target.dataset.row);
+        const col = parseInt(target.dataset.col);
+        movePiece(selectedPiece.row, selectedPiece.col, row, col);
+    }
+
+    function movePiece(fromRow, fromCol, toRow, toCol) {
+        const pieceName = board[fromRow][fromCol];
+        const capturedPieceName = board[toRow][toCol];
+
+        board[toRow][toCol] = pieceName;
+        board[fromRow][fromCol] = null;
+        lastMove = { from: { row: fromRow, col: fromCol }, to: { row: toRow, col: toCol } };
+        selectedPiece = null;
+        validMoves = [];
+        
+        if (capturedPieceName && (capturedPieceName === 'r_j' || capturedPieceName === 'b_j')) {
+            gameOver = true;
+            renderBoard();
+            const winner = currentPlayer === 'red' ? '红方' : '黑方';
+            updateStatus(`${winner}获胜！游戏结束。`);
+            return;
+        }
+
+        switchPlayer();
+        renderBoard();
+
+        if (!gameOver && currentPlayer === 'black') {
+            updateStatus('黑方 (AI) 思考中...');
+            setTimeout(aiMove, 500);
+        }
+    }
+
+    function switchPlayer() {
+        currentPlayer = (currentPlayer === 'red') ? 'black' : 'red';
+        const turnText = currentPlayer === 'red' ? '红方回合' : '黑方回合';
+        updateStatus(turnText);
+    }
+    
+    function updateStatus(text) {
+        statusElement.textContent = text;
+        if (gameOver) {
+             statusElement.style.color = '#28a745';
+        } else {
+            statusElement.style.color = (currentPlayer === 'red') ? 'var(--red-color)' : 'var(--black-color)';
+        }
+    }
+    
+    function getPiece(row, col) {
+        if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return null;
+        return board[row][col];
+    }
+    
+    function getPieceSide(pieceName) {
+        return pieceName ? PIECES[pieceName].side : null;
+    }
+
+    // --- AI LOGIC (Unchanged) ---
+    function aiMove() {
+        if (gameOver) return;
+        
+        let bestMove = null;
+        let maxScore = -Infinity;
+        const allMyMoves = getAllPossibleMoves('black');
+
+        if(allMyMoves.length === 0){
+            gameOver = true;
+            updateStatus('黑方无棋可走，红方获胜！');
+            return;
+        }
+
+        for(const move of allMyMoves){
+            const capturedPiece = board[move.to.row][move.to.col];
+            board[move.to.row][move.to.col] = move.pieceName;
+            board[move.from.row][move.from.col] = null;
+            const score = evaluateBoard();
+            board[move.from.row][move.from.col] = move.pieceName;
+            board[move.to.row][move.to.col] = capturedPiece;
+
+            if (score > maxScore) {
+                maxScore = score;
+                bestMove = move;
+            }
+        }
+        
+        const bestMoves = allMyMoves.filter(move => {
+             const capturedPiece = board[move.to.row][move.to.col];
+             board[move.to.row][move.to.col] = move.pieceName;
+             board[move.from.row][move.from.col] = null;
+             const score = evaluateBoard();
+             board[move.from.row][move.from.col] = move.pieceName;
+             board[move.to.row][move.to.col] = capturedPiece;
+             return score === maxScore;
+        });
+
+        bestMove = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        movePiece(bestMove.from.row, bestMove.from.col, bestMove.to.row, bestMove.to.col);
+    }
+    
+    function evaluateBoard() {
+        let blackScore = 0, redScore = 0;
+        for(let r=0; r<ROWS; r++){
+            for(let c=0; c<COLS; c++){
+                const pieceName = board[r][c];
+                if(pieceName){
+                    const pieceType = pieceName.substring(2);
+                    const value = PIECE_VALUES[pieceType] + getPositionalValue(pieceName, r, c);
+                    if(getPieceSide(pieceName) === 'black') blackScore += value;
+                    else redScore += value;
+                }
+            }
+        }
+        return blackScore - redScore;
+    }
+
+    function getPositionalValue(pieceName, row, col) {
+        const type = pieceName.substring(2);
+        const side = pieceName.substring(0, 1);
+        let value = 0;
+        if(type === 'b') { 
+             if(side === 'r' && row < 5) value += 20 + (4 - row) * 10;
+             if(side === 'b' && row > 4) value += 20 + (row - 5) * 10;
+        }
+        if (type === 'c' || type === 'm' || type === 'p') {
+             if (col > 1 && col < 7) value += 5;
+        }
+        return value;
+    }
+
+    function getAllPossibleMoves(side) {
+        const moves = [];
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const pieceName = board[r][c];
+                if (pieceName && getPieceSide(pieceName) === side) {
+                    const valid = getValidMoves(r, c);
+                    valid.forEach(v => {
+                        moves.push({ from: { row: r, col: c }, to: { row: v.row, col: v.col }, pieceName });
+                    });
+                }
+            }
+        }
+        return moves;
+    }
+
+    // --- PIECE MOVE VALIDATION (Unchanged) ---
+    function getValidMoves(row, col) {
+        const pieceName = board[row][col];
+        if (!pieceName) return [];
+        const pieceType = pieceName.substring(2);
+        switch (pieceType) {
+            case 'j': return getGeneralMoves(row, col);
+            case 's': return getAdvisorMoves(row, col);
+            case 'x': return getElephantMoves(row, col);
+            case 'm': return getHorseMoves(row, col);
+            case 'c': return getChariotMoves(row, col);
+            case 'p': return getCannonMoves(row, col);
+            case 'b': return getSoldierMoves(row, col);
+            default: return [];
+        }
+    }
+    function isSameSide(row, col, side) {
+        const piece = getPiece(row, col);
+        return piece && getPieceSide(piece) === side;
+    }
+    function getGeneralMoves(row, col) {
+        const moves = [];
+        const side = getPieceSide(board[row][col]);
+        const palace = side === 'red' ? { top: 7, bottom: 9, left: 3, right: 5 } : { top: 0, bottom: 2, left: 3, right: 5 };
+        const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        directions.forEach(([dr, dc]) => {
+            const newRow = row + dr;
+            const newCol = col + dc;
+            if (newRow >= palace.top && newRow <= palace.bottom && newCol >= palace.left && newCol <= palace.right) {
+                if (!isSameSide(newRow, newCol, side)) moves.push({ row: newRow, col: newCol });
+            }
+        });
+        const opponentGeneral = side === 'red' ? 'b_j' : 'r_j';
+        let oppRow = -1, oppCol = -1;
+        for (let r = 0; r < ROWS; r++) {
+            const idx = board[r].indexOf(opponentGeneral);
+            if (idx !== -1) { oppRow = r; oppCol = idx; break; }
+        }
+        if (oppCol === col) {
+            let piecesInBetween = 0;
+            for (let r = Math.min(row, oppRow) + 1; r < Math.max(row, oppRow); r++) {
+                if (board[r][col]) { piecesInBetween++; break; }
+            }
+            if (piecesInBetween === 0) moves.push({ row: oppRow, col: oppCol });
+        }
+        return moves;
+    }
+    function getAdvisorMoves(row, col) {
+        const moves = [];
+        const side = getPieceSide(board[row][col]);
+        const palace = side === 'red' ? { top: 7, bottom: 9, left: 3, right: 5 } : { top: 0, bottom: 2, left: 3, right: 5 };
+        const directions = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+        directions.forEach(([dr, dc]) => {
+            const newRow = row + dr;
+            const newCol = col + dc;
+            if (newRow >= palace.top && newRow <= palace.bottom && newCol >= palace.left && newCol <= palace.right) {
+                if (!isSameSide(newRow, newCol, side)) moves.push({ row: newRow, col: newCol });
+            }
+        });
+        return moves;
+    }
+    function getElephantMoves(row, col) {
+        const moves = [];
+        const side = getPieceSide(board[row][col]);
+        const directions = [[-2, -2], [-2, 2], [2, -2], [2, 2]];
+        directions.forEach(([dr, dc]) => {
+            const newRow = row + dr;
+            const newCol = col + dc;
+            const eyeRow = row + dr / 2;
+            const eyeCol = col + dc / 2;
+            if (newRow >= 0 && newRow < ROWS && newCol >= 0 && newCol < COLS) {
+                 if ((side === 'red' && newRow >= 5) || (side === 'black' && newRow <= 4)) {
+                    if (!board[eyeRow][eyeCol] && !isSameSide(newRow, newCol, side)) moves.push({ row: newRow, col: newCol });
+                 }
+            }
+        });
+        return moves;
+    }
+    function getHorseMoves(row, col) {
+        const moves = [];
+        const side = getPieceSide(board[row][col]);
+        const horseLegs = [[-1, 0, [[-2,-1],[-2,1]]], [1, 0, [[2,-1],[2,1]]], [0, -1, [[-1,-2],[1,-2]]], [0, 1, [[-1,2],[1,2]]]];
+        horseLegs.forEach(([lr, lc, targets]) => {
+            if (!getPiece(row + lr, col + lc)) {
+                targets.forEach(([tr, tc]) => {
+                    const newRow = row + tr;
+                    const newCol = col + tc;
+                    if (newRow >= 0 && newRow < ROWS && newCol >= 0 && newCol < COLS) {
+                        if (!isSameSide(newRow, newCol, side)) moves.push({ row: newRow, col: newCol });
+                    }
+                });
+            }
+        });
+        return moves;
+    }
+    function getChariotMoves(row, col) {
+        const moves = [];
+        const side = getPieceSide(board[row][col]);
+        const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        directions.forEach(([dr, dc]) => {
+            let newRow = row + dr; let newCol = col + dc;
+            while (newRow >= 0 && newRow < ROWS && newCol >= 0 && newCol < COLS) {
+                const piece = getPiece(newRow, newCol);
+                if (piece) {
+                    if (getPieceSide(piece) !== side) moves.push({ row: newRow, col: newCol });
+                    break;
+                }
+                moves.push({ row: newRow, col: newCol });
+                newRow += dr; newCol += dc;
+            }
+        });
+        return moves;
+    }
+    function getCannonMoves(row, col) {
+        const moves = [];
+        const side = getPieceSide(board[row][col]);
+        const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        directions.forEach(([dr, dc]) => {
+            let newRow = row + dr; let newCol = col + dc;
+            let screenFound = false;
+            while (newRow >= 0 && newRow < ROWS && newCol >= 0 && newCol < COLS) {
+                const piece = getPiece(newRow, newCol);
+                if (!screenFound) {
+                    if (piece) screenFound = true;
+                    else moves.push({ row: newRow, col: newCol });
+                } else {
+                    if (piece) {
+                        if (getPieceSide(piece) !== side) moves.push({ row: newRow, col: newCol });
+                        break;
+                    }
+                }
+                newRow += dr; newCol += dc;
+            }
+        });
+        return moves;
+    }
+    function getSoldierMoves(row, col) {
+        const moves = [];
+        const side = getPieceSide(board[row][col]);
+        const forward = side === 'red' ? -1 : 1;
+        let newRow = row + forward;
+        if (newRow >= 0 && newRow < ROWS && !isSameSide(newRow, col, side)) moves.push({ row: newRow, col: col });
+        const crossedRiver = (side === 'red' && row < 5) || (side === 'black' && row > 4);
+        if (crossedRiver) {
+            if (col - 1 >= 0 && !isSameSide(row, col - 1, side)) moves.push({ row: row, col: col - 1 });
+            if (col + 1 < COLS && !isSameSide(row, col + 1, side)) moves.push({ row: row, col: col + 1 });
+        }
+        return moves;
+    }
+
+    // Event Listeners
+    restartBtn.addEventListener('click', initGame);
+    window.addEventListener('resize', resizeGame);
+    initGame();
+});
+</script>
+</body>
+</html>

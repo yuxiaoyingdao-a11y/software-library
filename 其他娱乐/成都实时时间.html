@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成都实时时间钟表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .clock-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 30px;
+        }
+        
+        .clock {
+            width: 100%;
+            height: 100%;
+            border: 8px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            transform: translateX(-50%) rotate(0deg);
+        }
+        
+        .hour-hand {
+            width: 8px;
+            height: 80px;
+            background: #fff;
+            z-index: 3;
+        }
+        
+        .minute-hand {
+            width: 6px;
+            height: 110px;
+            background: #fff;
+            z-index: 2;
+        }
+        
+        .second-hand {
+            width: 2px;
+            height: 130px;
+            background: #ff3366;
+            z-index: 1;
+        }
+        
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 15px;
+            height: 15px;
+            background: #ff3366;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+        
+        .clock-number {
+            position: absolute;
+            font-size: 18px;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            transform: translate(-50%, -50%);
+        }
+        
+        .digital-time {
+            font-size: 2.8rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .date {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .weekday {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+        }
+        
+        .location {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 1px;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>成都实时时间</h1>
+        
+        <div class="clock-container">
+            <div class="clock" id="clock">
+                <div class="hand hour-hand" id="hour-hand"></div>
+                <div class="hand minute-hand" id="minute-hand"></div>
+                <div class="hand second-hand" id="second-hand"></div>
+                <div class="center-circle"></div>
+                <!-- 数字通过JavaScript动态添加 -->
+            </div>
+        </div>
+        
+        <div class="digital-time" id="digital-time">00:00:00</div>
+        <div class="date" id="date">2023年11月11日</div>
+        <div class="weekday" id="weekday">星期六</div>
+        <div class="location">中国标准时间 (UTC+8)</div>
+        
+        <div class="footer">当前显示成都本地时间</div>
+    </div>
+
+    <script>
+        // 创建时钟数字
+        function createClockNumbers() {
+            const clock = document.getElementById('clock');
+            
+            for (let i = 1; i <= 12; i++) {
+                const number = document.createElement('div');
+                number.className = 'clock-number';
+                number.textContent = i;
+                
+                // 计算数字位置
+                const angle = (i * 30 - 90) * (Math.PI / 180);
+                const radius = 120; // 数字距离中心的距离
+                const x = 150 + Math.cos(angle) * radius;
+                const y = 150 + Math.sin(angle) * radius;
+                
+                number.style.left = `${x}px`;
+                number.style.top = `${y}px`;
+                
+                clock.appendChild(number);
+            }
+        }
+        
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            
+            // 获取时间组件
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const milliseconds = now.getMilliseconds();
+            
+            // 计算指针角度
+            const secondDegrees = ((seconds + milliseconds / 1000) / 60) * 360;
+            const minuteDegrees = ((minutes + seconds / 60) / 60) * 360;
+            const hourDegrees = ((hours % 12 + minutes / 60) / 12) * 360;
+            
+            // 更新指针
+            document.getElementById('second-hand').style.transform = `translateX(-50%) rotate(${secondDegrees}deg)`;
+            document.getElementById('minute-hand').style.transform = `translateX(-50%) rotate(${minuteDegrees}deg)`;
+            document.getElementById('hour-hand').style.transform = `translateX(-50%) rotate(${hourDegrees}deg)`;
+            
+            // 更新数字时间
+            const digitalTime = document.getElementById('digital-time');
+            digitalTime.textContent = `${formatTime(hours)}:${formatTime(minutes)}:${formatTime(seconds)}`;
+            
+            // 更新日期
+            const dateElement = document.getElementById('date');
+            const weekdayElement = document.getElementById('weekday');
+            
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const weekday = now.getDay();
+            
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            
+            dateElement.textContent = `${year}年${formatTime(month)}月${formatTime(day)}日`;
+            weekdayElement.textContent = weekdays[weekday];
+        }
+        
+        // 格式化时间，确保两位数显示
+        function formatTime(time) {
+            return time < 10 ? `0${time}` : time;
+        }
+        
+        // 初始化
+        createClockNumbers();
+        updateTime();
+        
+        // 每10毫秒更新一次时间，使秒针运动更流畅
+        setInterval(updateTime, 10);
+    </script>
+</body>
+</html>

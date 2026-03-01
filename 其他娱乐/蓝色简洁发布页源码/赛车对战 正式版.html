@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>赛车对战 正式版</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;text-align:center;overflow:hidden}
+#menu{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+#menu h1{font-size:48px;margin-bottom:30px;text-shadow:0 0 20px #0f0}
+.diffBtn{width:200px;margin:12px auto;padding:14px 0;font-size:22px;background:linear-gradient(45deg,#ff006e,#8338ec);color:#fff;border:none;border-radius:25px;cursor:pointer}
+#gameScreen{position:relative;width:100%;height:100%;display:none}
+#cv{background:#111;display:block;margin:0 auto}
+#hud{position:absolute;top:15px;left:15px;font-size:20px}
+#ctrl{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:50px}
+.ctrl{width:70px;height:70px;border:3px #0f0 solid;background:rgba(0,255,0,.15);color:#0f0;font-size:30px;border-radius:50%;cursor:pointer}
+#over{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;display:none}
+#over h2{font-size:40px;margin-bottom:15px;color:#f00}
+#again{padding:12px 30px;font-size:22px;border-radius:25px;border:none;background:#0f0;color:#000;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- **********  1. 开始菜单  ********** -->
+<div id="menu">
+  <h1>赛车对战</h1>
+  <button class="diffBtn" onclick="pickDiff('easy')">初级</button>
+  <button class="diffBtn" onclick="pickDiff('medium')">中级</button>
+  <button class="diffBtn" onclick="pickDiff('hard')">高级</button>
+</div>
+
+<!-- **********  2. 游戏画面  ********** -->
+<div id="gameScreen">
+  <canvas id="cv"></canvas>
+  <div id="hud">生命值：<span id="live">3</span>　得分：<span id="sco">0</span></div>
+  <div id="ctrl">
+    <button class="ctrl" id="leftBtn">◀</button>
+    <button class="ctrl" id="rightBtn">▶</button>
+  </div>
+  <div id="over">
+    <h2>游戏结束</h2>
+    <p style="font-size:24px">最终得分：<span id="final">0</span></p>
+    <button id="again">再来一局</button>
+  </div>
+</div>
+
+<script>
+/* ==========  配置  ========== */
+const CFG={
+  roadEdge:80,
+  carW:40,carH:70,carSpeed:520,
+  obsW:50,obsH:80,
+  startLives:3
+};
+
+/* ==========  画布  ========== */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W,H,rat;
+function resize(){
+  rat=window.devicePixelRatio||1;
+  const rect=document.getElementById('gameScreen').getBoundingClientRect();
+  W=cv.width=Math.floor(rect.width*rat);
+  H=cv.height=Math.floor(rect.height*rat);
+  ctx.setTransform(rat,0,0,rat,0,0);
+  cv.style.width=rect.width+'px'; cv.style.height=rect.height+'px';
+}
+window.addEventListener('resize',resize);
+
+/* ==========  状态  ========== */
+let car,obs=[],lives,sco,lastObs,lastFrame,obSpd,obIntv;
+let leftDown=false,rightDown=false,rafId=null;
+
+/* ==========  选难度 → 开始  ========== */
+function pickDiff(d){
+  switch(d){
+    case 'easy':   obSpd=200;  obIntv=1.4; break;
+    case 'medium': obSpd=280;  obIntv=1.0; break;
+    case 'hard':   obSpd=360;  obIntv=0.7; break;
+  }
+  document.getElementById('menu').style.display='none';
+  document.getElementById('gameScreen').style.display='block';
+  resize();                       // 必须先拿到尺寸
+  start();
+}
+
+/* ==========  输入  ========== */
+function bindInput(){
+  const setL=()=>leftDown=true,clrL=()=>leftDown=false;
+  const setR=()=>rightDown=true,clrR=()=>rightDown=false;
+  document.getElementById('leftBtn').addEventListener('mousedown',setL);
+  document.getElementById('leftBtn').addEventListener('mouseup',clrL);
+  document.getElementById('leftBtn').addEventListener('touchstart',e=>{e.preventDefault();setL()});
+  document.getElementById('leftBtn').addEventListener('touchend',e=>{e.preventDefault();clrL()});
+  document.getElementById('rightBtn').addEventListener('mousedown',setR);
+  document.getElementById('rightBtn').addEventListener('mouseup',clrR);
+  document.getElementById('rightBtn').addEventListener('touchstart',e=>{e.preventDefault();setR()});
+  document.getElementById('rightBtn').addEventListener('touchend',e=>{e.preventDefault();clrR()});
+  window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')leftDown=true;if(e.key==='ArrowRight')rightDown=true});
+  window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')leftDown=false;if(e.key==='ArrowRight')rightDown=false});
+}
+bindInput();
+
+/* ==========  开始 / 重开  ========== */
+function start(){
+  document.getElementById('over').style.display='none';
+  lives=CFG.startLives; sco=0;
+  car={x:(W/rat)/2,y:0,w:CFG.carW,h:CFG.carH};
+  obs=[]; lastObs=performance.now(); lastFrame=performance.now();
+  HUD();
+  if(rafId)cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(frame);
+}
+document.getElementById('again').addEventListener('click',start);
+
+/* ==========  主循环  ========== */
+function frame(now){
+  const dt=(now-lastFrame)/1000;
+  lastFrame=now;
+
+  // 车
+  let dir=0;
+  if(leftDown)dir-=1; if(rightDown)dir+=1;
+  car.x+=dir*CFG.carSpeed*dt;
+  car.x=Math.max(CFG.roadEdge+car.w/2,Math.min((W/rat)-CFG.roadEdge-car.w/2,car.x));
+
+  // 障碍
+  if(now-lastObs>obIntv*1000){
+    obs.push({x:CFG.roadEdge+Math.random()*((W/rat)-CFG.roadEdge*2-CFG.obsW),y:-CFG.obsH,w:CFG.obsW,h:CFG.obsH});
+    lastObs=now;
+  }
+  for(let i=obs.length-1;i>=0;i--){
+    const o=obs[i]; o.y+=obSpd*dt;
+    if(o.y>H/rat){obs.splice(i,1);sco+=10;HUD();}
+    if(rectHit(car,o)){obs.splice(i,1);lives--;HUD();if(lives<=0){gameOver();return;}}
+  }
+
+  draw();
+  rafId=requestAnimationFrame(frame);
+}
+
+/* ==========  绘制  ========== */
+function draw(){
+  const w=W/rat,h=H/rat;
+  ctx.clearRect(0,0,w,h);
+  // 道路
+  ctx.fillStyle='#222';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#fff';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(CFG.roadEdge,0);ctx.lineTo(CFG.roadEdge,h);
+  ctx.moveTo(w-CFG.roadEdge,0);ctx.lineTo(w-CFG.roadEdge,h);ctx.stroke();
+  ctx.setLineDash([20,20]);ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);
+  // 障碍
+  obs.forEach(o=>{ctx.fillStyle='#f60';ctx.fillRect(o.x,o.y,o.w,o.h);});
+  // 玩家
+  car.y=h-CFG.carH-30;
+  ctx.fillStyle='#0ff';ctx.fillRect(car.x-car.w/2,car.y,car.w,car.h);
+}
+function rectHit(a,b){return a.x-a.w/2<b.x+b.w&&a.x+a.w/2>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+
+/* ==========  HUD / Over  ========== */
+function HUD(){
+  document.getElementById('live').textContent=lives;
+  document.getElementById('sco').textContent=sco;
+}
+function gameOver(){
+  cancelAnimationFrame(rafId);
+  document.getElementById('final').textContent=sco;
+  document.getElementById('over').style.display='block';
+}
+</script>
+</body>
+</html>

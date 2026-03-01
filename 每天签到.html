@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日签到系统 - 你还活着吗？</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            color: #ffcc00;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            min-height: 500px;
+        }
+        
+        .signin-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .history-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background-color: #fff;
+            border-left: 1px solid #eee;
+        }
+        
+        .current-date {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed #ddd;
+        }
+        
+        .signin-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 20px 30px;
+            font-size: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .signin-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .signin-btn:disabled {
+            background: linear-gradient(to right, #95a5a6, #7f8c8d);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .signin-btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .status-message {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            font-size: 1.2rem;
+            text-align: center;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .success {
+            background-color: #d5edda;
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+        
+        .status-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .time-axis {
+            margin-top: 25px;
+        }
+        
+        .time-axis h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background-color: #3498db;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #3498db;
+        }
+        
+        .timeline-date {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .timeline-status {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .sms-section {
+            background-color: #f1f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border: 1px dashed #3498db;
+        }
+        
+        .sms-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sms-section p {
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .sms-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .sms-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            font-size: 0.9rem;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .history-section {
+                border-left: none;
+                border-top: 1px solid #eee;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heartbeat"></i> 每日签到系统</h1>
+            <p class="subtitle">每天签到确认你还活着，否则我们会发送关心短信</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="signin-section">
+                <div class="current-date" id="current-date">正在加载日期...</div>
+                
+                <button class="signin-btn" id="signin-btn">
+                    <i class="fas fa-calendar-check"></i> 立即签到
+                </button>
+                
+                <div class="status-message" id="status-message">
+                    <i class="fas fa-info-circle status-icon"></i>
+                    <p>点击上方按钮进行每日签到</p>
+                </div>
+                
+                <div class="instructions">
+                    <p><strong>系统说明：</strong></p>
+                    <p>1. 每天只能签到一次，凌晨0点重置</p>
+                    <p>2. 如果一天未签到，系统将发送提醒短信</p>
+                    <p>3. 签到记录会保存在时间轴中</p>
+                    <p>4. 此演示版使用浏览器时间，实际应用需连接服务器</p>
+                </div>
+                
+                <div class="sms-section">
+                    <h3><i class="fas fa-sms"></i> 短信提醒机制</h3>
+                    <p>当用户超过24小时未签到时，系统会自动触发短信提醒功能，向预设的手机号发送关心短信。</p>
+                    <p>实际应用中需要开发：PHP后端接口、JS调用逻辑、短信API集成。</p>
+                    <button class="sms-btn" id="test-sms-btn">
+                        <i class="fas fa-paper-plane"></i> 测试短信功能 (模拟)
+                    </button>
+                </div>
+            </div>
+            
+            <div class="history-section">
+                <h3><i class="fas fa-history"></i> 签到时间轴</h3>
+                <div class="time-axis">
+                    <div class="timeline" id="timeline">
+                        <!-- 时间轴内容将通过JS动态生成 -->
+                        <div class="timeline-item">
+                            <div class="timeline-date">系统初始化</div>
+                            <div class="timeline-status">等待首次签到</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <p><strong>时间轴说明：</strong></p>
+                    <p>此演示版使用浏览器本地存储记录签到历史，实际应用中应使用服务器数据库存储。</p>
+                    <p>当前存储方式：<span id="storage-type">本地存储</span></p>
+                    <button id="clear-history" style="margin-top: 10px; padding: 8px 15px; background-color: #95a5a6; color: white; border: none; border-radius: 4px; cursor: pointer;">清除本地记录</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>简易签到系统 | 演示版本 v1.0 | 实际应用需连接服务器并开发API接口</p>
+            <p>注意：此版本使用浏览器时间，实际部署应使用服务器时间以确保准确性</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const signinBtn = document.getElementById('signin-btn');
+            const statusMessage = document.getElementById('status-message');
+            const currentDateElement = document.getElementById('current-date');
+            const timeline = document.getElementById('timeline');
+            const testSmsBtn = document.getElementById('test-sms-btn');
+            const clearHistoryBtn = document.getElementById('clear-history');
+            const storageTypeElement = document.getElementById('storage-type');
+            
+            // 初始化变量
+            let lastSigninDate = null;
+            let signinHistory = [];
+            
+            // 页面加载时初始化
+            function init() {
+                // 显示当前日期和时间
+                updateCurrentDateTime();
+                setInterval(updateCurrentDateTime, 1000);
+                
+                // 从本地存储加载签到历史
+                loadSigninHistory();
+                
+                // 检查今天的签到状态
+                checkTodaySigninStatus();
+            }
+            
+            // 更新当前日期和时间
+            function updateCurrentDateTime() {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    weekday: 'long'
+                });
+                const timeStr = now.toLocaleTimeString('zh-CN');
+                currentDateElement.innerHTML = `<i class="far fa-calendar-alt"></i> ${dateStr} <i class="far fa-clock"></i> ${timeStr}`;
+            }
+            
+            // 加载签到历史
+            function loadSigninHistory() {
+                const storedHistory = localStorage.getItem('signinHistory');
+                if (storedHistory) {
+                    signinHistory = JSON.parse(storedHistory);
+                    storageTypeElement.textContent = '本地存储';
+                } else {
+                    signinHistory = [];
+                    storageTypeElement.textContent = '本地存储 (暂无记录)';
+                }
+                
+                updateTimeline();
+            }
+            
+            // 保存签到历史
+            function saveSigninHistory() {
+                localStorage.setItem('signinHistory', JSON.stringify(signinHistory));
+            }
+            
+            // 检查今天的签到状态
+            function checkTodaySigninStatus() {
+                const today = getDateString(new Date());
+                const lastSignin = getLastSigninDate();
+                
+                // 如果今天已经签到过
+                if (lastSignin === today) {
+                    signinBtn.disabled = true;
+                    showMessage('今天已经签到过了，请明天再来！', 'warning');
+                } else {
+                    signinBtn.disabled = false;
+                    // 检查是否超过24小时未签到
+                    checkMissedSignin();
+                }
+            }
+            
+            // 获取最后签到日期
+            function getLastSigninDate() {
+                if (signinHistory.length > 0) {
+                    // 按日期排序，获取最新签到日期
+                    const sortedHistory = [...signinHistory].sort((a, b) => 
+                        new Date(b.date) - new Date(a.date)
+                    );
+                    return getDateString(new Date(sortedHistory[0].date));
+                }
+                return null;
+            }
+            
+            // 检查是否错过签到（超过24小时）
+            function checkMissedSignin() {
+                if (signinHistory.length === 0) return;
+                
+                const lastSignin = new Date(signinHistory[signinHistory.length - 1].date);
+                const now = new Date();
+                const hoursSinceLastSignin = (now - lastSignin) / (1000 * 60 * 60);
+                
+                // 如果超过24小时未签到
+                if (hoursSinceLastSignin >= 24) {
+                    // 在实际应用中，这里会触发短信发送API
+                    console.log(`已超过${Math.floor(hoursSinceLastSignin)}小时未签到，应发送提醒短信`);
+                    
+                    // 显示提醒
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'timeline-item';
+                    messageDiv.innerHTML = `
+                        <div class="timeline-date">${now.toLocaleDateString()}</div>
+                        <div class="timeline-status" style="color:#e74c3c;">系统提醒：超过24小时未签到</div>
+                        <div style="font-size:0.85rem; color:#777; margin-top:5px;">(实际应用中将发送短信提醒)</div>
+                    `;
+                    timeline.prepend(messageDiv);
+                }
+            }
+            
+            // 签到按钮点击事件
+            signinBtn.addEventListener('click', function() {
+                const now = new Date();
+                const todayStr = getDateString(now);
+                
+                // 检查今天是否已经签到
+                const lastSignin = getLastSigninDate();
+                if (lastSignin === todayStr) {
+                    showMessage('今天已经签到过了，请明天再来！', 'warning');
+                    signinBtn.disabled = true;
+                    return;
+                }
+                
+                // 检查是否已过凌晨0点
+                const hours = now.getHours();
+                const minutes = now.getMinutes();
+                
+                // 如果时间在凌晨0点后，允许签到
+                if (hours >= 0) {
+                    // 执行签到
+                    performSignin(now);
+                } else {
+                    showMessage('现在还不是新的一天，请等凌晨0点后再签到！', 'error');
+                }
+            });
+            
+            // 执行签到
+            function performSignin(date) {
+                const signinRecord = {
+                    date: date.toISOString(),
+                    timestamp: date.getTime(),
+                    message: '签到成功，你还活着！'
+                };
+                
+                // 添加到历史记录
+                signinHistory.push(signinRecord);
+                
+                // 保存到本地存储
+                saveSigninHistory();
+                
+                // 更新UI
+                showMessage('签到成功！你还活着，真好！', 'success');
+                signinBtn.disabled = true;
+                
+                // 更新时间轴
+                updateTimeline();
+                
+                // 重置明天的签到按钮状态（模拟）
+                setTimeout(() => {
+                    // 在实际应用中，这里应该检查服务器时间
+                    // 此处仅用于演示
+                    console.log('已准备明天的签到');
+                }, 1000);
+            }
+            
+            // 显示状态消息
+            function showMessage(message, type) {
+                // 清除现有类
+                statusMessage.className = 'status-message';
+                
+                // 添加新类
+                statusMessage.classList.add(type);
+                
+                // 设置图标和消息
+                let iconClass = 'fas fa-info-circle';
+                if (type === 'success') iconClass = 'fas fa-check-circle';
+                if (type === 'warning') iconClass = 'fas fa-exclamation-triangle';
+                if (type === 'error') iconClass = 'fas fa-times-circle';
+                
+                statusMessage.innerHTML = `
+                    <i class="${iconClass} status-icon"></i>
+                    <p>${message}</p>
+                `;
+            }
+            
+            // 更新时间轴
+            function updateTimeline() {
+                timeline.innerHTML = '';
+                
+                if (signinHistory.length === 0) {
+                    const emptyItem = document.createElement('div');
+                    emptyItem.className = 'timeline-item';
+                    emptyItem.innerHTML = `
+                        <div class="timeline-date">暂无签到记录</div>
+                        <div class="timeline-status">点击签到按钮开始记录</div>
+                    `;
+                    timeline.appendChild(emptyItem);
+                    return;
+                }
+                
+                // 按日期排序（最新的在前面）
+                const sortedHistory = [...signinHistory].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+                
+                // 只显示最近7条记录
+                const recentHistory = sortedHistory.slice(0, 7);
+                
+                recentHistory.forEach(record => {
+                    const date = new Date(record.date);
+                    const dateStr = date.toLocaleDateString('zh-CN');
+                    const timeStr = date.toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'});
+                    
+                    const timelineItem = document.createElement('div');
+                    timelineItem.className = 'timeline-item';
+                    timelineItem.innerHTML = `
+                        <div class="timeline-date">${dateStr} ${timeStr}</div>
+                        <div class="timeline-status">${record.message}</div>
+                    `;
+                    
+                    timeline.appendChild(timelineItem);
+                });
+            }
+            
+            // 测试短信功能
+            testSmsBtn.addEventListener('click', function() {
+                showMessage('模拟：正在发送短信提醒...', 'warning');
+                
+                // 模拟短信发送延迟
+                setTimeout(() => {
+                    showMessage('模拟：短信已发送！(实际应用中需调用短信API)', 'success');
+                    
+                    // 在时间轴中添加记录
+                    const now = new Date();
+                    const smsRecord = document.createElement('div');
+                    smsRecord.className = 'timeline-item';
+                    smsRecord.innerHTML = `
+                        <div class="timeline-date">${now.toLocaleDateString()} ${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                        <div class="timeline-status" style="color:#e74c3c;">测试短信提醒已发送</div>
+                    `;
+                    timeline.prepend(smsRecord);
+                }, 1500);
+            });
+            
+            // 清除历史记录
+            clearHistoryBtn.addEventListener('click', function() {
+                if (confirm('确定要清除所有本地签到记录吗？')) {
+                    localStorage.removeItem('signinHistory');
+                    signinHistory = [];
+                    updateTimeline();
+                    checkTodaySigninStatus();
+                    showMessage('本地签到记录已清除！', 'warning');
+                    storageTypeElement.textContent = '本地存储 (暂无记录)';
+                }
+            });
+            
+            // 辅助函数：获取日期字符串 (YYYY-MM-DD)
+            function getDateString(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            // 初始化应用
+            init();
+        });
+    </script>
+</body>
+</html>

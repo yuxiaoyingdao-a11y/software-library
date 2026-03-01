@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>复利收益计算器 · 美化版</title>
+<style>
+:root{
+    --bg:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    --glass:rgba(255,255,255,.15);
+    --text:#fff;
+    --accent:#22c55e;
+    --radius:24px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    font-family:var(--font);
+    background:var(--bg);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    color:var(--text);
+}
+.card{
+    width:100%;
+    max-width:420px;
+    backdrop-filter:blur(18px);
+    background:var(--glass);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:var(--radius);
+    padding:35px 30px;
+    box-shadow:0 20px 40px rgba(0,0,0,.2);
+    animation:fadeIn .6s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+h1{text-align:center;margin-bottom:25px;font-size:26px}
+form{display:flex;flex-direction:column;gap:18px}
+label{font-size:15px;font-weight:600}
+input{
+    padding:14px 18px;
+    border:none;
+    border-radius:var(--radius);
+    background:rgba(255,255,255,.8);
+    color:#333;
+    font-size:15px;
+    transition:background .3s,box-shadow .3s;
+}
+input:focus{
+    background:#fff;
+    box-shadow:0 0 0 3px rgba(255,255,255,.5);
+    outline:none;
+}
+button{
+    padding:16px;
+    border:none;
+    border-radius:var(--radius);
+    background:var(--accent);
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform .3s,background .3s;
+}
+button:hover{transform:scale(1.03);background:#16a34a}
+.result{
+    margin-top:20px;
+    text-align:center;
+    font-size:18px;
+    font-weight:700;
+    min-height:50px;
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>复利收益计算器</h1>
+    <form onsubmit="event.preventDefault();calc()">
+        <label>初始金额 (元)
+            <input type="number" id="principal" placeholder="10000" min="1" required>
+        </label>
+        <label>年化利率 (%)
+            <input type="number" id="rate" placeholder="5.5" step="0.01" min="0" required>
+        </label>
+        <label>投资年限 (年)
+            <input type="number" id="years" placeholder="10" min="1" max="100" required>
+        </label>
+        <label>每年追加投入 (元, 可选)
+            <input type="number" id="add" placeholder="0" min="0">
+        </label>
+        <button type="submit">计算</button>
+    </form>
+    <div class="result" id="result">输入数据后点击计算</div>
+</div>
+
+<script>
+function calc(){
+    const p=+document.getElementById('principal').value;
+    const r=+document.getElementById('rate').value/100;
+    const y=+document.getElementById('years').value;
+    const add=+document.getElementById('add').value;
+
+    let total=p;
+    let interest=0;
+    for(let i=0;i<y;i++){
+        total=total*(1+r)+add;
+    }
+    interest=total-p-add*y;
+
+    const result=document.getElementById('result');
+    result.innerHTML=`
+        期末总额：<strong>${total.toFixed(2)} 元</strong><br>
+        总收益：<strong>${interest.toFixed(2)} 元</strong>
+    `;
+}
+</script>
+</body>
+</html>

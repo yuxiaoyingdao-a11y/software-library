@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微信安全中心</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f5f5f5;
+    }
+
+    .wx-page {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .wx-header {
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      margin-bottom: 20px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: #000;
+      padding: 5px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .back-btn::before {
+      content: "←";
+      margin-right: 5px;
+      font-size: 18px;
+    }
+
+    .page-title {
+      flex: 1;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .safe-list {
+      background-color: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .safe-item {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .safe-item:last-child {
+      border-bottom: none;
+    }
+
+    .safe-text {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .safe-desc {
+      font-size: 14px;
+      color: #999;
+      margin-top: 3px;
+    }
+
+    .safe-arrow {
+      color: #ccc;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wx-page">
+    <div class="wx-header">
+      <button class="back-btn" onclick="window.location.href='more-options.html'">返回</button>
+      <div class="page-title">微信安全中心</div>
+    </div>
+
+    <div class="safe-list">
+      <div class="safe-item" onclick="alert('找回账号密码：通过手机号/邮箱找回')">
+        <div>
+          <div class="safe-text">找回账号密码</div>
+          <div class="safe-desc">申诉找回微信账号密码</div>
+        </div>
+        <div class="safe-arrow">→</div>
+      </div>
+
+      <div class="safe-item" onclick="alert('解封账号：提交资料申请解封')">
+        <div>
+          <div class="safe-text">解封账号</div>
+          <div class="safe-desc">账号因违规被限制登录，申请解封</div>
+        </div>
+        <div class="safe-arrow">→</div>
+      </div>
+
+      <div class="safe-item" onclick="alert('冻结账号：远程冻结防止被盗用')">
+        <div>
+          <div class="safe-text">冻结账号</div>
+          <div class="safe-desc">账号被盗、手机丢失，可冻结微信</div>
+        </div>
+        <div class="safe-arrow">→</div>
+      </div>
+
+      <div class="safe-item" onclick="alert('解冻账号：解除安全风险后解冻')">
+        <div>
+          <div class="safe-text">解冻账号</div>
+          <div class="safe-desc">解除安全风险后，可解冻账号</div>
+        </div>
+        <div class="safe-arrow">→</div>
+      </div>
+
+      <div class="safe-item" onclick="alert('投诉维权：举报违规或侵权行为')">
+        <div>
+          <div class="safe-text">投诉维权</div>
+          <div class="safe-desc">投诉违规或侵权行为</div>
+        </div>
+        <div class="safe-arrow">→</div>
+      </div>
+
+      <div class="safe-item" onclick="alert('注销账号：永久删除所有数据')">
+        <div>
+          <div class="safe-text">注销账号</div>
+          <div class="safe-desc">提交申请，永久注销账号</div>
+        </div>
+        <div class="safe-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

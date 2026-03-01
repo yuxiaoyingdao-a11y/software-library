@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聚合空间 · COSMOS</title>
+<style>
+:root{
+    --bg:#fff8fb;
+    --font:#7a3da9;
+    --pink:#ff8cc8;
+    --yellow:#fff59d;
+    --transition:.4s cubic-bezier(.68,-.55,.27,1.55);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    min-height:100vh;
+    font-family:"Nunito","Comic Sans MS",Helvetica,Arial,sans-serif;
+    background:linear-gradient(0deg,#ffeef8 0%,#fff8fb 100%);
+    color:var(--font);
+}
+header{
+    position:sticky;top:0;
+    display:flex;align-items:center;
+    padding:14px 20px;
+    background:#fff;
+    border-bottom:3px dotted var(--pink);
+    z-index:10;
+}
+hgroup{line-height:1}
+h1{
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:.5px;
+    color:var(--pink);
+    text-shadow:0 1px 2px rgba(255,140,200,.25);
+}
+p{
+    font-size:13px;
+    color:var(--font);
+    margin-top:2px;
+}
+main{
+    padding:30px 20px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+}
+.card{
+    position:relative;
+    border-radius:28px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:28px 24px;
+    color:#fff;
+    min-height:210px;    /* 由原来的160px → 210px，明显增高 */
+    box-shadow:0 6px 20px rgba(255,140,200,.3);
+    transition:var(--transition);
+    cursor:pointer;
+    overflow:hidden;
+    transform:scale(1);
+}
+.card::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background-image:url('data:image/svg+xml,\
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">\
+          <path d="M0 50 Q 25 40 50 50 T 100 50 V100 H0 Z" fill="rgba(255,255,255,.15)" />\
+        </svg>');
+    background-size:200% 200%;
+    background-position:0 0;
+    transition:var(--transition);
+    z-index:-1;
+}
+.card:hover{
+    transform:translateY(-8px) rotate(-2deg) scale(1.05);
+    box-shadow:0 10px 30px rgba(255,140,200,.45);
+}
+.card:hover::after{
+    animation:wobble 1.2s ease-in-out infinite;
+}
+@keyframes wobble{
+    0%  {background-position:0 0;}
+    50% {background-position:100% 0;}
+    100%{background-position:0 0;}
+}
+.card h2{
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:.5px;
+}
+.card small{
+    font-size:12px;
+    opacity:.9;
+    margin-top:6px;
+    line-height:1.4;
+}
+.card .enter{
+    align-self:flex-end;
+    font-size:14px;
+    font-weight:700;
+    border:2px solid #fff;
+    border-radius:24px;
+    padding:6px 20px;
+    margin-top:16px;
+    transition:var(--transition);
+}
+.card:hover .enter{
+    background:#fff;
+    color:var(--font);
+    box-shadow:0 2px 8px rgba(255,140,200,.4);
+}
+
+/* 马卡龙彩虹配色 */
+.card:nth-child(1){background:linear-gradient(135deg,#a1c4fd 0%,#c2e9fb 100%);}
+.card:nth-child(2){background:linear-gradient(135deg,#fbc2eb 0%,#a6c1ee 100%);}
+.card:nth-child(3){background:linear-gradient(135deg,#fddb92 0%,#d1fdff 100%);color:var(--font);}
+.card:nth-child(4){background:linear-gradient(135deg,#d299c2 0%,#fef9d7 100%);color:var(--font);}
+.card:nth-child(5){background:linear-gradient(135deg,#96fbc4 0%,#f9f586 100%);color:var(--font);}
+.card:nth-child(6){background:linear-gradient(135deg,#fad0c4 0%,#ffd1ff 100%);}
+
+.card:nth-child(3) .enter,
+.card:nth-child(4) .enter,
+.card:nth-child(5) .enter{border-color:var(--font);color:var(--font);}
+.card:nth-child(3):hover .enter,
+.card:nth-child(4):hover .enter,
+.card:nth-child(5):hover .enter{background:var(--font);color:#fff;}
+</style>
+</head>
+<body>
+<header>
+  <hgroup>
+    <h1>聚合空间</h1>
+    <p>一键触达全宇宙 ✨</p>
+  </hgroup>
+</header>
+
+<main> 
+  <div class="card" onclick="location.href='4.html'">
+    <div>
+      <h2>网站聚合</h2>
+      <small>精选常用网址，效率起飞🚀</small>
+    </div>
+    <span class="enter">GO!</span>
+  </div>
+
+  <div class="card" onclick="location.href='ys.html'">
+    <div>
+      <h2>影院聚合</h2>
+      <small>热门影视一站看遍🍿</small>
+    </div>
+    <span class="enter">GO!</span>
+  </div>
+
+  <div class="card" onclick="location.href='jm.html'">
+    <div>
+      <h2>接码聚合</h2>
+      <small>多平台验证码接收📬</small>
+    </div>
+    <span class="enter">GO!</span>
+  </div>
+
+  <div class="card" onclick="location.href='5.html'">
+    <div>
+      <h2>软件聚合</h2>
+      <small>必备工具极速获取🧰</small>
+    </div>
+    <span class="enter">GO!</span>
+  </div>
+
+  <div class="card" onclick="location.href='https://wwxt.lanzout.com/b014wr9xib'">
+    <div>
+      <h2>实用工具</h2>
+      <small>各种各样的实用工具都有</small>
+    </div>
+    <span class="enter">GO!</span>
+  </div>
+
+  <div class="card" onclick="location.href='music.html'">
+    <div>
+      <h2>音乐聚合</h2>
+      <small>千万曲库随听随下🎧</small>
+    </div>
+    <span class="enter">GO!</span>
+  </div>
+</main>
+</body>
+</html>

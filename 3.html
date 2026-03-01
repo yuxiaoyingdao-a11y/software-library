@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>娱乐工具 · 海盒</title>
+<style>
+:root{
+  --bg:#fafafa;
+  --card:#fff;
+  --primary:#4a90e2;
+  --text:#2f3542;
+  --radius:20px;
+  --shadow:0 4px 20px rgba(74,144,226,.15);
+  --transition:.35s cubic-bezier(.4,0,.2,1);
+  --vip-color:#d63031;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg) fixed;
+  color:var(--text);
+  display:flex;flex-direction:column;min-height:100vh;
+  padding-top:120px; /* 为固定搜索+标题留位置 */
+}
+header{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;flex-direction:column;align-items:center;
+  background:rgba(255,255,255,.55);backdrop-filter:blur(20px);
+  padding:12px 20px 10px;
+  box-shadow:0 1px 4px rgba(0,0,0,.05);
+}
+.title{
+  font-size:26px;font-weight:900;color:var(--text);letter-spacing:.5px;margin-bottom:8px;
+}
+.search-box{width:100%;max-width:500px}
+.search-input{
+  width:100%;height:44px;padding:0 18px;font-size:1rem;
+  border:1px solid var(--text);border-radius:var(--radius);
+  outline:none;background:var(--card);transition:.25s;
+}
+.search-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(74,144,226,.15)}
+.content{
+  flex:1;padding:18px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:18px;animation:fadeInUp .45s;
+}
+.fun{position:relative;background:var(--card);border-radius:var(--radius);padding:26px 14px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transform:translateY(20px);opacity:0;animation:fadeInUp .45s forwards;transition:var(--transition)}
+.fun:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 8px 28px rgba(74,144,226,.25)}
+.fun-name{font-size:15px;font-weight:600}
+.fun-desc{font-size:12px;color:#57606f;margin-top:4px}
+.star{position:absolute;top:6px;right:8px;font-size:1.2rem;color:#ccc;cursor:pointer}
+.star.active{color:#f59e0b}
+.vip-tag{position:absolute;top:6px;left:8px;font-size:12px;color:var(--vip-color);background:rgba(0,0,0,.1);padding:2px 6px;border-radius:10px;}
+@keyframes fadeInUp{to{transform:none;opacity:1}}
+@media(max-width:600px){.search-box{max-width:90%}}
+
+/* 分类标题样式 */
+.category-title{
+  grid-column:1/-1;
+  font-size:20px;
+  font-weight:700;
+  color:var(--primary);
+  margin:10px 0 4px;
+  border-left:4px solid var(--primary);
+  padding-left:8px;
+}
+
+/* 弹窗样式 */
+.modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background-color:rgba(0,0,0,0.5);
+  z-index:2000;
+  justify-content:center;
+  align-items:center;
+}
+.modal-content{
+  background-color:var(--card);
+  padding:20px;
+  border-radius:var(--radius);
+  max-width:400px;
+  width:90%;
+  text-align:center;
+}
+.modal h3{
+  margin-bottom:15px;
+  color:var(--vip-color);
+}
+.modal p{
+  margin-bottom:20px;
+}
+.modal button{
+  background-color:var(--primary);
+  color:white;
+  border:none;
+  padding:10px 20px;
+  border-radius:var(--radius);
+  cursor:pointer;
+  font-weight:bold;
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="title">娱乐功能</span>
+  <div class="search-box">
+    <input class="search-input" placeholder="62个功能" oninput="filterTools(this.value)">
+  </div>
+</header>
+
+<div class="content" id="content"></div>
+
+<!-- 弹窗 -->
+<div class="modal" id="vip-modal">
+  <div class="modal-content">
+    <h3>会员功能</h3>
+    <p>本功能为会员专属，购买会员后才能使用。</p>
+    <p>永久会员仅需8.8元。</p>
+    <button onclick="location.href='VIP.html'">立即购买</button>
+  </div>
+</div>
+
+<script>
+// 模拟会员状态存储
+let membershipData = localStorage.getItem('memberStatus') ? 
+    JSON.parse(localStorage.getItem('memberStatus')) : 
+    { isActive: false, expiryDate: null, isPermanent: false };
+
+// 工具列表（已分类）
+const tools = [
+  // 每日信息
+  {name:'每日信息',desc:'信息非常全，了解世界',url:'https://60s.lylme.com/'},
+  {name:'每日早报',desc:'60秒读懂世界',url:'129.html'},
+  {name:'历史上的今天',desc:'历史',url:'51.html'},
+
+  // 游戏中心
+  {name:'推箱子',desc:'消遣小游戏',url:'164.html'},
+  {name:'奇幻宝石对决',desc:'消消乐',url:'bs.html'},
+  {name:'2048',desc:'数字合成',url:'2048.html'},
+  {name:'Ai五子棋',desc:'有点强度',url:'120.html'},
+  {name:'Ai象棋',desc:'AI傻傻的',url:'121.html'},
+  {name:'井字棋',desc:'三子连珠',url:'jzq.html'},
+  {name:'开心消消乐',desc:'休闲开心丸',url:'86.html'},
+  {name:'见针插缝',desc:'预判能力',url:'122.html'},
+  {name:'色彩敏感测试',desc:'小游戏',url:'128.html'},
+  {name:'扑克翻牌',desc:'记忆小游戏,把所有两个相同的找全',url:'123.html'},
+  {name:'手速测试',desc:'点击挑战',url:'ssc.html'},
+  {name:'钢琴块',desc:'音乐节奏',url:'gqk.html'},
+  {name:'红包雨',desc:'点红包',url:'hb.html'},
+  {name:'点击烟花效果',desc:'互动特效',url:'yh.html'},
+  {name:'幻境粒子',desc:'色彩小游戏',url:'27.html'},
+  {name:'硬币弹跳',desc:'创意硬币',url:'59.html'},
+  {name:'老虎机',desc:'娱乐',url:'118.html'},
+  {name:'炸金花',desc:'娱乐',url:'119.html'},
+  {name:'中国象棋',desc:'PlayOK',url:'https://www.playok.com/zh/xiangqi/'},
+  {name:'五子棋',desc:'PlayOK',url:'https://www.playok.com/zh/gomoku/'},
+  {name:'扫雷网页版',desc:'经典',url:'http://www.minesweeper.cn/'},
+  {name:'宝玩游戏大全',desc:'Poki',url:'https://poki.com/zh'},
+
+  // 云游戏
+  {name:'云·原神',desc:'米哈游',url:'https://ys.mihoyo.com/cloud/m/'},
+  {name:'云·星穹铁道',desc:'米哈游',url:'https://sr.mihoyo.com/cloud/m/'},
+
+  // 视频与电视
+  {name:'电视台',desc:'电视节目在线收看',url:'http://m.haoqu99.com/1/'},
+  {name:'哔哩哔哩',desc:'B站',url:'https://www.bilibili.com/'},
+  {name:'影院解析',desc:'破解VIP',url:'yy2.html', isVIP: true},
+  {name:'小海影视',desc:'100000+影视资源',url:'114.html', isVIP: true},
+  {name:'短剧查询',desc:'热门短剧',url:'dj.html'},
+  {name:'随机美女帅哥视频',desc:'你爱看的这里都有',url:'26.html'},
+  {name:'随机视频',desc:'你爱看的这里都有',url:'146.html'},
+
+  // 音乐
+  {name:'小海音乐',desc:'在线听歌',url:'yy.html', isVIP: true},
+  {name:'小海音乐②',desc:'音乐',url:'75.html', isVIP: true},
+  {name:'音乐聚合',desc:'好听',url:'87.html', isVIP: true},
+  {name:'音乐',desc:'带歌词',url:'132.html', isVIP: true},
+
+  // AI与创作
+  {name:'AI绘图',desc:'一键出图',url:'AI1.html'},
+  {name:'文章生成器',desc:'AI写作',url:'wz2.html'},
+  {name:'手写字',desc:'输入文本生成手写字',url:'167.html'},
+
+  // 游戏查询
+  {name:'王者人物查询',desc:'英雄库',url:'wz.html'},
+  {name:'王者查询',desc: '英雄战力查询', url: '156.html'},
+  {name:'cf角色查询',desc:'输入QQ号查询',url:'67.html'},
+  {name:'蛋仔皮服库',desc:'蛋仔派对',url:'54.html'},
+
+  // 图片与视觉
+  {name:'绘画',desc:'艺术',url:'111.html'},
+  {name:'镜子',desc:'艺术',url:'148.html'},
+  {name:'美女图片',desc:'❤️',url:'137.html'},
+  {name:'随机美腿图片',desc:'😍',url:'55.html'},
+  {name:'美图大全',desc:'10+接口上万图片，里面有涩涩图片！',url:'165.html'},
+
+  // 生活与社交
+  {name:'微信零钱',desc:'模拟,可以修改余额。',url:'125.html', isVIP: true},
+  {name:'情侣问卷调查',desc:'情侣关系打分',url:'126.html'},
+  {name:'脑筋急转弯',desc:'脑力',url:'117.html'},
+  {name:'文案馆',desc:'句子控',url:'wng.html'},
+  {name:'抽签占卜',desc:'今日运势',url:'cq.html'},
+  {name:'天象占卜',desc:'太准了吧！',url:'57.html'},
+  {name:'答案之书',desc:'在这里寻找答案',url:'60.html'},
+  {name:'疯狂星期四',desc:'语录',url:'81.html'},
+  {name:'白噪音',desc:'融于自然之中',url:'152.html'},
+  {name:'爱心一封信',desc:'表白神器',url:'ac.html'},
+  {name:'数学题',desc:'二元一次方程组，防止脑子僵化',url:'136.html'},
+];
+
+// 渲染工具列表
+function render(list) {
+  const box = document.getElementById('content');
+  box.innerHTML = '';
+
+  // 分类定义
+  const categories = [
+    { name: "每日信息", keywords: ["每日信息", "每日早报", "历史上的今天"] },
+    { name: "游戏中心", keywords: ["推箱子", "奇幻宝石", "2048", "五子棋", "象棋", "井字棋", "消消乐", "见针插缝", "色彩敏感", "扑克翻牌", "手速", "钢琴块", "红包雨", "烟花", "幻境粒子", "硬币", "老虎机", "炸金花", "扫雷", "宝玩"] },
+    { name: "云游戏", keywords: ["云·原神", "云·星穹铁道"] },
+    { name: "视频与电视", keywords: ["电视台", "哔哩哔哩", "影院解析", "影视", "短剧", "视频"] },
+    { name: "音乐", keywords: ["小海音乐", "音乐聚合", "音乐", "歌词"] },
+    { name: "AI与创作", keywords: ["AI绘图", "文章生成器", "手写字"] },
+    { name: "游戏查询", keywords: ["王者", "cf角色", "蛋仔"] },
+    { name: "图片与视觉", keywords: ["绘画", "镜子", "美女图片", "美腿图片", "美图大全"] },
+    { name: "生活与社交", keywords: ["微信零钱", "情侣问卷", "脑筋急转弯", "文案馆", "抽签占卜", "天象占卜", "答案之书", "疯狂星期四", "白噪音", "爱心一封信", "数学题"] }
+  ];
+
+  // 创建分类工具映射
+  let categorizedTools = {};
+  categories.forEach(cat => {
+    categorizedTools[cat.name] = [];
+  });
+
+  list.forEach(tool => {
+    let matched = false;
+    for (let cat of categories) {
+      for (let kw of cat.keywords) {
+        if (tool.name.includes(kw) || tool.desc.includes(kw)) {
+          categorizedTools[cat.name].push(tool);
+          matched = true;
+          break;
+        }
+      }
+      if (matched) break;
+    }
+    if (!matched) {
+      categorizedTools["生活与社交"].push(tool);
+    }
+  });
+
+  // 渲染分类和工具
+  for (let category in categorizedTools) {
+    if (categorizedTools[category].length > 0) {
+      const sectionTitle = document.createElement('div');
+      sectionTitle.className = 'category-title';
+      sectionTitle.textContent = category;
+      box.appendChild(sectionTitle);
+
+      categorizedTools[category].forEach((t, i) => {
+        const favs = JSON.parse(localStorage.getItem('collections') || '[]');
+        const isFav = favs.some(f => f.url === t.url);
+        const div = document.createElement('div');
+        div.className = 'fun';
+        div.style.animationDelay = `${i * 0.03}s`;
+        div.innerHTML = `
+          ${t.isVIP ? '<span class="vip-tag">VIP</span>' : ''}
+          <span class="star ${isFav ? 'active' : ''}" onclick="toggleFav(event, '${t.url}', '${t.name}', '${t.desc}')">★</span>
+          <div class="fun-name">${t.name}</div>
+          <div class="fun-desc">${t.desc}</div>
+        `;
+        if (t.isVIP) {
+          div.onclick = (e) => {
+            if (!e.target.classList.contains('star')) {
+              checkVIPAccess(t.url);
+            }
+          };
+        } else {
+          div.onclick = (e) => {
+            if (!e.target.classList.contains('star')) {
+              window.open(t.url, '_blank');
+            }
+          };
+        }
+        box.appendChild(div);
+      });
+    }
+  }
+}
+
+// 切换收藏状态
+function toggleFav(e, url, name, desc) {
+  e.stopPropagation();
+  const favs = JSON.parse(localStorage.getItem('collections') || '[]');
+  const idx = favs.findIndex(f => f.url === url);
+  if (idx > -1) {
+    favs.splice(idx, 1);
+  } else {
+    favs.push({ url, name, desc, date: new Date().toLocaleDateString('zh-CN') });
+  }
+  localStorage.setItem('collections', JSON.stringify(favs));
+  render(tools);
+}
+
+// 筛选工具
+function filterTools(kw) {
+  const key = kw.trim().toLowerCase();
+  render(tools.filter(t => t.name.toLowerCase().includes(key) || t.desc.toLowerCase().includes(key)));
+}
+
+// 检查VIP访问权限
+function checkVIPAccess(url) {
+  if (membershipData.isActive) {
+    window.open(url, '_blank');
+  } else {
+    document.getElementById('vip-modal').style.display = 'flex';
+  }
+}
+
+// 关闭弹窗
+function closeModal() {
+  document.getElementById('vip-modal').style.display = 'none';
+}
+
+// 页面加载时检查会员状态并渲染工具列表
+window.onload = function() {
+  render(tools);
+};
+
+// 点击模态框背景关闭模态框
+document.getElementById('vip-modal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeModal();
+  }
+});
+</script>
+</body>
+</html>

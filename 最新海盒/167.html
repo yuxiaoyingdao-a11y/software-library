@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>芯工具箱 - 手写笔记</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f0f0f0;
+            --text-color: #333;
+            --card-bg: #e0e5ec;
+            --shadow-light: #ffffff;
+            --shadow-dark: #a3b1c6;
+            --primary-color: #4a6baf;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #f0f0f0;
+            --card-bg: #2a2a2a;
+            --shadow-light: #3a3a3a;
+            --shadow-dark: #1a1a1a;
+            --primary-color: #6a8bcf;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .handwriting-card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 8px 8px 15px var(--shadow-dark), -8px -8px 15px var(--shadow-light);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 16px;
+            box-shadow: inset 3px 3px 5px var(--shadow-dark), inset -3px -3px 5px var(--shadow-light);
+            outline: none;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 12px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+            transition: transform 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .handwriting-image {
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 5px 5px 15px var(--shadow-dark), -5px -5px 15px var(--shadow-light);
+            margin-top: 20px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .floating-buttons {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .floating-button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--card-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+            border: none;
+            color: var(--text-color);
+            font-size: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .floating-button:hover {
+            transform: scale(1.1);
+        }
+
+        .scroll-to-top {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .scroll-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+        </div>
+        <div class="handwriting-card">
+            <div class="input-group">
+                <label for="handwritingText" class="input-label">输入您想转换的文字：</label>
+                <textarea id="handwritingText" class="text-input" placeholder="请输入要转换为手写体的文字..."></textarea>
+            </div>
+            <button id="generateBtn" class="submit-btn">
+                <i class="fas fa-pen-fancy"></i> 生成手写体
+            </button>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <br>
+                <p>正在生成手写体...</p>
+            </div>
+            <div class="result-container" id="resultContainer" style="display: none;">
+                <h3>生成结果：</h3>
+                <img id="handwritingImage" class="handwriting-image" src="" alt="手写体图片">
+                <div style="margin-top: 20px;">
+                    <button id="downloadBtn" class="submit-btn" style="display: none;">
+                        <i class="fas fa-download"></i> 下载图片
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="floating-buttons">
+        <button class="floating-button theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+        <button class="floating-button scroll-to-top" id="scrollToTop">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        });
+        const scrollToTop = document.getElementById('scrollToTop');
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                scrollToTop.classList.add('visible');
+            } else {
+                scrollToTop.classList.remove('visible');
+            }
+        });
+
+        scrollToTop.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        const generateBtn = document.getElementById('generateBtn');
+        const handwritingText = document.getElementById('handwritingText');
+        const loading = document.getElementById('loading');
+        const resultContainer = document.getElementById('resultContainer');
+        const handwritingImage = document.getElementById('handwritingImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        generateBtn.addEventListener('click', async function() {
+            const text = handwritingText.value.trim();
+            if (!text) {
+                alert('请输入要转换的文字');
+                return;
+            }
+            loading.style.display = 'block';
+            resultContainer.style.display = 'none';
+            downloadBtn.style.display = 'none';
+            try {
+                const encodedText = encodeURIComponent(text);
+                const apiUrl = `http://api.corexwear.com/xiezi/index.php?text=${encodedText}`;
+                handwritingImage.src = apiUrl;
+                await new Promise((resolve, reject) => {
+                    handwritingImage.onload = resolve;
+                    handwritingImage.onerror = reject;
+                });
+                resultContainer.style.display = 'block';
+                downloadBtn.style.display = 'block';
+                downloadBtn.onclick = function() {
+                    const link = document.createElement('a');
+                    link.href = handwritingImage.src;
+                    link.download = `手写笔记-${new Date().getTime()}.png`;
+                    link.click();
+                };
+            } catch (error) {
+                console.error('生成手写体失败:', error);
+                alert('生成手写体失败，请稍后重试');
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>身份证年龄计算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4a6fa5, #2c3e50);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+        
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+        
+        input:focus {
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+            outline: none;
+        }
+        
+        .clear-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .input-wrapper:focus-within .clear-btn {
+            display: block;
+        }
+        
+        .hint {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .hint i {
+            margin-right: 6px;
+            color: #4a6fa5;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 16px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 180px;
+        }
+        
+        .calculate-btn {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #3a5a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 111, 165, 0.3);
+        }
+        
+        .reset-btn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .reset-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .result-section {
+            background-color: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+            display: flex;
+            align-items: center;
+        }
+        
+        .result-title i {
+            margin-right: 10px;
+            color: #4a6fa5;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-item {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-item h3 {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .age-value {
+            color: #4a6fa5;
+            font-size: 2.2rem;
+        }
+        
+        .birthday-value {
+            color: #e67e22;
+        }
+        
+        .zodiac-value {
+            color: #27ae60;
+        }
+        
+        .gender-value {
+            color: #9b59b6;
+        }
+        
+        .error-message {
+            background-color: #ffeaea;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .error-message.active {
+            display: block;
+        }
+        
+        .explanation {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f0f7ff;
+            border-radius: 10px;
+        }
+        
+        .explanation h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .explanation p {
+            margin-bottom: 10px;
+        }
+        
+        .explanation ul {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .explanation li {
+            margin-bottom: 5px;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                min-width: 100%;
+            }
+            
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            input {
+                padding: 14px 16px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-id-card"></i> 身份证年龄计算器</h1>
+            <p class="subtitle">输入您的身份证号码，系统将自动计算您的年龄、出生日期、生肖和性别</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="id-number">身份证号码</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="id-number" placeholder="请输入18位身份证号码" maxlength="18">
+                        <button class="clear-btn" id="clear-btn"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="hint">
+                        <i class="fas fa-info-circle"></i> 请输入18位有效的身份证号码（15位旧版身份证暂不支持）
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="calculate-btn" id="calculate-btn">
+                        <i class="fas fa-calculator"></i> 计算年龄
+                    </button>
+                    <button class="reset-btn" id="reset-btn">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                </div>
+            </div>
+            
+            <div class="error-message" id="error-message">
+                <i class="fas fa-exclamation-triangle"></i> <span id="error-text">错误信息将显示在这里</span>
+            </div>
+            
+            <div class="result-section" id="result-section">
+                <div class="result-title">
+                    <i class="fas fa-chart-bar"></i> 计算结果
+                </div>
+                <div class="result-details">
+                    <div class="result-item">
+                        <h3>您的年龄</h3>
+                        <div class="result-value age-value" id="age-result">--</div>
+                    </div>
+                    <div class="result-item">
+                        <h3>出生日期</h3>
+                        <div class="result-value birthday-value" id="birthday-result">--</div>
+                    </div>
+                    <div class="result-item">
+                        <h3>生肖</h3>
+                        <div class="result-value zodiac-value" id="zodiac-result">--</div>
+                    </div>
+                    <div class="result-item">
+                        <h3>性别</h3>
+                        <div class="result-value gender-value" id="gender-result">--</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="explanation">
+                <h3><i class="fas fa-lightbulb"></i> 计算原理说明</h3>
+                <p>本工具根据国家标准GB 11643-1999《公民身份号码》进行计算：</p>
+                <ul>
+                    <li>身份证号码第7-14位代表出生日期（格式：YYYYMMDD）</li>
+                    <li>根据出生日期与当前日期计算精确年龄</li>
+                    <li>身份证第17位奇数表示男性，偶数表示女性</li>
+                    <li>生肖根据出生年份的农历计算</li>
+                </ul>
+                <p>所有计算均在您的浏览器中完成，不会上传任何数据，请放心使用。</p>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 身份证年龄计算器 | 本工具仅用于参考，实际年龄计算可能因具体政策而有所不同</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const idNumberInput = document.getElementById('id-number');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const resultSection = document.getElementById('result-section');
+            const errorMessage = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            
+            // 结果元素
+            const ageResult = document.getElementById('age-result');
+            const birthdayResult = document.getElementById('birthday-result');
+            const zodiacResult = document.getElementById('zodiac-result');
+            const genderResult = document.getElementById('gender-result');
+            
+            // 生肖数组
+            const zodiacSigns = ['猴', '鸡', '狗', '猪', '鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊'];
+            
+            // 清除输入框内容
+            clearBtn.addEventListener('click', function() {
+                idNumberInput.value = '';
+                idNumberInput.focus();
+                hideError();
+                hideResult();
+            });
+            
+            // 输入框输入时隐藏错误和结果
+            idNumberInput.addEventListener('input', function() {
+                hideError();
+                hideResult();
+                
+                // 自动格式化为大写并过滤非法字符
+                this.value = this.value.toUpperCase().replace(/[^0-9X]/g, '');
+                
+                // 显示/隐藏清除按钮
+                clearBtn.style.display = this.value.length > 0 ? 'block' : 'none';
+            });
+            
+            // 重置按钮
+            resetBtn.addEventListener('click', function() {
+                idNumberInput.value = '';
+                hideError();
+                hideResult();
+                clearBtn.style.display = 'none';
+                idNumberInput.focus();
+            });
+            
+            // 计算年龄按钮
+            calculateBtn.addEventListener('click', calculateAge);
+            
+            // 按回车键也可以计算
+            idNumberInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculateAge();
+                }
+            });
+            
+            // 计算年龄函数
+            function calculateAge() {
+                const idNumber = idNumberInput.value.trim();
+                
+                // 验证身份证号码
+                if (!idNumber) {
+                    showError('请输入身份证号码');
+                    return;
+                }
+                
+                if (idNumber.length !== 18) {
+                    showError('请输入18位身份证号码');
+                    return;
+                }
+                
+                // 验证身份证格式
+                if (!/^\d{17}[\dX]$/.test(idNumber)) {
+                    showError('身份证号码格式不正确，请检查');
+                    return;
+                }
+                
+                // 提取出生日期
+                const birthYear = parseInt(idNumber.substring(6, 10));
+                const birthMonth = parseInt(idNumber.substring(10, 12)) - 1; // 月份从0开始
+                const birthDay = parseInt(idNumber.substring(12, 14));
+                
+                // 验证日期有效性
+                const birthDate = new Date(birthYear, birthMonth, birthDay);
+                if (birthDate.getFullYear() !== birthYear || 
+                    birthDate.getMonth() !== birthMonth || 
+                    birthDate.getDate() !== birthDay) {
+                    showError('身份证中的出生日期无效');
+                    return;
+                }
+                
+                // 计算当前日期
+                const today = new Date();
+                const currentYear = today.getFullYear();
+                const currentMonth = today.getMonth();
+                const currentDay = today.getDate();
+                
+                // 计算年龄
+                let age = currentYear - birthYear;
+                
+                // 如果今年生日还没过，年龄减1
+                if (currentMonth < birthMonth || (currentMonth === birthMonth && currentDay < birthDay)) {
+                    age--;
+                }
+                
+                // 验证年龄合理性
+                if (age < 0) {
+                    showError('出生日期不能晚于今天');
+                    return;
+                }
+                
+                if (age > 120) {
+                    showError('年龄超过120岁，请检查身份证号码');
+                    return;
+                }
+                
+                // 确定性别（第17位，奇数为男，偶数为女）
+                const genderDigit = parseInt(idNumber.substring(16, 17));
+                const gender = genderDigit % 2 === 1 ? '男' : '女';
+                
+                // 计算生肖（农历年份，以春节为界，这里简化为按公历年份计算）
+                const zodiacIndex = birthYear % 12;
+                const zodiac = zodiacSigns[zodiacIndex];
+                
+                // 格式化出生日期
+                const formattedBirthday = `${birthYear}年${(birthMonth + 1).toString().padStart(2, '0')}月${birthDay.toString().padStart(2, '0')}日`;
+                
+                // 显示结果
+                ageResult.textContent = `${age} 岁`;
+                birthdayResult.textContent = formattedBirthday;
+                zodiacResult.textContent = zodiac;
+                genderResult.textContent = gender;
+                
+                // 显示结果区域
+                resultSection.classList.add('active');
+                hideError();
+            }
+            
+            // 显示错误信息
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.classList.add('active');
+                hideResult();
+            }
+            
+            // 隐藏错误信息
+            function hideError() {
+                errorMessage.classList.remove('active');
+            }
+            
+            // 隐藏结果区域
+            function hideResult() {
+                resultSection.classList.remove('active');
+            }
+            
+            // 页面加载时聚焦到输入框
+            idNumberInput.focus();
+        });
+    </script>
+</body>
+</html>

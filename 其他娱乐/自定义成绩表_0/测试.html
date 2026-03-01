@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>和平精英小丑上号器 - 安全便捷的游戏登号工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: url('https://picsum.photos/id/1044/1920/1080') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 背景遮罩层 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: -1;
+        }
+
+        /* 小丑面具背景图定位 */
+        .mask-bg {
+            position: fixed;
+            top: 50%;
+            right: 5%;
+            transform: translateY(-50%);
+            width: 300px;
+            height: auto;
+            opacity: 0.2;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* 导航栏 */
+        .header {
+            width: 100%;
+            padding: 20px 0;
+            background-color: rgba(18, 18, 18, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #ff4500;
+        }
+
+        .nav-container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: url('https://picsum.photos/id/237/100/100') no-repeat center;
+            background-size: cover;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff4500;
+            text-shadow: 0 0 10px #ff4500;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-menu li a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .nav-menu li a:hover {
+            color: #ff4500;
+            background-color: rgba(255, 69, 0, 0.2);
+        }
+
+        .download-btn {
+            background-color: #ff4500;
+            color: #fff;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(255, 69, 0, 0.5);
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.8);
+        }
+
+        /* 移动端菜单按钮 */
+        .menu-toggle {
+            display: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #ff4500;
+        }
+
+        /* 核心登号区域 */
+        .main {
+            width: 90%;
+            max-width: 1200px;
+            margin: 50px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .login-card {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(18, 18, 18, 0.9);
+            border-radius: 20px;
+            padding: 40px 30px;
+            border: 2px solid #ff4500;
+            box-shadow: 0 0 30px rgba(255, 69, 0, 0.3);
+        }
+
+        .login-title {
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ff4500;
+            text-shadow: 0 0 8px #ff4500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+            color: #f0f0f0;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            background-color: rgba(40, 40, 40, 0.8);
+            border: 1px solid #ff4500;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: #ff8c00;
+            box-shadow: 0 0 10px rgba(255, 140, 0, 0.4);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #ff4500, #ff8c00);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 0 15px rgba(255, 69, 0, 0.5);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.8);
+        }
+
+        .tips {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* 功能介绍区域 */
+        .features {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .features-title {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #ff4500;
+            text-shadow: 0 0 10px #ff4500;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            background-color: rgba(18, 18, 18, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #ff4500;
+            transition: transform 0.3s;
+        }
+
+        .feature-item:hover {
+            transform: translateX(10px);
+        }
+
+        .feature-icon {
+            font-size: 30px;
+            color: #ff4500;
+        }
+
+        .feature-text h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .feature-text p {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        /* 使用教程板块 */
+        .tutorial {
+            width: 90%;
+            max-width: 1200px;
+            margin: 80px auto;
+            background-color: rgba(18, 18, 18, 0.9);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid #ff4500;
+            box-shadow: 0 0 30px rgba(255, 69, 0, 0.2);
+        }
+
+        .tutorial-title {
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #ff4500;
+            text-shadow: 0 0 8px #ff4500;
+        }
+
+        .tutorial-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .step-item {
+            text-align: center;
+            padding: 25px;
+            background-color: rgba(40, 40, 40, 0.8);
+            border-radius: 15px;
+            border: 1px solid #ff4500;
+            transition: transform 0.3s;
+        }
+
+        .step-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            background-color: #ff4500;
+            color: #fff;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .step-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #ff8c00;
+        }
+
+        .step-desc {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        /* 页脚 */
+        .footer {
+            width: 100%;
+            padding: 30px 0;
+            background-color: rgba(18, 18, 18, 0.9);
+            border-top: 2px solid #ff4500;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 14px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .nav-menu, .download-btn {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .main {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .features-title {
+                font-size: 26px;
+                text-align: center;
+            }
+
+            .tutorial-title {
+                font-size: 26px;
+            }
+        }
+
+        /* 小丑面具背景图（替换为你提供的图片） */
+        .clown-mask {
+            position: fixed;
+            top: 20%;
+            right: 5%;
+            width: 250px;
+            height: auto;
+            opacity: 0.15;
+            z-index: -1;
+            transform: rotate(15deg);
+        }
+    </style>
+    <link rel="stylesheet" href="https://storage.starfishcloud.com/view.php/0b05403648698f3904a1e60a4f240c77.jpg">
+</head>
+<body>
+    <!-- 小丑面具背景装饰 -->
+    <img src="https://picsum.photos/id/1044/300/300" alt="小丑面具" class="clown-mask">
+    
+    <!-- 导航栏 -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-img"></div>
+                <div class="logo-text">小丑上号器</div>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home">首页</a></li>
+                <li><a href="#features">功能介绍</a></li>
+                <li><a href="#tutorial">使用教程</a></li>
+                <li><a href="#about">关于我们</a></li>
+            </ul>
+            <button class="download-btn">立即下载</button>
+            <div class="menu-toggle"><<i class="fas fa-bars"></</i></div>
+        </div>
+    </header>
+
+    <!-- 核心内容区 -->
+    <section class="main" id="home">
+        <!-- 登号卡片 -->
+        <div class="login-card">
+            <h2 class="login-title">和平精英登号</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="account">游戏账号</label>
+                    <input type="text" class="form-input" id="account" placeholder="请输入QQ/微信账号" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">账号密码</label>
+                    <input type="password" class="form-input" id="password" placeholder="请输入账号密码" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="server">游戏区服</label>
+                    <select class="form-input" id="server">
+                        <option value="qq">QQ区</option>
+                        <option value="wechat">微信区</option>
+                    </select>
+                </div>
+                <button type="button" class="login-btn" id="loginBtn">立即登号</button>
+                <p class="tips">温馨提示：本工具仅用于辅助登录，请勿泄露账号密码</p>
+            </form>
+        </div>
+
+        <!-- 功能介绍 -->
+        <div class="features" id="features">
+            <h2 class="features-title">核心功能</h2>
+            <ul class="feature-list">
+                <li class="feature-item">
+                    <div class="feature-icon"><<i class="fas fa-shield-alt"></</i></div>
+                    <div class="feature-text">
+                        <h3>安全加密</h3>
+                        <p>账号密码全程加密传输，防止数据泄露，保障账号安全</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-icon"><<i class="fas fa-bolt"></</i></div>
+                    <div class="feature-text">
+                        <h3>极速登号</h3>
+                        <p>一键快速登录游戏，无需重复输入账号，节省时间</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-icon"><<i class="fas fa-mobile-alt"></</i></div>
+                    <div class="feature-text">
+                        <h3>多端适配</h3>
+                        <p>支持安卓、PC端使用，适配和平精英全版本</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-icon"><<i class="fas fa-sync-alt"></</i></div>
+                    <div class="feature-text">
+                        <h3>自动换号</h3>
+                        <p>支持多账号管理，一键切换登录，适合工作室使用</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- 使用教程 -->
+    <section class="tutorial" id="tutorial">
+        <h2 class="tutorial-title">使用教程</h2>
+        <div class="tutorial-steps">
+            <div class="step-item">
+                <div class="step-number">1</div>
+                <h3 class="step-title">下载安装</h3>
+                <p class="step-desc">点击首页下载按钮，获取最新版小丑上号器安装包，完成安装</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">2</div>
+                <h3 class="step-title">输入账号</h3>
+                <p class="step-desc">打开软件，在登录界面输入和平精英账号和密码，选择对应区服</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">3</div>
+                <h3 class="step-title">一键登号</h3>
+                <p class="step-desc">点击登号按钮，等待软件自动完成游戏登录，无需手动操作</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">4</div>
+                <h3 class="step-title">开始游戏</h3>
+                <p class="step-desc">登录成功后，直接进入游戏主界面，开始畅玩和平精英</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="logo-text">小丑上号器</div>
+        <p class="footer-text">© 2025 和平精英小丑上号器 版权所有 | 本工具仅为辅助登录，请勿用于非法用途</p>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('show');
+            if (navMenu.classList.contains('show')) {
+                navMenu.style.display = 'flex';
+                navMenu.style.flexDirection = 'column';
+                navMenu.style.position = 'absolute';
+                navMenu.style.top = '70px';
+                navMenu.style.right = '20px';
+                navMenu.style.background = 'rgba(18,18,18,0.95)';
+                navMenu.style.padding = '20px';
+                navMenu.style.borderRadius = '10px';
+                navMenu.style.border = '1px solid #ff4500';
+            } else {
+                navMenu.style.display = 'none';
+            }
+        });
+
+        // 登号按钮点击事件
+        const loginBtn = document.getElementById('loginBtn');
+        loginBtn.addEventListener('click', () => {
+            const account = document.getElementById('account').value;
+            const password = document.getElementById('password').value;
+            if (!account || !password) {
+                alert('请输入账号和密码！');
+                return;
+            }
+            alert(`正在为您登录账号：${account}\n登录成功，即将启动游戏！`);
+            document.getElementById('loginForm').reset();
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>工具箱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: #0a0a1a;
+        }
+        
+        .bg-container {
+            width: 100%;
+            min-height: 100vh;
+            padding: 50px 20px;
+            background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("https://xiaodi.jujukai.cn/Api/sjsn.php");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1.2s ease-in-out;
+            position: relative;
+        }
+        
+        .bg-container::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            border-radius: 20px;
+            box-shadow: 0 0 60px rgba(255,255,255,0.05);
+            z-index: 0;
+        }
+        
+        .main-page {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 恢复正常的头像样式 */
+        .avatar-container {
+            width: 140px;
+            height: 140px;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            animation: borderBlink 2.5s ease-in-out infinite;
+        }
+        
+        .tou {
+            width: 120px;
+            height: 120px;
+            border-radius: 6px;
+            object-fit: cover;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            content: url("http://res.abeim.cn/api-qq.tx?qq=536312107");
+        }
+        
+        .name-wrap {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        
+        h1 {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin: 0;
+            background: linear-gradient(120deg, #ffffff, #f0f0f0, #ffffff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% auto;
+            animation: nameFloat 3s ease-in-out infinite, textShine 6s ease-in-out infinite;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .name-sub {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 8px;
+            letter-spacing: 1px;
+            animation: nameFade 4s ease-in-out infinite;
+        }
+        
+        hr {
+            width: 100%;
+            max-width: 520px;
+            border: none;
+            height: 1px;
+            margin: 25px 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+            background-size: 200% auto;
+            animation: lineFlow 4s linear infinite;
+        }
+        
+        /* 3D按钮容器 */
+        .button-container {
+            width: 100%;
+            max-width: 520px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin: 10px 0;
+        }
+        
+        .btn-3d {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 62px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            background: transparent;
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            text-shadow: 0 1px 8px rgba(0,0,0,0.3);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: btnFade 0.6s ease forwards;
+            transform-style: preserve-3d;
+            perspective: 500px;
+            /* 多层阴影创造立体感 */
+            box-shadow: 
+                0 10px 20px rgba(0, 0, 0, 0.3),
+                0 6px 6px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-3d::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        
+        .btn-3d::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            z-index: -1;
+        }
+        
+        .btn-3d:hover {
+            transform: translateY(-8px) rotateX(5deg) scale(1.05);
+            box-shadow: 
+                0 15px 30px rgba(0, 0, 0, 0.4),
+                0 10px 10px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 1);
+        }
+        
+        .btn-3d:hover::before {
+            opacity: 1;
+        }
+        
+        .btn-3d:hover::after {
+            left: 100%;
+        }
+        
+        /* 添加按钮按压效果 */
+        .btn-3d:active {
+            transform: translateY(-4px) rotateX(2deg) scale(1.02);
+            box-shadow: 
+                0 8px 15px rgba(0, 0, 0, 0.3),
+                0 5px 5px rgba(0, 0, 0, 0.2),
+                0 0 10px rgba(255, 255, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.1s ease;
+        }
+        
+        .button-container a:nth-child(1) { animation-delay: 0.1s; }
+        .button-container a:nth-child(2) { animation-delay: 0.2s; }
+        .button-container a:nth-child(3) { animation-delay: 0.3s; }
+        .button-container a:nth-child(4) { animation-delay: 0.4s; }
+        .button-container a:nth-child(5) { animation-delay: 0.5s; }
+        .button-container a:nth-child(6) { animation-delay: 0.6s; }
+        
+        .footer-info {
+            color: rgba(255,255,255,0.85);
+            font-size: 14px;
+            text-shadow: 0 1px 8px rgba(0,0,0,0.3);
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+            animation: infoBlink 5s ease-in-out infinite;
+        }
+
+        /* 动画关键帧 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes borderBlink {
+            0%, 100% { border-color: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.7); }
+            50% { border-color: rgba(255,255,255,0.5); box-shadow: 0 0 8px rgba(255,255,255,0.4); }
+        }
+        
+        @keyframes nameFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        
+        @keyframes textShine {
+            to { background-position: 200% center; }
+        }
+        
+        @keyframes nameFade {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        
+        @keyframes lineFlow {
+            0% { background-position: -100% center; }
+            100% { background-position: 100% center; }
+        }
+        
+        @keyframes btnFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes infoBlink {
+            0%, 100% { opacity: 0.85; }
+            50% { opacity: 1; color: #fff; }
+        }
+    </style>
+</head>
+<body>
+            
+            <div class="name-wrap">
+                <h1>工具箱合集</h1>
+                <p class="name-sub">简洁 · 实用 · 高效工具导航</p>
+            </div>
+            
+            <hr>
+            
+            <!-- 3D按钮 -->
+            <div class="button-container">
+                <a href="百宝箱/飞君百宝箱/index.html" class="btn-3d">飞君工具箱</a>
+                <a href="http://qwq.tangdouz.com/" class="btn-3d">API大全</a>
+                <a href="解密工具箱.html" class="btn-3d">解密工具箱</a>
+                <a href="ai工具箱/index.html" class="btn-3d">AI工具箱</a>
+                <a href="小雨工具箱.html" class="btn-3d">小雨工具箱</a>
+                <a href="123.html" class="btn-3d">小马工具箱</a>
+                <a href="卷毛URL编译器.html" class="btn-3d">卷毛URL编译器</a>
+                <a href="加密编码工具.html" class="btn-3d">加密编码工具</a>
+                <a href="自定义成绩表_0/index.html" class="btn-3d">自定义成绩表</a>
+                <a href="点击速度测试.html" class="btn-3d">点击速度测试</a>
+                <a href="JavaScript加密.html" class="btn-3d">JavaScript加密</a>
+                <a href="root解锁模拟器.html" class="btn-3d">root解锁模拟器</a>
+                <a href="tg.html" class="btn-3d">时针闹钟模板大全</a>
+                <a href="语言翻译大全.html" class="btn-3d">语言翻译大全</a>
+            </div>
+            
+            <hr>
+            
+            <div class="footer-info">工具箱合集 | 长期稳定·放心使用</div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后执行
+        window.onload = function() {
+            // 添加按钮点击效果
+            const buttons = document.querySelectorAll('.btn-3d');
+            buttons.forEach(button => {
+                button.addEventListener('mousedown', function() {
+                    this.style.transform = 'translateY(-2px) rotateX(2deg) scale(1.02)';
+                });
+                
+                button.addEventListener('mouseup', function() {
+                    this.style.transform = 'translateY(-8px) rotateX(5deg) scale(1.05)';
+                });
+            });
+        };
+    </script>
+</body>
+</html>

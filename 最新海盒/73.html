@@ -1,0 +1,828 @@
+<html lang="zh-CN">
+ <head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"> 
+  <title>小说章节分割器 - 移动端适配版</title> 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script> 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script> 
+  <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px 15px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #3494e6, #ec6ead);
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+        }
+        
+        h2 {
+            display: flex;
+            align-items: center;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        h2::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 24px;
+            background: #3498db;
+            border-radius: 3px;
+            margin-right: 10px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #3498db;
+            background-color: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .upload-area:hover, .upload-area.dragover {
+            background-color: #e3f2fd;
+            border-color: #2980b9;
+        }
+        
+        .upload-icon {
+            font-size: 3.5rem;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .file-info {
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f4fe;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            display: none;
+        }
+        
+        .file-info.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .setting-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .setting-label {
+            min-width: 180px;
+            font-weight: 600;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+        
+        .setting-label i {
+            margin-right: 8px;
+            font-size: 1.2rem;
+            color: #3498db;
+        }
+        
+        input, select {
+            padding: 14px 15px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 1rem;
+            flex: 1;
+            min-width: 150px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .process-result {
+            text-align: center;
+            padding: 15px;
+            background: #e8f4fe;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            display: none;
+        }
+        
+        .process-result.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #eee;
+            transition: transform 0.2s;
+        }
+        
+        .file-item:hover {
+            transform: translateX(5px);
+            background: #f0f7ff;
+            border-color: #3498db;
+        }
+        
+        .file-checkbox {
+            margin-right: 15px;
+            width: 24px;
+            height: 24px;
+            accent-color: #3498db;
+        }
+        
+        .file-name {
+            flex: 1;
+            font-size: 1rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .download-btn {
+            padding: 10px 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .download-btn:hover {
+            background: #219653;
+        }
+        
+        .batch-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .select-all, .batch-download {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .select-all {
+            background: #f1f2f6;
+            color: #2c3e50;
+        }
+        
+        .select-all:hover {
+            background: #dfe4ea;
+        }
+        
+        .batch-download {
+            background: linear-gradient(to right, #27ae60, #219653);
+            color: white;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .batch-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            background: #fdeded;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+            animation: shake 0.5s;
+        }
+        
+        .advanced-options {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            display: none;
+        }
+        
+        .advanced-options.show {
+            display: block;
+            animation: slideDown 0.4s;
+        }
+        
+        .toggle-advanced {
+            color: #3498db;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        
+        .toggle-advanced i {
+            margin-right: 5px;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-advanced.active i {
+            transform: rotate(180deg);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes slideDown {
+            from { 
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            .setting-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .setting-label {
+                min-width: auto;
+                margin-bottom: 8px;
+            }
+            
+            input, select {
+                width: 100%;
+            }
+            
+            .batch-actions {
+                flex-direction: column;
+            }
+            
+            .btn, .select-all, .batch-download {
+                padding: 16px;
+            }
+            
+            .file-item {
+                flex-wrap: wrap;
+            }
+            
+            .file-name {
+                min-width: 100%;
+                margin-bottom: 10px;
+                white-space: normal;
+            }
+            
+            .download-btn {
+                margin-left: auto;
+            }
+        }
+        
+        /* 触摸优化 */
+        button, .upload-area, input[type="checkbox"], .toggle-advanced {
+            touch-action: manipulation;
+        }
+        
+        button, .download-btn {
+            min-height: 44px;
+            min-width: 44px;
+        }
+    </style> 
+  <script src="js/jq.js"></script> 
+ </head> 
+ <body id="v1"> 
+  <div id="v2" class="container"> 
+   <header id="v3"> 
+    <h1 id="v4">小说章节分割器</h1> 
+    <div id="v5" class="subtitle">
+      移动端适配版 - 轻松分割并合并小说章节 
+    </div> 
+   </header> 
+   <section id="v6" class="section"> 
+    <h2 id="v7">上传小说文件</h2> 
+    <div class="upload-area" id="uploadArea"> 
+     <div id="v8" class="upload-icon">
+       📁 
+     </div> 
+     <div id="v9" class="upload-text">
+       点击或拖拽上传TXT小说文件 
+     </div> 
+     <div id="v10" class="file-size">
+       (支持最大50MB) 
+     </div> 
+     <input type="file" id="fileInput" accept=".txt" style="display: none;"> 
+     <div class="file-info" id="fileInfo"> 
+      <span id="v11">✅ 已上传：</span> 
+      <span id="fileName">《三体》.txt</span> 
+      <span id="v12">（</span> 
+      <span id="fileSize">2.1MB</span> 
+      <span id="v13">）</span> 
+     </div> 
+    </div> 
+    <div class="error-message" id="fileError">
+      请上传有效的TXT格式文件！ 
+    </div> 
+   </section> 
+   <section id="v14" class="section"> 
+    <h2 id="v15">分割设置</h2> 
+    <div id="v16" class="setting-row"> 
+     <label id="v17" class="setting-label"> <i id="v18">🔢</i> 每 </label> 
+     <input type="number" id="chaptersPerFile" min="1" value="50" class="number-input"> 
+     <label id="v19" class="setting-label">章合并为一个文件</label> 
+    </div> 
+    <div id="v20" class="setting-row"> 
+     <label id="v21" class="setting-label"> <i id="v22">🔍</i> 章节识别模式 </label> 
+     <select id="chapterPattern"> <option id="v23" value="default">智能识别（推荐）</option> <option id="v24" value="第[零一二三四五六七八九十百千0-9]+章">第X章（中文）</option> <option id="v25" value="Chapter [0-9]+">Chapter X（英文）</option> <option id="v26" value="[第卷][零一二三四五六七八九十百千0-9]+[章节卷集]">章节/卷（中文）</option> <option id="v27" value="custom">自定义分隔符</option> </select> 
+    </div> 
+    <a class="toggle-advanced active" id="toggleAdvanced"> <i id="v28">▼</i> 高级选项 </a> 
+    <div class="advanced-options show" id="advancedOptions"> 
+     <div id="v29" class="setting-row"> 
+      <label id="v30" class="setting-label"> <i id="v31">⚙️</i> 自定义分隔符 </label> 
+      <input type="text" id="customSeparator" placeholder="例如：###, ---, ***"> 
+     </div> 
+    </div> 
+    <button class="btn" id="processBtn" disabled="">处理文件</button> 
+    <div class="process-result" id="processResult">
+      🛠️ 检测到 
+     <span id="chapterCount">120</span> 章，将生成 
+     <span id="fileCount">12</span> 个文件 
+    </div> 
+   </section> 
+   <section id="v32" class="section"> 
+    <h2 id="v33">下载文件</h2> 
+    <div id="fileList"> 
+     <!-- 文件列表将通过JS动态生成 --> 
+    </div> 
+    <div class="error-message" id="processError">
+      未检测到章节，请尝试使用自定义分隔符！ 
+    </div> 
+    <div id="v34" class="batch-actions"> 
+     <button class="select-all" id="selectAllBtn">全选</button> 
+     <button class="batch-download" id="batchDownloadBtn">批量下载ZIP</button> 
+    </div> 
+   </section> 
+   <footer id="v35"> 
+    <p id="v36">© 2025 小说章节分割器 | 移动端适配版</p> 
+   </footer> 
+  </div> 
+  <script>
+        // DOM元素
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const fileError = document.getElementById('fileError');
+        const processBtn = document.getElementById('processBtn');
+        const processResult = document.getElementById('processResult');
+        const chapterCount = document.getElementById('chapterCount');
+        const fileCount = document.getElementById('fileCount');
+        const processError = document.getElementById('processError');
+        const toggleAdvanced = document.getElementById('toggleAdvanced');
+        const advancedOptions = document.getElementById('advancedOptions');
+        const selectAllBtn = document.getElementById('selectAllBtn');
+        const batchDownloadBtn = document.getElementById('batchDownloadBtn');
+        const fileList = document.getElementById('fileList');
+        
+        // 全局变量
+        let novelContent = '';
+        let novelName = '未知小说';
+        let chapters = [];
+        let generatedFiles = [];
+        let chaptersPerFileSetting = 50;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 文件上传处理
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', handleFileUpload);
+            
+            // 拖拽上传
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileUpload();
+                }
+            });
+            
+            // 高级选项切换
+            toggleAdvanced.addEventListener('click', () => {
+                advancedOptions.classList.toggle('show');
+                toggleAdvanced.classList.toggle('active');
+            });
+            
+            // 处理按钮
+            processBtn.addEventListener('click', processNovel);
+            
+            // 全选按钮
+            selectAllBtn.addEventListener('click', toggleSelectAll);
+            
+            // 批量下载
+            batchDownloadBtn.addEventListener('click', downloadBatchZip);
+            
+            // 章节模式改变时显示/隐藏自定义分隔符
+            document.getElementById('chapterPattern').addEventListener('change', function() {
+                const customSeparator = document.getElementById('customSeparator');
+                if (this.value === 'custom') {
+                    customSeparator.style.display = 'block';
+                } else {
+                    customSeparator.style.display = 'none';
+                }
+            });
+        });
+        
+        // 处理文件上传
+        function handleFileUpload() {
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+            
+            // 验证文件类型
+            if (file.type !== 'text/plain' && !file.name.toLowerCase().endsWith('.txt')) {
+                fileError.classList.add('show');
+                fileInfo.classList.remove('show');
+                processBtn.disabled = true;
+                return;
+            }
+            
+            fileError.classList.remove('show');
+            
+            // 显示文件信息
+            fileName.textContent = file.name;
+            novelName = file.name.replace('.txt', '');
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('show');
+            
+            // 读取文件内容
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                novelContent = e.target.result;
+                processBtn.disabled = false;
+            };
+            reader.readAsText(file);
+        }
+        
+        // 处理小说内容
+        function processNovel() {
+            if (!novelContent) {
+                showError('请先上传小说文件！');
+                return;
+            }
+            
+            // 获取设置
+            chaptersPerFileSetting = parseInt(document.getElementById('chaptersPerFile').value) || 50;
+            const patternSelect = document.getElementById('chapterPattern');
+            const customSeparator = document.getElementById('customSeparator').value;
+            
+            let pattern;
+            if (patternSelect.value === 'custom' && customSeparator) {
+                pattern = customSeparator;
+            } else if (patternSelect.value !== 'default') {
+                pattern = patternSelect.value;
+            } else {
+                // 默认模式尝试多种常见模式
+                pattern = [
+                    '第[零一二三四五六七八九十百千0-9]+章',
+                    'Chapter [0-9]+',
+                    '[第卷][零一二三四五六七八九十百千0-9]+[章节卷集]'
+                ].join('|');
+            }
+            
+            // 分割章节
+            try {
+                const regex = new RegExp(`(${pattern})`, 'g');
+                const matches = novelContent.match(regex);
+                
+                if (!matches || matches.length === 0) {
+                    processError.textContent = '未检测到章节，请尝试使用自定义分隔符！';
+                    processError.classList.add('show');
+                    processResult.classList.remove('show');
+                    return;
+                }
+                
+                // 获取章节索引位置
+                const chapterIndices = [];
+                let match;
+                while ((match = regex.exec(novelContent)) !== null) {
+                    chapterIndices.push(match.index);
+                }
+                
+                // 分割章节内容
+                chapters = [];
+                for (let i = 0; i < chapterIndices.length; i++) {
+                    const start = chapterIndices[i];
+                    const end = (i < chapterIndices.length - 1) ? chapterIndices[i + 1] : novelContent.length;
+                    const title = novelContent.substring(start, novelContent.indexOf('\n', start)).trim();
+                    const content = novelContent.substring(start, end);
+                    
+                    chapters.push({
+                        title: title,
+                        content: content,
+                        chapterNumber: i + 1
+                    });
+                }
+                
+                // 处理成功
+                processError.classList.remove('show');
+                processResult.classList.add('show');
+                chapterCount.textContent = chapters.length;
+                
+                // 计算生成文件数量
+                const numFiles = Math.ceil(chapters.length / chaptersPerFileSetting);
+                fileCount.textContent = numFiles;
+                
+                // 生成文件列表
+                generateFileList();
+                
+            } catch (error) {
+                processError.textContent = '章节分割出错：' + error.message;
+                processError.classList.add('show');
+                processResult.classList.remove('show');
+            }
+        }
+        
+        // 生成文件列表
+        function generateFileList() {
+            fileList.innerHTML = '';
+            generatedFiles = [];
+            
+            for (let i = 0; i < chapters.length; i += chaptersPerFileSetting) {
+                const startChapter = i + 1;
+                const endChapter = Math.min(i + chaptersPerFileSetting, chapters.length);
+                
+                const fileName = `《${novelName}》第${startChapter}章-第${endChapter}章.txt`;
+                const fileContent = chapters.slice(i, i + chaptersPerFileSetting)
+                    .map(chapter => chapter.content)
+                    .join('\n\n');
+                
+                generatedFiles.push({
+                    name: fileName,
+                    content: fileContent,
+                    startChapter: startChapter,
+                    endChapter: endChapter,
+                    chaptersPerFile: chaptersPerFileSetting
+                });
+                
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <input type="checkbox" class="file-checkbox" checked>
+                    <div class="file-name">${fileName}</div>
+                    <button class="download-btn">下载</button>
+                `;
+                
+                // 添加下载事件
+                const downloadBtn = fileItem.querySelector('.download-btn');
+                downloadBtn.addEventListener('click', () => {
+                    downloadFile(fileName, fileContent);
+                });
+                
+                fileList.appendChild(fileItem);
+            }
+        }
+        
+        // 下载单个文件
+        function downloadFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            
+            // 清理
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        }
+        
+        // 批量下载为ZIP
+        function downloadBatchZip() {
+            const selectedFiles = [];
+            const fileItems = fileList.querySelectorAll('.file-item');
+            
+            fileItems.forEach((item, index) => {
+                const checkbox = item.querySelector('.file-checkbox');
+                if (checkbox.checked) {
+                    selectedFiles.push(generatedFiles[index]);
+                }
+            });
+            
+            if (selectedFiles.length === 0) {
+                showError('请至少选择一个文件进行下载！');
+                return;
+            }
+            
+            // 按起始章节排序
+            selectedFiles.sort((a, b) => a.startChapter - b.startChapter);
+            
+            const firstFile = selectedFiles[0];
+            const lastFile = selectedFiles[selectedFiles.length - 1];
+            const chaptersPerFile = firstFile.chaptersPerFile;
+            
+            const zipFilename = `《${novelName}》${firstFile.startChapter}-${lastFile.endChapter}（${chaptersPerFile}）.zip`;
+            
+            const zip = new JSZip();
+            
+            selectedFiles.forEach(file => {
+                zip.file(file.name, file.content);
+            });
+            
+            zip.generateAsync({ type: 'blob' })
+                .then(content => {
+                    saveAs(content, zipFilename);
+                });
+        }
+        
+        // 全选/取消全选
+        function toggleSelectAll() {
+            const checkboxes = fileList.querySelectorAll('.file-checkbox');
+            const allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = !allChecked;
+            });
+            
+            selectAllBtn.textContent = allChecked ? '全选' : '取消全选';
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            processError.textContent = message;
+            processError.classList.add('show');
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                processError.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            else return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+    </script>  
+ </body>
+</html>

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简洁工具箱</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+            font-weight: 300;
+        }
+        
+        .tools-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .tool-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: #4b6cb7;
+        }
+        
+        .tool-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #4b6cb7;
+        }
+        
+        .tool-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .tool-card p {
+            font-size: 0.85rem;
+            color: #777;
+            line-height: 1.4;
+        }
+        
+        .tool-content {
+            padding: 0 30px 30px;
+            display: none;
+        }
+        
+        .tool-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tool-header i {
+            font-size: 2rem;
+            color: #4b6cb7;
+        }
+        
+        .tool-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 2px rgba(75, 108, 183, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.4);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #4b6cb7;
+        }
+        
+        .result h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .result p {
+            font-size: 1.2rem;
+            color: #4b6cb7;
+            font-weight: 600;
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #f0f2f5;
+            color: #4b6cb7;
+            margin-top: 20px;
+        }
+        
+        .back-btn:hover {
+            background: #e4e7eb;
+            box-shadow: none;
+            transform: none;
+        }
+        
+        @media (max-width: 600px) {
+            .tools-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-toolbox"></i> 工具箱</h1>
+            <p class="subtitle">精选实用工具，提升您的工作效率</p>
+        </header>
+        
+        <div class="tools-container">
+            <div class="tool-card" data-tool="calculator">
+                <i class="fas fa-calculator"></i>
+                <h3>计算器</h3>
+                <p>基本数学计算</p>
+            </div>
+            
+            <div class="tool-card" data-tool="converter">
+                <i class="fas fa-exchange-alt"></i>
+                <h3>单位转换</h3>
+                <p>长度、重量、温度等</p>
+            </div>
+            
+            <div class="tool-card" data-tool="generator">
+                <i class="fas fa-key"></i>
+                <h3>密码生成</h3>
+                <p>创建强密码</p>
+            </div>
+            
+            <div class="tool-card" data-tool="notes">
+                <i class="fas fa-sticky-note"></i>
+                <h3>记事本</h3>
+                <p>临时记录想法</p>
+            </div>
+        </div>
+        
+        <!-- 计算器工具 -->
+        <div class="tool-content" id="calculator">
+            <div class="tool-header">
+                <i class="fas fa-calculator"></i>
+                <h2>计算器</h2>
+            </div>
+            
+            <div class="input-group">
+                <label for="num1">第一个数字</label>
+                <input type="number" id="num1" placeholder="输入数字">
+            </div>
+            
+            <div class="input-group">
+                <label for="operation">运算操作</label>
+                <select id="operation">
+                    <option value="add">加法 (+)</option>
+                    <option value="subtract">减法 (-)</option>
+                    <option value="multiply">乘法 (×)</option>
+                    <option value="divide">除法 (÷)</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="num2">第二个数字</label>
+                <input type="number" id="num2" placeholder="输入数字">
+            </div>
+            
+            <button id="calculate-btn">计算</button>
+            
+            <div class="result" id="calc-result">
+                <h3>计算结果</h3>
+                <p id="calc-result-value">0</p>
+            </div>
+            
+            <button class="back-btn" onclick="showToolSelection()">
+                <i class="fas fa-arrow-left"></i> 返回工具列表
+            </button>
+        </div>
+        
+        <!-- 单位转换工具 -->
+        <div class="tool-content" id="converter">
+            <div class="tool-header">
+                <i class="fas fa-exchange-alt"></i>
+                <h2>单位转换器</h2>
+            </div>
+            
+            <div class="input-group">
+                <label for="conversion-type">转换类型</label>
+                <select id="conversion-type">
+                    <option value="length">长度</option>
+                    <option value="weight">重量</option>
+                    <option value="temperature">温度</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="conversion-from">从</label>
+                <select id="conversion-from">
+                    <!-- 选项由JavaScript动态填充 -->
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="conversion-to">到</label>
+                <select id="conversion-to">
+                    <!-- 选项由JavaScript动态填充 -->
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="conversion-value">输入值</label>
+                <input type="number" id="conversion-value" placeholder="输入数值">
+            </div>
+            
+            <button id="convert-btn">转换</button>
+            
+            <div class="result" id="convert-result">
+                <h3>转换结果</h3>
+                <p id="convert-result-value">0</p>
+            </div>
+            
+            <button class="back-btn" onclick="showToolSelection()">
+                <i class="fas fa-arrow-left"></i> 返回工具列表
+            </button>
+        </div>
+        
+        <!-- 密码生成器工具 -->
+        <div class="tool-content" id="generator">
+            <div class="tool-header">
+                <i class="fas fa-key"></i>
+                <h2>密码生成器</h2>
+            </div>
+            
+            <div class="input-group">
+                <label for="password-length">密码长度 (8-32)</label>
+                <input type="range" id="password-length" min="8" max="32" value="12">
+                <span id="length-value">12</span>
+            </div>
+            
+            <div class="input-group">
+                <label>
+                    <input type="checkbox" id="uppercase" checked> 包含大写字母 (A-Z)
+                </label>
+            </div>
+            
+            <div class="input-group">
+                <label>
+                    <input type="checkbox" id="numbers" checked> 包含数字 (0-9)
+                </label>
+            </div>
+            
+            <div class="input-group">
+                <label>
+                    <input type="checkbox" id="symbols"> 包含特殊符号 (!@#$%等)
+                </label>
+            </div>
+            
+            <button id="generate-btn">生成密码</button>
+            
+            <div class="result" id="password-result">
+                <h3>生成的密码</h3>
+                <p id="password-value">点击生成按钮</p>
+            </div>
+            
+            <button class="back-btn" onclick="showToolSelection()">
+                <i class="fas fa-arrow-left"></i> 返回工具列表
+            </button>
+        </div>
+        
+        <!-- 记事本工具 -->
+        <div class="tool-content" id="notes">
+            <div class="tool-header">
+                <i class="fas fa-sticky-note"></i>
+                <h2>记事本</h2>
+            </div>
+            
+            <div class="input-group">
+                <label for="note-title">笔记标题</label>
+                <input type="text" id="note-title" placeholder="输入标题">
+            </div>
+            
+            <div class="input-group">
+                <label for="note-content">笔记内容</label>
+                <textarea id="note-content" rows="6" placeholder="输入内容..."></textarea>
+            </div>
+            
+            <button id="save-note">保存笔记</button>
+            
+            <div class="result" id="notes-container">
+                <h3>保存的笔记</h3>
+                <div id="saved-notes">
+                    <p class="empty-notes">暂无保存的笔记</p>
+                </div>
+            </div>
+            
+            <button class="back-btn" onclick="showToolSelection()">
+                <i class="fas fa-arrow-left"></i> 返回工具列表
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 工具卡片点击事件
+        document.querySelectorAll('.tool-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const toolId = this.getAttribute('data-tool');
+                showTool(toolId);
+            });
+        });
+        
+        // 显示选中的工具
+        function showTool(toolId) {
+            // 隐藏所有工具内容
+            document.querySelectorAll('.tool-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 显示选中的工具
+            document.getElementById(toolId).classList.add('active');
+            
+            // 如果显示的是单位转换器，初始化选项
+            if (toolId === 'converter') {
+                initConverter();
+            }
+        }
+        
+        // 显示工具选择界面
+        function showToolSelection() {
+            document.querySelectorAll('.tool-content').forEach(content => {
+                content.classList.remove('active');
+            });
+        }
+        
+        // 初始化单位转换器
+        function initConverter() {
+            const typeSelect = document.getElementById('conversion-type');
+            const fromSelect = document.getElementById('conversion-from');
+            const toSelect = document.getElementById('conversion-to');
+            
+            // 定义转换选项
+            const conversionOptions = {
+                length: [
+                    {name: '米', value: 'meter'},
+                    {name: '千米', value: 'kilometer'},
+                    {name: '厘米', value: 'centimeter'},
+                    {name: '英寸', value: 'inch'},
+                    {name: '英尺', value: 'foot'}
+                ],
+                weight: [
+                    {name: '克', value: 'gram'},
+                    {name: '千克', value: 'kilogram'},
+                    {name: '磅', value: 'pound'},
+                    {name: '盎司', value: 'ounce'}
+                ],
+                temperature: [
+                    {name: '摄氏度', value: 'celsius'},
+                    {name: '华氏度', value: 'fahrenheit'},
+                    {name: '开尔文', value: 'kelvin'}
+                ]
+            };
+            
+            // 填充选项
+            function populateOptions(type) {
+                const options = conversionOptions[type];
+                
+                // 清空现有选项
+                fromSelect.innerHTML = '';
+                toSelect.innerHTML = '';
+                
+                // 添加新选项
+                options.forEach(option => {
+                    const fromOption = document.createElement('option');
+                    fromOption.value = option.value;
+                    fromOption.textContent = option.name;
+                    
+                    const toOption = document.createElement('option');
+                    toOption.value = option.value;
+                    toOption.textContent = option.name;
+                    
+                    fromSelect.appendChild(fromOption);
+                    toSelect.appendChild(toOption);
+                });
+                
+                // 设置默认选择（避免相同的单位）
+                if (options.length > 1) {
+                    toSelect.selectedIndex = 1;
+                }
+            }
+            
+            // 初始化
+            populateOptions(typeSelect.value);
+            
+            // 类型变化时更新选项
+            typeSelect.addEventListener('change', function() {
+                populateOptions(this.value);
+            });
+            
+            // 转换按钮事件
+            document.getElementById('convert-btn').addEventListener('click', performConversion);
+        }
+        
+        // 执行单位转换
+        function performConversion() {
+            const value = parseFloat(document.getElementById('conversion-value').value);
+            if (isNaN(value)) {
+                alert('请输入有效的数字');
+                return;
+            }
+            
+            const type = document.getElementById('conversion-type').value;
+            const from = document.getElementById('conversion-from').value;
+            const to = document.getElementById('conversion-to').value;
+            
+            // 如果单位相同，直接返回原值
+            if (from === to) {
+                document.getElementById('convert-result-value').textContent = value;
+                return;
+            }
+            
+            let result;
+            
+            // 执行转换
+            switch(type) {
+                case 'length':
+                    result = convertLength(value, from, to);
+                    break;
+                case 'weight':
+                    result = convertWeight(value, from, to);
+                    break;
+                case 'temperature':
+                    result = convertTemperature(value, from, to);
+                    break;
+                default:
+                    result = value;
+            }
+            
+            document.getElementById('convert-result-value').textContent = result.toFixed(4);
+        }
+        
+        // 长度转换
+        function convertLength(value, from, to) {
+            // 转换为米作为中间单位
+            const toMeter = {
+                meter: 1,
+                kilometer: 1000,
+                centimeter: 0.01,
+                inch: 0.0254,
+                foot: 0.3048
+            };
+            
+            const meters = value * toMeter[from];
+            return meters / toMeter[to];
+        }
+        
+        // 重量转换
+        function convertWeight(value, from, to) {
+            // 转换为克作为中间单位
+            const toGram = {
+                gram: 1,
+                kilogram: 1000,
+                pound: 453.592,
+                ounce: 28.3495
+            };
+            
+            const grams = value * toGram[from];
+            return grams / toGram[to];
+        }
+        
+        // 温度转换
+        function convertTemperature(value, from, to) {
+            // 先转换为摄氏度
+            let celsius;
+            
+            if (from === 'celsius') {
+                celsius = value;
+            } else if (from === 'fahrenheit') {
+                celsius = (value - 32) * 5 / 9;
+            } else if (from === 'kelvin') {
+                celsius = value - 273.15;
+            }
+            
+            // 从摄氏度转换为目标单位
+            if (to === 'celsius') {
+                return celsius;
+            } else if (to === 'fahrenheit') {
+                return (celsius * 9 / 5) + 32;
+            } else if (to === 'kelvin') {
+                return celsius + 273.15;
+            }
+            
+            return value;
+        }
+        
+        // 计算器功能
+        document.getElementById('calculate-btn').addEventListener('click', function() {
+            const num1 = parseFloat(document.getElementById('num1').value);
+            const num2 = parseFloat(document.getElementById('num2').value);
+            const operation = document.getElementById('operation').value;
+            
+            if (isNaN(num1) || isNaN(num2)) {
+                alert('请输入有效的数字');
+                return;
+            }
+            
+            let result;
+            
+            switch(operation) {
+                case 'add':
+                    result = num1 + num2;
+                    break;
+                case 'subtract':
+                    result = num1 - num2;
+                    break;
+                case 'multiply':
+                    result = num1 * num2;
+                    break;
+                case 'divide':
+                    if (num2 === 0) {
+                        alert('除数不能为零');
+                        return;
+                    }
+                    result = num1 / num2;
+                    break;
+                default:
+                    result = 0;
+            }
+            
+            document.getElementById('calc-result-value').textContent = result;
+        });
+        
+        // 密码生成器
+        document.getElementById('password-length').addEventListener('input', function() {
+            document.getElementById('length-value').textContent = this.value;
+        });
+        
+        document.getElementById('generate-btn').addEventListener('click', function() {
+            const length = parseInt(document.getElementById('password-length').value);
+            const uppercase = document.getElementById('uppercase').checked;
+            const numbers = document.getElementById('numbers').checked;
+            const symbols = document.getElementById('symbols').checked;
+            
+            // 字符集
+            let charset = 'abcdefghijklmnopqrstuvwxyz';
+            if (uppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (numbers) charset += '0123456789';
+            if (symbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            
+            // 生成密码
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * charset.length);
+                password += charset[randomIndex];
+            }
+            
+            document.getElementById('password-value').textContent = password;
+        });
+        
+        // 记事本功能
+        document.getElementById('save-note').addEventListener('click', function() {
+            const title = document.getElementById('note-title').value.trim();
+            const content = document.getElementById('note-content').value.trim();
+            
+            if (!title || !content) {
+                alert('请填写标题和内容');
+                return;
+            }
+            
+            // 创建笔记元素
+            const noteElement = document.createElement('div');
+            noteElement.className = 'saved-note';
+            noteElement.innerHTML = `
+                <h4>${title}</h4>
+                <p>${content}</p>
+                <button class="delete-note">删除</button>
+            `;
+            
+            // 添加到笔记容器
+            const notesContainer = document.getElementById('saved-notes');
+            const emptyNote = notesContainer.querySelector('.empty-notes');
+            if (emptyNote) emptyNote.remove();
+            
+            notesContainer.appendChild(noteElement);
+            
+            // 添加删除事件
+            noteElement.querySelector('.delete-note').addEventListener('click', function() {
+                noteElement.remove();
+                
+                // 如果没有笔记了，显示空状态
+                if (notesContainer.children.length === 0) {
+                    const emptyElement = document.createElement('p');
+                    emptyElement.className = 'empty-notes';
+                    emptyElement.textContent = '暂无保存的笔记';
+                    notesContainer.appendChild(emptyElement);
+                }
+            });
+            
+            // 清空输入
+            document.getElementById('note-title').value = '';
+            document.getElementById('note-content').value = '';
+        });
+        
+        // 初始化密码长度显示
+        document.getElementById('length-value').textContent = 
+            document.getElementById('password-length').value;
+    </script>
+</body>
+</html>

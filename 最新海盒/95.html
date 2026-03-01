@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机三要素生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 450px;
+            width: 100%;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .label {
+            font-size: 14px;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .value {
+            font-size: 18px;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            letter-spacing: 1px;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-top: 10px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+        }
+
+        .icon {
+            display: inline-block;
+            margin-right: 8px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 随机三要素生成器</h1>
+        
+        <div class="card">
+            <div class="label">
+                <span class="icon">👤</span>姓名
+            </div>
+            <div class="value" id="name">--</div>
+        </div>
+        
+        <div class="card">
+            <div class="label">
+                <span class="icon">🆔</span>身份证号
+            </div>
+            <div class="value" id="idCard">--</div>
+        </div>
+        
+        <div class="card">
+            <div class="label">
+                <span class="icon">💳</span>建设银行卡号
+            </div>
+            <div class="value" id="bankCard">--</div>
+        </div>
+        
+        <button class="generate-btn" onclick="generateRandom()">
+            🎲 随机生成
+        </button>
+        
+        <div class="footer">
+            数据仅供演示使用，请勿用于非法用途
+        </div>
+    </div>
+
+    <script>
+        // 三要素数据
+        const data = [
+            ["郭道圣", "342622198002117710", "6227000130625344104"],
+            ["张祥红", "370921197402285720", "6227000130624466734"],
+            ["陈福军", "230103195211105719", "6227000063645596702"],
+            ["杨德娥", "41302919521111242X", "6227000063645592834"],
+            ["赵冬芹", "13212719300209112X", "6227003861079977984"],
+            ["刘红亮", "370902197707014551", "6227000130624250617"],
+            ["夏善友", "610103196411302456", "6227003861071215391"],
+            ["徐德清", "61010319660622366X", "6227003861078742587"],
+            ["陈旺兰", "422127195707100047", "6227000013482746415"],
+            ["安银花", "132440193002093042", "6227003861079974882"],
+            ["韦忠政", "522121195211067218", "6227000063645577165"],
+            ["关乐云", "220322195211127801", "6227000063645616997"],
+            ["蒲秀华", "513027195205053129", "6227000063644860851"],
+            ["陈启明", "41302319521105273X", "6227000063645543829"],
+            ["王立君", "46002119570710383X", "6227000013482747462"],
+            ["王秀芳", "370104195211111323", "6227000063645607426"],
+            ["肖学碧", "511021195707116660", "6227000063644163264"],
+            ["张志刚", "130427198011053739", "6227000130624422869"],
+            ["丁显荣", "41302719521105567X", "6227000063645544223"],
+            ["唐艳春", "530328198711031536", "6227000130625338882"],
+            ["魏彩红", "410103197204041342", "6227000130625338833"],
+            ["鲍守兰", "370405195203154262", "6227000063644442197"],
+            ["张秋玲", "610111196609130020", "6227003861078742850"],
+            ["许荣", "310229196707291010", "6227000130624412035"],
+            ["丁仁松", "433001195205053811", "6227000063644866809"],
+            ["王娅丽", "610104196602013442", "6227003861078742017"],
+            ["王志君", "220519196407080598", "6227003861071158781"],
+            ["周明克", "23210219521106553X", "6227000063645562381"],
+            ["苏杰", "610104197701158350", "6227003861075135546"],
+            ["黄光玉", "510502195211101921", "6227000063645598880"],
+            ["刘家荣", "41302519520508691X", "6227000063645236804"],
+            ["孙莉", "222301196311300629", "6227000013482678980"],
+            ["朱三堂", "610104193405078374", "6227000130624227300"]
+        ];
+
+        function generateRandom() {
+            const randomIndex = Math.floor(Math.random() * data.length);
+            const [name, idCard, bankCard] = data[randomIndex];
+            
+            // 添加动画效果
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    card.style.transform = 'scale(1)';
+                }, 100 * (index + 1));
+            });
+            
+            // 延迟更新内容
+            setTimeout(() => {
+                document.getElementById('name').textContent = name;
+                document.getElementById('idCard').textContent = idCard;
+                document.getElementById('bankCard').textContent = bankCard;
+            }, 150);
+        }
+
+        // 页面加载时生成一个
+        window.onload = function() {
+            generateRandom();
+        };
+    </script>
+</body>
+</html>

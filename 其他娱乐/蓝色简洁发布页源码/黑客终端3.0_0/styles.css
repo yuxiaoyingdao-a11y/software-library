@@ -1,0 +1,300 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Courier New', monospace;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: #000;
+    color: #0f0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    touch-action: manipulation;
+}
+
+.terminal-container {
+    width: 95%;
+    max-width: 900px;
+    height: 90vh;
+    max-height: 800px;
+    background-color: #111;
+    border: 1px solid #0f0;
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.terminal-header {
+    background-color: #0a0a0a;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #0f0;
+    position: relative;
+}
+
+.header-title {
+    font-size: 14px;
+    color: #0f0;
+    flex: 1;
+    text-align: center;
+    padding: 0 40px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.header-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.control {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.control.minimize {
+    background-color: #ffbf00;
+    color: #000;
+}
+
+.control.maximize {
+    background-color: #00cc00;
+    color: #000;
+}
+
+.control.close {
+    background-color: #ff0000;
+    color: #000;
+}
+
+.author {
+    color: #0f0;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+    padding: 2px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.author:hover {
+    background-color: #0f0;
+    color: #000;
+}
+
+.terminal-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.output {
+    flex: 1;
+    margin-bottom: 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.command-line {
+    margin-bottom: 5px;
+    line-height: 1.4;
+    word-break: break-all;
+}
+
+.prompt {
+    color: #0f0;
+    margin-right: 8px;
+    white-space: nowrap;
+}
+
+.input-line {
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+    flex-wrap: wrap;
+}
+
+.command-input {
+    flex: 1;
+    min-width: 50%;
+    background: transparent;
+    border: none;
+    color: #0f0;
+    font-size: inherit;
+    outline: none;
+    caret-color: #0f0;
+    padding: 5px 0;
+}
+
+.typing {
+    border-right: 2px solid #0f0;
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    from, to { border-color: transparent; }
+    50% { border-color: #0f0; }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: #111;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #0a0a0a;
+    border: 1px solid #0f0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #0f0;
+}
+
+/* Command specific styles */
+.command-success {
+    color: #0f0;
+}
+
+.command-error {
+    color: #f00;
+}
+
+.command-info {
+    color: #0af;
+}
+
+.command-warning {
+    color: #ff0;
+}
+
+.command-system {
+    color: #f0f;
+}
+
+/* Matrix rain effect */
+.matrix-rain {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+/* Author window styles */
+.author-window {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.author-content {
+    background-color: #111;
+    border: 1px solid #0f0;
+    padding: 30px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+}
+
+.author-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    border: 2px solid #0f0;
+    object-fit: cover;
+}
+
+.author-name {
+    color: #0f0;
+    margin-bottom: 10px;
+    font-size: 24px;
+}
+
+.author-desc {
+    color: #aaa;
+    margin-bottom: 20px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #0f0;
+    color: #000;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    font-family: 'Courier New', monospace;
+}
+
+.btn:hover {
+    background-color: #0a0;
+}
+
+/* Mobile specific styles */
+@media (max-width: 768px) {
+    .terminal-container {
+        width: 100%;
+        height: 100vh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+    }
+    
+    .header-title {
+        font-size: 12px;
+        padding: 0 30px;
+    }
+    
+    .author {
+        font-size: 12px;
+        padding: 2px 6px;
+    }
+    
+    .command-input {
+        width: 100%;
+        min-width: 100%;
+    }
+    
+    .prompt {
+        font-size: 14px;
+    }
+}

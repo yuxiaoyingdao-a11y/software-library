@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+    <head>
+        <title>（北京|伦敦|纽约）时钟</title>
+        <meta name="viewport" content="user-scalable=no">
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+            }
+            
+            body {
+                zoom: 2;
+                background-color: #fafaff; 
+            }
+            
+            .clock-wrapper {
+                max-width: 450px;
+                margin: 0 auto;
+                padding: 20px;
+            }
+
+            .clock-container {
+                max-width: 450px; 
+                background-color: fafaff;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+                padding: 24px;
+                margin-bottom: 20px;
+            }
+
+            .date-row {
+                display: flex;
+                justify-content: space-between;
+                font-size: 15px;
+                color: #0000ff;
+                margin-bottom: 12px;
+            }
+            .date-row span {
+                flex-shrink: 0;
+            }
+
+            .time-row {
+                font-size: 2.6rem;
+                color: #ff003c;
+                font-weight: 500;
+                letter-spacing: 1px;
+                text-align: center;
+                font-feature-settings: "tnum";
+            }
+
+            @media (max-width: 480px) {
+                .clock-container {
+                    padding: 20px;
+                    margin-bottom: 16px;
+                }
+                .time-row {
+                    font-size: 2.2rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="clock-wrapper">
+            <div class="clock-container">
+                <div class="date-row">
+                    <span id="date">2025-03-03</span>
+                    <span id="weekday">星期一</span>
+                </div>
+                <div class="time-row" id="time">
+                    13:26:16
+                </div>
+            </div>
+            <div class="clock-container">
+                <div class="date-row">
+                    <span id="london-date">2025-03-03</span>
+                    <span id="london-weekday">星期一</span>
+                </div>
+                <div class="time-row" id="london-time">
+                    05:26:16
+                </div>
+            </div>
+            <div class="clock-container">
+                <div class="date-row">
+                    <span id="new-york-date">2025-03-03</span>
+                    <span id="new-york-weekday">星期一</span>
+                </div>
+                <div class="time-row" id="new-york-time">
+                    05:26:16
+                </div>
+            </div>
+        </div>
+        <script>
+            function formatDateTime(date, timeZone) {
+                const options = {
+                    timeZone,
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                };
+
+                const dateFormatter = new Intl.DateTimeFormat('zh-CN', {...options, timeZone});
+                const timeFormatter = new Intl.DateTimeFormat('zh-CN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false,
+                    timeZone
+                });
+
+                const dateParts = dateFormatter.formatToParts(date);
+                const timeParts = timeFormatter.formatToParts(date);
+                const year = dateParts.find(p => p.type === 'year').value;
+                const month = dateParts.find(p => p.type === 'month').value;
+                const day = dateParts.find(p => p.type === 'day').value;
+                const hour = timeParts.find(p => p.type === 'hour').value.padStart(2, '0');
+                const minute = timeParts.find(p => p.type === 'minute').value.padStart(2, '0');
+                const second = timeParts.find(p => p.type === 'second').value.padStart(2, '0');
+                const weekday = new Intl.DateTimeFormat('zh-CN', {
+                    weekday: 'short',
+                    timeZone
+                }).format(date).replace('周', '');
+
+                return {
+                    date: `${year}-${month}-${day}`,
+                    time: `${hour}:${minute}:${second}`,
+                    weekday: weekday
+                };
+            }
+
+            function updateClocks() {
+                const now = new Date();
+                
+                const local = formatDateTime(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
+                document.getElementById('date').textContent = local.date;
+                document.getElementById('weekday').textContent = `星期${local.weekday}`;
+                document.getElementById('time').textContent = local.time;
+
+                const london = formatDateTime(now, 'Europe/London');
+                document.getElementById('london-date').textContent = london.date;
+                document.getElementById('london-weekday').textContent = `星期${london.weekday}`;
+                document.getElementById('london-time').textContent = london.time;
+
+                const newYork = formatDateTime(now, 'America/New_York');
+                document.getElementById('new-york-date').textContent = newYork.date;
+                document.getElementById('new-york-weekday').textContent = `星期${newYork.weekday}`;
+                document.getElementById('new-york-time').textContent = newYork.time;
+            }
+
+            updateClocks();
+            setInterval(updateClocks, 1000);
+        </script>
+    </body>
+</html>

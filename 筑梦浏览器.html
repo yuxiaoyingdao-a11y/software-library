@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>筑梦浏览器</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #ffffff;
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+.container {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.title {
+    text-align: center;
+    font-size: 44px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-top: 60px;
+    margin-bottom: 50px;
+    letter-spacing: -0.5px;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 40px;
+}
+
+.search-dropdown {
+    position: relative;
+}
+
+.search-dropdown button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 18px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #495057;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.search-dropdown button:hover {
+    background: #e9ecef;
+}
+
+.search-dropdown button::after {
+    content: '▼';
+    font-size: 10px;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 6px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    padding: 6px 0;
+    display: none;
+    min-width: 110px;
+    z-index: 1000;
+}
+
+.dropdown-menu.show {
+    display: block;
+}
+
+.dropdown-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #495057;
+    font-weight: 500;
+}
+
+.dropdown-item:hover {
+    background: #f8f9fa;
+}
+
+.search-input-wrapper {
+    flex: 1;
+}
+
+#searchInput {
+    width: 100%;
+    height: 52px;
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 0 20px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    font-weight: 500;
+}
+
+#searchInput:focus {
+    border-color: #667eea;
+}
+
+#searchInput::placeholder {
+    color: #adb5bd;
+}
+
+.widgets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+}
+
+.widget {
+    background: #f8f9fa;
+    border-radius: 14px;
+    padding: 16px;
+    transition: transform 0.2s ease;
+}
+
+.widget:hover {
+    transform: translateY(-2px);
+}
+
+.widget-title {
+    font-size: 13px;
+    color: #6c757d;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.widget-content {
+    font-size: 20px;
+    font-weight: 600;
+    color: #343a40;
+}
+
+.weather-icon {
+    font-size: 28px;
+    margin-bottom: 4px;
+}
+
+.calendar-date {
+    font-size: 32px;
+    color: #667eea;
+    line-height: 1;
+    font-weight: 700;
+}
+
+</style>
+<base target="_blank">
+</head>
+<body>
+<div class="container">
+    <h1 class="title">筑梦浏览器</h1>
+    <form id="searchForm" class="search-box">
+        <div class="search-dropdown">
+            <button type="button" id="engineBtn">百度</button>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <div class="dropdown-item" data-engine="baidu" data-name="百度">百度</div>
+                <div class="dropdown-item" data-engine="bing" data-name="必应">必应</div>
+                <div class="dropdown-item" data-engine="sogou" data-name="搜狗">搜狗</div>
+                <div class="dropdown-item" data-engine="so" data-name="360">360搜索</div>
+            </div>
+        </div>
+        <div class="search-input-wrapper">
+            <input type="text" id="searchInput" placeholder="输入搜索关键词..." autofocus>
+        </div>
+    </form>
+    <div class="widgets">
+        <div class="widget">
+            <div class="widget-title">天气</div>
+            <div class="widget-content">
+                <div class="weather-icon">☀️</div>
+                <div>晴天 24°C</div>
+            </div>
+        </div>
+        <div class="widget">
+            <div class="widget-title">日历</div>
+            <div class="widget-content">
+                <div class="calendar-date" id="calendarDate">18</div>
+                <div id="calendarInfo">1月 周六</div>
+            </div>
+        </div>
+        <div class="widget">
+            <div class="widget-title">时间</div>
+            <div class="widget-content" id="clock">16:42</div>
+        </div>
+        <div class="widget">
+            <div class="widget-title">一言</div>
+            <div class="widget-content" style="font-size: 15px;">代码改变世界</div>
+        </div>
+<div class="widget">
+  <div class="widget-title">汇率</div>
+  <div class="widget-content mono">1 USD ≈ 7.21 CNY</div>
+</div>
+
+<div class="widget">
+  <div class="widget-title">步数</div>
+  <div class="widget-content mono">1314 520</div>
+</div>
+
+<div class="widget">
+  <div class="widget-title">待办</div>
+  <div class="widget-content" style="font-size:15px">3 件未完成</div>
+</div>
+
+<div class="widget">
+  <div class="widget-title">倒计时</div>
+  <div class="widget-content mono" id="countdown">00:00</div>
+</div>
+
+    </div>
+</div>
+<div style="text-align: center; font-size: 16px; margin-top: 20px;">
+  <a href="https://qm.qq.com/q/uLOu8Scecw" style="text-decoration: none; color: #1a73e8;">点击加入Q群一起交流学习</a>
+</div>
+
+<script>
+const searchEngines = {
+    baidu: 'https://www.baidu.com/s?wd=',
+    bing: 'https://www.bing.com/search?q=',
+    sogou: 'https://www.sogou.com/web?query=',
+    so: 'https://www.so.com/s?q='
+};
+function updateCountdown(){
+  const t=new Date();
+  const left=((24*3600-1)-(t.getHours()*3600+t.getMinutes()*60+t.getSeconds()))*1000;
+  const h=Math.floor(left/3600000).toString().padStart(2,'0');
+  const m=Math.floor(left%3600000/60000).toString().padStart(2,'0');
+  document.getElementById('countdown').textContent=`${h}:${m}`;
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+let currentEngine = 'baidu';
+let currentEngineName = '百度';
+
+document.getElementById('engineBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('dropdownMenu').classList.toggle('show');
+});
+
+document.querySelectorAll('.dropdown-item').forEach(item => {
+    item.addEventListener('click', function() {
+        currentEngine = this.dataset.engine;
+        currentEngineName = this.dataset.name;
+        document.getElementById('engineBtn').textContent = currentEngineName;
+        document.getElementById('dropdownMenu').classList.remove('show');
+    });
+});
+
+document.addEventListener('click', function() {
+    document.getElementById('dropdownMenu').classList.remove('show');
+});
+
+document.getElementById('searchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const query = document.getElementById('searchInput').value.trim();
+    if (query) {
+        window.open(searchEngines[currentEngine] + encodeURIComponent(query), '_blank');
+        document.getElementById('searchInput').value = '';
+    }
+});
+
+function updateCalendar() {
+    const now = new Date();
+    const date = now.getDate();
+    const month = now.getMonth() + 1;
+    const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const weekDay = weekDays[now.getDay()];
+    document.getElementById('calendarDate').textContent = date;
+    document.getElementById('calendarInfo').textContent = `${month}月 ${weekDay}`;
+}
+
+function updateClock() {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    document.getElementById('clock').textContent = `${hours}:${minutes}`;
+}
+
+updateCalendar();
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>

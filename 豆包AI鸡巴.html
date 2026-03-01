@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>豆包</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 95vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(90deg, #4a6ee0, #6a5de0);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .chat-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .chat-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .header-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .control-btn.danger {
+            background: rgba(255, 87, 87, 0.3);
+        }
+        
+        .control-btn.danger:hover {
+            background: rgba(255, 87, 87, 0.4);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-connected {
+            background-color: #4caf50;
+        }
+        
+        .status-disconnected {
+            background-color: #f44336;
+        }
+        
+        .chat-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .history-sidebar {
+            width: 220px;
+            background: #f8f9fa;
+            border-right: 1px solid #e0e0e0;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .history-header h3 {
+            font-size: 0.95rem;
+            color: #333;
+            margin: 0;
+        }
+        
+        .new-chat-btn {
+            background: #4a6ee0;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .new-chat-btn:hover {
+            background: #3a5ec0;
+        }
+        
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .history-session {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #e0e0e0;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .history-session.active {
+            border-color: #4a6ee0;
+            box-shadow: 0 2px 8px rgba(74, 110, 224, 0.2);
+        }
+        
+        .session-header {
+            padding: 10px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .session-header:hover {
+            background: #e9ecef;
+        }
+        
+        .session-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .session-info {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 3px;
+        }
+        
+        .session-messages {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: white;
+        }
+        
+        .session-messages.expanded {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .session-message {
+            padding: 8px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+        
+        .session-message:last-child {
+            border-bottom: none;
+        }
+        
+        .user-message-preview {
+            background: #e3e8ff;
+            color: #4a6ee0;
+            border-radius: 4px;
+            padding: 4px 6px;
+            margin-bottom: 4px;
+        }
+        
+        .ai-message-preview {
+            background: #f0f2f5;
+            color: #333;
+            border-radius: 4px;
+            padding: 4px 6px;
+        }
+        
+        .message-preview-time {
+            font-size: 0.7rem;
+            color: #888;
+            text-align: right;
+            margin-top: 2px;
+        }
+        
+        .session-actions {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .session-action-btn {
+            background: none;
+            border: none;
+            color: #4a6ee0;
+            font-size: 0.75rem;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 3px;
+            transition: background 0.3s;
+        }
+        
+        .session-action-btn:hover {
+            background: rgba(74, 110, 224, 0.1);
+        }
+        
+        .session-action-btn.delete-btn {
+            color: #ff4444;
+        }
+        
+        .empty-history {
+            text-align: center;
+            color: #999;
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+        
+        .history-stats {
+            font-size: 0.8rem;
+            color: #666;
+            text-align: center;
+            padding: 8px;
+            background: #e9ecef;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+            word-wrap: break-word;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: #4a6ee0;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .ai-message {
+            align-self: flex-start;
+            background: #f0f2f5;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .error-message {
+            align-self: center;
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+            max-width: 90%;
+            font-size: 0.9rem;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            background: white;
+        }
+        
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            outline: none;
+            font-size: 1rem;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+        
+        .chat-input:focus {
+            border-color: #4a6ee0;
+            box-shadow: 0 0 0 2px rgba(74, 110, 224, 0.1);
+        }
+        
+        .chat-input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+        
+        .send-button {
+            background: #4a6ee0;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+        
+        .send-button:hover {
+            background: #3a5ec0;
+        }
+        
+        .send-button:active {
+            transform: scale(0.95);
+        }
+        
+        .send-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: #f0f2f5;
+            padding: 12px 16px;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .typing-dots {
+            display: inline-block;
+        }
+        
+        .typing-dots span {
+            animation: typing 1.4s infinite;
+            opacity: 0.6;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+        
+        .api-info {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            font-size: 0.8rem;
+            color: #666;
+            text-align: center;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .api-status {
+            margin-top: 5px;
+            font-size: 0.75rem;
+        }
+        
+        .status-checking {
+            color: #ff9800;
+        }
+        
+        .status-online {
+            color: #4caf50;
+        }
+        
+        .status-offline {
+            color: #f44336;
+        }
+        
+        .error-details {
+            display: none;
+            background: #fff3e0;
+            padding: 10px;
+            margin: 10px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+            font-size: 0.8rem;
+        }
+        
+        .toggle-error-btn {
+            background: none;
+            border: none;
+            color: #4a6ee0;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 100vh;
+                border-radius: 0;
+                max-width: 100%;
+            }
+            
+            .history-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1000;
+                display: none;
+                padding-top: 60px;
+            }
+            
+            .history-sidebar.active {
+                display: flex;
+            }
+            
+            .mobile-history-toggle {
+                position: fixed;
+                top: 10px;
+                left: 10px;
+                background: #4a6ee0;
+                color: white;
+                border: none;
+                padding: 8px 12px;
+                border-radius: 5px;
+                cursor: pointer;
+                z-index: 1001;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .chat-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .header-controls {
+                gap: 5px;
+            }
+            
+            .control-btn {
+                font-size: 0.7rem;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-history-toggle" id="mobileHistoryToggle" style="display: none;">📋 历史记录</button>
+    
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>豆包</h1>
+            <div id="apiStatus" class="api-status status-checking">正在检查API状态...</div>
+            
+            <div class="header-controls">
+                <button class="control-btn" id="newChatBtn">新对话</button>
+                <button class="control-btn danger" id="clearHistoryBtn">清空记录</button>
+                <button class="control-btn" id="exportHistoryBtn">导出记录</button>
+            </div>
+        </div>
+        
+        <div class="chat-body">
+            <div class="history-sidebar" id="historySidebar">
+                <div class="history-header">
+                    <h3>对话历史</h3>
+                    <button class="new-chat-btn" id="newChatSidebarBtn">+ 新对话</button>
+                </div>
+                
+                <div class="history-list" id="historyList">
+                    <!-- 历史记录将在这里动态生成 -->
+                </div>
+                
+                <div class="history-stats" id="historyStats">
+                    正在加载历史记录...
+                </div>
+            </div>
+            
+            <div class="chat-main">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- 聊天消息将在这里动态生成 -->
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator">
+                    <span>AI正在思考</span>
+                    <div class="typing-dots">
+                        <span>.</span>
+                        <span>.</span>
+                        <span>.</span>
+                    </div>
+                </div>
+                
+                <div class="error-details" id="errorDetails">
+                    <strong>错误详情：</strong>
+                    <div id="errorText"></div>
+                    <button class="toggle-error-btn" id="toggleErrorBtn">隐藏详情</button>
+                </div>
+                
+                <div class="chat-input-container">
+                    <form class="chat-input-form" id="chatForm">
+                        <input type="text" class="chat-input" id="messageInput" placeholder="输入您的问题..." autocomplete="off">
+                        <button type="submit" class="send-button" id="sendButton">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="api-info">
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化DOM元素引用
+            const chatForm = document.getElementById('chatForm');
+            const messageInput = document.getElementById('messageInput');
+            const chatMessages = document.getElementById('chatMessages');
+            const sendButton = document.getElementById('sendButton');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const apiStatus = document.getElementById('apiStatus');
+            const errorDetails = document.getElementById('errorDetails');
+            const errorText = document.getElementById('errorText');
+            const toggleErrorBtn = document.getElementById('toggleErrorBtn');
+            const historyList = document.getElementById('historyList');
+            const historyStats = document.getElementById('historyStats');
+            const newChatBtn = document.getElementById('newChatBtn');
+            const newChatSidebarBtn = document.getElementById('newChatSidebarBtn');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const exportHistoryBtn = document.getElementById('exportHistoryBtn');
+            const mobileHistoryToggle = document.getElementById('mobileHistoryToggle');
+            const historySidebar = document.getElementById('historySidebar');
+            
+            // API端点
+            const API_URL = 'https://api.5k4.cn/api/doubaochat';
+            
+            // 历史记录存储键名
+            const HISTORY_STORAGE_KEY = 'ai_chat_history_v3';
+            const MAX_HISTORY_ITEMS = 50;
+            
+            // 当前聊天会话ID
+            let currentSessionId = generateSessionId();
+            
+            // 初始化聊天界面
+            initChat();
+            
+            // 检查API状态
+            checkApiStatus();
+            
+            // 事件监听器
+            toggleErrorBtn.addEventListener('click', function() {
+                if (errorDetails.style.display === 'block') {
+                    errorDetails.style.display = 'none';
+                    toggleErrorBtn.textContent = '显示详情';
+                } else {
+                    errorDetails.style.display = 'block';
+                    toggleErrorBtn.textContent = '隐藏详情';
+                }
+            });
+            
+            // 新建对话按钮
+            newChatBtn.addEventListener('click', startNewChat);
+            newChatSidebarBtn.addEventListener('click', startNewChat);
+            
+            // 清空历史记录（修复bug）
+            clearHistoryBtn.addEventListener('click', function() {
+                if (confirm('确定要清空所有聊天记录吗？此操作不可撤销。')) {
+                    // 清除本地存储
+                    localStorage.removeItem(HISTORY_STORAGE_KEY);
+                    
+                    // 清除所有旧版本的历史记录键
+                    const oldKeys = ['ai_chat_history', 'ai_chat_history_v1', 'ai_chat_history_v2'];
+                    oldKeys.forEach(key => {
+                        if (localStorage.getItem(key)) {
+                            localStorage.removeItem(key);
+                        }
+                    });
+                    
+                    // 重置当前会话
+                    currentSessionId = generateSessionId();
+                    
+                    // 重新初始化界面
+                    initChat();
+                    
+                    // 显示成功消息
+                    showNotification('聊天记录已清空！');
+                }
+            });
+            
+            // 导出历史记录
+            exportHistoryBtn.addEventListener('click', function() {
+                exportChatHistory();
+            });
+            
+            // 移动端历史记录侧边栏切换
+            if (window.innerWidth <= 768) {
+                mobileHistoryToggle.style.display = 'block';
+                mobileHistoryToggle.addEventListener('click', function() {
+                    historySidebar.classList.toggle('active');
+                });
+            }
+            
+            // 点击聊天区域外部关闭侧边栏（移动端）
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 768 && 
+                    !historySidebar.contains(e.target) && 
+                    !mobileHistoryToggle.contains(e.target) &&
+                    historySidebar.classList.contains('active')) {
+                    historySidebar.classList.remove('active');
+                }
+            });
+            
+            chatForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const message = messageInput.value.trim();
+                if (!message) {
+                    showError('请输入消息内容');
+                    return;
+                }
+                
+                // 添加用户消息到聊天窗口
+                addMessageToUI(message, 'user');
+                messageInput.value = '';
+                sendButton.disabled = true;
+                messageInput.disabled = true;
+                
+                // 显示"正在输入"指示器
+                typingIndicator.style.display = 'block';
+                scrollToBottom();
+                
+                try {
+                    // 调用API
+                    const response = await fetch(`${API_URL}?msg=${encodeURIComponent(message)}`, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
+                    }
+                    
+                    const rawData = await response.text();
+                    
+                    // 隐藏"正在输入"指示器
+                    typingIndicator.style.display = 'none';
+                    
+                    // 解析API响应，提取纯净回答内容
+                    const cleanAnswer = extractCleanAnswer(rawData);
+                    
+                    // 添加AI回复到聊天窗口
+                    if (cleanAnswer && cleanAnswer.trim()) {
+                        addMessageToUI(cleanAnswer, 'ai');
+                    } else {
+                        addMessageToUI('AI返回了空响应或格式异常，请稍后再试。', 'ai');
+                    }
+                    
+                } catch (error) {
+                    // 隐藏"正在输入"指示器
+                    typingIndicator.style.display = 'none';
+                    
+                    // 添加错误消息
+                    addMessageToUI('网络请求失败，请检查网络连接或稍后再试。', 'error');
+                    
+                    // 显示详细错误信息
+                    showErrorDetails(error.message);
+                    
+                    console.error('API调用错误:', error);
+                } finally {
+                    sendButton.disabled = false;
+                    messageInput.disabled = false;
+                    messageInput.focus();
+                    
+                    // 保存历史记录
+                    saveChatHistory();
+                    
+                    // 更新历史记录显示
+                    updateHistoryList();
+                }
+            });
+            
+            // 按Enter发送消息，Ctrl+Enter换行
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    if (!e.ctrlKey) {
+                        e.preventDefault();
+                        chatForm.dispatchEvent(new Event('submit'));
+                    }
+                }
+            });
+            
+            /**
+             * 初始化聊天界面
+             */
+            function initChat() {
+                // 清空聊天消息区域
+                chatMessages.innerHTML = '';
+                
+                // 从本地存储加载历史记录
+                const history = loadChatHistory();
+                
+                // 显示欢迎消息
+                const welcomeMessage = '您好！我是豆包，有什么可以帮您的吗？';
+                addMessageToUI(welcomeMessage, 'ai', new Date().toISOString(), false);
+                
+                // 如果有历史记录，加载当前会话的消息
+                if (history && history.sessions && history.sessions[currentSessionId]) {
+                    const session = history.sessions[currentSessionId];
+                    if (session.messages && session.messages.length > 0) {
+                        // 加载当前会话的消息
+                        session.messages.forEach(msg => {
+                            addMessageToUI(msg.content, msg.type, msg.timestamp, false);
+                        });
+                    }
+                }
+                
+                // 更新历史记录列表
+                updateHistoryList();
+                
+                // 更新历史记录统计
+                updateHistoryStats();
+            }
+            
+            /**
+             * 开始新对话
+             */
+            function startNewChat() {
+                // 生成新的会话ID
+                currentSessionId = generateSessionId();
+                
+                // 清空聊天消息区域
+                chatMessages.innerHTML = '';
+                
+                // 显示欢迎消息
+                const welcomeMessage = '您好！我是豆包，有什么可以帮您的吗？';
+                addMessageToUI(welcomeMessage, 'ai', new Date().toISOString(), false);
+                
+                // 更新历史记录列表
+                updateHistoryList();
+                
+                // 在移动端关闭侧边栏
+                if (window.innerWidth <= 768) {
+                    historySidebar.classList.remove('active');
+                }
+                
+                // 保存历史记录
+                saveChatHistory();
+            }
+            
+            /**
+             * 从API响应中提取纯净回答内容
+             */
+            function extractCleanAnswer(rawData) {
+                try {
+                    // 尝试解析为JSON
+                    const parsedData = JSON.parse(rawData);
+                    
+                    // 根据常见API响应结构提取内容
+                    let answerText = '';
+                    
+                    // 策略1：查找常见的回答字段
+                    const possibleAnswerKeys = ['answer', 'response', 'content', 'text', 'message', 'data', 'result'];
+                    for (const key of possibleAnswerKeys) {
+                        if (parsedData[key] && typeof parsedData[key] === 'string') {
+                            answerText = parsedData[key];
+                            break;
+                        }
+                    }
+                    
+                    // 策略2：如果未找到特定字段，尝试获取第一个字符串值
+                    if (!answerText) {
+                        for (const key in parsedData) {
+                            if (typeof parsedData[key] === 'string') {
+                                answerText = parsedData[key];
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // 策略3：如果以上都不成功，使用原始数据但过滤HTML
+                    if (!answerText) {
+                        answerText = rawData;
+                    }
+                    
+                    // 去除HTML标签并净化文本
+                    return purifyText(answerText);
+                    
+                } catch (parseError) {
+                    // 如果不是JSON，直接返回净化后的文本
+                    console.log('响应不是JSON格式，直接处理文本');
+                    return purifyText(rawData);
+                }
+            }
+            
+            /**
+             * 净化文本：去除HTML标签、多余空格和换行
+             */
+            function purifyText(text) {
+                if (!text || typeof text !== 'string') return '';
+                
+                // 去除HTML标签
+                let cleanText = text.replace(/<[^>]*>/g, '');
+                
+                // 去除多余的空白字符
+                cleanText = cleanText.replace(/\s+/g, ' ').trim();
+                
+                // 如果文本过长，适当截断
+                if (cleanText.length > 500) {
+                    cleanText = cleanText.substring(0, 500) + '...';
+                }
+                
+                return cleanText;
+            }
+            
+            /**
+             * 添加消息到UI
+             */
+            function addMessageToUI(text, type, timestamp = null, saveToHistory = true) {
+                const messageElement = document.createElement('div');
+                
+                if (type === 'user') {
+                    messageElement.classList.add('message', 'user-message');
+                } else if (type === 'ai') {
+                    messageElement.classList.add('message', 'ai-message');
+                } else if (type === 'error') {
+                    messageElement.classList.add('message', 'error-message');
+                }
+                
+                const messageContent = document.createElement('div');
+                messageContent.textContent = text;
+                
+                const messageTime = document.createElement('div');
+                messageTime.classList.add('message-time');
+                messageTime.textContent = timestamp ? formatTime(timestamp) : getCurrentTime();
+                
+                messageElement.appendChild(messageContent);
+                messageElement.appendChild(messageTime);
+                
+                chatMessages.appendChild(messageElement);
+                
+                // 滚动到底部
+                scrollToBottom();
+                
+                // 如果需要，保存到历史记录
+                if (saveToHistory) {
+                    addToChatHistory(text, type, timestamp);
+                }
+            }
+            
+            /**
+             * 添加消息到历史记录
+             */
+            function addToChatHistory(content, type, timestamp = null) {
+                const history = loadChatHistory();
+                
+                // 确保当前会话存在
+                if (!history.sessions[currentSessionId]) {
+                    history.sessions[currentSessionId] = {
+                        id: currentSessionId,
+                        messages: [],
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        title: '新对话 ' + formatTime(new Date().toISOString())
+                    };
+                }
+                
+                const message = {
+                    id: generateMessageId(),
+                    content: content,
+                    type: type,
+                    timestamp: timestamp || new Date().toISOString()
+                };
+                
+                // 添加到当前会话的消息列表
+                history.sessions[currentSessionId].messages.push(message);
+                
+                // 更新会话的更新时间
+                history.sessions[currentSessionId].updatedAt = new Date().toISOString();
+                
+                // 更新会话标题（基于第一条用户消息）
+                if (type === 'user' && history.sessions[currentSessionId].messages.length === 1) {
+                    const shortContent = content.length > 20 ? content.substring(0, 20) + '...' : content;
+                    history.sessions[currentSessionId].title = shortContent;
+                }
+                
+                // 更新全局更新时间
+                history.updatedAt = new Date().toISOString();
+                history.lastSessionId = currentSessionId;
+                
+                // 保存到本地存储
+                saveToLocalStorage(history);
+            }
+            
+            /**
+             * 更新历史记录列表显示
+             */
+            function updateHistoryList() {
+                const history = loadChatHistory();
+                
+                if (!history || !history.sessions || Object.keys(history.sessions).length === 0) {
+                    historyList.innerHTML = '<div class="empty-history">暂无聊天记录<br>开始新的对话吧！</div>';
+                    return;
+                }
+                
+                // 清空历史记录列表
+                historyList.innerHTML = '';
+                
+                // 按更新时间排序会话（最新的在前面）
+                const sessions = Object.values(history.sessions);
+                sessions.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+                
+                // 限制显示的会话数量
+                const maxSessions = 10;
+                const displaySessions = sessions.slice(0, maxSessions);
+                
+                // 创建每个会话的显示元素
+                displaySessions.forEach(session => {
+                    const isActive = session.id === currentSessionId;
+                    
+                    // 创建会话容器
+                    const sessionElement = document.createElement('div');
+                    sessionElement.className = 'history-session' + (isActive ? ' active' : '');
+                    sessionElement.dataset.sessionId = session.id;
+                    
+                    // 创建会话标题
+                    const sessionTitle = session.title || `对话 ${formatDate(session.createdAt)}`;
+                    
+                    // 获取会话中的消息数量
+                    const messageCount = session.messages ? session.messages.length : 0;
+                    
+                    // 获取最后一条消息的时间
+                    const lastMessageTime = session.messages && session.messages.length > 0 
+                        ? session.messages[session.messages.length - 1].timestamp 
+                        : session.updatedAt;
+                    
+                    // 创建会话头部
+                    const sessionHeader = document.createElement('div');
+                    sessionHeader.className = 'session-header';
+                    sessionHeader.innerHTML = `
+                        <div>
+                            <div class="session-title">
+                                <svg class="session-icon" viewBox="0 0 24 24" width="16" height="16">
+                                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z"/>
+                                </svg>
+                                ${sessionTitle}
+                            </div>
+                            <div class="session-info">
+                                ${messageCount} 条消息 · ${formatTime(lastMessageTime)}
+                            </div>
+                        </div>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    `;
+                    
+                    // 创建会话消息预览区域
+                    const sessionMessages = document.createElement('div');
+                    sessionMessages.className = 'session-messages';
+                    
+                    // 添加消息预览（最多显示3条）
+                    if (session.messages && session.messages.length > 0) {
+                        const previewMessages = session.messages.slice(-3); // 显示最后3条消息
+                        
+                        previewMessages.forEach(msg => {
+                            const messagePreview = document.createElement('div');
+                            messagePreview.className = 'session-message';
+                            
+                            const messageClass = msg.type === 'user' ? 'user-message-preview' : 'ai-message-preview';
+                            const messageText = msg.content.length > 40 ? msg.content.substring(0, 40) + '...' : msg.content;
+                            messagePreview.innerHTML = `
+                                <div class="${messageClass}">${messageText}</div>
+                                <div class="message-preview-time">${formatTime(msg.timestamp)}</div>
+                            `;
+                            
+                            sessionMessages.appendChild(messagePreview);
+                        });
+                    }
+                    
+                    // 创建会话操作区域
+                    const sessionActions = document.createElement('div');
+                    sessionActions.className = 'session-actions';
+                    sessionActions.innerHTML = `
+                        <button class="session-action-btn load-session-btn">打开</button>
+                        <button class="session-action-btn delete-btn delete-session-btn">删除</button>
+                    `;
+                    
+                    // 组装会话元素
+                    sessionElement.appendChild(sessionHeader);
+                    sessionElement.appendChild(sessionMessages);
+                    sessionElement.appendChild(sessionActions);
+                    
+                    // 添加到历史记录列表
+                    historyList.appendChild(sessionElement);
+                    
+                    // 添加事件监听器
+                    const loadSessionBtn = sessionElement.querySelector('.load-session-btn');
+                    const deleteSessionBtn = sessionElement.querySelector('.delete-session-btn');
+                    
+                    // 加载会话事件
+                    loadSessionBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        loadSession(session.id);
+                    });
+                    
+                    // 删除会话事件
+                    deleteSessionBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        if (confirm(`确定要删除"${sessionTitle}"这个对话吗？`)) {
+                            deleteSession(session.id);
+                        }
+                    });
+                    
+                    // 点击会话头部展开/收起消息预览
+                    sessionHeader.addEventListener('click', function() {
+                        sessionMessages.classList.toggle('expanded');
+                        const icon = sessionHeader.querySelector('svg:last-child');
+                        if (sessionMessages.classList.contains('expanded')) {
+                            icon.style.transform = 'rotate(180deg)';
+                        } else {
+                            icon.style.transform = 'rotate(0deg)';
+                        }
+                    });
+                });
+                
+                // 更新历史记录统计
+                updateHistoryStats();
+            }
+            
+            /**
+             * 加载指定会话
+             */
+            function loadSession(sessionId) {
+                const history = loadChatHistory();
+                if (!history || !history.sessions || !history.sessions[sessionId]) {
+                    console.warn('会话不存在:', sessionId);
+                    showNotification('会话不存在或已被删除');
+                    return;
+                }
+                
+                // 设置当前会话ID
+                currentSessionId = sessionId;
+                
+                // 清空聊天区域
+                chatMessages.innerHTML = '';
+                
+                // 显示该会话的所有消息
+                const session = history.sessions[sessionId];
+                if (session.messages && session.messages.length > 0) {
+                    session.messages.forEach(msg => {
+                        addMessageToUI(msg.content, msg.type, msg.timestamp, false);
+                    });
+                } else {
+                    // 如果没有消息，显示欢迎消息
+                    const welcomeMessage = '您好！我是AI助手，有什么可以帮您的吗？';
+                    addMessageToUI(welcomeMessage, 'ai', new Date().toISOString(), false);
+                }
+                
+                // 更新历史记录列表的激活状态
+                updateHistoryList();
+                
+                // 滚动到底部
+                scrollToBottom();
+                
+                // 在移动端关闭侧边栏
+                if (window.innerWidth <= 768) {
+                    historySidebar.classList.remove('active');
+                }
+            }
+            
+            /**
+             * 删除指定会话
+             */
+            function deleteSession(sessionId) {
+                const history = loadChatHistory();
+                if (!history || !history.sessions || !history.sessions[sessionId]) {
+                    showNotification('会话不存在或已被删除');
+                    return;
+                }
+                
+                // 删除会话
+                delete history.sessions[sessionId];
+                
+                // 如果删除的是当前会话，切换到另一个会话或创建新会话
+                if (sessionId === currentSessionId) {
+                    const remainingSessions = Object.keys(history.sessions);
+                    if (remainingSessions.length > 0) {
+                        // 切换到最新的会话
+                        const sortedSessions = Object.values(history.sessions).sort((a, b) => 
+                            new Date(b.updatedAt) - new Date(a.updatedAt)
+                        );
+                        currentSessionId = sortedSessions[0].id;
+                        loadSession(currentSessionId);
+                    } else {
+                        // 如果没有其他会话，创建新会话
+                        startNewChat();
+                    }
+                }
+                
+                // 保存更新后的历史记录
+                saveToLocalStorage(history);
+                
+                // 更新界面
+                updateHistoryList();
+                updateHistoryStats();
+                
+                showNotification('会话已删除');
+            }
+            
+            /**
+             * 更新历史记录统计
+             */
+            function updateHistoryStats() {
+                const history = loadChatHistory();
+                
+                if (!history || !history.sessions) {
+                    historyStats.textContent = '0 个对话 · 0 条消息';
+                    return;
+                }
+                
+                const sessionCount = Object.keys(history.sessions).length;
+                let totalMessages = 0;
+                
+                Object.values(history.sessions).forEach(session => {
+                    if (session.messages) {
+                        totalMessages += session.messages.length;
+                    }
+                });
+                
+                historyStats.textContent = `${sessionCount} 个对话 · ${totalMessages} 条消息`;
+            }
+            
+            /**
+             * 保存聊天历史到本地存储
+             */
+            function saveChatHistory() {
+                const history = loadChatHistory();
+                if (history) {
+                    // 清理过期的会话（保留最多10个会话）
+                    const sessions = history.sessions || {};
+                    const sessionKeys = Object.keys(sessions);
+                    
+                    if (sessionKeys.length > 10) {
+                        // 按更新时间排序，保留最新的10个会话
+                        const sortedSessions = sessionKeys.sort((a, b) => 
+                            new Date(sessions[b].updatedAt) - new Date(sessions[a].updatedAt)
+                        );
+                        
+                        const sessionsToKeep = sortedSessions.slice(0, 10);
+                        const newSessions = {};
+                        
+                        sessionsToKeep.forEach(key => {
+                            newSessions[key] = sessions[key];
+                        });
+                        
+                        history.sessions = newSessions;
+                    }
+                    
+                    saveToLocalStorage(history);
+                }
+            }
+            
+            /**
+             * 导出聊天历史
+             */
+            function exportChatHistory() {
+                const history = loadChatHistory();
+                if (!history || !history.sessions || Object.keys(history.sessions).length === 0) {
+                    showNotification('没有聊天记录可导出！');
+                    return;
+                }
+                
+                const dataStr = JSON.stringify(history, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `ai_chat_history_${new Date().toISOString().slice(0, 10)}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                showNotification('聊天记录已导出为JSON文件！');
+            }
+            
+            /**
+             * 从本地存储加载聊天历史
+             */
+            function loadChatHistory() {
+                try {
+                    // 首先尝试从新版本键名加载
+                    let historyJson = localStorage.getItem(HISTORY_STORAGE_KEY);
+                    
+                    // 如果新版本不存在，尝试从旧版本迁移
+                    if (!historyJson) {
+                        const oldKeys = ['ai_chat_history', 'ai_chat_history_v1', 'ai_chat_history_v2'];
+                        for (const key of oldKeys) {
+                            const oldData = localStorage.getItem(key);
+                            if (oldData) {
+                                historyJson = oldData;
+                                // 迁移后删除旧数据
+                                localStorage.removeItem(key);
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (!historyJson) {
+                        return {
+                            sessions: {},
+                            lastSessionId: currentSessionId,
+                            updatedAt: new Date().toISOString()
+                        };
+                    }
+                    
+                    const history = JSON.parse(historyJson);
+                    
+                    // 确保数据结构正确
+                    if (!history.sessions) {
+                        history.sessions = {};
+                    }
+                    
+                    return history;
+                    
+                } catch (error) {
+                    console.error('加载聊天历史错误:', error);
+                    return {
+                        sessions: {},
+                        lastSessionId: currentSessionId,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+            }
+            
+            /**
+             * 保存到本地存储
+             */
+            function saveToLocalStorage(history) {
+                try {
+                    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+                } catch (error) {
+                    console.error('保存聊天历史错误:', error);
+                    showNotification('保存聊天记录失败，可能是存储空间不足！');
+                }
+            }
+            
+            /**
+             * 工具函数
+             */
+            function getCurrentTime() {
+                const now = new Date();
+                return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            }
+            
+            function formatTime(timestamp) {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / (1000 * 60));
+                const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                
+                if (diffMins < 1) {
+                    return '刚刚';
+                } else if (diffMins < 60) {
+                    return `${diffMins}分钟前`;
+                } else if (diffHours < 24) {
+                    return `${diffHours}小时前`;
+                } else if (diffDays === 1) {
+                    return '昨天';
+                } else if (diffDays < 7) {
+                    return `${diffDays}天前`;
+                } else {
+                    return `${date.getMonth()+1}/${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                }
+            }
+            
+            function formatDate(timestamp) {
+                const date = new Date(timestamp);
+                return `${date.getMonth()+1}/${date.getDate()}`;
+            }
+            
+            function generateSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+            
+            function generateMessageId() {
+                return 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+            
+            function showError(message) {
+                const errorMsg = document.createElement('div');
+                errorMsg.classList.add('message', 'error-message');
+                errorMsg.textContent = message;
+                chatMessages.appendChild(errorMsg);
+                scrollToBottom();
+            }
+            
+            function showErrorDetails(error) {
+                errorText.textContent = error;
+                errorDetails.style.display = 'block';
+            }
+            
+            function showNotification(message) {
+                // 创建一个临时通知元素
+                const notification = document.createElement('div');
+                notification.textContent = message;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #4a6ee0;
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    z-index: 10000;
+                    animation: fadeInOut 3s ease;
+                `;
+                
+                // 添加动画样式
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes fadeInOut {
+                        0% { opacity: 0; transform: translateY(-20px); }
+                        10% { opacity: 1; transform: translateY(0); }
+                        90% { opacity: 1; transform: translateY(0); }
+                        100% { opacity: 0; transform: translateY(-20px); }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                document.body.appendChild(notification);
+                
+                // 3秒后移除通知
+                setTimeout(() => {
+                    notification.remove();
+                    style.remove();
+                }, 3000);
+            }
+            
+            function scrollToBottom() {
+                setTimeout(() => {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 100);
+            }
+            
+            async function checkApiStatus() {
+                try {
+                    // 发送一个简单的测试请求
+                    const testResponse = await fetch(`${API_URL}?msg=测试`, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                        }
+                    });
+                    
+                    if (testResponse.ok) {
+                        apiStatus.textContent = 'API状态: 在线';
+                        apiStatus.className = 'api-status status-online';
+                    } else {
+                        apiStatus.textContent = 'API状态: 响应异常';
+                        apiStatus.className = 'api-status status-offline';
+                    }
+                } catch (error) {
+                    apiStatus.textContent = 'API状态: 离线 (网络错误)';
+                    apiStatus.className = 'api-status status-offline';
+                }
+            }
+            
+            // 输入框自动聚焦
+            messageInput.focus();
+            
+            // 移动端适配
+            if (window.innerWidth <= 768) {
+                historySidebar.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

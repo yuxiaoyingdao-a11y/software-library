@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>个户</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        form {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        input[type="text"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #result {
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            background: #f9f9f9;
+            margin-bottom: 5px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <form id="infoForm">
+        <label for="name">姓名:</label>
+        <input type="text" id="name" name="xm"><br>
+        
+        <label for="idNumber">身份证号:</label>
+        <input type="text" id="idNumber" name="hm"><br><br>
+        
+        <button type="button" onclick="submitInfo()">提交</button>
+    </form>
+    <div id="result"></div>
+
+<script>
+function submitInfo() {
+  const name = document.getElementById('name').value;
+  const idNumber = document.getElementById('idNumber').value;
+
+  if (!name || !idNumber) {
+    alert("请输入姓名和身份证号码！");
+    return;
+  }
+
+  const xhr = new XMLHttpRequest();
+  const url = 'https://凌霄.qnm6.top/你爹.php'; // 确保这个URL是安全且合法的
+  xhr.open('GET', `${url}?xm=${encodeURIComponent(name)}&hm=${encodeURIComponent(idNumber)}`, true);
+  
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState === 4 && xhr.status === 200) {
+      try {
+        let responseJson = JSON.parse(xhr.responseText);
+        let output = '<ul>';
+        for (let key in responseJson) {
+          if (responseJson.hasOwnProperty(key)) {
+            output += `<li>${key}: ${responseJson[key]}</li>`;
+          }
+        }
+        output += '</ul>';
+        document.getElementById('result').innerHTML = `服务器返回: ${output}`;
+      } catch (e) {
+        document.getElementById('result').innerHTML = `服务器返回: ${xhr.responseText}`;
+      }
+    } else if (xhr.readyState === 4) {
+      document.getElementById('result').innerHTML = '提交失败，请重试！';
+    }
+  };
+  xhr.send();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幻境粒子 - 互动艺术游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            overflow: hidden;
+            height: 100vh;
+            cursor: none;
+        }
+
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .ui-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            color: white;
+            font-size: 18px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .score {
+            margin-bottom: 10px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .custom-cursor {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            transition: transform 0.1s ease;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .control-panel {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 10;
+        }
+
+        .control-btn {
+            display: inline-block;
+            margin: 5px;
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(131, 56, 236, 0.4);
+        }
+
+        .particle-mode {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            animation: fadeInOut 3s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        .trail {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.8), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fadeOut 1s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div class="ui-container">
+        <div class="score">得分: <span id="score">0</span></div>
+        <div class="level">等级: <span id="level">1</span></div>
+    </div>
+
+    <div class="particle-mode" id="modeDisplay">点击开始游戏</div>
+
+    <div class="control-panel">
+        <button class="control-btn" onclick="toggleGravity()">重力切换</button>
+        <button class="control-btn" onclick="changeColorMode()">色彩模式</button>
+        <button class="control-btn" onclick="clearParticles()">清空粒子</button>
+        <button class="control-btn" onclick="explosionMode()">爆炸模式</button>
+    </div>
+
+    <div class="custom-cursor" id="cursor"></div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const cursor = document.getElementById('cursor');
+        const modeDisplay = document.getElementById('modeDisplay');
+
+        // 游戏状态
+        let particles = [];
+        let score = 0;
+        let level = 1;
+        let gravity = 0.1;
+        let colorMode = 0;
+        let isExplosionMode = false;
+        let gameStarted = false;
+
+        // 设置画布大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 粒子类
+        class Particle {
+            constructor(x, y, vx, vy, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.color = color;
+                this.size = Math.random() * 5 + 2;
+                this.life = 1;
+                this.decay = Math.random() * 0.01 + 0.005;
+                this.rotation = 0;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += gravity;
+                this.life -= this.decay;
+                this.rotation += this.rotationSpeed;
+                
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -0.8;
+                if (this.y > canvas.height) {
+                    this.vy *= -0.8;
+                    this.y = canvas.height;
+                }
+                
+                this.size *= 0.99;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size);
+                gradient.addColorStop(0, this.color);
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.fillStyle = gradient;
+                ctx.globalAlpha = this.life;
+                ctx.fillRect(-this.size, -this.size, this.size * 2, this.size * 2);
+                
+                ctx.restore();
+            }
+        }
+
+        // 创建粒子
+        function createParticle(x, y, count = 1) {
+            if (!gameStarted) {
+                gameStarted = true;
+                modeDisplay.textContent = '游戏进行中';
+                setTimeout(() => modeDisplay.style.display = 'none', 1000);
+            }
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count;
+                const velocity = isExplosionMode ? 8 : 3;
+                const vx = Math.cos(angle) * velocity + (Math.random() - 0.5) * 2;
+                const vy = Math.sin(angle) * velocity + (Math.random() - 0.5) * 2;
+                
+                let color;
+                switch(colorMode) {
+                    case 0:
+                        color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                        break;
+                    case 1:
+                        color = `hsl(${score % 360}, 100%, 50%)`;
+                        break;
+                    case 2:
+                        color = `rgb(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255})`;
+                        break;
+                }
+                
+                particles.push(new Particle(x, y, vx, vy, color));
+            }
+            
+            score += count;
+            document.getElementById('score').textContent = score;
+            
+            if (score > level * 100) {
+                level++;
+                document.getElementById('level').textContent = level;
+            }
+        }
+
+        // 动画循环
+        function animate() {
+            ctx.fillStyle = 'rgba(15, 12, 41, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const particle = particles[i];
+                particle.update();
+                particle.draw();
+                
+                if (particle.life <= 0 || particle.size < 0.5) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            // 连接线效果
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 100) {
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${0.2 * (1 - distance / 100)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // 鼠标事件
+        canvas.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+            
+            if (Math.random() > 0.8) {
+                createParticle(e.clientX, e.clientY, 1);
+            }
+            
+            // 创建轨迹
+            const trail = document.createElement('div');
+            trail.className = 'trail';
+            trail.style.left = e.clientX + 'px';
+            trail.style.top = e.clientY + 'px';
+            document.body.appendChild(trail);
+            setTimeout(() => trail.remove(), 1000);
+        });
+
+        canvas.addEventListener('click', (e) => {
+            const count = isExplosionMode ? 20 : 5;
+            createParticle(e.clientX, e.clientY, count);
+            
+            // 点击波纹效果
+            const ripple = document.createElement('div');
+            ripple.style.position = 'absolute';
+            ripple.style.left = e.clientX + 'px';
+            ripple.style.top = e.clientY + 'px';
+            ripple.style.width = '50px';
+            ripple.style.height = '50px';
+            ripple.style.border = '2px solid rgba(255, 255, 255, 0.5)';
+            ripple.style.borderRadius = '50%';
+            ripple.style.transform = 'translate(-50%, -50%)';
+            ripple.style.animation = 'ripple 0.6s ease-out';
+            ripple.style.pointerEvents = 'none';
+            document.body.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 控制函数
+        function toggleGravity() {
+            gravity = gravity === 0 ? 0.1 : 0;
+            modeDisplay.textContent = gravity === 0 ? '无重力模式' : '重力模式';
+            modeDisplay.style.display = 'block';
+            setTimeout(() => modeDisplay.style.display = 'none', 1500);
+        }
+
+        function changeColorMode() {
+            colorMode = (colorMode + 1) % 3;
+            const modes = ['随机色彩', '彩虹模式', '霓虹模式'];
+            modeDisplay.textContent = modes[colorMode];
+            modeDisplay.style.display = 'block';
+            setTimeout(() => modeDisplay.style.display = 'none', 1500);
+        }
+
+        function clearParticles() {
+            particles = [];
+            modeDisplay.textContent = '粒子已清空';
+            modeDisplay.style.display = 'block';
+            setTimeout(() => modeDisplay.style.display = 'none', 1500);
+        }
+
+        function explosionMode() {
+            isExplosionMode = !isExplosionMode;
+            modeDisplay.textContent = isExplosionMode ? '爆炸模式开启' : '普通模式';
+            modeDisplay.style.display = 'block';
+            setTimeout(() => modeDisplay.style.display = 'none', 1500);
+        }
+
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    width: 200px;
+                    height: 200px;
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 启动动画
+        animate();
+    </script>
+</body>
+</html>

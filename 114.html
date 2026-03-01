@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小凯影视搜索 - 高清影视资源</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.1.4/dist/hls.min.js"></script>
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --primary-dark: #4d0da3;
+            --secondary: #2575fc;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray: #94a3b8;
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1478720568477-152d9b164e26?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+            opacity: 0.15;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo i {
+            font-size: 3.5rem;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(to right, #fff, #e0f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        #movieName {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        #movieName:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(106, 17, 203, 0.2);
+        }
+        
+        .search-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0 35px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(106, 17, 203, 0.4);
+        }
+        
+        .search-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .info-panel {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        .info-panel h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .info-panel p {
+            color: #475569;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .info-panel p i {
+            color: var(--success);
+            margin-top: 5px;
+        }
+        
+        .content-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .panel {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            animation: fadeIn 1s ease;
+            min-height: 500px;
+            position: relative;
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            gap: 25px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 10;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(106, 17, 203, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary);
+        }
+        
+        .card-img {
+            height: 140px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+        }
+        
+        .card-content {
+            padding: 18px;
+        }
+        
+        .card-content h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .card-content p {
+            font-size: 0.9rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .episodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+            padding-bottom: 20px;
+        }
+        
+        .episode-card {
+            background: white;
+            border-radius: 10px;
+            padding: 14px 10px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .episode-card:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .video-container {
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        video {
+            width: 100%;
+            display: block;
+        }
+        
+        .video-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .video-container:hover .video-controls {
+            opacity: 1;
+        }
+        
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+        
+        .ctrl-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .quality-selector {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            z-index: 5;
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+            margin-top: 40px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .search-btn {
+                padding: 16px;
+                justify-content: center;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .card-img {
+                height: 100px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .logo i {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-film"></i>
+            </div>
+            <h1>小海影视搜索</h1>
+            <p class="tagline">海量影视资源 · 高清流畅播放 · 跨平台支持</p>
+        </header>
+        
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="movieName" placeholder="输入影视名称，例如：流浪地球" autocomplete="off">
+                <button id="searchBtn" class="search-btn">
+                    <i class="fas fa-search"></i> 搜索影视
+                </button>
+            </div>
+            
+            <div class="info-panel">
+                <h3><i class="fas fa-lightbulb"></i> 使用指南</h3>
+                <p><i class="fas fa-check-circle"></i> 输入影视名称后点击搜索按钮或按Enter键进行搜索</p>
+                <p><i class="fas fa-check-circle"></i> 从搜索结果中选择您想观看的影视</p>
+                <p><i class="fas fa-check-circle"></i> 选择具体的剧集进行播放</p>
+                <p><i class="fas fa-check-circle"></i> 若遇到播放问题，请尝试更换视频源或刷新页面</p>
+            </div>
+            <div class="info-panel">
+                <h3><i class="fas fa-lightbulb"></i> 注意事项</h3>
+                <p><i class="fas fa-check-circle"></i> 请勿相信视频里面的广告！后果与作者无关！</p>
+                <p><i class="fas fa-check-circle"></i> 若播放失败或者搜索失败，您可以尝试一下刷新界面</p>
+                <p><i class="fas fa-check-circle"></i> 若遇到播放问题，请尝试更换视频源或刷新页面</p>
+                <p><i class="fas fa-check-circle"></i> 目前版本处于测试Beta版本，可能存在Bug，您可以进行反馈</p>
+            </div>
+            
+            <div id="errorMsg" class="error"></div>
+        </div>
+        
+        <div class="content-area">
+            <div class="panel">
+                <h2 class="panel-title"><i class="fas fa-list"></i> 搜索结果</h2>
+                <div id="results">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>输入影视名称开始搜索...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2 class="panel-title"><i class="fas fa-play-circle"></i> 播放控制</h2>
+                <div id="episodes">
+                    <div class="loading">
+                        <i class="fas fa-tv" style="font-size: 3rem; color: var(--gray);"></i>
+                        <p>选择影视后显示剧集列表</p>
+                    </div>
+                </div>
+                
+                <div id="video-container" class="video-container" style="display: none;">
+                    <div class="quality-selector" id="qualitySelector">
+                        <label for="qualitySelect">清晰度: </label>
+                        <select id="qualitySelect">
+                            <option value="auto">自动</option>
+                            <option value="hd">高清</option>
+                            <option value="sd">标清</option>
+                        </select>
+                    </div>
+                    <video id="videoElement" controls></video>
+                    <div class="video-controls">
+                        <button class="ctrl-btn" id="playBtn"><i class="fas fa-play"></i></button>
+                        <button class="ctrl-btn" id="pauseBtn"><i class="fas fa-pause"></i></button>
+                        <button class="ctrl-btn" id="fullscreenBtn"><i class="fas fa-expand"></i></button>
+                        <button class="ctrl-btn" id="volumeUpBtn"><i class="fas fa-volume-up"></i></button>
+                        <button class="ctrl-btn" id="volumeDownBtn"><i class="fas fa-volume-down"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>本播放器仅用于学习目的 | 数据来源于公开网络</p>         
+        </footer>
+    </div>
+
+    <script>
+        // 跨域代理配置
+        const PROXY_URL = "https://api.allorigins.win/raw?url=";
+        const API_BASE_URL = "http://moduzy10.com/api.php/provide/vod/";
+        
+        let currentMovieList = [];
+        let currentEpisodeList = [];
+        let hls = null;
+        
+        // DOM 元素
+        const movieNameInput = document.getElementById('movieName');
+        const searchBtn = document.getElementById('searchBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const resultsContainer = document.getElementById('results');
+        const episodesContainer = document.getElementById('episodes');
+        const videoContainer = document.getElementById('video-container');
+        const videoElement = document.getElementById('videoElement');
+        const qualitySelector = document.getElementById('qualitySelector');
+        const qualitySelect = document.getElementById('qualitySelect');
+        
+        // 初始化事件监听
+        function init() {
+            movieNameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchMovie();
+                }
+            });
+            
+            searchBtn.addEventListener('click', searchMovie);
+            
+            // 设置输入框焦点
+            movieNameInput.focus();
+            
+            // 视频控制按钮
+            document.getElementById('playBtn').addEventListener('click', () => videoElement.play());
+            document.getElementById('pauseBtn').addEventListener('click', () => videoElement.pause());
+            document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+            document.getElementById('volumeUpBtn').addEventListener('click', () => adjustVolume(0.1));
+            document.getElementById('volumeDownBtn').addEventListener('click', () => adjustVolume(-0.1));
+            
+            // 清晰度选择
+            qualitySelect.addEventListener('change', changeQuality);
+            
+            // 视频播放状态监听
+            videoElement.addEventListener('play', () => {
+                document.getElementById('playBtn').style.display = 'none';
+                document.getElementById('pauseBtn').style.display = 'flex';
+            });
+            
+            videoElement.addEventListener('pause', () => {
+                document.getElementById('playBtn').style.display = 'flex';
+                document.getElementById('pauseBtn').style.display = 'none';
+            });
+        }
+        
+        // 搜索电影
+        async function searchMovie() {
+            const movieName = movieNameInput.value.trim();
+            if (!movieName) {
+                showError("请输入影视名称");
+                movieNameInput.focus();
+                return;
+            }
+            
+            // 重置状态
+            resetUI();
+            showLoading(true, "正在搜索影视资源...");
+            
+            try {
+                // 使用代理解决跨域问题
+                const targetUrl = `${API_BASE_URL}?ac=detail&wd=${encodeURIComponent(movieName)}&pg=1`;
+                const response = await fetch(PROXY_URL + encodeURIComponent(targetUrl));
+                
+                if (!response.ok) {
+                    throw new Error(`请求失败，状态码: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.list || data.list.length === 0) {
+                    throw new Error("未找到相关影视，请尝试其他关键词");
+                }
+                
+                currentMovieList = data.list.map(item => ({
+                    id: item.vod_id,
+                    name: item.vod_name,
+                    playUrl: item.vod_play_url,
+                    type: item.vod_class,
+                    year: item.vod_year
+                }));
+                
+                displayResults();
+            } catch (error) {
+                showError(error.message);
+                console.error("搜索出错:", error);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // 显示结果
+        function displayResults() {
+            resultsContainer.innerHTML = `
+                <h3 style="margin-bottom: 20px; color: var(--dark);">找到 ${currentMovieList.length} 部相关影视</h3>
+                <div class="results-grid" id="resultsGrid"></div>
+            `;
+            
+            const resultsGrid = document.getElementById('resultsGrid');
+            
+            currentMovieList.forEach((movie, index) => {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                card.innerHTML = `
+                    <div class="card-img">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>${movie.name}</h3>
+                        <p><i class="fas fa-tag"></i> ${movie.type || '未知类型'}</p>
+                        <p><i class="fas fa-calendar"></i> ${movie.year || '年份未知'}</p>
+                    </div>
+                `;
+                card.onclick = () => selectMovie(index);
+                resultsGrid.appendChild(card);
+            });
+            
+            // 更新剧集区域显示
+            episodesContainer.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-hand-pointer" style="font-size: 3rem; color: var(--gray);"></i>
+                    <p>请从左侧选择一部影视</p>
+                </div>
+            `;
+        }
+        
+        // 选择电影
+        function selectMovie(index) {
+            const movie = currentMovieList[index];
+            
+            try {
+                const playUrl = movie.playUrl.replace(/\\/g, "");
+                currentEpisodeList = parseEpisodes(playUrl);
+                
+                if (currentEpisodeList.length === 0) {
+                    throw new Error("该影视暂无播放资源");
+                }
+                
+                displayEpisodes(movie.name);
+            } catch (error) {
+                showError(error.message);
+                console.error("解析播放地址出错:", error);
+            }
+        }
+        
+        // 显示剧集
+        function displayEpisodes(movieName) {
+            episodesContainer.innerHTML = `
+                <h3 style="margin-bottom: 20px; color: var(--dark);">${movieName}</h3>
+                <div class="episodes-grid" id="episodesGrid"></div>
+            `;
+            
+            const episodesGrid = document.getElementById('episodesGrid');
+            
+            currentEpisodeList.forEach((episode, index) => {
+                const card = document.createElement('div');
+                card.className = 'episode-card';
+                card.textContent = episode.name;
+                card.onclick = () => playVideo(index);
+                episodesGrid.appendChild(card);
+            });
+            
+            videoContainer.style.display = 'none';
+        }
+        
+        // 播放视频
+        function playVideo(index) {
+            const episode = currentEpisodeList[index];
+            
+            // 清除之前的source元素
+            while (videoElement.firstChild) {
+                videoElement.removeChild(videoElement.firstChild);
+            }
+            
+            // 重置HLS
+            if (hls) {
+                hls.destroy();
+                hls = null;
+            }
+            
+            // 显示清晰度选择器
+            qualitySelector.style.display = 'block';
+            
+            // 创建新的source元素
+            const source = document.createElement('source');
+            source.src = episode.url;
+            source.type = getVideoType(episode.url);
+            videoElement.appendChild(source);
+            
+            videoContainer.style.display = 'block';
+            
+            // 如果是m3u8格式，使用HLS.js
+            if (episode.url.includes('.m3u8')) {
+                if (Hls.isSupported()) {
+                    hls = new Hls();
+                    hls.loadSource(episode.url);
+                    hls.attachMedia(videoElement);
+                    hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                        videoElement.play().catch(e => {
+                            console.log("自动播放被阻止:", e);
+                        });
+                    });
+                } else if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
+                    // Safari原生支持HLS
+                    videoElement.src = episode.url;
+                    videoElement.addEventListener('loadedmetadata', function() {
+                        videoElement.play().catch(e => {
+                            console.log("自动播放被阻止:", e);
+                        });
+                    });
+                }
+            } else {
+                // 其他格式直接播放
+                videoElement.load();
+                videoElement.play().catch(e => {
+                    console.log("自动播放被阻止:", e);
+                });
+            }
+            
+            // 滚动到视频区域
+            videoContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        // 解析剧集
+        function parseEpisodes(playUrl) {
+            const episodes = [];
+            const episodeParts = playUrl.split('#');
+            
+            episodeParts.forEach(part => {
+                if (!part) return;
+                
+                const match = part.match(/^(.+?)\$(https?:\/\/.+)/);
+                if (match && match.length >= 3) {
+                    episodes.push({
+                        name: match[1].trim(),
+                        url: match[2].trim()
+                    });
+                }
+            });
+            
+            return episodes;
+        }
+        
+        // 获取视频类型
+        function getVideoType(url) {
+            if (url.includes('.m3u8')) {
+                return 'application/x-mpegURL';
+            } else if (url.includes('.mp4')) {
+                return 'video/mp4';
+            } 
+            return 'video/mp4';
+        }
+        
+        // 显示错误
+        function showError(message) {
+            errorMsg.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+            errorMsg.style.display = 'block';
+            
+            // 5秒后自动隐藏错误信息
+            setTimeout(() => {
+                errorMsg.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 显示/隐藏加载状态
+        function showLoading(show, message = "加载中...") {
+            const loadingElement = document.querySelector('.loading');
+            if (loadingElement) {
+                loadingElement.style.display = show ? 'flex' : 'none';
+                if (show) {
+                    loadingElement.innerHTML = `
+                        <div class="spinner"></div>
+                        <p>${message}</p>
+                    `;
+                }
+            }
+        }
+        
+        // 重置UI状态
+        function resetUI() {
+            errorMsg.style.display = 'none';
+            videoContainer.style.display = 'none';
+            qualitySelector.style.display = 'none';
+        }
+        
+        // 调整音量
+        function adjustVolume(change) {
+            let newVolume = videoElement.volume + change;
+            if (newVolume < 0) newVolume = 0;
+            if (newVolume > 1) newVolume = 1;
+            videoElement.volume = newVolume;
+        }
+        
+        // 切换全屏
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                if (videoContainer.requestFullscreen) {
+                    videoContainer.requestFullscreen();
+                } else if (videoContainer.mozRequestFullScreen) {
+                    videoContainer.mozRequestFullScreen();
+                } else if (videoContainer.webkitRequestFullscreen) {
+                    videoContainer.webkitRequestFullscreen();
+                } else if (videoContainer.msRequestFullscreen) {
+                    videoContainer.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+        
+        // 改变清晰度
+        function changeQuality() {
+            const quality = qualitySelect.value;
+            if (hls) {
+                if (quality === 'hd') {
+                    hls.currentLevel = 0; // 最高质量
+                } else if (quality === 'sd') {
+                    hls.currentLevel = hls.levels.length - 1; // 最低质量
+                } else {
+                    hls.currentLevel = -1; // 自动
+                }
+            }
+        }
+        
+        // 初始化应用
+        init();
+    </script>
+</body>
+</html>

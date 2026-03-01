@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <title>号段生成器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    :root {
+      --primary: #667eea;
+      --primary-dark: #5a6fd8;
+      --bg: #f7f9fc;
+      --card-bg: #fff;
+      --radius: 12px;
+      --shadow: 0 8px 20px rgba(0,0,0,.06);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;background:var(--bg);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+    .card{width:100%;max-width:420px;background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);padding:40px 30px 30px}
+    h2{text-align:center;margin:0 0 25px;color:var(--primary);font-weight:600;letter-spacing:.5px}
+    .input-group{margin-bottom:18px}
+    label{display:block;margin-bottom:6px;font-size:14px;color:#555;font-weight:500}
+    input{width:100%;padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:15px;transition:border-color .25s}
+    input:focus{border-color:var(--primary);outline:none}
+    button{width:100%;margin-top:6px;padding:14px;border:none;border-radius:8px;font-size:16px;font-weight:600;color:#fff;background:var(--primary);cursor:pointer;transition:background .25s}
+    button:hover:not(:disabled){background:var(--primary-dark)}
+    button:disabled{background:#bfc7ff;cursor:not-allowed}
+
+    /* 输出区域 */
+    #outputBox{display:none;margin-top:25px;border:1px solid #e0e0e0;border-radius:8px;background:#fafafa;height:260px}
+    #outputHeader{padding:8px 12px;border-bottom:1px solid #e0e0e0;background:#f0f0f0;font-size:13px;color:#555}
+    #outputContent{padding:10px 12px;font-size:14px;line-height:1.6;height:calc(100% - 34px);overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>号段生成器</h2>
+
+  <div class="input-group">
+    <label>前三位</label>
+    <input id="prefix" type="number" placeholder="138" maxlength="3" pattern="\d{3}" required>
+  </div>
+
+  <div class="input-group">
+    <label>后二位</label>
+    <input id="suffix" type="number" placeholder="88" maxlength="2" pattern="\d{2}" required>
+  </div>
+
+  <div class="input-group">
+    <label>城市</label>
+    <input id="city" type="text" placeholder="北京" required>
+  </div>
+
+  <button id="generateBtn">立即生成</button>
+
+  <!-- 结果展示区 -->
+  <div id="outputBox">
+    <div id="outputHeader">结果列表（<span id="count">0</span> 条）</div>
+    <div id="outputContent"></div>
+  </div>
+</div>
+
+<script>
+  const API_ROOT = 'https://api.milorapart.top/apis/shengcheng'; // 若不可用请替换
+  const prefixEl = document.getElementById('prefix');
+  const suffixEl = document.getElementById('suffix');
+  const cityEl   = document.getElementById('city');
+  const btn      = document.getElementById('generateBtn');
+  const outputBox  = document.getElementById('outputBox');
+  const countSpan  = document.getElementById('count');
+  const outputCont = document.getElementById('outputContent');
+
+  btn.addEventListener('click', async () => {
+    const prefix = prefixEl.value.trim();
+    const suffix = suffixEl.value.trim();
+    const city   = cityEl.value.trim();
+
+    if (!/^\d{3}$/.test(prefix)) return alert('前三位必须是 3 位数字');
+    if (!/^\d{2}$/.test(suffix)) return alert('后二位必须是 2 位数字');
+    if (!city) return alert('请输入城市');
+
+    btn.disabled = true;
+    btn.textContent = '生成中...';
+
+    try {
+      const url = `${API_ROOT}/?qiansan=${prefix}&houer=${suffix}&city=${encodeURIComponent(city)}&type=text`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.text();
+      if (!data || data.length < 11) throw new Error('返回内容异常');
+
+      const count = Math.floor(data.length / 11);
+      countSpan.textContent = count;
+      outputCont.textContent = data;
+      outputBox.style.display = 'block';
+    } catch (err) {
+      alert('生成失败：' + err.message);
+      outputBox.style.display = 'none';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '重新生成';
+    }
+  });
+</script>
+</body>
+</html>

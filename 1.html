@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于我们</title>
+<style>
+:root{
+    --bg:#ffffff;
+    --card:#ffffff;
+    --text:#2c3e50;
+    --vip:#ff4757;
+    --modalBg:#ffffff;
+    --primary:#4a90e2;
+    --border:#e5e5e5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    background:var(--bg);
+    color:var(--text);padding:40px 20px;
+}
+.avatar{
+    width:160px;height:160px;border-radius:50%;object-fit:cover;
+    animation:rotate 20s linear infinite;
+    box-shadow:0 0 30px rgba(0,0,0,.15);
+    transition:transform .6s cubic-bezier(.4,0,.2,1);
+}
+.avatar:hover{transform:scale(1.08);}
+@keyframes rotate{to{transform:rotate(360deg)}}
+
+h1{
+    margin:30px 0 10px;font-size:32px;letter-spacing:2px;font-weight:600;
+    background:linear-gradient(90deg,#11998e,#38ef7d);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* 卡片 */
+.card{
+    width:100%;max-width:420px;background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;padding:0 40px;
+    box-shadow:0 8px 32px rgba(31,38,135,.15);
+    animation:fadeInUp .8s ease-out;
+}
+@keyframes fadeInUp{
+    from{opacity:0;transform:translateY(30px)}
+    to{opacity:1;transform:none}
+}
+.row{
+    display:flex;align-items:center;justify-content:center;
+    padding:20px 0;
+    font-size:17px;
+    border-bottom:1px solid var(--border);
+    cursor:pointer;
+    transition:background-color .3s;
+}
+.row:last-child{
+    border-bottom:none;
+}
+.row:hover{
+    background-color:rgba(0,0,0,.02);
+}
+.row label{
+    font-weight:600;
+    color:#34495e;
+}
+.row button.link-btn{
+    background:none;
+    border:none;
+    font-size:17px;
+    cursor:pointer;
+    color:#34495e;
+}
+
+/* ===== 底部弹窗 ===== */
+.bottom-sheet{
+    position:fixed;left:0;right:0;bottom:0;
+    background:var(--modalBg);border-radius:24px 24px 0 0;
+    padding:28px 32px 40px;
+    box-shadow:0 -4px 40px rgba(0,0,0,.2);
+    transform:translateY(110%);
+    transition:transform .4s cubic-bezier(.4,0,.2,1);
+    z-index:999;
+}
+.bottom-sheet.show{transform:none;}
+.bottom-sheet-close{
+    position:absolute;right:20px;top:18px;
+    font-size:28px;color:#888;background:none;border:none;cursor:pointer;
+}
+.bottom-content{display:flex;align-items:center;margin-bottom:24px;}
+.bottom-content svg{
+    width:48px;height:48px;margin-right:16px;fill:url(#gradIcon);
+}
+.bottom-content h3{font-size:22px;font-weight:600;color:var(--text);}
+.bottom-content p{line-height:1.6;color:#555;}
+.bottom-sheet .action-btn{
+    width:100%;height:48px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,var(--primary),#6ba5f0);
+    color:#fff;font-size:17px;font-weight:600;
+    box-shadow:0 4px 16px rgba(74,144,226,.35);
+    cursor:pointer;transition:transform .25s;
+}
+.bottom-sheet .action-btn:hover{transform:translateY(-2px);}
+.overlay{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    background:rgba(0,0,0,.35);opacity:0;visibility:hidden;
+    transition:.35s;z-index:998;
+}
+.overlay.show{opacity:1;visibility:visible;}
+@media(max-width:500px){.card{padding:0 25px}}
+</style>
+</head>
+
+<body>
+    <img src="appIcon.png" alt="App Icon" class="avatar">
+    <h1>关于我们</h1>
+
+ <div class="card">       
+        <div class="row">
+            <label>购买会员</label>
+        </div>   
+        <div class="row">
+            <label>官方QQ群</label>
+        </div>
+        <div class="row">
+            <label>开发团队</label>
+        </div>
+        <div class="row">
+            <label>官方网站</label>
+        </div>
+        <div class="row">
+            <label>官方B站</label>
+        </div>      
+        <div class="row">
+            <label>用户协议</label>
+        </div>
+        <div class="row">
+            <label>意见反馈</label>
+        </div>
+    </div>
+
+    <!-- 遮罩 -->
+    <div id="overlay" class="overlay"></div>
+    <!-- 底部弹窗 -->
+    <div id="bottomSheet" class="bottom-sheet">
+        <button class="bottom-sheet-close" aria-label="关闭">&times;</button>
+        <div class="bottom-content">
+            <!-- 渐变图标 -->
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                    <linearGradient id="gradIcon" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%"  stop-color="#4a90e2"/>
+                        <stop offset="100%" stop-color="#6ba5f0"/>
+                    </linearGradient>
+                </defs>
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+            </svg>
+            <div>
+                <h3 id="sheetTitle">标题</h3>
+                <p id="sheetBody">内容</p>
+            </div>
+        </div>
+        <button id="sheetAction" class="action-btn">访问</button>
+    </div>
+
+    <script>
+        const overlay     = document.getElementById('overlay');
+        const bottomSheet = document.getElementById('bottomSheet');
+        const sheetTitle  = document.getElementById('sheetTitle');
+        const sheetBody   = document.getElementById('sheetBody');
+        const sheetAction = document.getElementById('sheetAction');
+        const closeBtn    = document.querySelector('.bottom-sheet-close');
+
+        let currentUrl = '';
+
+        function openBottomSheet(title, content, url){
+            sheetTitle.innerHTML = title;
+            sheetBody.innerHTML  = content;
+            currentUrl = url;
+            overlay.classList.add('show');
+            bottomSheet.classList.add('show');
+            document.body.style.overflow='hidden';
+        }
+        function closeBottomSheet(){
+            overlay.classList.remove('show');
+            bottomSheet.classList.remove('show');
+            document.body.style.overflow='';
+        }
+        closeBtn.addEventListener('click', closeBottomSheet);
+        overlay.addEventListener('click', closeBottomSheet);
+        document.addEventListener('keydown', e=>{
+            if(e.key==='Escape') closeBottomSheet();
+        });
+        sheetAction.addEventListener('click', ()=>{
+            if(currentUrl) window.open(currentUrl, '_blank');
+            closeBottomSheet();
+        });
+
+        // 数据映射
+        const dataMap = {
+              '购买会员': {
+                title: '订阅中心',
+                content: '软件大部分功能都是免费的，仅有少部分需要付费。永久会员8.8欢迎您的购买！<br>注：进入页面点击购买卡密，复制下方网址到浏览器购买卡密。',
+                url: 'VIP.html'
+            },
+            '官方QQ群': {
+                title: '官方QQ群',
+                content: '群号：1051696572<br>加群即可下载海盒App，获取最新动态与福利！',
+                url: 'https://qun.qq.com/universal-share/share?ac=1&authKey=REdBi7UzeT6jgCdzU1jtZqzFg0N%2Fr5X8nInJ%2FDbbNUC1TodUlNbnvYprwMcFsfUv&busi_data=eyJncm91cENvZGUiOiIxMDUxNjk2NTcyIiwidG9rZW4iOiJQTFVRNVFQMVFnd3RROVY2bGVmZy96TlJ4K1N2S2FzUFp0NzNhMmxBS3VpUlh5TG1SMUJRMnFSREpaWU9PWG9WIiwidWluIjoiMzI1MzQ3NzgyOCJ9&data=_4hsf0A_PLFEmaqhXEhAE0v-V7aVx4V-xb8HMCYHVCXSFrd7HPUZ9uppyQyc61xI5q7bolvk3dWNOxE7hr8G8g&svctype=4&tempid=h5_group_info'
+            },
+            '开发团队': {
+                title: '开发团队',
+                content: '我们<br>致力于打造最轻量的工具箱。<br>欢迎查看开发团队名单！',
+                url: 'https://link3.cc/xhnb888'
+            },
+            '官方网站': {
+                title: '官方网站',
+                content: '官网：https://link3.cc/xhnb888<br>邮箱：2841634707@qq.com',
+                url: 'https://link3.cc/xhnb888'
+            },
+            '官方B站': {
+                title: '官方B站',
+                content: 'B站主页：<br>关注一下吧！<br>欢迎一键三连！',
+                url: 'https://space.bilibili.com/1372740346'
+            },           
+            '用户协议': {
+                title: '用户协议',
+                content: '请阅读完整用户协议后再继续使用海盒服务。',
+                url: 'xy.html'
+            },
+            '意见反馈': {
+                title: '意见反馈',
+                content: '遇到 Bug 或有任何建议？<br>请在反馈系统提交，我们会第一时间处理！',
+                url: 'yj.html'
+            }
+        };
+
+        document.querySelectorAll('.row').forEach(row=>{
+            row.addEventListener('click', ()=>{
+                const label = row.querySelector('label').textContent;
+                const data = dataMap[label];
+                if(data){
+                    openBottomSheet(data.title, data.content, data.url);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

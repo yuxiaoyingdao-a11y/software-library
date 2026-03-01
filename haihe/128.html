@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>色彩敏感测试</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --text-color: #333;
+            --bg-color: #f5f5f5;
+            --panel-bg: #fff;
+            --border-color: #ddd;
+            --correct-color: #e74c3c;
+            --score-color: #e67e22;
+            --button-bg: #3498db;
+            --button-text: #fff;
+            --pause-overlay: rgba(0, 0, 0, 0.7);
+        }
+
+        /* 主题样式 */
+        .theme-default {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --text-color: #333;
+            --bg-color: #f5f5f5;
+            --panel-bg: #fff;
+            --border-color: #ddd;
+            --correct-color: #e74c3c;
+            --score-color: #e67e22;
+            --button-bg: #3498db;
+            --button-text: #fff;
+            --pause-overlay: rgba(0, 0, 0, 0.7);
+        }
+
+        .theme-dark {
+            --primary-color: #9b59b6;
+            --secondary-color: #8e44ad;
+            --text-color: #ecf0f1;
+            --bg-color: #2c3e50;
+            --panel-bg: #34495e;
+            --border-color: #7f8c8d;
+            --correct-color: #e74c3c;
+            --score-color: #e67e22;
+            --button-bg: #9b59b6;
+            --button-text: #fff;
+            --pause-overlay: rgba(0, 0, 0, 0.8);
+        }
+
+        .theme-ocean {
+            --primary-color: #1abc9c;
+            --secondary-color: #16a085;
+            --text-color: #fff;
+            --bg-color: #3498db;
+            --panel-bg: #2980b9;
+            --border-color: #2c3e50;
+            --correct-color: #e74c3c;
+            --score-color: #f39c12;
+            --button-bg: #1abc9c;
+            --button-text: #fff;
+            --pause-overlay: rgba(0, 0, 0, 0.7);
+        }
+
+        .theme-sunset {
+            --primary-color: #e74c3c;
+            --secondary-color: #c0392b;
+            --text-color: #fff;
+            --bg-color: #f39c12;
+            --panel-bg: #e67e22;
+            --border-color: #d35400;
+            --correct-color: #3498db;
+            --score-color: #9b59b6;
+            --button-bg: #e74c3c;
+            --button-text: #fff;
+            --pause-overlay: rgba(0, 0, 0, 0.7);
+        }
+
+        .theme-forest {
+            --primary-color: #2ecc71;
+            --secondary-color: #27ae60;
+            --text-color: #fff;
+            --bg-color: #16a085;
+            --panel-bg: #1abc9c;
+            --border-color: #27ae60;
+            --correct-color: #e74c3c;
+            --score-color: #f39c12;
+            --button-bg: #2ecc71;
+            --button-text: #fff;
+            --pause-overlay: rgba(0, 0, 0, 0.7);
+        }
+
+        .theme-galaxy {
+            --primary-color: #8e44ad;
+            --secondary-color: #9b59b6;
+            --text-color: #ecf0f1;
+            --bg-color: #2c3e50;
+            --panel-bg: #34495e;
+            --border-color: #7f8c8d;
+            --correct-color: #e74c3c;
+            --score-color: #3498db;
+            --button-bg: #8e44ad;
+            --button-text: #fff;
+            --pause-overlay: rgba(0, 0, 0, 0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        #main-menu {
+            justify-content: flex-start;
+        }
+
+        #game-screen, #result-screen {
+            display: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .game-mode-selector, .difficulty-selector, .game-options {
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .options-title {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .mode-options, .difficulty-options, .theme-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            background-color: var(--secondary-color);
+        }
+
+        .option-btn.selected {
+            background-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        .custom-difficulty {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .custom-difficulty input {
+            width: 60px;
+            padding: 5px;
+            margin: 0 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: var(--panel-bg);
+            color: var(--text-color);
+        }
+
+        .timer-option {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .timer-option input {
+            width: 60px;
+            padding: 5px;
+            margin: 0 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: var(--panel-bg);
+            color: var(--text-color);
+        }
+
+        .start-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background-color: var(--primary-color);
+            color: var(--button-text);
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .start-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background-color: var(--panel-bg);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .timer, .score, .mistakes {
+            text-align: center;
+        }
+
+        .timer span, .score span, .mistakes span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .game-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .single-panel, .double-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .double-panel {
+            flex-direction: row;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .panel-title {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .color-grid-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .color-grid {
+            display: grid;
+            gap: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            overflow: hidden;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+        }
+
+        .double-panel .color-grid {
+            width: 100%;
+            max-width: calc(50% - 10px);
+        }
+
+        .color-cell {
+            width: 100%;
+            height: 100%;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s;
+        }
+
+        .color-cell:hover {
+            transform: scale(1.03);
+        }
+
+        .correct-marker {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 15px;
+            height: 15px;
+            background-color: var(--correct-color);
+            border-radius: 50%;
+        }
+
+        .pause-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--pause-overlay);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .pause-title {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 30px;
+        }
+
+        .pause-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .pause-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .resume-btn {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .quit-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .result-screen {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-container {
+            background-color: var(--panel-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .result-item {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .result-value {
+            font-weight: bold;
+        }
+
+        .total-score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--score-color);
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: var(--button-text);
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .restart-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        @media (max-width: 600px) {
+            .double-panel {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .double-panel .color-grid {
+                max-width: 100%;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .game-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .control-btn {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body class="theme-default">
+    <!-- 主菜单界面 -->
+    <div class="screen" id="main-menu">
+        <div class="container">
+            <h1>色彩敏感测试</h1>
+            
+            <div class="game-mode-selector">
+                <div class="options-title">选择游戏模式</div>
+                <div class="mode-options">
+                    <button class="option-btn selected" data-mode="single">单页模式</button>
+                    <button class="option-btn" data-mode="double">双页模式</button>
+                </div>
+            </div>
+            
+            <div class="difficulty-selector">
+                <div class="options-title">选择难度</div>
+                <div class="difficulty-options">
+                    <button class="option-btn selected" data-difficulty="easy">简单</button>
+                    <button class="option-btn" data-difficulty="medium">普通</button>
+                    <button class="option-btn" data-difficulty="hard">困难</button>
+                    <button class="option-btn" data-difficulty="custom">自定义</button>
+                </div>
+                <div class="custom-difficulty">
+                    <span>自定义尺寸 (5-15):</span>
+                    <input type="number" id="custom-size" min="5" max="15" value="10">
+                </div>
+            </div>
+            
+            <div class="game-options">
+                <div class="options-title">游戏选项</div>
+                <div class="mode-options">
+                    <button class="option-btn selected" data-game-mode="endless">无尽模式</button>
+                    <button class="option-btn" data-game-mode="timed">限时挑战</button>
+                </div>
+                <div class="timer-option">
+                    <span>挑战时间 (秒):</span>
+                    <input type="number" id="timer-value" min="30" max="600" value="60">
+                </div>
+                
+                <div class="options-title" style="margin-top: 15px;">选择主题</div>
+                <div class="theme-options">
+                    <button class="option-btn selected" data-theme="default">默认</button>
+                    <button class="option-btn" data-theme="dark">暗黑</button>
+                    <button class="option-btn" data-theme="ocean">海洋</button>
+                    <button class="option-btn" data-theme="sunset">日落</button>
+                    <button class="option-btn" data-theme="forest">森林</button>
+                    <button class="option-btn" data-theme="galaxy">银河</button>
+                </div>
+            </div>
+            
+            <button class="start-btn" id="start-btn">开始游戏</button>
+        </div>
+    </div>
+    
+    <!-- 游戏界面 -->
+    <div class="screen" id="game-screen">
+        <div class="container">
+            <div class="game-header">
+                <div class="game-title">色彩敏感测试</div>
+                <div class="game-controls">
+                    <button class="control-btn" id="pause-btn">暂停</button>
+                    <button class="control-btn" id="quit-btn">退出</button>
+                </div>
+            </div>
+            
+            <div class="game-info">
+                <div class="timer">
+                    <span>时间</span>
+                    <span id="time-display">00:00</span>
+                </div>
+                <div class="score">
+                    <span>分数</span>
+                    <span id="score-display">0</span>
+                </div>
+                <div class="mistakes">
+                    <span>错误</span>
+                    <span id="mistakes-display">0</span>
+                </div>
+            </div>
+            
+            <div class="game-content">
+                <div class="single-panel" id="single-panel">
+                    <div class="panel-title">找出不同的颜色</div>
+                    <div class="color-grid-container">
+                        <div class="color-grid" id="color-grid"></div>
+                    </div>
+                </div>
+                
+                <div class="double-panel" id="double-panel">
+                    <div class="panel">
+                        <div class="panel-title">左侧面板</div>
+                        <div class="color-grid-container">
+                            <div class="color-grid" id="left-color-grid"></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-title">右侧面板</div>
+                        <div class="color-grid-container">
+                            <div class="color-grid" id="right-color-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 暂停界面 -->
+        <div class="pause-overlay" id="pause-overlay">
+            <div class="pause-title">游戏已暂停</div>
+            <div class="pause-buttons">
+                <button class="pause-btn resume-btn" id="resume-btn">继续游戏</button>
+                <button class="pause-btn quit-btn" id="quit-confirm-btn">退出游戏</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 结果界面 -->
+    <div class="screen" id="result-screen">
+        <div class="container">
+            <div class="result-container">
+                <div class="result-title">挑战结果</div>
+                <div class="result-item">
+                    <span>你的挑战时间:</span>
+                    <span class="result-value" id="result-time">00:00</span>
+                </div>
+                <div class="result-item">
+                    <span>你的总点击次数:</span>
+                    <span class="result-value" id="result-clicks">0</span>
+                </div>
+                <div class="result-item">
+                    <span>被减分数:</span>
+                    <span class="result-value" id="result-deductions">0</span>
+                </div>
+                <div class="result-item">
+                    <span>完成关卡:</span>
+                    <span class="result-value" id="result-levels">0</span>
+                </div>
+                <div class="total-score" id="total-score">0</div>
+                <button class="restart-btn" id="restart-btn">重新开始</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// 游戏状态管理对象
+const GameState = {
+    // 游戏配置
+    config: {
+        mode: 'single', // 'single' 或 'double'
+        difficulty: 'easy', // 'easy', 'medium', 'hard', 'custom'
+        gamePlayMode: 'endless', // 'endless' 或 'timed'
+        gridSize: 2,
+        customSize: 10,
+        challengeTime: 60,
+        colorDifference: {
+            easy: 50,
+            medium: 30,
+            hard: 5,
+            custom: 5
+        }
+    },
+
+    // 游戏运行时状态
+    runtime: {
+        timerInterval: null,
+        timeLeft: 0,
+        totalTime: 0,
+        score: 0,
+        mistakes: 0,
+        totalClicks: 0,
+        currentLevel: 0,
+        correctColor: null,
+        correctCellIndex: null,
+        leftCorrectColor: null,
+        leftCorrectCellIndex: null,
+        rightCorrectColor: null,
+        rightCorrectCellIndex: null,
+        leftCompleted: false,
+        rightCompleted: false,
+        gameActive: false,
+        gamePaused: false,
+        clickLocked: false,
+        nextLevelPrepared: false
+    },
+
+    // 初始化游戏
+    init() {
+        this.setupEventListeners();
+    },
+
+    // 设置事件监听器
+    setupEventListeners() {
+        // 模式选择按钮
+        document.querySelectorAll('[data-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                this.config.mode = btn.dataset.mode;
+            });
+        });
+
+        // 难度选择按钮
+        document.querySelectorAll('[data-difficulty]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-difficulty]').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                this.config.difficulty = btn.dataset.difficulty;
+                
+                // 显示/隐藏自定义尺寸输入
+                if (this.config.difficulty === 'custom') {
+                    document.querySelector('.custom-difficulty').style.display = 'flex';
+                } else {
+                    document.querySelector('.custom-difficulty').style.display = 'none';
+                }
+            });
+        });
+
+        // 游戏模式选择按钮
+        document.querySelectorAll('[data-game-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-game-mode]').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                this.config.gamePlayMode = btn.dataset.gameMode;
+                
+                // 显示/隐藏计时器输入
+                if (this.config.gamePlayMode === 'timed') {
+                    document.querySelector('.timer-option').style.display = 'flex';
+                } else {
+                    document.querySelector('.timer-option').style.display = 'none';
+                }
+            });
+        });
+
+        // 主题选择按钮
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-theme]').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                document.body.className = `theme-${btn.dataset.theme}`;
+            });
+        });
+
+        // 开始游戏按钮
+        document.getElementById('start-btn').addEventListener('click', () => this.startGame());
+
+        // 暂停按钮
+        document.getElementById('pause-btn').addEventListener('click', () => this.pauseGame());
+
+        // 退出按钮
+        document.getElementById('quit-btn').addEventListener('click', () => this.pauseGame());
+
+        // 继续游戏按钮
+        document.getElementById('resume-btn').addEventListener('click', () => this.resumeGame());
+
+        // 确认退出按钮
+        document.getElementById('quit-confirm-btn').addEventListener('click', () => this.quitGame());
+
+        // 重新开始按钮
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('main-menu').style.display = 'flex';
+        });
+
+        // 自定义尺寸输入
+        document.getElementById('custom-size').addEventListener('change', () => {
+            this.config.customSize = Math.min(15, Math.max(5, 
+                parseInt(document.getElementById('custom-size').value) || 10));
+            document.getElementById('custom-size').value = this.config.customSize;
+        });
+
+        // 计时器输入
+        document.getElementById('timer-value').addEventListener('change', () => {
+            this.config.challengeTime = Math.min(600, Math.max(30, 
+                parseInt(document.getElementById('timer-value').value) || 60));
+            document.getElementById('timer-value').value = this.config.challengeTime;
+        });
+    },
+
+    // 开始游戏
+    startGame() {
+        // 设置游戏参数
+        switch (this.config.difficulty) {
+            case 'easy':
+                this.config.gridSize = 2;
+                break;
+            case 'medium':
+                this.config.gridSize = 5;
+                break;
+            case 'hard':
+                this.config.gridSize = 10;
+                break;
+            case 'custom':
+                this.config.gridSize = this.config.customSize;
+                break;
+        }
+        
+        // 重置游戏状态
+        this.resetGameState();
+        
+        // 设置计时器
+        if (this.config.gamePlayMode === 'timed') {
+            this.runtime.timeLeft = this.config.challengeTime;
+            this.updateTimerDisplay();
+            this.runtime.timerInterval = setInterval(() => this.updateTimer(), 1000);
+        } else {
+            this.runtime.timeLeft = 0;
+            this.updateTimerDisplay();
+            this.runtime.timerInterval = setInterval(() => this.updateTotalTime(), 1000);
+        }
+        
+        // 更新显示
+        document.getElementById('score-display').textContent = this.runtime.score;
+        document.getElementById('mistakes-display').textContent = this.runtime.mistakes;
+        
+        // 显示正确的游戏面板
+        document.getElementById('single-panel').style.display = 
+            this.config.mode === 'single' ? 'flex' : 'none';
+        document.getElementById('double-panel').style.display = 
+            this.config.mode === 'double' ? 'flex' : 'none';
+        
+        // 切换界面
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'flex';
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('pause-overlay').style.display = 'none';
+        
+        // 开始第一关
+        this.startLevel();
+    },
+
+    // 重置游戏状态
+    resetGameState() {
+        this.runtime = {
+            timerInterval: null,
+            timeLeft: 0,
+            totalTime: 0,
+            score: 0,
+            mistakes: 0,
+            totalClicks: 0,
+            currentLevel: 0,
+            correctColor: null,
+            correctCellIndex: null,
+            leftCorrectColor: null,
+            leftCorrectCellIndex: null,
+            rightCorrectColor: null,
+            rightCorrectCellIndex: null,
+            leftCompleted: false,
+            rightCompleted: false,
+            gameActive: true,
+            gamePaused: false,
+            clickLocked: false,
+            nextLevelPrepared: false
+        };
+    },
+
+    // 更新计时器
+    updateTimer() {
+        if (this.runtime.gamePaused) return;
+        
+        this.runtime.timeLeft--;
+        this.runtime.totalTime++;
+        this.updateTimerDisplay();
+        
+        if (this.runtime.timeLeft <= 0) {
+            clearInterval(this.runtime.timerInterval);
+            this.endGame();
+        }
+    },
+
+    // 更新总时间
+    updateTotalTime() {
+        if (this.runtime.gamePaused) return;
+        
+        this.runtime.totalTime++;
+        this.updateTimerDisplay();
+    },
+
+    // 更新计时器显示
+    updateTimerDisplay() {
+        const timeToShow = this.config.gamePlayMode === 'timed' ? 
+            this.runtime.timeLeft : this.runtime.totalTime;
+        const minutes = Math.floor(timeToShow / 60);
+        const seconds = timeToShow % 60;
+        document.getElementById('time-display').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    },
+
+    // 开始新的一关
+    startLevel() {
+        this.runtime.currentLevel++;
+        this.runtime.clickLocked = false;
+        this.runtime.nextLevelPrepared = false;
+        
+        // 根据难度设置颜色差异
+        let colorDiff;
+        switch (this.config.difficulty) {
+            case 'easy':
+                colorDiff = this.config.colorDifference.easy + Math.floor(this.runtime.currentLevel / 5);
+                break;
+            case 'medium':
+                colorDiff = this.config.colorDifference.medium + Math.floor(this.runtime.currentLevel / 10);
+                break;
+            case 'hard':
+            case 'custom':
+                colorDiff = this.config.colorDifference.hard + Math.floor(this.runtime.currentLevel / 15);
+                break;
+        }
+        
+        if (this.config.mode === 'single') {
+            this.setupSinglePanel(colorDiff);
+        } else {
+            this.setupDoublePanel(colorDiff);
+        }
+        
+        // 预加载下一关
+        setTimeout(() => {
+            if (this.runtime.gameActive && !this.runtime.nextLevelPrepared) {
+                this.prepareNextLevel(colorDiff);
+            }
+        }, 100);
+    },
+
+    // 准备下一关
+    prepareNextLevel(colorDiff) {
+        if (this.config.mode === 'single') {
+            // 预生成下一关的颜色
+            const baseColor = this.generateRandomColor();
+            const similarColor = this.generateSimilarColor(baseColor, colorDiff);
+            this.runtime.nextLevelPrepared = true;
+        } else {
+            // 预生成下一关的双面板颜色
+            const leftBaseColor = this.generateRandomColor();
+            const leftSimilarColor = this.generateSimilarColor(leftBaseColor, colorDiff);
+            const rightBaseColor = this.generateRandomColor();
+            const rightSimilarColor = this.generateSimilarColor(rightBaseColor, colorDiff);
+            this.runtime.nextLevelPrepared = true;
+        }
+    },
+
+    // 设置单页模式
+    setupSinglePanel(colorDiff) {
+        const colorGrid = document.getElementById('color-grid');
+        // 清空网格
+        colorGrid.innerHTML = '';
+        
+        // 设置网格布局
+        colorGrid.style.gridTemplateColumns = `repeat(${this.config.gridSize}, 1fr)`;
+        colorGrid.style.gridTemplateRows = `repeat(${this.config.gridSize}, 1fr)`;
+        
+        // 生成基础颜色
+        const baseColor = this.generateRandomColor();
+        
+        // 生成差异颜色
+        this.runtime.correctColor = this.generateSimilarColor(baseColor, colorDiff);
+        this.runtime.correctCellIndex = Math.floor(Math.random() * this.config.gridSize * this.config.gridSize);
+        
+        // 创建颜色单元格
+        for (let i = 0; i < this.config.gridSize * this.config.gridSize; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'color-cell';
+            cell.style.backgroundColor = i === this.runtime.correctCellIndex ? 
+                this.runtime.correctColor : baseColor;
+            
+            cell.addEventListener('click', () => this.handleCellClick(i, cell));
+            
+            colorGrid.appendChild(cell);
+        }
+    },
+
+    // 设置双页模式（优化后的版本）
+    setupDoublePanel(colorDiff) {
+        const leftColorGrid = document.getElementById('left-color-grid');
+        const rightColorGrid = document.getElementById('right-color-grid');
+        
+        // 重置完成状态
+        this.runtime.leftCompleted = false;
+        this.runtime.rightCompleted = false;
+        
+        // 清空网格
+        leftColorGrid.innerHTML = '';
+        rightColorGrid.innerHTML = '';
+        
+        // 计算适合双面板的尺寸
+        const container = document.querySelector('.game-content');
+        const containerWidth = container.clientWidth;
+        const panelWidth = Math.floor((containerWidth - 40) / 2); // 减去间距
+        
+        // 设置网格布局
+        leftColorGrid.style.width = `${panelWidth}px`;
+        leftColorGrid.style.height = `${panelWidth}px`;
+        rightColorGrid.style.width = `${panelWidth}px`;
+        rightColorGrid.style.height = `${panelWidth}px`;
+        
+        leftColorGrid.style.gridTemplateColumns = `repeat(${this.config.gridSize}, 1fr)`;
+        leftColorGrid.style.gridTemplateRows = `repeat(${this.config.gridSize}, 1fr)`;
+        rightColorGrid.style.gridTemplateColumns = `repeat(${this.config.gridSize}, 1fr)`;
+        rightColorGrid.style.gridTemplateRows = `repeat(${this.config.gridSize}, 1fr)`;
+        
+        // 生成左侧面板
+        const leftBaseColor = this.generateRandomColor();
+        this.runtime.leftCorrectColor = this.generateSimilarColor(leftBaseColor, colorDiff);
+        this.runtime.leftCorrectCellIndex = Math.floor(Math.random() * this.config.gridSize * this.config.gridSize);
+        
+        for (let i = 0; i < this.config.gridSize * this.config.gridSize; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'color-cell';
+            cell.style.backgroundColor = i === this.runtime.leftCorrectCellIndex ? 
+                this.runtime.leftCorrectColor : leftBaseColor;
+            
+            cell.addEventListener('click', () => this.handleLeftCellClick(i, cell));
+            
+            leftColorGrid.appendChild(cell);
+        }
+        
+        // 生成右侧面板
+        const rightBaseColor = this.generateRandomColor();
+        this.runtime.rightCorrectColor = this.generateSimilarColor(rightBaseColor, colorDiff);
+        this.runtime.rightCorrectCellIndex = Math.floor(Math.random() * this.config.gridSize * this.config.gridSize);
+        
+        for (let i = 0; i < this.config.gridSize * this.config.gridSize; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'color-cell';
+            cell.style.backgroundColor = i === this.runtime.rightCorrectCellIndex ? 
+                this.runtime.rightCorrectColor : rightBaseColor;
+            
+            cell.addEventListener('click', () => this.handleRightCellClick(i, cell));
+            
+            rightColorGrid.appendChild(cell);
+        }
+    },
+
+    // 处理单页模式单元格点击
+    handleCellClick(index, cell) {
+        if (!this.runtime.gameActive || this.runtime.clickLocked) return;
+        
+        this.runtime.totalClicks++;
+        
+        if (index === this.runtime.correctCellIndex) {
+            // 锁定点击，防止多次点击
+            this.runtime.clickLocked = true;
+            
+            // 正确选择
+            const marker = document.createElement('div');
+            marker.className = 'correct-marker';
+            cell.appendChild(marker);
+            
+            // 更新分数
+            this.runtime.score += 10;
+            document.getElementById('score-display').textContent = this.runtime.score;
+            
+            // 立即进入下一关
+            this.startLevel();
+        } else {
+            // 错误选择
+            this.runtime.mistakes++;
+            document.getElementById('mistakes-display').textContent = this.runtime.mistakes;
+            
+            if (this.runtime.score > 0) {
+                this.runtime.score = Math.max(0, this.runtime.score - 3);
+                document.getElementById('score-display').textContent = this.runtime.score;
+            }
+        }
+    },
+
+    // 处理左侧面板单元格点击
+    handleLeftCellClick(index, cell) {
+        if (!this.runtime.gameActive || this.runtime.clickLocked || this.runtime.leftCompleted) return;
+        
+        this.runtime.totalClicks++;
+        
+        if (index === this.runtime.leftCorrectCellIndex) {
+            // 正确选择
+            const marker = document.createElement('div');
+            marker.className = 'correct-marker';
+            cell.appendChild(marker);
+            
+            this.runtime.leftCompleted = true;
+            
+            // 检查是否两个面板都完成了
+            this.checkDoublePanelCompletion();
+        } else {
+            // 错误选择
+            this.runtime.mistakes++;
+            document.getElementById('mistakes-display').textContent = this.runtime.mistakes;
+            
+            if (this.runtime.score > 0) {
+                this.runtime.score = Math.max(0, this.runtime.score - 3);
+                document.getElementById('score-display').textContent = this.runtime.score;
+            }
+        }
+    },
+
+    // 处理右侧面板单元格点击
+    handleRightCellClick(index, cell) {
+        if (!this.runtime.gameActive || this.runtime.clickLocked || this.runtime.rightCompleted) return;
+        
+        this.runtime.totalClicks++;
+        
+        if (index === this.runtime.rightCorrectCellIndex) {
+            // 正确选择
+            const marker = document.createElement('div');
+            marker.className = 'correct-marker';
+            cell.appendChild(marker);
+            
+            this.runtime.rightCompleted = true;
+            
+            // 检查是否两个面板都完成了
+            this.checkDoublePanelCompletion();
+        } else {
+            // 错误选择
+            this.runtime.mistakes++;
+            document.getElementById('mistakes-display').textContent = this.runtime.mistakes;
+            
+            if (this.runtime.score > 0) {
+                this.runtime.score = Math.max(0, this.runtime.score - 3);
+                document.getElementById('score-display').textContent = this.runtime.score;
+            }
+        }
+    },
+
+    // 检查双页模式是否完成
+    checkDoublePanelCompletion() {
+        if (this.runtime.leftCompleted && this.runtime.rightCompleted) {
+            // 锁定点击，防止多次点击
+            this.runtime.clickLocked = true;
+            
+            // 更新分数
+            this.runtime.score += 15;
+            document.getElementById('score-display').textContent = this.runtime.score;
+            
+            // 立即进入下一关
+            this.startLevel();
+        }
+    },
+
+    // 暂停游戏
+    pauseGame() {
+        if (!this.runtime.gameActive) return;
+        
+        this.runtime.gamePaused = true;
+        document.getElementById('pause-overlay').style.display = 'flex';
+    },
+
+    // 继续游戏
+    resumeGame() {
+        this.runtime.gamePaused = false;
+        document.getElementById('pause-overlay').style.display = 'none';
+    },
+
+    // 退出游戏
+    quitGame() {
+        clearInterval(this.runtime.timerInterval);
+        this.runtime.gameActive = false;
+        
+        // 返回主菜单
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('main-menu').style.display = 'flex';
+        document.getElementById('pause-overlay').style.display = 'none';
+    },
+
+    // 结束游戏
+    endGame() {
+        this.runtime.gameActive = false;
+        clearInterval(this.runtime.timerInterval);
+        
+        // 显示结果
+        const minutes = Math.floor(this.runtime.totalTime / 60);
+        const seconds = this.runtime.totalTime % 60;
+        document.getElementById('result-time').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        document.getElementById('result-clicks').textContent = this.runtime.totalClicks;
+        document.getElementById('result-deductions').textContent = this.runtime.mistakes * 3;
+        document.getElementById('result-levels').textContent = this.runtime.currentLevel - 1;
+        document.getElementById('total-score').textContent = this.runtime.score;
+        
+        // 隐藏游戏容器，显示结果
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'flex';
+    },
+
+    // 生成随机颜色
+    generateRandomColor() {
+        const r = Math.floor(Math.random() * 256);
+        const g = Math.floor(Math.random() * 256);
+        const b = Math.floor(Math.random() * 256);
+        return `rgb(${r}, ${g}, ${b})`;
+    },
+
+    // 生成相似颜色
+    generateSimilarColor(baseColor, diff) {
+        // 解析基础颜色
+        const match = baseColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+        if (!match) return baseColor;
+        
+        let r = parseInt(match[1]);
+        let g = parseInt(match[2]);
+        let b = parseInt(match[3]);
+        
+        // 随机选择要修改的通道
+        const channel = Math.floor(Math.random() * 3);
+        
+        // 应用差异
+        switch (channel) {
+            case 0: // 红色
+                r = Math.max(0, Math.min(255, r + (Math.random() > 0.5 ? diff : -diff)));
+                break;
+            case 1: // 绿色
+                g = Math.max(0, Math.min(255, g + (Math.random() > 0.5 ? diff : -diff)));
+                break;
+            case 2: // 蓝色
+                b = Math.max(0, Math.min(255, b + (Math.random() > 0.5 ? diff : -diff)));
+                break;
+        }
+        
+        return `rgb(${r}, ${g}, ${b})`;
+    }
+};
+
+// 初始化游戏
+document.addEventListener('DOMContentLoaded', () => {
+    GameState.init();
+});
+</script>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二元一次方程组生成器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            padding: 30px;
+            margin: 20px 0;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .difficulty {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .difficulty-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .difficulty-option {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            padding: 12px 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .difficulty-option:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .difficulty-option.active {
+            border-color: #3498db;
+            background-color: #3498db;
+            color: white;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .equations {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .equation {
+            font-size: 24px;
+            margin: 15px 0;
+            font-family: 'Cambria Math', serif;
+            font-weight: 500;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .input-field {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .input-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .input-field input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 18px;
+            transition: border-color 0.3s;
+            text-align: center;
+        }
+        
+        .input-field input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .generate-btn {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .generate-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .check-btn {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .check-btn:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .reset-btn {
+            background-color: #f1f2f6;
+            color: #2c3e50;
+        }
+        
+        .reset-btn:hover {
+            background-color: #dfe4ea;
+            transform: translateY(-2px);
+        }
+        
+        .result {
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .result.show {
+            opacity: 1;
+            max-height: 200px;
+        }
+        
+        .success {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #27ae60;
+            border: 2px solid #2ecc71;
+        }
+        
+        .error {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+            border: 2px solid #e74c3c;
+        }
+        
+        .solution {
+            font-weight: 600;
+            margin-top: 8px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #555;
+            text-align: center;
+        }
+        
+        .instructions p {
+            margin: 5px 0;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+            
+            .difficulty-options, .buttons {
+                flex-direction: column;
+            }
+            
+            .equation {
+                font-size: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>二元一次方程组生成器</h1>
+        
+        <div class="difficulty">
+            <h2>选择难度级别：</h2>
+            <div class="difficulty-options">
+                <div class="difficulty-option active" data-level="easy">简单</div>
+                <div class="difficulty-option" data-level="medium">中等</div>
+                <div class="difficulty-option" data-level="hard">困难</div>
+            </div>
+        </div>
+        
+        <div class="equations">
+            <div class="equation" id="equation1">3x + 2y = 12</div>
+            <div class="equation" id="equation2">2x - y = 1</div>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="x-value">x 的值：</label>
+                    <input type="number" id="x-value" placeholder="输入x的解">
+                </div>
+                <div class="input-field">
+                    <label for="y-value">y 的值：</label>
+                    <input type="number" id="y-value" placeholder="输入y的解">
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button class="generate-btn" id="generate-btn">生成新题目</button>
+                <button class="check-btn" id="check-btn">检查答案</button>
+                <button class="reset-btn" id="reset-btn">重置</button>
+            </div>
+        </div>
+        
+        <div class="result" id="result"></div>
+        
+        <div class="instructions">
+            <p>提示：在输入框中按Enter键可快速提交答案</p>
+            <p>选择不同难度级别可生成不同复杂度的方程组</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 页面元素
+            const difficultyOptions = document.querySelectorAll('.difficulty-option');
+            const equation1 = document.getElementById('equation1');
+            const equation2 = document.getElementById('equation2');
+            const xInput = document.getElementById('x-value');
+            const yInput = document.getElementById('y-value');
+            const generateBtn = document.getElementById('generate-btn');
+            const checkBtn = document.getElementById('check-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultDiv = document.getElementById('result');
+            
+            // 全局变量
+            let currentDifficulty = 'easy';
+            let a1, b1, c1, a2, b2, c2;
+            let solutionX, solutionY;
+            
+            // 初始化
+            generateEquations();
+            
+            // 事件监听器
+            difficultyOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    difficultyOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    currentDifficulty = this.getAttribute('data-level');
+                    generateEquations();
+                });
+            });
+            
+            generateBtn.addEventListener('click', generateEquations);
+            
+            checkBtn.addEventListener('click', checkAnswer);
+            
+            resetBtn.addEventListener('click', function() {
+                xInput.value = '';
+                yInput.value = '';
+                resultDiv.classList.remove('show', 'success', 'error');
+                xInput.focus();
+            });
+            
+            // 添加键盘支持
+            xInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+            
+            yInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+            
+            // 生成方程组函数
+            function generateEquations() {
+                // 根据难度设置参数范围
+                let min, max;
+                switch(currentDifficulty) {
+                    case 'easy':
+                        min = 1;
+                        max = 5;
+                        break;
+                    case 'medium':
+                        min = -5;
+                        max = 10;
+                        break;
+                    case 'hard':
+                        min = -10;
+                        max = 15;
+                        break;
+                    default:
+                        min = 1;
+                        max = 5;
+                }
+                
+                // 生成系数和常数项，确保方程组有唯一解
+                let valid = false;
+                let attempts = 0;
+                
+                // 避免无限循环
+                while (!valid && attempts < 100) {
+                    attempts++;
+                    
+                    // 生成系数
+                    a1 = getRandomInt(min, max);
+                    b1 = getRandomInt(min, max);
+                    a2 = getRandomInt(min, max);
+                    b2 = getRandomInt(min, max);
+                    
+                    // 检查行列式是否为零
+                    if (a1*b2 - a2*b1 === 0) continue;
+                    
+                    // 生成解
+                    solutionX = getRandomInt(min, max);
+                    solutionY = getRandomInt(min, max);
+                    
+                    // 计算常数项
+                    c1 = a1 * solutionX + b1 * solutionY;
+                    c2 = a2 * solutionX + b2 * solutionY;
+                    
+                    valid = true;
+                }
+                
+                if (!valid) {
+                    // 如果尝试100次仍然无效，使用默认值
+                    a1 = 2; b1 = 3; c1 = 12;
+                    a2 = 3; b2 = -1; c2 = 5;
+                    solutionX = 3; solutionY = 2;
+                }
+                
+                // 显示方程组
+                displayEquation(equation1, a1, b1, c1);
+                displayEquation(equation2, a2, b2, c2);
+                
+                // 重置输入和结果
+                xInput.value = '';
+                yInput.value = '';
+                resultDiv.classList.remove('show', 'success', 'error');
+                xInput.focus();
+            }
+            
+            // 显示方程
+            function displayEquation(element, a, b, c) {
+                let eqStr = '';
+                
+                // 处理x系数
+                if (a === 1) eqStr += 'x';
+                else if (a === -1) eqStr += '-x';
+                else eqStr += a + 'x';
+                
+                // 处理y系数
+                if (b >= 0) {
+                    eqStr += ' + ';
+                    if (b === 1) eqStr += 'y';
+                    else eqStr += b + 'y';
+                } else {
+                    eqStr += ' - ';
+                    if (b === -1) eqStr += 'y';
+                    else eqStr += (-b) + 'y';
+                }
+                
+                eqStr += ' = ' + c;
+                
+                element.textContent = eqStr;
+            }
+            
+            // 检查答案
+            function checkAnswer() {
+                const userX = parseFloat(xInput.value);
+                const userY = parseFloat(yInput.value);
+                
+                if (isNaN(userX)) {
+                    showResult('error', '请输入x的值');
+                    xInput.focus();
+                    return;
+                }
+                
+                if (isNaN(userY)) {
+                    showResult('error', '请输入y的值');
+                    yInput.focus();
+                    return;
+                }
+                
+                // 验证答案
+                const tolerance = 0.001; // 允许的误差范围
+                const eq1 = Math.abs(a1*userX + b1*userY - c1) < tolerance;
+                const eq2 = Math.abs(a2*userX + b2*userY - c2) < tolerance;
+                
+                // 显示结果
+                if (eq1 && eq2) {
+                    showResult('success', '✓ 答案正确！');
+                } else {
+                    let message = '✗ 答案不正确！';
+                    message += `<div class="solution">正确解: x = ${solutionX}, y = ${solutionY}</div>`;
+                    showResult('error', message);
+                }
+            }
+            
+            // 显示结果消息
+            function showResult(type, message) {
+                resultDiv.innerHTML = message;
+                resultDiv.className = 'result show ' + type;
+                
+                // 自动滚动到结果
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            // 辅助函数：获取指定范围内的随机整数
+            function getRandomInt(min, max) {
+                min = Math.ceil(min);
+                max = Math.floor(max);
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+        });
+    </script>
+</body>
+</html>

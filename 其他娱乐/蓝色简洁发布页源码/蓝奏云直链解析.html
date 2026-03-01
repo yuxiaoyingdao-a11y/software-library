@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝奏云直链解析</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --bg-color: #f4f7f9;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        h2 { color: #333; margin-bottom: 0.5rem; }
+        .notice {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #ffeeba;
+        }
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #0056b3; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        /* 结果展示区 */
+        #result {
+            display: none;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+            text-align: left;
+        }
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .file-icon { width: 48px; height: 48px; }
+        .file-details { flex: 1; overflow: hidden; }
+        .file-name {
+            font-weight: bold;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .file-size { font-size: 14px; color: #666; margin-top: 4px; }
+        .download-btn {
+            display: block;
+            text-align: center;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .download-btn:hover { background: #218838; }
+        .loading { color: #666; font-size: 14px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>蓝奏云直链解析</h2>
+    <div class="notice">
+        ⚠️ 声明：本工具目前仅支持<b>单个文件</b>链接解析，暂不支持文件夹/目录解析。
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="lanzouUrl" placeholder="请输入蓝奏云链接 (例如 https://lanzou.com/...)">
+        <button id="parseBtn" onclick="parseLink()">立即解析</button>
+    </div>
+
+    <div id="loading" class="loading">正在解析中，请稍候...</div>
+
+    <div id="result">
+        <div class="file-info">
+            <img id="resImg" src="" alt="icon" class="file-icon">
+            <div class="file-details">
+                <div id="resName" class="file-name">文件名</div>
+                <div id="resSize" class="file-size">大小: 0 M</div>
+            </div>
+        </div>
+        <a id="resUrl" href="#" target="_blank" class="download-btn">点击下载文件</a>
+    </div>
+</div>
+
+<script>
+    async function parseLink() {
+        const urlInput = document.getElementById('lanzouUrl').value.trim();
+        const parseBtn = document.getElementById('parseBtn');
+        const loading = document.getElementById('loading');
+        const resultDiv = document.getElementById('result');
+
+        if (!urlInput) {
+            alert('请输入蓝奏云链接！');
+            return;
+        }
+
+        // 按钮状态与动画
+        parseBtn.disabled = true;
+        loading.style.display = 'block';
+        resultDiv.style.display = 'none';
+
+        try {
+            // 构造 API 地址 (对用户输入的 URL 进行编码防止特殊字符干扰)
+            const apiUrl = `https://xiaodi.jujukai.cn/Api/lzyjx.php/?url=${encodeURIComponent(urlInput)}`;
+            
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+
+            if (data.code === 0) {
+                // 填充数据
+                document.getElementById('resName').innerText = data.name;
+                document.getElementById('resSize').innerText = `文件大小: ${data.size}`;
+                document.getElementById('resImg').src = data.img;
+                document.getElementById('resUrl').href = data.url;
+
+                // 显示结果
+                resultDiv.style.display = 'block';
+            } else {
+                alert('解析失败：' + (data.msg || '未知错误，请检查链接是否正确'));
+            }
+        } catch (error) {
+            console.error(error);
+            alert('网络请求失败，请检查 API 接口是否可用或是否存在跨域问题。');
+        } finally {
+            parseBtn.disabled = false;
+            loading.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>

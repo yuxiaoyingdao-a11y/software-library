@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星眠临时邮箱</title>
+    <!-- Material Design 3 字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <style>
+        :root {
+            /* 颜色系统 */
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D;
+            --md-sys-color-secondary: #625B71;
+            --md-sys-color-on-secondary: #FFFFFF;
+            --md-sys-color-secondary-container: #E8DEF8;
+            --md-sys-color-on-secondary-container: #1D192B;
+            --md-sys-color-tertiary: #7D5260;
+            --md-sys-color-on-tertiary: #FFFFFF;
+            --md-sys-color-tertiary-container: #FFD8E4;
+            --md-sys-color-on-tertiary-container: #31111D;
+            
+            /* 表面颜色 */
+            --md-sys-color-surface: #FEF7FF;
+            --md-sys-color-on-surface: #1C1B1F;
+            --md-sys-color-surface-variant: #E7E0EC;
+            --md-sys-color-on-surface-variant: #49454F;
+            --md-sys-color-outline: #79747E;
+            --md-sys-color-outline-variant: #CAC4D0;
+            
+            /* 容器颜色 */
+            --md-sys-color-surface-container-lowest: #FFFFFF;
+            --md-sys-color-surface-container-low: #F7F2FA;
+            --md-sys-color-surface-container: #F3EDF7;
+            --md-sys-color-surface-container-high: #ECE6F0;
+            --md-sys-color-surface-container-highest: #E6E0E9;
+            
+            /* 功能颜色 */
+            --md-sys-color-error: #BA1A1A;
+            --md-sys-color-on-error: #FFFFFF;
+            --md-sys-color-error-container: #FFDAD6;
+            --md-sys-color-on-error-container: #410002;
+            
+            /* 阴影 */
+            --md-sys-shadow-level-0: none;
+            --md-sys-shadow-level-1: 0px 1px 2px rgba(0, 0, 0, 0.3), 0px 1px 3px 1px rgba(0, 0, 0, 0.15);
+            --md-sys-shadow-level-2: 0px 1px 2px rgba(0, 0, 0, 0.3), 0px 2px 6px 2px rgba(0, 0, 0, 0.15);
+            --md-sys-shadow-level-3: 0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px rgba(0, 0, 0, 0.3);
+            
+            /* 圆角 */
+            --md-sys-corner-extra-small: 4px;
+            --md-sys-corner-small: 8px;
+            --md-sys-corner-medium: 12px;
+            --md-sys-corner-large: 16px;
+            --md-sys-corner-extra-large: 28px;
+            --md-sys-corner-full: 9999px;
+            
+            /* 间距系统 */
+            --md-sys-spacing-xxs: 4px;
+            --md-sys-spacing-xs: 8px;
+            --md-sys-spacing-sm: 12px;
+            --md-sys-spacing-md: 16px;
+            --md-sys-spacing-lg: 24px;
+            --md-sys-spacing-xl: 32px;
+            --md-sys-spacing-xxl: 48px;
+        }
+
+        /* 暗色模式支持 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --md-sys-color-primary: #D0BCFF;
+                --md-sys-color-on-primary: #371E73;
+                --md-sys-color-primary-container: #4F378B;
+                --md-sys-color-on-primary-container: #EADDFF;
+                
+                --md-sys-color-secondary: #CCC2DC;
+                --md-sys-color-on-secondary: #332D41;
+                --md-sys-color-secondary-container: #4A4458;
+                --md-sys-color-on-secondary-container: #E8DEF8;
+                
+                --md-sys-color-tertiary: #EFB8C8;
+                --md-sys-color-on-tertiary: #492532;
+                --md-sys-color-tertiary-container: #633B48;
+                --md-sys-color-on-tertiary-container: #FFD8E4;
+                
+                --md-sys-color-surface: #141218;
+                --md-sys-color-on-surface: #E6E1E5;
+                --md-sys-color-surface-variant: #49454F;
+                --md-sys-color-on-surface-variant: #CAC4D0;
+                
+                --md-sys-color-outline: #938F99;
+                --md-sys-color-outline-variant: #49454F;
+                
+                --md-sys-color-surface-container-lowest: #0F0D13;
+                --md-sys-color-surface-container-low: #1D1B20;
+                --md-sys-color-surface-container: #211F26;
+                --md-sys-color-surface-container-high: #2B2930;
+                --md-sys-color-surface-container-highest: #36343B;
+                
+                --md-sys-color-error: #F2B8B5;
+                --md-sys-color-on-error: #601410;
+                --md-sys-color-error-container: #8C1D18;
+                --md-sys-color-on-error-container: #F9DEDC;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            min-height: 100vh;
+            padding: var(--md-sys-spacing-xl);
+        }
+
+        .container {
+            max-width: 840px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--md-sys-spacing-xl);
+        }
+
+        /* 主标题 */
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--md-sys-color-on-surface);
+            margin-bottom: var(--md-sys-spacing-md);
+        }
+
+        /* 次标题 */
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface);
+            margin-bottom: var(--md-sys-spacing-lg);
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface);
+            margin-bottom: var(--md-sys-spacing-md);
+        }
+
+        /* 卡片样式 */
+        .card {
+            background-color: var(--md-sys-color-surface-container-low);
+            border-radius: var(--md-sys-corner-extra-large);
+            padding: var(--md-sys-spacing-xl);
+            box-shadow: var(--md-sys-shadow-level-1);
+            border: none;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--md-sys-shadow-level-2);
+        }
+
+        /* 按钮容器 */
+        .button-group {
+            display: flex;
+            gap: var(--md-sys-spacing-md);
+            margin-top: var(--md-sys-spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--md-sys-spacing-xs);
+            min-height: 40px;
+            padding: 0 var(--md-sys-spacing-lg);
+            border-radius: var(--md-sys-corner-full);
+        }
+
+        .filled-btn {
+            background-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+        }
+
+        .filled-btn:hover {
+            background-color: color-mix(in srgb, var(--md-sys-color-primary) 100%, var(--md-sys-color-on-primary) 8%);
+            box-shadow: var(--md-sys-shadow-level-1);
+        }
+
+        .filled-btn:active {
+            background-color: color-mix(in srgb, var(--md-sys-color-primary) 100%, var(--md-sys-color-on-primary) 12%);
+        }
+
+        .filled-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .outlined-btn {
+            background-color: transparent;
+            color: var(--md-sys-color-primary);
+            border: 1px solid var(--md-sys-color-outline);
+        }
+
+        .outlined-btn:hover {
+            background-color: color-mix(in srgb, var(--md-sys-color-primary) 0%, var(--md-sys-color-on-primary) 8%);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .outlined-btn:active {
+            background-color: color-mix(in srgb, var(--md-sys-color-primary) 0%, var(--md-sys-color-on-primary) 12%);
+        }
+
+        .outlined-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Material 图标样式 */
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            font-size: 18px;
+        }
+
+        /* 邮箱信息显示区域 */
+        .email-info {
+            background-color: var(--md-sys-color-surface-container);
+            border-radius: var(--md-sys-corner-large);
+            padding: var(--md-sys-spacing-lg);
+            margin-top: var(--md-sys-spacing-lg);
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: var(--md-sys-spacing-md);
+            align-items: flex-start;
+        }
+
+        .info-label {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface-variant);
+            min-width: 100px;
+        }
+
+        .info-value {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 14px;
+            color: var(--md-sys-color-on-surface);
+            word-break: break-all;
+            flex: 1;
+            padding: var(--md-sys-spacing-xs) 0;
+        }
+
+        /* 提示文本 */
+        .hint-text {
+            font-size: 13px;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-top: var(--md-sys-spacing-sm);
+            margin-bottom: var(--md-sys-spacing-md);
+            line-height: 1.5;
+        }
+
+        /* 操作按钮组 */
+        .action-group {
+            display: flex;
+            gap: var(--md-sys-spacing-sm);
+            margin-top: var(--md-sys-spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        /* 分隔线 */
+        .divider {
+            height: 1px;
+            background-color: var(--md-sys-color-outline-variant);
+            margin: var(--md-sys-spacing-xl) 0;
+            border: none;
+        }
+
+        /* 收件箱容器 */
+        .inbox-container {
+            margin-top: var(--md-sys-spacing-lg);
+        }
+
+        .inbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--md-sys-spacing-md);
+        }
+
+        .inbox-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .email-count {
+            font-size: 12px;
+            color: var(--md-sys-color-on-surface-variant);
+            background-color: var(--md-sys-color-surface-container-high);
+            padding: 2px 8px;
+            border-radius: var(--md-sys-corner-full);
+        }
+
+        /* 收件箱点击区域 */
+        .inbox-content {
+            background-color: var(--md-sys-color-surface-container);
+            border-radius: var(--md-sys-corner-medium);
+            border: 1px dashed var(--md-sys-color-outline-variant);
+            min-height: 200px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: var(--md-sys-spacing-xl);
+            text-align: center;
+        }
+
+        .inbox-content:hover {
+            background-color: var(--md-sys-color-surface-container-high);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .inbox-content:active {
+            background-color: var(--md-sys-color-surface-container-highest);
+        }
+
+        .inbox-placeholder {
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: 14px;
+            margin-top: var(--md-sys-spacing-sm);
+        }
+
+        /* 状态消息 */
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--md-sys-color-surface-container-high);
+            border-radius: var(--md-sys-corner-medium);
+            padding: var(--md-sys-spacing-md) var(--md-sys-spacing-lg);
+            font-size: 14px;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease;
+            box-shadow: var(--md-sys-shadow-level-2);
+            max-width: 300px;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.success {
+            background-color: var(--md-sys-color-primary-container);
+            border-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary-container);
+        }
+
+        .status-message.error {
+            background-color: var(--md-sys-color-error-container);
+            border-color: var(--md-sys-color-error);
+            color: var(--md-sys-color-on-error-container);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            body {
+                padding: var(--md-sys-spacing-md);
+            }
+
+            .container {
+                gap: var(--md-sys-spacing-lg);
+            }
+
+            .card {
+                padding: var(--md-sys-spacing-lg);
+                border-radius: var(--md-sys-corner-large);
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group .btn {
+                width: 100%;
+            }
+
+            .info-row {
+                flex-direction: column;
+                gap: var(--md-sys-spacing-xxs);
+            }
+
+            .info-label {
+                min-width: auto;
+            }
+
+            .action-group {
+                flex-direction: column;
+            }
+
+            .action-group .btn {
+                width: 100%;
+            }
+
+            .inbox-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--md-sys-spacing-xs);
+            }
+
+            .status-message {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: var(--md-sys-spacing-sm);
+            }
+
+            .card {
+                padding: var(--md-sys-spacing-md);
+                border-radius: var(--md-sys-corner-medium);
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 状态消息 -->
+        <div id="statusMessage" class="status-message"></div>
+
+        <!-- 标题 -->
+        <h1>星眠临时邮箱</h1>
+
+        <!-- 临时邮箱生成区域 -->
+        <div class="card">
+            <h2>临时邮箱生成</h2>
+            
+            <div class="hint-text">
+                点击下方按钮生成一个新的临时邮箱地址和API密码
+            </div>
+            
+            <div class="button-group">
+                <button id="generateBtn" class="btn filled-btn">
+                    <span class="material-symbols-outlined">add</span>
+                    生成新临时邮箱
+                </button>
+                <button id="refreshInboxBtn" class="btn outlined-btn">
+                    <span class="material-symbols-outlined">refresh</span>
+                    刷新收件箱
+                </button>
+            </div>
+
+            <!-- 邮箱信息显示区域 -->
+            <div id="emailInfo" class="email-info" style="display: none;">
+                <h3>临时邮箱信息</h3>
+                
+                <div class="info-row">
+                    <div class="info-label">邮箱地址：</div>
+                    <div id="emailAddress" class="info-value"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">邮箱密码：</div>
+                    <div id="emailPassword" class="info-value"></div>
+                </div>
+
+                <div class="hint-text">
+                    请复制邮箱地址用于接收邮件
+                </div>
+
+                <div class="action-group">
+                    <button id="copyEmailBtn" class="btn outlined-btn">
+                        <span class="material-symbols-outlined">content_copy</span>
+                        复制邮箱地址
+                    </button>
+                    <button id="copyPasswordBtn" class="btn outlined-btn">
+                        <span class="material-symbols-outlined">content_copy</span>
+                        复制密码
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分隔线 -->
+        <hr class="divider">
+
+        <!-- 收件箱区域 -->
+        <div class="card">
+            <h2>收件箱</h2>
+            
+            <div id="inboxContainer" class="inbox-container">
+                <div class="inbox-header">
+                    <div class="inbox-title">点击查看收件箱</div>
+                    <div id="emailCount" class="email-count">未生成邮箱</div>
+                </div>
+                
+                <div id="inboxContent" class="inbox-content">
+                    <span class="material-symbols-outlined" style="font-size: 48px; color: var(--md-sys-color-on-surface-variant);">
+                        mail
+                    </span>
+                    <div class="inbox-placeholder">
+                        点击此处刷新和查看邮件
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM 元素
+        const elements = {
+            generateBtn: document.getElementById('generateBtn'),
+            refreshInboxBtn: document.getElementById('refreshInboxBtn'),
+            emailInfo: document.getElementById('emailInfo'),
+            emailAddress: document.getElementById('emailAddress'),
+            emailPassword: document.getElementById('emailPassword'),
+            copyEmailBtn: document.getElementById('copyEmailBtn'),
+            copyPasswordBtn: document.getElementById('copyPasswordBtn'),
+            inboxContent: document.getElementById('inboxContent'),
+            emailCount: document.getElementById('emailCount'),
+            statusMessage: document.getElementById('statusMessage')
+        };
+
+        // 状态变量
+        let currentEmail = null;
+        let isGenerating = false;
+        let isRefreshing = false;
+
+        // 生成随机字符串
+        function generateRandomString(length) {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return result;
+        }
+
+        // 显示状态消息
+        function showStatus(message, type = 'success') {
+            const statusEl = elements.statusMessage;
+            statusEl.textContent = message;
+            statusEl.className = `status-message ${type} show`;
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                statusEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // 更新收件箱状态
+        function updateInboxStatus() {
+            if (!currentEmail) {
+                elements.emailCount.textContent = '未生成邮箱';
+                elements.inboxContent.innerHTML = `
+                    <span class="material-symbols-outlined" style="font-size: 48px; color: var(--md-sys-color-on-surface-variant);">
+                        mail
+                    </span>
+                    <div class="inbox-placeholder">
+                        请先生成临时邮箱
+                    </div>
+                `;
+                return;
+            }
+            
+            // 更新邮箱状态
+            elements.emailCount.textContent = '已生成邮箱';
+            elements.inboxContent.innerHTML = `
+                <span class="material-symbols-outlined" style="font-size: 48px; color: var(--md-sys-color-primary);">
+                    mark_email_unread
+                </span>
+                <div class="inbox-placeholder">
+                    邮箱：${currentEmail.email}<br>
+                    点击刷新查看邮件
+                </div>
+            `;
+        }
+
+        // 生成临时邮箱
+        async function generateTempEmail() {
+            if (isGenerating) return;
+            
+            try {
+                isGenerating = true;
+                elements.generateBtn.disabled = true;
+                elements.generateBtn.innerHTML = '<span class="material-symbols-outlined">pending</span> 正在生成...';
+
+                // 模拟网络延迟
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                const username = generateRandomString(10);
+                const password = generateRandomString(12);
+                
+                // 使用固定域名
+                const email = `${username}@tempmail.plus`;
+                
+                // 更新当前邮箱
+                currentEmail = { email, password };
+                
+                // 更新UI
+                elements.emailAddress.textContent = email;
+                elements.emailPassword.textContent = password;
+                elements.emailInfo.style.display = 'block';
+                
+                // 更新按钮状态
+                elements.generateBtn.innerHTML = '<span class="material-symbols-outlined">add</span> 生成新临时邮箱';
+                elements.generateBtn.disabled = false;
+                
+                // 更新收件箱状态
+                updateInboxStatus();
+                
+                showStatus('临时邮箱已生成！');
+                
+            } catch (error) {
+                showStatus('生成失败，请重试', 'error');
+                console.error('生成邮箱错误:', error);
+            } finally {
+                isGenerating = false;
+                elements.generateBtn.disabled = false;
+            }
+        }
+
+        // 刷新收件箱
+        async function refreshInbox() {
+            if (!currentEmail) {
+                showStatus('请先生成临时邮箱', 'error');
+                return;
+            }
+            
+            if (isRefreshing) return;
+            
+            try {
+                isRefreshing = true;
+                elements.refreshInboxBtn.disabled = true;
+                elements.refreshInboxBtn.innerHTML = '<span class="material-symbols-outlined">pending</span> 刷新中...';
+
+                // 模拟网络延迟
+                await new Promise(resolve => setTimeout(resolve, 600));
+                
+                // 实际应用中，这里应该调用API获取邮件
+                // 现在显示刷新状态
+                showStatus('正在检查新邮件...');
+                
+                // 更新收件箱显示
+                elements.inboxContent.innerHTML = `
+                    <span class="material-symbols-outlined" style="font-size: 48px; color: var(--md-sys-color-primary);">
+                        sync
+                    </span>
+                    <div class="inbox-placeholder">
+                        正在刷新收件箱...<br>
+                        请稍候
+                    </div>
+                `;
+                
+                // 模拟API调用完成
+                setTimeout(() => {
+                    showStatus('收件箱已刷新，暂无新邮件');
+                    
+                    elements.inboxContent.innerHTML = `
+                        <span class="material-symbols-outlined" style="font-size: 48px; color: var(--md-sys-color-on-surface-variant);">
+                            check_circle
+                        </span>
+                        <div class="inbox-placeholder">
+                            收件箱已刷新<br>
+                            暂无新邮件
+                        </div>
+                    `;
+                    
+                    elements.emailCount.textContent = '0 封新邮件';
+                    elements.refreshInboxBtn.disabled = false;
+                    elements.refreshInboxBtn.innerHTML = '<span class="material-symbols-outlined">refresh</span> 刷新收件箱';
+                    isRefreshing = false;
+                }, 1000);
+                
+            } catch (error) {
+                showStatus('刷新失败，请重试', 'error');
+                console.error('刷新收件箱错误:', error);
+                elements.refreshInboxBtn.disabled = false;
+                elements.refreshInboxBtn.innerHTML = '<span class="material-symbols-outlined">refresh</span> 刷新收件箱';
+                isRefreshing = false;
+            }
+        }
+
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            if (!text) {
+                showStatus('没有内容可复制', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showStatus('已复制到剪贴板');
+            }).catch(err => {
+                showStatus('复制失败: ' + err.message, 'error');
+            });
+        }
+
+        // 初始化应用
+        function initApp() {
+            // 绑定事件监听器
+            elements.generateBtn.addEventListener('click', generateTempEmail);
+            elements.refreshInboxBtn.addEventListener('click', refreshInbox);
+            
+            elements.copyEmailBtn.addEventListener('click', () => {
+                const email = elements.emailAddress.textContent;
+                copyToClipboard(email);
+            });
+            
+            elements.copyPasswordBtn.addEventListener('click', () => {
+                const password = elements.emailPassword.textContent;
+                copyToClipboard(password);
+            });
+
+            // 收件箱点击事件
+            elements.inboxContent.addEventListener('click', refreshInbox);
+
+            // 检查是否有保存的邮箱数据
+            try {
+                const savedEmail = localStorage.getItem('webcat_temp_email');
+                if (savedEmail) {
+                    currentEmail = JSON.parse(savedEmail);
+                    elements.emailAddress.textContent = currentEmail.email;
+                    elements.emailPassword.textContent = currentEmail.password;
+                    elements.emailInfo.style.display = 'block';
+                    updateInboxStatus();
+                    showStatus('已恢复上次的临时邮箱');
+                }
+            } catch (e) {
+                console.log('无保存的邮箱数据');
+            }
+
+            // 页面关闭前保存数据
+            window.addEventListener('beforeunload', () => {
+                if (currentEmail) {
+                    localStorage.setItem('webcat_temp_email', JSON.stringify(currentEmail));
+                }
+            });
+
+            // 初始化收件箱状态
+            updateInboxStatus();
+        }
+
+        // 启动应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

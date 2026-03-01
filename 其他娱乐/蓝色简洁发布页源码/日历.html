@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日历-姜丝创想</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+    body {
+      background: #fff;
+      color: #000;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    /* 标题栏 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .btn {
+      background: #ffd700;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: opacity 0.2s;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    /* 星期栏 */
+    .weekdays {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .weekdays div {
+      width: 14.28%;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+    }
+
+    /* 日历网格 */
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .day {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      border-radius: 8px;
+      transition: background 0.2s;
+      position: relative;
+    }
+    .day:hover {
+      background: #ffe888;
+    }
+    /* 上月/下月日期 */
+    .other-month {
+      color: #ccc;
+    }
+    /* 今日高亮 */
+    .today {
+      background: #ffd700;
+      color: #000;
+      font-weight: bold;
+    }
+    /* 选中日期 */
+    .selected {
+      background: #ffcc00;
+      font-weight: bold;
+    }
+    /* 事件标记点 */
+    .has-event::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: #ff0000;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+    }
+
+    /* 月份切换栏 */
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    /* 事件区 */
+    .events {
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .events p {
+      margin-bottom: 8px;
+    }
+
+    /* 弹窗（添加事件） */
+    .modal-mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      transition: opacity 0.3s;
+    }
+    .modal-box {
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      width: 80%;
+      max-width: 300px;
+      transform: scale(1);
+      transition: transform 0.3s;
+    }
+    .modal-box h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+    .modal-box input,
+    .modal-box textarea {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .modal-btn-group {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .modal-btn {
+      background: #ffd700;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .modal-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* 侧边菜单（平滑动画版） */
+    .menu-mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: flex-end;
+      align-items: flex-start;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none; /* 初始不可点击 */
+    }
+    .menu-box {
+      background: #fff;
+      width: 60%;
+      max-width: 200px;
+      border-radius: 12px 0 0 12px;
+      padding: 24px;
+      margin-top: 16px;
+      transform: translateX(100%); 
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      pointer-events: auto; /* 可点击 */
+    }
+    .menu-box.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .menu-mask.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .menu-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .menu-item:hover {
+      background: #f5f5f5;
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部标题栏 -->
+  <div class="header">
+    <button class="btn" id="menuBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M3 12h18M3 6h18M3 18h18"></path>
+      </svg>
+      菜单
+    </button>
+    <div class="title" id="monthYear">2025年7月</div>
+    <button class="btn" id="addEventBtn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M12 5v14m-6-6h12"></path>
+      </svg>
+      添加
+    </button>
+  </div>
+
+  <!-- 星期栏 -->
+  <div class="weekdays">
+    <div>日</div>
+    <div>一</div>
+    <div>二</div>
+    <div>三</div>
+    <div>四</div>
+    <div>五</div>
+    <div>六</div>
+  </div>
+
+  <!-- 日历主体 -->
+  <div class="calendar" id="calendar"></div>
+
+  <!-- 月份切换 -->
+  <div class="nav">
+    <button class="btn" id="prevMonth">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M15 18l-6-6 6-6"></path>
+      </svg>
+      上月
+    </button>
+    <button class="btn" id="todayBtn">今天</button>
+    <button class="btn" id="nextMonth">
+      下月
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M9 18l6-6-6-6"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 今日事件区 -->
+  <div class="events">
+    <p>今日事件</p>
+    <p id="eventInfo">暂无事件</p>
+  </div>
+
+  <!-- 添加事件弹窗 -->
+  <div class="modal-mask" id="eventModal">
+    <div class="modal-box">
+      <h3>添加事件</h3>
+      <input type="text" id="eventTitle" placeholder="事件标题" />
+      <textarea id="eventDesc" rows="3" placeholder="事件描述"></textarea>
+      <div class="modal-btn-group">
+        <button class="modal-btn" id="cancelEvent">取消</button>
+        <button class="modal-btn" id="saveEvent">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 侧边菜单（带平滑动画） -->
+  <div class="menu-mask" id="menuMask">
+    <div class="menu-box" id="menuBox">
+      <div class="menu-item">设置</div>
+      <div class="menu-item">关于</div>
+      <div class="menu-item">帮助</div>
+    </div>
+  </div>
+
+  <!-- 交互逻辑脚本（第二段内容，可直接接在下方） -->
+  <script>
+    // 全局变量
+    let currentDate = new Date();
+    const calendarEl = document.getElementById('calendar');
+    const monthYearEl = document.getElementById('monthYear');
+    const prevMonthBtn = document.getElementById('prevMonth');
+    const nextMonthBtn = document.getElementById('nextMonth');
+    const todayBtn = document.getElementById('todayBtn');
+    const addEventBtn = document.getElementById('addEventBtn');
+    const eventModal = document.getElementById('eventModal');
+    const saveEventBtn = document.getElementById('saveEvent');
+    const cancelEventBtn = document.getElementById('cancelEvent');
+    const eventTitleEl = document.getElementById('eventTitle');
+    const eventDescEl = document.getElementById('eventDesc');
+    const eventInfoEl = document.getElementById('eventInfo');
+    const menuBtn = document.getElementById('menuBtn');
+    const menuMask = document.getElementById('menuMask');
+    const menuBox = document.getElementById('menuBox');
+    let selectedDate = null; // 记录选中的日期
+    let events = {}; // 存储事件：key=日期(YYYY-MM-DD), value=事件数组
+
+    // 初始化：渲染日历 + 加载本地存储事件
+    function init() {
+      renderCalendar(currentDate);
+      loadEvents();
+    }
+
+    // 渲染日历核心函数
+    function renderCalendar(date) {
+      calendarEl.innerHTML = '';
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const today = new Date();
+      monthYearEl.textContent = `${year}年${month + 1}月`;
+
+      const firstDayOfWeek = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      // 渲染上月日期
+      for (let i = firstDayOfWeek; i > 0; i--) {
+        const dayEl = createDayEl(daysInPrevMonth - i + 1, true);
+        calendarEl.appendChild(dayEl);
+      }
+
+      // 渲染当月日期
+      for (let i = 1; i <= daysInMonth; i++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+        const dayEl = createDayEl(i, false, dateStr);
+        
+        // 标记今日
+        if (year === today.getFullYear() && month === today.getMonth() && i === today.getDate()) {
+          dayEl.classList.add('today');
+          selectedDate = dateStr; // 初始化选中今日
+        }
+        // 标记事件
+        if (events[dateStr] && events[dateStr].length > 0) {
+          dayEl.classList.add('has-event');
+        }
+        // 标记选中状态
+        if (dateStr === selectedDate) {
+          dayEl.classList.add('selected');
+        }
+
+        calendarEl.appendChild(dayEl);
+      }
+
+      // 渲染下月日期
+      const totalDays = firstDayOfWeek + daysInMonth;
+      const nextMonthDaysToAdd = 7 - (totalDays % 7);
+      for (let i = 1; i < nextMonthDaysToAdd; i++) {
+        const dayEl = createDayEl(i, true);
+        calendarEl.appendChild(dayEl);
+      }
+
+      // 更新今日事件显示
+      updateEventInfo(selectedDate || today.toISOString().split('T')[0]);
+    }
+
+    // 生成日期元素
+    function createDayEl(dayNum, isOtherMonth, dateStr) {
+      const dayEl = document.createElement('div');
+      dayEl.className = `day ${isOtherMonth ? 'other-month' : ''}`;
+      dayEl.textContent = dayNum;
+      dayEl.dataset.date = dateStr || '';
+
+      // 日期点击事件
+      dayEl.addEventListener('click', () => {
+        if (isOtherMonth) return; // 上月/下月日期不可选中
+        const newSelected = dayEl.dataset.date;
+        // 移除之前的选中状态
+        document.querySelectorAll('.day.selected').forEach(el => {
+          el.classList.remove('selected');
+        });
+        // 添加新选中状态
+        dayEl.classList.add('selected');
+        selectedDate = newSelected;
+        // 更新事件显示
+        updateEventInfo(newSelected);
+      });
+      return dayEl;
+    }
+
+    // 更新事件显示区
+    function updateEventInfo(date) {
+      if (!events[date]) {
+        eventInfoEl.textContent = '暂无事件';
+        return;
+      }
+      eventInfoEl.innerHTML = '';
+      events[date].forEach(evt => {
+        const p = document.createElement('p');
+        p.textContent = `${evt.title}：${evt.desc || '无描述'}`;
+        eventInfoEl.appendChild(p);
+      });
+    }
+
+    // 月份切换逻辑
+    prevMonthBtn.addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar(currentDate);
+    });
+    nextMonthBtn.addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar(currentDate);
+    });
+    todayBtn.addEventListener('click', () => {
+      currentDate = new Date();
+      selectedDate = currentDate.toISOString().split('T')[0];
+      renderCalendar(currentDate);
+    });
+
+    // 菜单交互（平滑动画）
+    menuBtn.addEventListener('click', () => {
+      menuMask.classList.add('show');
+      menuBox.classList.add('show');
+    });
+    menuMask.addEventListener('click', (e) => {
+      if (e.target === menuMask) {
+        menuMask.classList.remove('show');
+        menuBox.classList.remove('show');
+      }
+    });
+
+    // 添加事件交互
+    addEventBtn.addEventListener('click', () => {
+      if (!selectedDate) {
+        alert('请先选中一个日期');
+        return;
+      }
+      eventModal.style.display = 'flex';
+      // 延迟触发过渡（解决初始无动画问题）
+      setTimeout(() => {
+        eventModal.style.opacity = 1;
+        eventModal.querySelector('.modal-box').style.transform = 'scale(1)';
+      }, 10);
+      // 清空输入框
+      eventTitleEl.value = '';
+      eventDescEl.value = '';
+    });
+    cancelEventBtn.addEventListener('click', () => {
+      eventModal.style.opacity = 0;
+      eventModal.querySelector('.modal-box').style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        eventModal.style.display = 'none';
+      }, 300);
+    });
+    saveEventBtn.addEventListener('click', () => {
+      const title = eventTitleEl.value.trim();
+      const desc = eventDescEl.value.trim();
+      if (!title) {
+        alert('请填写事件标题');
+        return;
+      }
+      // 存储事件
+      if (!events[selectedDate]) {
+        events[selectedDate] = [];
+      }
+      events[selectedDate].push({ title, desc });
+      saveEventsToLocal(); // 保存到本地
+      renderCalendar(currentDate); // 重新渲染日历（更新事件标记）
+      // 关闭弹窗
+      eventModal.style.opacity = 0;
+      eventModal.querySelector('.modal-box').style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        eventModal.style.display = 'none';
+      }, 300);
+    });
+
+    // 本地存储逻辑
+    function saveEventsToLocal() {
+      localStorage.setItem('calendarEvents', JSON.stringify(events));
+    }
+    function loadEvents() {
+      const stored = localStorage.getItem('calendarEvents');
+      if (stored) {
+        events = JSON.parse(stored);
+      }
+    }
+
+    // 初始化执行
+    init();
+  </script>
+</body>
+</html>

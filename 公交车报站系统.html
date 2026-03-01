@@ -1,0 +1,1152 @@
+<!--
+｀原原原原原原原原原原　　　　　创　　　　　　创　　　　作　　作　　　　　　　　　　　　者
+　原　　　　原　　　　　　　　创　创　　　创　创　　　　作　　作作作作作作　　　者者者者者者者　　者　　　　　　　　　　　　　　　　　　　　　　ｉ　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　１
+　原　原原原原原原原　　　　创　　　创　　创　创　　　作　　作　作　　　　　　　　　　　者　　　者　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　１１
+　原　原　　　　　原　　　创　　　　　创　创　创　　　作　　作　作　　　　　　　　　　　者　　者　　　　　　　　　　　　　　　　ｘ　　　ｘ　　ｉｉ　　　ａａａａ　　　　ｏｏｏ　　　ｘ　　　ｘ　　ｕ　　　ｕ　　ｎｎｎｎ　　　　１
+　原　原原原原原原原　　　　创创创创创　　创　创　　作作　作　　作作作作作　　者者者者者者者者者者者　　　　：：　　　　　　　　ｘ　　　ｘ　　　ｉ　　　　　　　ａ　　ｏ　　　ｏ　　ｘ　　　ｘ　　ｕ　　　ｕ　　ｎ　　　ｎ　　　１
+　原　原　　　　　原　　　　创　　　创　　创　创　　　作　　　　作　　　　　　　　　　者　　　　　　　　　　：：　　　　　　　　　ｘ　ｘ　　　　ｉ　　　　　　　ａ　　ｏ　　　ｏ　　　ｘ　ｘ　　　ｕ　　　ｕ　　ｎ　　　ｎ　　　１
+　原　原原原原原原原　　　　创　　　创　　创　创　　　作　　　　作　　　　　　　　者者者者者者者者　　　　　　　　　　　　　　　　　ｘ　　　　　ｉ　　　　ａａａａ　　ｏ　　　ｏ　　　　ｘ　　　　ｕ　　　ｕ　　ｎ　　　ｎ　　　１
+　原　　　　原　　　　　　　创　创创创　　创　创　　　作　　　　作作作作作　　者者者　　　　　　者　　　　　　　　　　　　　　　　ｘ　ｘ　　　　ｉ　　　ａ　　　ａ　　ｏ　　　ｏ　　　ｘ　ｘ　　　ｕ　　　ｕ　　ｎ　　　ｎ　　　１
+　原　原　　原　　原　　　　创　　　　创　创　创　　　作　　　　作　　　　　　　　者者者者者者者者　　　　　：：　　　　　　　　ｘ　　　ｘ　　　ｉ　　　ａ　　　ａ　　ｏ　　　ｏ　　ｘ　　　ｘ　　ｕ　　　ｕ　　ｎ　　　ｎ　　　１
+原　　原　　原　　原　　　　创　　　　创　　　创　　　作　　　　作　　　　　　　　者　　　　　　者　　　　　：：　　　　　　　　ｘ　　　ｘ　　ｉｉｉ　　　ａａａａ　　　ｏｏｏ　　　ｘ　　　ｘ　　　ｕｕｕｕ　　ｎ　　　ｎ　　　１
+原　原　　原原　　　原　　　创创创创创创　　创创　　　作　　　　作　　　　　　　　者者者者者者者者
+-->
+<!--
+关于使用教程：
+1.初始化后点开始行程
+2.先点离站再点下一站（最好等语音播完）
+3.点击设置添加新站点 再次点击设置关闭设置页面
+
+必读注意事项:
+1.跟着输出台走肯定是没问题的
+2.使用时最好不要短时间多次点击按钮
+3.有些不好的地方请您自主修改 本人允许任何程度的二创 但请不要原封不动的搬运
+
+注：请确保ls.mp3的存在能让此系统正常运行
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公交车报站系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            user-select: none;
+        }
+        
+        .title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: #3a3a3a;
+            border-bottom: 1px solid #1a1a1a;
+        }
+        
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .close {
+            background-color: #ff5f56;
+        }
+        
+        .minimize {
+            background-color: #ffbd2e;
+        }
+        
+        .maximize {
+            background-color: #27c93f;
+        }
+        
+        .title {
+            font-size: 12px;
+            color: #b0b0b0;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+        
+        .led-display {
+            background-color: #111;
+            border: 4px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            position: relative;
+            overflow: hidden;
+            height: 60px;
+        }
+        
+        .led-display::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                rgba(255, 0, 0, 0.1) 1px,
+                transparent 1px
+            );
+            background-size: 100% 2px;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .led-container {
+            width: 100%;
+            height: 60px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .led-text {
+            font-family: 'Courier New', monospace;
+            color: #ff0000;
+            font-size: 22px;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+            letter-spacing: 2px;
+            animation: flicker 0.1s infinite alternate;
+            position: absolute;
+            white-space: nowrap;
+            line-height: 30px;
+            left: 100%;
+        }
+        
+        @keyframes flicker {
+            0% { opacity: 0.95; }
+            100% { opacity: 1; }
+        }
+        
+        @keyframes scrollText {
+            0% { left: 100%; }
+            100% { left: -300%; }
+        }
+        
+        .scrolling {
+            animation: scrollText 15s linear infinite;
+        }
+        
+        .station-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .current-station, .next-station {
+            background-color: #3a3a3a;
+            border-radius: 8px;
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .current-station::before, .next-station::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: #555;
+        }
+        
+        .current-station {
+            border-left: 4px solid #ff5f56;
+        }
+        
+        .next-station {
+            border-left: 4px solid #ffbd2e;
+        }
+        
+        .station-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .station-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .station-name-en {
+            font-size: 14px;
+            color: #b0b0b0;
+            margin-top: 3px;
+            font-style: italic;
+        }
+        
+        .console {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            height: 150px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #b0b0b0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .console-line {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .console-time {
+            color: #777;
+        }
+        
+        .console-message {
+            flex: 1;
+        }
+        
+        .status-info {
+            color: #ffbd2e;
+        }
+        
+        .success-info {
+            color: #27c93f;
+        }
+        
+        .error-info {
+            color: #ff5f56;
+        }
+        
+        .control-panel {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn-panel {
+            background-color: #3a3a3a;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 15px;
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 100px;
+            justify-content: center;
+        }
+        
+        .control-btn-panel:hover {
+            background-color: #4a4a4a;
+        }
+        
+        .control-btn-panel:active {
+            transform: scale(0.95);
+        }
+        
+        .settings-panel {
+            background-color: #3a3a3a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .settings-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .settings-label {
+            width: 80px;
+            font-size: 12px;
+            color: #b0b0b0;
+        }
+        
+        .settings-input {
+            flex: 1;
+            background-color: #2a2a2a;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 5px 10px;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .settings-btn {
+            background-color: #4a4a4a;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .settings-btn:hover {
+            background-color: #5a5a5a;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #2a2a2a;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 5px;
+        }
+        
+        .status-arrived {
+            background-color: #27c93f;
+        }
+        
+        .status-departing {
+            background-color: #ffbd2e;
+        }
+        
+        .status-moving {
+            background-color: #ff5f56;
+        }
+        
+        .dual-language {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .language-toggle {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .lang-btn {
+            background-color: #4a4a4a;
+            border: none;
+            border-radius: 3px;
+            padding: 2px 5px;
+            color: #e0e0e0;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        
+        .lang-btn.active {
+            background-color: #27c93f;
+        }
+    </style>
+</head>
+<body>
+    <div class="title-bar">
+        <div class="window-controls">
+            <button class="control-btn close"></button>
+            <button class="control-btn minimize"></button>
+            <button class="control-btn maximize"></button>
+        </div>
+        <div class="title">公交车报站系统 v2.0 (双语版)</div>
+        <div class="language-toggle">
+            <button class="lang-btn active" id="langZh">中</button>
+            <button class="lang-btn" id="langEn">EN</button>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="led-display slide-in">
+            <div class="led-container">
+                <div class="led-text scrolling" id="ledText">欢迎乘坐 101路公交车 Welcome to Bus No.101</div>
+            </div>
+        </div>
+        
+        <div class="station-info">
+            <div class="current-station slide-in">
+                <div class="station-label">
+                    <i class="ri-bus-2-fill"></i>
+                    <span id="currentLabel">当前站</span>
+                    <span class="status-indicator" id="currentStatus"></span>
+                </div>
+                <div class="dual-language">
+                    <div class="station-name" id="currentStation">--</div>
+                    <div class="station-name-en" id="currentStationEn">--</div>
+                </div>
+            </div>
+            
+            <div class="next-station slide-in">
+                <div class="station-label">
+                    <i class="ri-arrow-right-fill"></i>
+                    <span id="nextLabel">下一站</span>
+                </div>
+                <div class="dual-language">
+                    <div class="station-name" id="nextStation">--</div>
+                    <div class="station-name-en" id="nextStationEn">--</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="settings-panel" id="settingsPanel">
+            <div class="settings-row">
+                <div class="settings-label">新站点名称</div>
+                <input type="text" class="settings-input" id="newStationName" placeholder="输入站点名称">
+                <button class="settings-btn" id="addStationBtn">＋</button>
+            </div>
+            <div class="settings-row">
+                <div class="settings-label">新站点英文名</div>
+                <input type="text" class="settings-input" id="newStationNameEn" placeholder="输入站点英文名">
+            </div>
+             <!--这里嫌设置内容太多注释掉了 有需要的改一下就能用 (作用也不是很大)-->
+                  <!--      <div class="settings-row">
+                <div class="settings-label">到站播报词</div>
+                <input type="text" class="settings-input" id="arrivalText" placeholder="输入到站播报词">
+            </div>
+            <div class="settings-row">
+                <div class="settings-label">到站英文播报</div>
+                <input type="text" class="settings-input" id="arrivalTextEn" placeholder="输入到站英文播报">
+            </div>
+            <div class="settings-row">
+                <div class="settings-label">离站播报词</div>
+                <input type="text" class="settings-input" id="departureText" placeholder="输入离站播报词">
+            </div>
+            <div class="settings-row">
+                <div class="settings-label">离站英文播报</div>
+                <input type="text" class="settings-input" id="departureTextEn" placeholder="输入离站英文播报">
+            </div> -->
+        </div>
+        
+        <div class="console" id="console">
+            <div class="console-line">
+                <span class="console-time">[系统]</span>
+                <span class="console-message">公交车报站系统已启动...</span>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <button class="control-btn-panel" id="prevBtn">
+                <i class="ri-arrow-left-line"></i>
+                <span>上一站</span>
+            </button>
+            <button class="control-btn-panel" id="nextBtn">
+                <i class="ri-arrow-right-line"></i>
+                <span>下一站</span>
+            </button>
+            <button class="control-btn-panel" id="arriveBtn">
+                <i class="ri-bus-line"></i>
+                <span>到站</span>
+            </button>
+            <button class="control-btn-panel" id="departBtn">
+                <i class="ri-arrow-right-circle-line"></i>
+                <span>离站</span>
+            </button>
+            <button class="control-btn-panel" id="settingsBtn">
+                <i class="ri-settings-3-line"></i>
+                <span>设置</span>
+            </button>
+            <button class="control-btn-panel" id="startBtn">
+                <i class="ri-play-line"></i>
+                <span>开始行程</span>
+            </button>
+        </div>
+    </div>
+    
+    <audio id="beepSound" src="ls.mp3" preload="auto"></audio>
+    <audio id="ttsPlayer" preload="auto"></audio>
+    <audio id="ttsPlayerEn" preload="auto"></audio>
+    
+    <script>
+    // 在这里修改站点(*╹▽╹*)
+        let stations = [
+            {name: "起点站", nameEn: "Origin Station"},
+            {name: "示例站点", nameEn: "Example Station"},
+           ];
+        
+        let arrivalTemplate = "{station}。到了，请乘客有序上下车";
+        let arrivalTemplateEn = "{station}. We have arrived, please exit in an orderly manner";
+        let departureTemplate = "车辆起步，请坐稳扶好，下一站。{station}";
+        let departureTemplateEn = "The bus is departing, please hold on tight. Next stop is {station}";
+        
+        let currentStationIndex = -1;
+        let isArrived = false;
+        let isPlaying = false;
+        let isPlayingEn = false;
+        let ttsAudioUrl = null;
+        let ttsAudioUrlEn = null;
+        let isStarted = false;
+        let currentLanguage = 'zh';
+        let currentPlayPromise = null;
+        
+        const ledText = document.getElementById('ledText');
+        const currentStationEl = document.getElementById('currentStation');
+        const currentStationEnEl = document.getElementById('currentStationEn');
+        const nextStationEl = document.getElementById('nextStation');
+        const nextStationEnEl = document.getElementById('nextStationEn');
+        const currentStatusEl = document.getElementById('currentStatus');
+        const consoleEl = document.getElementById('console');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const arriveBtn = document.getElementById('arriveBtn');
+        const departBtn = document.getElementById('departBtn');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const startBtn = document.getElementById('startBtn');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const newStationName = document.getElementById('newStationName');
+        const newStationNameEn = document.getElementById('newStationNameEn');
+        const addStationBtn = document.getElementById('addStationBtn');
+        const arrivalText = document.getElementById('arrivalText');
+        const arrivalTextEn = document.getElementById('arrivalTextEn');
+        const departureText = document.getElementById('departureText');
+        const departureTextEn = document.getElementById('departureTextEn');
+        const beepSound = document.getElementById('beepSound');
+        const ttsPlayer = document.getElementById('ttsPlayer');
+        const ttsPlayerEn = document.getElementById('ttsPlayerEn');
+        const langZhBtn = document.getElementById('langZh');
+        const langEnBtn = document.getElementById('langEn');
+        const currentLabel = document.getElementById('currentLabel');
+        const nextLabel = document.getElementById('nextLabel');
+        
+        updateDisplay();
+        addConsoleMessage("系统初始化完成", "system");
+        
+        prevBtn.addEventListener('click', goToPrevStation);
+        nextBtn.addEventListener('click', goToNextStation);
+        arriveBtn.addEventListener('click', announceArrival);
+        departBtn.addEventListener('click', announceDeparture);
+        settingsBtn.addEventListener('click', toggleSettings);
+        addStationBtn.addEventListener('click', addNewStation);
+        startBtn.addEventListener('click', startJourney);
+        langZhBtn.addEventListener('click', () => switchLanguage('zh'));
+        langEnBtn.addEventListener('click', () => switchLanguage('en'));
+        
+        function switchLanguage(lang) {
+            currentLanguage = lang;
+            if (lang === 'zh') {
+                langZhBtn.classList.add('active');
+                langEnBtn.classList.remove('active');
+                currentLabel.textContent = '当前站';
+                nextLabel.textContent = '下一站';
+            } else {
+                langZhBtn.classList.remove('active');
+                langEnBtn.classList.add('active');
+                currentLabel.textContent = 'Current';
+                nextLabel.textContent = 'Next';
+            }
+            updateDisplay();
+        }
+        
+        function startJourney() {
+            if (isStarted) return;
+            
+            isStarted = true;
+            currentStationIndex = 0;
+            isArrived = true;
+            
+            updateDisplay();
+            addConsoleMessage("行程开始，当前站: " + stations[currentStationIndex].name, "system");
+            
+            const message = "欢迎乘坐101路公交车，本次列车开往终点站";
+            const messageEn = "Welcome to Bus No.One hundred and one, this bus is bound for Terminal";
+            playDualAnnouncement(message, messageEn);
+        }
+        
+        function goToPrevStation() {
+            if (!isStarted) {
+                addConsoleMessage("请先开始行程", "error");
+                return;
+            }
+            
+            if (currentStationIndex > 0) {
+                currentStationIndex--;
+                isArrived = true;
+                updateDisplay();
+                addConsoleMessage(`移动到上一站: ${stations[currentStationIndex].name}`, "system");
+            } else {
+                addConsoleMessage("已经是第一站", "error");
+            }
+        }
+        
+        function goToNextStation() {
+            if (!isStarted) {
+                addConsoleMessage("请先开始行程", "error");
+                return;
+            }
+            
+            if (currentStationIndex < stations.length - 1) {
+                if (isArrived) {
+                    const currentStation = stations[currentStationIndex];
+                    const message = departureTemplate.replace("{station}", currentStation.name);
+                    const messageEn = departureTemplateEn.replace("{station}", currentStation.nameEn);
+                    
+                    playDualAnnouncement(message, messageEn).then(() => {
+                        moveToNextStation();
+                    });
+                } else {
+                    moveToNextStation();
+                }
+            } else {
+                addConsoleMessage("已经是终点站", "error");
+            }
+        }
+        
+        function moveToNextStation() {
+            currentStationIndex++;
+            isArrived = true;
+            updateDisplay();
+            addConsoleMessage(`移动到下一站: ${stations[currentStationIndex].name}`, "system");
+            
+            const station = stations[currentStationIndex];
+            const message = arrivalTemplate.replace("{station}", station.name);
+            const messageEn = arrivalTemplateEn.replace("{station}", station.nameEn);
+            
+            addConsoleMessage(`自动播报到站信息: ${station.name}`, "status");
+            
+            generateDualTTS(message, messageEn).then(([url, urlEn]) => {
+                ttsAudioUrl = url;
+                ttsAudioUrlEn = urlEn;
+                addConsoleMessage("双语到站语音已生成", "success");
+                playDualAnnouncement(message, messageEn);
+            }).catch(error => {
+                addConsoleMessage("语音生成失败: " + error, "error");
+            });
+        }
+        
+        function announceArrival() {
+            if (!isStarted) {
+                addConsoleMessage("请先开始行程", "error");
+                return;
+            }
+            
+            if (isArrived) {
+                addConsoleMessage("车辆已在站内", "error");
+                return;
+            }
+            
+            isArrived = true;
+            updateDisplay();
+            
+            const station = stations[currentStationIndex];
+            const message = arrivalTemplate.replace("{station}", station.name);
+            const messageEn = arrivalTemplateEn.replace("{station}", station.nameEn);
+            
+            addConsoleMessage(`播报到站信息: ${station.name}`, "status");
+            
+            generateDualTTS(message, messageEn).then(([url, urlEn]) => {
+                ttsAudioUrl = url;
+                ttsAudioUrlEn = urlEn;
+                addConsoleMessage("双语到站语音已生成", "success");
+            }).catch(error => {
+                addConsoleMessage("语音生成失败: " + error, "error");
+            });
+            
+            playDualAnnouncement(message, messageEn);
+        }
+        
+        function announceDeparture() {
+            if (!isStarted) {
+                addConsoleMessage("请先开始行程", "error");
+                return;
+            }
+            
+            if (!isArrived) {
+                addConsoleMessage("车辆尚未到站", "error");
+                return;
+            }
+            
+            isArrived = false;
+            
+            const nextStation = currentStationIndex < stations.length - 1 ? stations[currentStationIndex + 1] : {name: "终点站", nameEn: "Terminal"};
+            const message = departureTemplate.replace("{station}", nextStation.name);
+            const messageEn = departureTemplateEn.replace("{station}", nextStation.nameEn);
+            
+            updateLedText(`下一站 ${nextStation.name}  The next station is ${nextStation.nameEn}.`);
+            
+            addConsoleMessage(`播报离站信息，下一站: ${nextStation.name}`, "status");
+            
+            generateDualTTS(message, messageEn).then(([url, urlEn]) => {
+                ttsAudioUrl = url;
+                ttsAudioUrlEn = urlEn;
+                addConsoleMessage("双语离站语音已生成", "success");
+            }).catch(error => {
+                addConsoleMessage("语音生成失败: " + error, "error");
+            });
+            
+            playDualAnnouncement(message, messageEn);
+        }
+        
+        function updateDisplay() {
+            if (!isStarted) {
+                currentStatusEl.className = "status-indicator";
+                ledText.textContent = "欢迎乘坐101路公交车 Welcome to Bus No.101 ";
+                currentStationEl.textContent = "--";
+                currentStationEnEl.textContent = "--";
+                nextStationEl.textContent = "--";
+                nextStationEnEl.textContent = "--";
+                return;
+            }
+            
+            if (isArrived) {
+                currentStatusEl.className = "status-indicator status-arrived";
+            } else {
+                currentStatusEl.className = "status-indicator status-moving";
+            }
+            
+            if (currentStationIndex === -1) {
+                updateLedText("欢迎乘坐101路公交车 Welcome to Bus No.101");
+                currentStationEl.textContent = "--";
+                currentStationEnEl.textContent = "--";
+                nextStationEl.textContent = stations.length > 0 ? stations[0].name : "--";
+                nextStationEnEl.textContent = stations.length > 0 ? stations[0].nameEn : "--";
+                return;
+            }
+            
+            const currentStation = stations[currentStationIndex];
+            const nextStation = currentStationIndex < stations.length - 1 ? stations[currentStationIndex + 1] : {name: "终点站", nameEn: "Terminal"};
+            
+            currentStationEl.textContent = currentStation.name;
+            currentStationEnEl.textContent = currentStation.nameEn;
+            nextStationEl.textContent = nextStation.name;
+            nextStationEnEl.textContent = nextStation.nameEn;
+            
+            if (isArrived) {
+                updateLedText(`${currentStation.name} 到了  ${currentStation.nameEn} arrived.`);
+            } else {
+                updateLedText(`下一站 ${nextStation.name}  The next station is ${nextStation.nameEn}.`);
+            }
+        }
+        
+        function updateLedText(text) {
+    const ledContainer = document.querySelector('.led-container');
+    const oldLedText = document.querySelector('.led-text');
+    
+    // 改了挺多遍了
+    const newLedText = document.createElement('div');
+    newLedText.className = 'led-text';
+    newLedText.textContent = text;
+    newLedText.style.position = 'absolute';
+    newLedText.style.left = '100%';
+    
+    newLedText.style.visibility = 'hidden';
+    ledContainer.appendChild(newLedText);
+    
+    const textWidth = newLedText.offsetWidth;
+    const containerWidth = ledContainer.offsetWidth;
+    newLedText.style.visibility = 'visible';
+    
+    const totalDistance = textWidth + containerWidth;
+    
+    const pixelsPerSecond = 100;
+    const duration = totalDistance / pixelsPerSecond;
+    
+    const animationName = `scroll-${Date.now()}`;
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes ${animationName} {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-${totalDistance}px); }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    newLedText.style.animation = `${animationName} ${duration}s linear infinite`;
+    
+    if (oldLedText) {
+        oldLedText.style.animation = 'none';
+        setTimeout(() => {
+            oldLedText.remove();
+            const oldStyles = document.querySelectorAll('style');
+            oldStyles.forEach(s => {
+                if (s.textContent.includes('scroll-') && s !== style) {
+                    s.remove();
+                }
+            });
+        }, 50);
+    }
+}
+        
+        async function generateDualTTS(text, textEn) {
+            addConsoleMessage("请求双语文本转语音", "status");
+            
+            try {
+                const [zhResponse, enResponse] = await Promise.all([
+                    fetch(`http://xiaoxun.my/api/v1/tts_proxy/?text=${encodeURIComponent(text)}`),
+                    fetch(`http://xiaoxun.my/api/v1/tts_proxy/?text=${encodeURIComponent(textEn)}&lang=en`)
+                ]);
+                
+                const [zhData, enData] = await Promise.all([
+                    zhResponse.json(),
+                    enResponse.json()
+                ]);
+                
+                if (zhData.code === 1 && zhData.data && zhData.data.voicePath && 
+                    enData.code === 1 && enData.data && enData.data.voicePath) {
+                    return [zhData.data.voicePath, enData.data.voicePath];
+                } else {
+                    throw new Error(zhData.msg || enData.msg || "未知错误");
+                }
+            } catch (error) {
+                throw error;
+            }
+        }
+        
+        function playDualAnnouncement(text, textEn) {
+            // 取消当前正在播放的语音
+            if (currentPlayPromise) {
+                currentPlayPromise.cancel();
+            }
+            
+            const controller = new AbortController();
+            const signal = controller.signal;
+            
+            currentPlayPromise = {
+                promise: new Promise((resolve, reject) => {
+                    signal.addEventListener('abort', () => {
+                        reject(new Error('播放被中断'));
+                    });
+                    
+                    if (isPlaying || isPlayingEn) {
+                        addConsoleMessage("打断当前播报，开始新的播报", "status");
+                        
+                        // 停止所有正在播放的音频
+                        beepSound.pause();
+                        beepSound.currentTime = 0;
+                        ttsPlayer.pause();
+                        ttsPlayer.currentTime = 0;
+                        ttsPlayerEn.pause();
+                        ttsPlayerEn.currentTime = 0;
+                        
+                        // 重置播放状态
+                        isPlaying = false;
+                        isPlayingEn = false;
+                    }
+                    
+                    isPlaying = true;
+                    isPlayingEn = true;
+                    addConsoleMessage("开始播放双语提示音...", "status");
+                    
+                    beepSound.play();
+                    
+                    beepSound.onended = function() {
+                        if (signal.aborted) return;
+                        
+                        addConsoleMessage("提示音播放完毕", "success");
+                        
+                        if (ttsAudioUrl && ttsAudioUrlEn) {
+                            addConsoleMessage("播放已生成的双语语音", "status");
+                            
+                            ttsPlayer.src = ttsAudioUrl;
+                            ttsPlayer.play();
+                            
+                            ttsPlayer.onended = function() {
+                                if (signal.aborted) return;
+                                
+                                addConsoleMessage("中文语音播报完成", "success");
+                                isPlaying = false;
+                                
+                                setTimeout(() => {
+                                    if (signal.aborted) return;
+                                    
+                                    ttsPlayerEn.src = ttsAudioUrlEn;
+                                    ttsPlayerEn.play();
+                                    
+                                    ttsPlayerEn.onended = function() {
+                                        if (signal.aborted) return;
+                                        
+                                        addConsoleMessage("英文语音播报完成", "success");
+                                        isPlayingEn = false;
+                                        resolve();
+                                    };
+                                    
+                                    ttsPlayerEn.onerror = function() {
+                                        if (signal.aborted) return;
+                                        
+                                        addConsoleMessage("英文语音播放失败", "error");
+                                        isPlayingEn = false;
+                                        resolve();
+                                    };
+                                }, 500);
+                            };
+                            
+                            ttsPlayer.onerror = function() {
+                                if (signal.aborted) return;
+                                
+                                addConsoleMessage("中文语音播放失败", "error");
+                                isPlaying = false;
+                                resolve();
+                            };
+                        } else {
+                            addConsoleMessage("没有可用的语音，将尝试实时生成", "status");
+                            
+                            generateDualTTS(text, textEn).then(([url, urlEn]) => {
+                                if (signal.aborted) return;
+                                
+                                ttsPlayer.src = url;
+                                ttsPlayer.play();
+                                
+                                ttsPlayer.onended = function() {
+                                    if (signal.aborted) return;
+                                    
+                                    addConsoleMessage("中文语音播报完成", "success");
+                                    isPlaying = false;
+                                    
+                                    setTimeout(() => {
+                                        if (signal.aborted) return;
+                                        
+                                        ttsPlayerEn.src = urlEn;
+                                        ttsPlayerEn.play();
+                                        
+                                        ttsPlayerEn.onended = function() {
+                                            if (signal.aborted) return;
+                                            
+                                            addConsoleMessage("英文语音播报完成", "success");
+                                            isPlayingEn = false;
+                                            resolve();
+                                        };
+                                        
+                                        ttsPlayerEn.onerror = function() {
+                                            if (signal.aborted) return;
+                                            
+                                            addConsoleMessage("英文语音播放失败", "error");
+                                            isPlayingEn = false;
+                                            resolve();
+                                        };
+                                    }, 500);
+                                };
+                                
+                                ttsPlayer.onerror = function() {
+                                    if (signal.aborted) return;
+                                    
+                                    addConsoleMessage("中文语音播放失败", "error");
+                                    isPlaying = false;
+                                    resolve();
+                                };
+                            }).catch(error => {
+                                if (signal.aborted) return;
+                                
+                                addConsoleMessage("语音生成失败: " + error, "error");
+                                isPlaying = false;
+                                isPlayingEn = false;
+                                resolve();
+                            });
+                        }
+                    };
+                    
+                    beepSound.onerror = function() {
+                        if (signal.aborted) return;
+                        
+                        addConsoleMessage("提示音播放失败", "error");
+                        isPlaying = false;
+                        isPlayingEn = false;
+                        resolve();
+                    };
+                }),
+                cancel: () => {
+                    controller.abort();
+                    beepSound.pause();
+                    beepSound.currentTime = 0;
+                    ttsPlayer.pause();
+                    ttsPlayer.currentTime = 0;
+                    ttsPlayerEn.pause();
+                    ttsPlayerEn.currentTime = 0;
+                    isPlaying = false;
+                    isPlayingEn = false;
+                }
+            };
+            
+            return currentPlayPromise.promise;
+        }
+        
+        function addConsoleMessage(message, type = "system") {
+            const now = new Date();
+            const timeStr = `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`;
+            
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            
+            const timeEl = document.createElement('span');
+            timeEl.className = 'console-time';
+            timeEl.textContent = timeStr;
+            
+            const messageEl = document.createElement('span');
+            messageEl.className = 'console-message';
+            
+            switch (type) {
+                case "system":
+                    messageEl.textContent = message;
+                    break;
+                case "status":
+                    messageEl.className += ' status-info';
+                    messageEl.textContent = message;
+                    break;
+                case "success":
+                    messageEl.className += ' success-info';
+                    messageEl.textContent = message;
+                    break;
+                case "error":
+                    messageEl.className += ' error-info';
+                    messageEl.textContent = message;
+                    break;
+                default:
+                    messageEl.textContent = message;
+            }
+            
+            line.appendChild(timeEl);
+            line.appendChild(messageEl);
+            consoleEl.appendChild(line);
+            
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+            
+            line.classList.add('slide-in');
+            setTimeout(() => {
+                line.classList.remove('slide-in');
+            }, 300);
+        }
+        
+        function toggleSettings() {
+            if (settingsPanel.style.display === "block") {
+                settingsPanel.style.display = "none";
+                saveSettings();
+            } else {
+                settingsPanel.style.display = "block";
+                arrivalText.value = arrivalTemplate;
+                arrivalTextEn.value = arrivalTemplateEn;
+                departureText.value = departureTemplate;
+                departureTextEn.value = departureTemplateEn;
+            }
+        }
+        
+        function addNewStation() {
+            const name = newStationName.value.trim();
+            const nameEn = newStationNameEn.value.trim();
+            
+            if (name && nameEn) {
+                stations.push({name, nameEn});
+                newStationName.value = "";
+                newStationNameEn.value = "";
+                addConsoleMessage(`已添加新站点: ${name} / ${nameEn}`, "success");
+                saveStations();
+                updateDisplay();
+            } else {
+                addConsoleMessage("请输入有效的中英文站点名称", "error");
+            }
+        }
+        
+        function saveStations() {
+            localStorage.setItem('busStations', JSON.stringify(stations));
+        }
+        
+        function saveSettings() {
+            arrivalTemplate = arrivalText.value.trim() || "{station}。到了，请乘客有序上下车";
+            arrivalTemplateEn = arrivalTextEn.value.trim() || "{station}. We have arrived, please exit in an orderly manner";
+            departureTemplate = departureText.value.trim() || "车辆起步，请坐稳扶好，下一站。{station}";
+            departureTemplateEn = departureTextEn.value.trim() || "The bus is departing, please hold on tight. Next stop is {station}";
+            
+            localStorage.setItem('arrivalTemplate', arrivalTemplate);
+            localStorage.setItem('arrivalTemplateEn', arrivalTemplateEn);
+            localStorage.setItem('departureTemplate', departureTemplate);
+            localStorage.setItem('departureTemplateEn', departureTemplateEn);
+            
+            addConsoleMessage("设置已保存", "success");
+        }
+        
+        function loadSavedData() {
+            const savedStations = localStorage.getItem('busStations');
+            if (savedStations) {
+                stations = JSON.parse(savedStations);
+                addConsoleMessage(`已加载 ${stations.length} 个站点`, "system");
+            }
+            
+            const savedArrival = localStorage.getItem('arrivalTemplate');
+            if (savedArrival) {
+                arrivalTemplate = savedArrival;
+            }
+            
+            const savedArrivalEn = localStorage.getItem('arrivalTemplateEn');
+            if (savedArrivalEn) {
+                arrivalTemplateEn = savedArrivalEn;
+            }
+            
+            const savedDeparture = localStorage.getItem('departureTemplate');
+            if (savedDeparture) {
+                departureTemplate = savedDeparture;
+            }
+            
+            const savedDepartureEn = localStorage.getItem('departureTemplateEn');
+            if (savedDepartureEn) {
+                departureTemplateEn = savedDepartureEn;
+            }
+        }
+    </script>
+</body>
+</html>

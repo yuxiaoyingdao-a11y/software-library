@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>复古计算器</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5f5dc;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        .calculator {
+            width: 280px;
+            background-color: #fff8e1;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 2px solid #d4af37;
+            position: relative;
+        }
+        
+        .brand {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .display {
+            background-color: #e8f4e8;
+            border: 2px solid #888;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 30px 0 20px;
+            text-align: right;
+            font-size: 24px;
+            height: 60px;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .calculation {
+            font-size: 14px;
+            color: #666;
+            min-height: 18px;
+        }
+        
+        .result {
+            font-size: 24px;
+            margin-top: 5px;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 10px;
+        }
+        
+        button {
+            padding: 12px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #999;
+            transition: all 0.1s;
+        }
+        
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #999;
+        }
+        
+        .operator {
+            background-color: #ff9500;
+            color: white;
+        }
+        
+        .equals {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .clear {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        /* 已移除右上角黑点(cat-icon) */
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="brand">CHENGDA</div>
+        
+        <div class="display">
+            <div class="calculation" id="calculation"></div>
+            <div class="result" id="result">0</div>
+        </div>
+        
+        <div class="buttons">
+            <button class="clear" onclick="clearAll()">C</button>
+            <button onclick="appendToCalculation('(')">(</button>
+            <button onclick="appendToCalculation(')')">)</button>
+            <button class="operator" onclick="appendToCalculation('/')">÷</button>
+            
+            <button onclick="appendToCalculation('7')">7</button>
+            <button onclick="appendToCalculation('8')">8</button>
+            <button onclick="appendToCalculation('9')">9</button>
+            <button class="operator" onclick="appendToCalculation('×')">×</button> <!-- 修正的乘号 -->
+            
+            <button onclick="appendToCalculation('4')">4</button>
+            <button onclick="appendToCalculation('5')">5</button>
+            <button onclick="appendToCalculation('6')">6</button>
+            <button class="operator" onclick="appendToCalculation('-')">-</button>
+            
+            <button onclick="appendToCalculation('1')">1</button>
+            <button onclick="appendToCalculation('2')">2</button>
+            <button onclick="appendToCalculation('3')">3</button>
+            <button class="operator" onclick="appendToCalculation('+')">+</button>
+            
+            <button onclick="appendToCalculation('0')">0</button>
+            <button onclick="appendToCalculation('.')">.</button>
+            <button onclick="backspace()">⌫</button>
+            <button class="equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const calculationDisplay = document.getElementById('calculation');
+        const resultDisplay = document.getElementById('result');
+        let calculation = '';
+        let result = '0';
+        
+        function updateDisplay() {
+            calculationDisplay.textContent = calculation;
+            resultDisplay.textContent = result;
+        }
+        
+        function appendToCalculation(value) {
+            calculation += value;
+            updateDisplay();
+        }
+        
+        function clearAll() {
+            calculation = '';
+            result = '0';
+            updateDisplay();
+        }
+        
+        function backspace() {
+            calculation = calculation.slice(0, -1);
+            updateDisplay();
+        }
+        
+        function calculate() {
+            try {
+                // 替换显示符号为可计算符号
+                let expr = calculation.replace(/÷/g, '/').replace(/×/g, '*');
+                result = eval(expr).toString();
+                calculation = result;
+            } catch (e) {
+                result = '错误';
+            }
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>

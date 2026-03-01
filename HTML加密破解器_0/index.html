@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML加密破解器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            max-width: 800px;
+            margin: 0 auto 25px;
+        }
+        
+        .warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #ffd93d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: '🔓';
+            font-size: 1.2rem;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 320px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 107, 107, 0.4);
+            border-radius: 12px;
+            color: #f1f5f9;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #ffd93d;
+            box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.2);
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .btn-crack {
+            background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+            color: white;
+        }
+        
+        .btn-crack:hover {
+            background: linear-gradient(90deg, #ff5252, #ff7b47);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-copy {
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+        
+        .btn-copy:hover {
+            background: linear-gradient(90deg, #3dbdb4, #359083);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.4);
+        }
+        
+        .info-section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .info-section h3 {
+            color: #ffd93d;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .info-section ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+        
+        .info-section li {
+            padding: 8px 0;
+            position: relative;
+        }
+        
+        .info-section li::before {
+            content: '⚠️';
+            position: absolute;
+            left: -25px;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            border-radius: 10px;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            max-width: 350px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .notification.success {
+            background: rgba(21, 128, 61, 0.9);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #bbf7d0;
+        }
+        
+        .notification.error {
+            background: rgba(127, 29, 29, 0.9);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fecaca;
+        }
+        
+        .info-box {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .main-content {
+                gap: 20px;
+            }
+            
+            .section-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>HTML加密破解器</h1>
+            <p class="subtitle">本工具可无需密码和域名验证，直接解密被加密的HTML代码。</p>
+            
+            <div class="warning">
+                <strong>声明：</strong> 部分表情无法解析，破解可能出现乱码(加密器和破解器都有这个病)，另外那个叫“t k y牛逼天天开心”的，我才发一天你就盗源码，连皮都不换一下，大不了我再发个破解器，看有人下载你的加密器没
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section section-card">
+                <h2 class="section-title">输入加密的HTML代码</h2>
+                <textarea id="encryptedInput" placeholder="在此处粘贴加密的HTML代码..."></textarea>
+                
+                <div class="info-box">
+                    <strong>💡 提示：</strong> 粘贴完整的加密HTML代码，包括所有&lt;html&gt;、&lt;head&gt;和&lt;script&gt;标签。
+                </div>
+                
+                <button id="crackBtn" class="btn btn-crack">
+                    <span>🔓</span>
+                    开始破解（无需密码和域名）
+                </button>
+            </div>
+            
+            <div class="output-section section-card">
+                <h2 class="section-title">解密后的原始代码</h2>
+                <textarea id="decryptedOutput" placeholder="解密后的原始HTML代码将显示在这里..." readonly></textarea>
+                
+                <button id="copyBtn" class="btn btn-copy">
+                    <span>📋</span>
+                    复制解密后的代码
+                </button>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h3>破解原理说明</h3>
+            <ul>
+                <li>本破解器通过分析加密HTML中的JavaScript代码，直接提取加密密钥和解密函数</li>
+                <li>绕过域名验证机制，直接在本地环境中执行解密算法</li>
+                <li>提取并执行原始解密逻辑，但无需密码和域名验证</li>
+                <li>支持所有由原加密器生成的加密HTML文件</li>
+            </ul>
+        </div>
+        
+        <footer style="text-align: center; padding: 25px 0; margin-top: 40px; border-top: 1px solid rgba(100, 116, 139, 0.2); color: #94a3b8;">
+            <p>HTML加密破解器 &copy; 2026 版权所有</p>
+        </footer>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // 获取DOM元素
+        const encryptedInput = document.getElementById('encryptedInput');
+        const decryptedOutput = document.getElementById('decryptedOutput');
+        const crackBtn = document.getElementById('crackBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const notification = document.getElementById('notification');
+        
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = 'notification';
+            notification.classList.add(type);
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 支持Unicode的Base64解码函数
+        function decodeBase64(base64) {
+            try {
+                // 将Base64解码为二进制字符串
+                const binaryString = atob(base64);
+                
+                // 将二进制字符串转换为字节数组
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                
+                // 将UTF-8字节数组解码为字符串
+                return new TextDecoder().decode(bytes);
+            } catch (e) {
+                console.error('Base64解码失败:', e);
+                return "";
+            }
+        }
+        
+        // 支持Unicode的Base64编码函数
+        function encodeToBase64(str) {
+            const utf8Bytes = new TextEncoder().encode(str);
+            let binaryString = '';
+            for (let i = 0; i < utf8Bytes.length; i++) {
+                binaryString += String.fromCharCode(utf8Bytes[i]);
+            }
+            return btoa(binaryString);
+        }
+        
+        // 主破解函数
+        function crackEncryptedHTML(encryptedHTML) {
+            if (!encryptedHTML.trim()) {
+                throw new Error('请输入要解密的HTML代码');
+            }
+            
+            // 尝试从加密的HTML中提取关键数据
+            let passwordKey = null;
+            let encryptedData = null;
+            let allowedDomainKey = null;
+            let allowedDomain = null;
+            
+            // 方法1：正则表达式提取变量
+            const keyMatch = encryptedHTML.match(/const passwordKey\s*=\s*(\d+)/);
+            const dataMatch = encryptedHTML.match(/const encryptedData\s*=\s*"([^"]+)"/);
+            const domainKeyMatch = encryptedHTML.match(/const allowedDomainKey\s*=\s*(\d+)/);
+            const domainMatch = encryptedHTML.match(/const allowedDomain\s*=\s*"([^"]+)"/);
+            
+            if (keyMatch) passwordKey = parseInt(keyMatch[1]);
+            if (dataMatch) encryptedData = dataMatch[1];
+            if (domainKeyMatch) allowedDomainKey = parseInt(domainKeyMatch[1]);
+            if (domainMatch) allowedDomain = domainMatch[1];
+            
+            // 方法2：如果正则匹配失败，尝试其他提取方式
+            if (!passwordKey || !encryptedData) {
+                console.log('正则匹配失败，尝试其他提取方式...');
+                
+                // 尝试从script标签中提取
+                const scriptMatch = encryptedHTML.match(/<script[^>]*>([\s\S]*?)<\/script>/gi);
+                if (scriptMatch) {
+                    for (const script of scriptMatch) {
+                        // 查找passwordKey
+                        const pkMatch = script.match(/passwordKey\s*[:=]\s*(\d+)/);
+                        if (pkMatch && !passwordKey) {
+                            passwordKey = parseInt(pkMatch[1]);
+                        }
+                        
+                        // 查找encryptedData
+                        const edMatch = script.match(/encryptedData\s*[:=]\s*"([^"]+)"/);
+                        if (edMatch && !encryptedData) {
+                            encryptedData = edMatch[1];
+                        }
+                        
+                        // 查找base64数据
+                        const base64Match = script.match(/"([A-Za-z0-9+/=]{100,})"/);
+                        if (base64Match && !encryptedData) {
+                            // 检查是否是有效的base64（大概率是加密数据）
+                            const potentialData = base64Match[1];
+                            if (potentialData.length > 100) {
+                                encryptedData = potentialData;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            console.log('提取到的数据:', { passwordKey, encryptedData, allowedDomainKey, allowedDomain });
+            
+            // 如果没有提取到关键数据，尝试直接暴力破解
+            if (!passwordKey || !encryptedData) {
+                console.log('尝试暴力破解...');
+                
+                // 查找所有可能的数字作为密码密钥
+                const numberMatches = encryptedHTML.match(/\b(\d{3,})\b/g);
+                if (numberMatches) {
+                    // 尝试每个可能的数字作为密钥
+                    for (const numStr of numberMatches) {
+                        const testKey = parseInt(numStr);
+                        if (testKey > 100 && testKey < 100000) {
+                            // 尝试使用这个密钥解密
+                            const testResult = tryDecryptWithKey(encryptedHTML, testKey);
+                            if (testResult && testResult.length > 10 && testResult.includes('<')) {
+                                passwordKey = testKey;
+                                console.log('找到可能的密钥:', passwordKey);
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // 如果还是找不到，使用默认密钥范围尝试
+                if (!passwordKey) {
+                    for (let testKey = 1000; testKey < 20000; testKey += 100) {
+                        const testResult = tryDecryptWithKey(encryptedHTML, testKey);
+                        if (testResult && testResult.length > 10 && testResult.includes('<')) {
+                            passwordKey = testKey;
+                            console.log('通过暴力破解找到密钥:', passwordKey);
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // 如果仍然没有找到密钥，抛出错误
+            if (!passwordKey) {
+                throw new Error('无法提取密码密钥，可能是加密格式不正确');
+            }
+            
+            if (!encryptedData) {
+                throw new Error('无法提取加密数据，请确认输入的是有效的加密HTML');
+            }
+            
+            // 执行解密
+            return decryptWithKey(encryptedData, passwordKey);
+        }
+        
+        // 使用指定密钥尝试解密
+        function tryDecryptWithKey(encryptedHTML, key) {
+            try {
+                // 从HTML中提取base64数据
+                const base64Matches = encryptedHTML.match(/"([A-Za-z0-9+/=]{100,})"/g);
+                if (!base64Matches) return null;
+                
+                for (const match of base64Matches) {
+                    const base64Data = match.replace(/"/g, '');
+                    try {
+                        const result = decryptWithKey(base64Data, key);
+                        // 检查解密结果是否看起来像HTML
+                        if (result && result.length > 10 && 
+                            (result.includes('<html') || result.includes('<body') || 
+                             result.includes('<div') || result.includes('<p>'))) {
+                            return result;
+                        }
+                    } catch (e) {
+                        // 继续尝试下一个
+                    }
+                }
+                return null;
+            } catch (e) {
+                return null;
+            }
+        }
+        
+        // 使用密钥解密数据
+        function decryptWithKey(encryptedData, key) {
+            try {
+                // 从base64解码
+                const decodedData = decodeBase64(encryptedData);
+                if (!decodedData) {
+                    throw new Error('Base64解码失败');
+                }
+                
+                // 解密字符
+                const decryptedChars = [];
+                for (let i = 0; i < decodedData.length; i++) {
+                    const charCode = decodedData.charCodeAt(i);
+                    // 使用XOR解密
+                    const decryptedCode = charCode ^ (key + i % 256);
+                    decryptedChars.push(String.fromCharCode(decryptedCode));
+                }
+                
+                const result = decryptedChars.join('');
+                
+                // 验证解密结果
+                if (result.length < 10) {
+                    throw new Error('解密结果太短，可能密钥不正确');
+                }
+                
+                return result;
+            } catch (e) {
+                throw new Error(`解密失败: ${e.message}`);
+            }
+        }
+        
+        // 自动检测并提取加密数据的备用方法
+        function extractEncryptedDataFromHTML(html) {
+            // 尝试多种方法提取加密数据
+            
+            // 方法1：直接查找base64长字符串
+            const base64Regex = /["']([A-Za-z0-9+/=]{100,})["']/g;
+            const matches = [];
+            let match;
+            
+            while ((match = base64Regex.exec(html)) !== null) {
+                matches.push(match[1]);
+            }
+            
+            // 方法2：查找encryptedData变量
+            const varRegex = /(?:encryptedData|encryptedHtml|encryptedCode)\s*[=:]\s*["']([^"']+)["']/gi;
+            let varMatch;
+            
+            while ((varMatch = varRegex.exec(html)) !== null) {
+                matches.push(varMatch[1]);
+            }
+            
+            // 返回最长的base64字符串（最有可能是加密数据）
+            if (matches.length > 0) {
+                return matches.reduce((a, b) => a.length > b.length ? a : b);
+            }
+            
+            return null;
+        }
+        
+        // 自动检测并提取密钥的备用方法
+        function extractKeyFromHTML(html) {
+            // 方法1：查找数字密钥
+            const keyRegex = /(?:passwordKey|encryptionKey|key)\s*[=:]\s*(\d+)/gi;
+            const keyMatch = keyRegex.exec(html);
+            if (keyMatch) {
+                return parseInt(keyMatch[1]);
+            }
+            
+            // 方法2：查找其他可能的密钥变量
+            const otherKeyRegex = /(?:key|passKey)\s*[=:]\s*(\d+)/gi;
+            const otherMatch = otherKeyRegex.exec(html);
+            if (otherMatch) {
+                return parseInt(otherMatch[1]);
+            }
+            
+            // 方法3：查找在encryptedData附近的数字
+            const dataIndex = html.indexOf('encryptedData');
+            if (dataIndex > -1) {
+                const surrounding = html.substring(Math.max(0, dataIndex - 500), Math.min(html.length, dataIndex + 500));
+                const numberMatches = surrounding.match(/\b(\d{3,})\b/g);
+                if (numberMatches) {
+                    // 返回最大的数字（最可能是密钥）
+                    return Math.max(...numberMatches.map(n => parseInt(n)));
+                }
+            }
+            
+            return null;
+        }
+        
+        // 高级破解方法 - 使用动态执行
+        function advancedCrack(encryptedHTML) {
+            try {
+                // 创建一个临时iframe来执行加密HTML中的解密函数
+                const tempIframe = document.createElement('iframe');
+                tempIframe.style.display = 'none';
+                document.body.appendChild(tempIframe);
+                
+                // 写入加密的HTML
+                tempIframe.contentDocument.write(encryptedHTML);
+                tempIframe.contentDocument.close();
+                
+                // 尝试访问iframe中的解密函数和变量
+                const iframeWindow = tempIframe.contentWindow;
+                
+                // 尝试直接获取解密后的内容
+                setTimeout(() => {
+                    try {
+                        // 检查是否已经解密了内容
+                        const contentContainer = iframeWindow.document.getElementById('contentContainer');
+                        if (contentContainer && contentContainer.innerHTML) {
+                            const result = contentContainer.innerHTML;
+                            document.body.removeChild(tempIframe);
+                            return result;
+                        }
+                        
+                        // 尝试调用解密函数
+                        if (typeof iframeWindow.showOriginalContent === 'function') {
+                            // 覆盖域名验证函数，始终返回true
+                            iframeWindow.validateDomain = function() { return true; };
+                            
+                            // 尝试执行解密
+                            iframeWindow.showOriginalContent();
+                            
+                            // 等待解密完成
+                            setTimeout(() => {
+                                const allHtml = iframeWindow.document.documentElement.outerHTML;
+                                document.body.removeChild(tempIframe);
+                                
+                                // 提取原始内容（去除加密外壳）
+                                const bodyMatch = allHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+                                if (bodyMatch && bodyMatch[1].includes('contentContainer')) {
+                                    // 内容已经在contentContainer中
+                                    const containerMatch = bodyMatch[1].match(/<div[^>]*id=["']contentContainer["'][^>]*>([\s\S]*?)<\/div>/i);
+                                    if (containerMatch) {
+                                        return containerMatch[1];
+                                    }
+                                }
+                                
+                                return allHtml;
+                            }, 100);
+                        }
+                    } catch (e) {
+                        console.error('高级破解失败:', e);
+                        document.body.removeChild(tempIframe);
+                    }
+                }, 500);
+                
+                return null;
+            } catch (e) {
+                console.error('高级破解异常:', e);
+                return null;
+            }
+        }
+        
+        // 破解按钮点击事件
+        crackBtn.addEventListener('click', () => {
+            try {
+                const encryptedHTML = encryptedInput.value;
+                
+                if (!encryptedHTML.trim()) {
+                    showNotification('请输入要解密的HTML代码', 'error');
+                    return;
+                }
+                
+                // 显示正在处理的提示
+                showNotification('正在破解中，请稍候...', 'success');
+                
+                // 主要破解方法
+                let decryptedHTML = crackEncryptedHTML(encryptedHTML);
+                
+                // 如果主要方法失败，尝试备用方法
+                if (!decryptedHTML || decryptedHTML.length < 50) {
+                    console.log('主要破解方法失败，尝试备用方法...');
+                    
+                    // 备用方法1：直接提取数据
+                    const extractedData = extractEncryptedDataFromHTML(encryptedHTML);
+                    const extractedKey = extractKeyFromHTML(encryptedHTML);
+                    
+                    if (extractedData && extractedKey) {
+                        decryptedHTML = decryptWithKey(extractedData, extractedKey);
+                    }
+                    
+                    // 备用方法2：高级破解
+                    if (!decryptedHTML || decryptedHTML.length < 50) {
+                        console.log('尝试高级破解方法...');
+                        const advancedResult = advancedCrack(encryptedHTML);
+                        if (advancedResult && advancedResult.length > 50) {
+                            decryptedHTML = advancedResult;
+                        }
+                    }
+                }
+                
+                if (decryptedHTML && decryptedHTML.length > 10) {
+                    decryptedOutput.value = decryptedHTML;
+                    showNotification('破解成功！已成功提取原始HTML代码。', 'success');
+                    
+                    // 自动调整输出框高度
+                    decryptedOutput.style.height = 'auto';
+                    decryptedOutput.style.height = decryptedOutput.scrollHeight + 'px';
+                } else {
+                    throw new Error('无法破解此HTML文件，可能是加密格式不兼容或已损坏');
+                }
+                
+            } catch (error) {
+                showNotification(`破解失败: ${error.message}`, 'error');
+                console.error('破解错误:', error);
+            }
+        });
+        
+        // 复制按钮点击事件
+        copyBtn.addEventListener('click', () => {
+            if (!decryptedOutput.value.trim()) {
+                showNotification('没有内容可复制', 'error');
+                return;
+            }
+            
+            decryptedOutput.select();
+            document.execCommand('copy');
+            
+            showNotification('解密后的代码已复制到剪贴板！', 'success');
+        });
+        
+        // 示例按钮（用于演示）
+        document.addEventListener('DOMContentLoaded', () => {
+            // 添加示例按钮（可选）
+            const exampleBtn = document.createElement('button');
+            exampleBtn.className = 'btn';
+            exampleBtn.innerHTML = '<span>📝</span> 加载示例加密HTML';
+            exampleBtn.style.background = 'linear-gradient(90deg, #6a11cb, #2575fc)';
+            exampleBtn.style.marginTop = '10px';
+            
+            exampleBtn.addEventListener('click', () => {
+                // 这是一个简化的示例加密HTML
+                const exampleEncryptedHTML = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>加密示例</title>
+</head>
+<body>
+    <script>
+        const passwordKey = 1234;
+        const encryptedData = "8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw";
+        // 这里只是示例，实际加密数据会更长
+    <\/script>
+</body>
+</html>`;
+                
+                encryptedInput.value = exampleEncryptedHTML;
+                showNotification('已加载示例加密HTML，点击"开始破解"按钮测试。', 'success');
+            });
+            
+            document.querySelector('.input-section').appendChild(exampleBtn);
+        });
+    </script>
+</body>
+</html>

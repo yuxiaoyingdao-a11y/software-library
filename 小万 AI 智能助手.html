@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小万 AI 智能助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 800px;
+            margin: 0 auto;
+            background: #f5f5f5;
+        }
+        
+        /* 顶部导航 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .header-avatar {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .header-title h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .header-title p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        /* 聊天区域 */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            padding-bottom: 80px;
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        .message.ai .message-content {
+            background: white;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .message.ai .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .message.user .message-avatar {
+            background: #e0e0e0;
+            margin-left: 10px;
+            margin-right: 0;
+        }
+        
+        /* 欢迎页面 */
+        .welcome-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .welcome-avatar {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        
+        .welcome-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        /* 功能卡片网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 360px;
+        }
+        
+        .feature-card {
+            padding: 16px;
+            border-radius: 16px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .feature-card .icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .feature-card .title {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .feature-card.blue { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .feature-card.yellow { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .feature-card.green { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .feature-card.purple { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+        .feature-card.pink { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
+        .feature-card.orange { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+        
+        /* AI对话弹窗样式 */
+        .ai-chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 65vh;
+        }
+        
+        .ai-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            max-height: 400px;
+        }
+        
+        .ai-message {
+            display: flex;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+        
+        .ai-message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .ai-message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .ai-message.user .ai-message-avatar {
+            background: #667eea;
+            margin-left: 10px;
+        }
+        
+        .ai-message.ai .ai-message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 10px;
+        }
+        
+        .ai-message-content {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .ai-message.user .ai-message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .ai-message.ai .ai-message-content {
+            background: white;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .ai-chat-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .ai-chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            resize: none;
+            max-height: 80px;
+        }
+        
+        .ai-chat-input:focus {
+            border-color: #667eea;
+        }
+        
+        .ai-chat-send {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .ai-chat-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .ai-loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 12px;
+            align-self: flex-start;
+        }
+        
+        .ai-loading-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .ai-loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .ai-loading-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+        
+        .ai-setting-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .ai-setting-btn {
+            padding: 6px 12px;
+            border-radius: 16px;
+            border: 1px solid #667eea;
+            background: white;
+            color: #667eea;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .ai-chat-empty {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+        
+        .ai-chat-empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        /* 设置弹窗样式 */
+        .ai-setting-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            padding: 20px;
+        }
+        
+        .ai-setting-modal.show {
+            display: flex;
+        }
+        
+        .ai-setting-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .ai-setting-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .ai-setting-title {
+            font-size: 17px;
+            font-weight: 600;
+        }
+        
+        .ai-setting-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .ai-setting-body {
+            padding: 20px;
+        }
+        
+        .ai-setting-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .ai-setting-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+        
+        .ai-setting-textarea:focus {
+            border-color: #667eea;
+        }
+        
+        .ai-setting-examples {
+            margin-bottom: 15px;
+        }
+        
+        .ai-setting-example-title {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        
+        .ai-setting-example {
+            padding: 10px 12px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border-left: 3px solid #667eea;
+        }
+        
+        .ai-setting-example:hover {
+            background: #e8e8e8;
+        }
+        
+        .ai-setting-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .ai-setting-cancel {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .ai-setting-save {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        /* 学科标签 */
+        .subject-section {
+            margin-top: 25px;
+            width: 100%;
+            max-width: 360px;
+        }
+        
+        .section-title {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+        
+        .subject-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .subject-tag {
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .subject-tag.math { background: #e3f2fd; color: #1976d2; }
+        .subject-tag.chinese { background: #ffebee; color: #c62828; }
+        .subject-tag.english { background: #fff8e1; color: #f9a825; }
+        .subject-tag.politics { background: #e8f5e9; color: #388e3c; }
+        .subject-tag.economics { background: #f3e5f5; color: #7b1fa2; }
+        .subject-tag.cs { background: #e0f7fa; color: #0097a7; }
+        .subject-tag.mechanical { background: #fff3e0; color: #ef6c00; }
+        .subject-tag.law { background: #eceff1; color: #546e7a; }
+        .subject-tag.medical { background: #fce4ec; color: #c2185b; }
+        
+        /* 底部输入区 */
+        .input-area {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 12px 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .input-field {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 24px;
+            font-size: 15px;
+            outline: none;
+        }
+        
+        .input-field:focus {
+            border-color: #667eea;
+        }
+        
+        .send-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        /* 弹窗 */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 380px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 17px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        /* 猜数字游戏 */
+        .game-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .game-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+        
+        .game-attempts {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .game-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        
+        .game-input:focus {
+            border-color: #667eea;
+        }
+        
+        .game-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        
+        .game-result {
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 15px;
+        }
+        
+        .game-result.win { background: #e8f5e9; color: #2e7d32; }
+        .game-result.lose { background: #ffebee; color: #c62828; }
+        .game-result.hint { background: #fff8e1; color: #f57c00; }
+        
+        .game-history {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .history-item {
+            padding: 6px 12px;
+            background: #f5f5f5;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        /* 王者荣耀游戏 */
+        .hero-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+        
+        .hero-card:active {
+            background: #f5f5f5;
+            border-color: #667eea;
+        }
+        
+        .hero-info {
+            flex: 1;
+        }
+        
+        .hero-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .hero-stats {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .hero-icon {
+            font-size: 30px;
+            margin-right: 12px;
+        }
+        
+        /* 战斗界面 */
+        .battle-status {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .battle-side {
+            text-align: center;
+        }
+        
+        .battle-side-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .hp-bar-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        
+        .hp-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        .hp-bar.user { background: #4caf50; }
+        .hp-bar.ai { background: #f44336; }
+        
+        .hp-text {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .battle-round {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .battle-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .battle-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .battle-btn.atk { background: #e3f2fd; color: #1976d2; }
+        .battle-btn.skill { background: #ff9a9e; color: #c2185b; }
+        .battle-btn.skill.disabled { background: #e0e0e0; color: #999; cursor: not-allowed; }
+        
+        .battle-log {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 12px;
+            height: 120px;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+        
+        .battle-log-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .game-over {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .game-over-result {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .restart-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        
+        /* 计算器 */
+        .calc-display {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: right;
+            font-size: 28px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+        }
+        
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        .calc-btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .calc-btn.num { background: #f5f5f5; color: #333; }
+        .calc-btn.op { background: #fff3e0; color: #ef6c00; }
+        .calc-btn.clear { background: #ffebee; color: #c62828; }
+        .calc-btn.equal { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        
+        /* 待办清单 */
+        .todo-input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .todo-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .todo-input:focus {
+            border-color: #667eea;
+        }
+        
+        .todo-add-btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .todo-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .todo-checkbox {
+            width: 22px;
+            height: 22px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        
+        .todo-text {
+            flex: 1;
+            font-size: 14px;
+        }
+        
+        .todo-text.done {
+            text-decoration: line-through;
+            color: #999;
+        }
+        
+        .todo-delete {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .todo-empty {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+        
+        .todo-count {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+        
+        /* 聊天提示 */
+        .chat-tip {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        /* 正在输入指示器 */
+        .typing-indicator {
+            display: none;
+            padding: 15px 20px;
+        }
+        
+        .typing-indicator.show {
+            display: flex;
+            align-items: center;
+        }
+        
+        .typing-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        .typing-dot { animation: typingPulse 1.4s infinite; }
+        
+        /* 侧边栏 */
+        .sidebar {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 60px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            flex-direction: column;
+            align-items: center;
+            padding-top: 70px;
+            z-index: 50;
+        }
+        
+        .sidebar.show { display: flex; }
+        
+        .sidebar-item {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        .sidebar-item:hover, .sidebar-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .sidebar-item.active span { color: white; }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .with-sidebar .main-content { margin-left: 60px; }
+        
+        @media (min-width: 768px) {
+            .sidebar { display: flex; }
+            .main-content { margin-left: 60px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-item active" data-category="all">🏠</div>
+            <div class="sidebar-item" data-category="game">🎮</div>
+            <div class="sidebar-item" data-category="office">💼</div>
+            <div class="sidebar-item" data-category="entertainment">🎪</div>
+            <div class="sidebar-item" data-category="study">📚</div>
+            <div class="sidebar-item" data-category="guide">🌍</div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-content" id="mainContent">
+            <!-- 顶部导航 -->
+            <div class="header">
+                <div class="header-avatar">🤖</div>
+                <div class="header-title">
+                    <h1>小万 AI</h1>
+                    <p>你的智能伙伴</p>
+                </div>
+            </div>
+            
+            <!-- 聊天区域 -->
+            <div class="chat-container" id="chatContainer">
+                <!-- 欢迎页面 -->
+                <div class="welcome-container" id="welcomePage">
+                    <div class="welcome-avatar">🤖</div>
+                    <h2 class="welcome-title">你好，我是小万！</h2>
+                    <p class="welcome-subtitle">你的智能AI伙伴，可以帮你玩游戏、办公、学习...</p>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-card blue" onclick="startGame('guess')">
+                            <div class="icon">🎲</div>
+                            <div class="title">猜数字</div>
+                        </div>
+                        <div class="feature-card yellow" onclick="startGame('honor')">
+                            <div class="icon">⚔️</div>
+                            <div class="title">王者荣耀</div>
+                        </div>
+                        <div class="feature-card green" onclick="openCalculator()">
+                            <div class="icon">🧮</div>
+                            <div class="title">计算器</div>
+                        </div>
+                        <div class="feature-card purple" onclick="openTodoList()">
+                            <div class="icon">📝</div>
+                            <div class="title">待办清单</div>
+                        </div>
+                        <div class="feature-card pink" onclick="showJoke()">
+                            <div class="icon">😂</div>
+                            <div class="title">讲个笑话</div>
+                        </div>
+                        <div class="feature-card cyan" onclick="openAIChat()" style="background: linear-gradient(135deg, #0fd250, #14b9ff);">
+                            <div class="icon">💬</div>
+                            <div class="title">AI对话</div>
+                        </div>
+                        <div class="feature-card orange" onclick="showGuide()" style="color: #666;">
+                            <div class="icon">🌍</div>
+                            <div class="title">我的世界</div>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-section">
+                        <p class="section-title">📚 选择学科学习</p>
+                        <div class="subject-tags">
+                            <span class="subject-tag math" onclick="startStudy('math')">数学</span>
+                            <span class="subject-tag chinese" onclick="startStudy('chinese')">语文</span>
+                            <span class="subject-tag english" onclick="startStudy('english')">英语</span>
+                            <span class="subject-tag politics" onclick="startStudy('politics')">思政</span>
+                            <span class="subject-tag economics" onclick="startStudy('economics')">经济</span>
+                            <span class="subject-tag cs" onclick="startStudy('cs')">计算机</span>
+                            <span class="subject-tag mechanical" onclick="startStudy('mechanical')">机械</span>
+                            <span class="subject-tag law" onclick="startStudy('law')">法学</span>
+                            <span class="subject-tag medical" onclick="startStudy('medical')">医学</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 消息容器 -->
+                <div id="messagesContainer"></div>
+            </div>
+            
+            <!-- 正在输入指示器 -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-avatar">🤖</div>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+            
+            <!-- 输入区 -->
+            <div class="input-area">
+                <input type="text" class="input-field" id="userInput" placeholder="输入你想说的话...">
+                <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 猜数字游戏弹窗 -->
+    <div class="modal" id="guessModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🎲 猜数字游戏</h3>
+                <button class="modal-close" onclick="closeModal('guessModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="game-info">
+                    <div class="game-icon">🎯</div>
+                    <p class="game-attempts">已尝试：<span id="guessAttempts">0</span> / 10</p>
+                </div>
+                <input type="number" class="game-input" id="guessInput" placeholder="输入1-20的数字">
+                <button class="game-btn" onclick="submitGuess()">猜一下</button>
+                <div class="game-result" id="guessResult" style="display:none;"></div>
+                <div class="game-history" id="guessHistory"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 王者荣耀游戏弹窗 -->
+    <div class="modal" id="honorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">⚔️ 王者荣耀对战</h3>
+                <button class="modal-close" onclick="closeModal('honorModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="heroSelect">
+                    <p style="margin-bottom: 15px; color: #666;">选择你的英雄开始对战：</p>
+                    <div class="hero-card" onclick="selectHero(0)">
+                        <span class="hero-icon">🏹</span>
+                        <div class="hero-info">
+                            <div class="hero-name">鲁班（射手）</div>
+                            <div class="hero-stats">血：800 攻：60 技能伤：200</div>
+                        </div>
+                    </div>
+                    <div class="hero-card" onclick="selectHero(1)">
+                        <span class="hero-icon">🗡️</span>
+                        <div class="hero-info">
+                            <div class="hero-name">李白（刺客）</div>
+                            <div class="hero-stats">血：650 攻：80 技能伤：250</div>
+                        </div>
+                    </div>
+                    <div class="hero-card" onclick="selectHero(2)">
+                        <span class="hero-icon">✨</span>
+                        <div class="hero-info">
+                            <div class="hero-name">貂蝉（法师）</div>
+                            <div class="hero-stats">血：700 攻：70 技能伤：180</div>
+                        </div>
+                    </div>
+                    <div class="hero-card" onclick="selectHero(3)">
+                        <span class="hero-icon">🛡️</span>
+                        <div class="hero-info">
+                            <div class="hero-name">项羽（坦克）</div>
+                            <div class="hero-stats">血：1200 攻：50 技能伤：150</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="battleArena" style="display:none;">
+                    <div class="battle-status">
+                        <div class="battle-side">
+                            <div class="battle-side-label">你的英雄</div>
+                            <div class="hp-bar-container">
+                                <div class="hp-bar user" id="userHpBar" style="width: 100%"></div>
+                            </div>
+                            <div class="hp-text"><span id="userHp">800</span>/<span id="userMaxHp">800</span></div>
+                        </div>
+                        <div class="battle-side">
+                            <div class="battle-side-label">敌方（AI）</div>
+                            <div class="hp-bar-container">
+                                <div class="hp-bar ai" id="aiHpBar" style="width: 100%"></div>
+                            </div>
+                            <div class="hp-text"><span id="aiHp">800</span>/<span id="aiMaxHp">800</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="battle-round">第 <span id="battleRound">1</span> 回合</div>
+                    
+                    <div id="battleActions">
+                        <button class="battle-btn atk" onclick="userBattleAction(1)">⚔️ 普通攻击</button>
+                        <button class="battle-btn skill" id="skillBtn" onclick="userBattleAction(2)">💥 技能攻击</button>
+                    </div>
+                    
+                    <div class="battle-log" id="battleLog"></div>
+                    
+                    <div class="game-over" id="gameOver" style="display:none;">
+                        <div class="game-over-result" id="gameOverResult"></div>
+                        <button class="restart-btn" onclick="restartBattle()">再来一局</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 计算器弹窗 -->
+    <div class="modal" id="calculatorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🧮 计算器</h3>
+                <button class="modal-close" onclick="closeModal('calculatorModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="calc-display" id="calcDisplay">0</div>
+                <div class="calc-buttons">
+                    <button class="calc-btn num" onclick="calcInput('7')">7</button>
+                    <button class="calc-btn num" onclick="calcInput('8')">8</button>
+                    <button class="calc-btn num" onclick="calcInput('9')">9</button>
+                    <button class="calc-btn op" onclick="calcInput('/')">÷</button>
+                    <button class="calc-btn num" onclick="calcInput('4')">4</button>
+                    <button class="calc-btn num" onclick="calcInput('5')">5</button>
+                    <button class="calc-btn num" onclick="calcInput('6')">6</button>
+                    <button class="calc-btn op" onclick="calcInput('*')">×</button>
+                    <button class="calc-btn num" onclick="calcInput('1')">1</button>
+                    <button class="calc-btn num" onclick="calcInput('2')">2</button>
+                    <button class="calc-btn num" onclick="calcInput('3')">3</button>
+                    <button class="calc-btn op" onclick="calcInput('-')">-</button>
+                    <button class="calc-btn num" onclick="calcInput('0')">0</button>
+                    <button class="calc-btn num" onclick="calcInput('.')">.</button>
+                    <button class="calc-btn clear" onclick="calcClear()">C</button>
+                    <button class="calc-btn op" onclick="calcInput('+')">+</button>
+                    <button class="calc-btn equal" onclick="calcEqual()" style="grid-column: span 4;">=</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 待办清单弹窗 -->
+    <div class="modal" id="todoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📝 待办清单</h3>
+                <button class="modal-close" onclick="closeModal('todoModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="todo-input-row">
+                    <input type="text" class="todo-input" id="todoInput" placeholder="添加新任务...">
+                    <button class="todo-add-btn" onclick="addTodo()">添加</button>
+                </div>
+                <div class="todo-list" id="todoList">
+                    <div class="todo-empty" id="todoEmpty">暂无待办事项</div>
+                </div>
+                <div class="todo-count" id="todoCount">已保存 0 个任务</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI对话弹窗 -->
+    <div class="modal" id="aiChatModal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 class="modal-title">💬 AI智能对话</h3>
+                <button class="modal-close" onclick="closeModal('aiChatModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="ai-chat-container">
+                    <div class="ai-setting-area">
+                        <span style="font-size: 14px; color: #666;">连续对话模式</span>
+                        <button class="ai-setting-btn" onclick="openAISetting()">🎭 设置AI角色</button>
+                    </div>
+                    <div class="ai-chat-messages" id="aiChatMessages">
+                        <div class="ai-chat-empty">
+                            <div class="ai-chat-empty-icon">🤖</div>
+                            <p>开始和AI对话吧！</p>
+                            <p style="font-size: 12px; margin-top: 8px;">可以问我任何问题～</p>
+                        </div>
+                    </div>
+                    <div class="ai-chat-input-area">
+                        <textarea class="ai-chat-input" id="aiChatInput" placeholder="输入消息...（按Enter发送）" rows="1"></textarea>
+                        <button class="ai-chat-send" id="aiChatSend" onclick="sendAIChat()">➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI角色设置弹窗 -->
+    <div class="ai-setting-modal" id="aiSettingModal">
+        <div class="ai-setting-content">
+            <div class="ai-setting-header">
+                <h3 class="ai-setting-title">🎭 设置AI角色</h3>
+                <button class="ai-setting-close" onclick="closeAISetting()">✕</button>
+            </div>
+            <div class="ai-setting-body">
+                <label class="ai-setting-label">输入AI角色设定：</label>
+                <textarea class="ai-setting-textarea" id="aiSettingInput" placeholder="例如：你是一个猫娘，说话时喜欢在句尾加上'喵~'，非常可爱..."></textarea>
+                <div class="ai-setting-examples">
+                    <div class="ai-setting-example-title">示例设定（点击使用）：</div>
+                    <div class="ai-setting-example" onclick="useAISetting('你是一个猫娘，说话时喜欢在句尾加上\"喵~\"，非常可爱，喜欢撒娇。')">猫娘 - 说话可爱，喜欢撒娇</div>
+                    <div class="ai-setting-example" onclick="useAISetting('你是一位专业的数学老师，擅长用简单易懂的方式解释复杂的数学概念，并且非常有耐心。')">数学老师 - 耐心讲解数学知识</div>
+                    <div class="ai-setting-example" onclick="useAISetting('你是一个幽默的助手，喜欢讲笑话和双关语，总是能让对话变得轻松有趣。')">幽默助手 - 喜欢讲笑话</div>
+                    <div class="ai-setting-example" onclick="useAISetting('你是一位专业的厨师，精通各种菜系，能够详细解答烹饪问题并提供实用的烹饪技巧。')">厨师 - 精通烹饪知识</div>
+                </div>
+                <div class="ai-setting-actions">
+                    <button class="ai-setting-cancel" onclick="closeAISetting()">取消</button>
+                    <button class="ai-setting-save" onclick="saveAISetting()">保存设定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 全局变量
+        const AI_NAME = '小万';
+        let todos = JSON.parse(localStorage.getItem('xiaowan_todos') || '[]');
+        
+        // 猜数字游戏变量
+        let guessTarget = Math.floor(Math.random() * 20) + 1;
+        let guessAttempts = 0;
+        let guessHistory = [];
+        
+        // 王者荣耀游戏变量
+        const heroes = [
+            { name: '鲁班（射手）', hp: 800, maxHp: 800, atk: 60, skillDmg: 200, skillCd: 3, currCd: 0 },
+            { name: '李白（刺客）', hp: 650, maxHp: 650, atk: 80, skillDmg: 250, skillCd: 4, currCd: 0 },
+            { name: '貂蝉（法师）', hp: 700, maxHp: 700, atk: 70, skillDmg: 180, skillCd: 2, currCd: 0 },
+            { name: '项羽（坦克）', hp: 1200, maxHp: 1200, atk: 50, skillDmg: 150, skillCd: 3, currCd: 0 }
+        ];
+        let userHero = null;
+        let aiHero = null;
+        let battleRound = 1;
+        let battleOver = false;
+        
+        // 计算器变量
+        let calcExpression = '';
+        let calcDisplayValue = '0';
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTodoList();
+            
+            // 侧边栏点击
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    showCategory(this.dataset.category);
+                });
+            });
+            
+            // 桌面端显示侧边栏
+            if (window.innerWidth >= 768) {
+                document.getElementById('sidebar').classList.add('show');
+                document.getElementById('mainContent').classList.add('with-sidebar');
+            }
+            
+            // 输入框回车
+            document.getElementById('userInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') sendMessage();
+            });
+            
+            document.getElementById('guessInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') submitGuess();
+            });
+            
+            document.getElementById('todoInput').addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') addTodo();
+            });
+        });
+        
+        // 消息系统
+        function addMessage(role, content) {
+            const container = document.getElementById('messagesContainer');
+            const welcomePage = document.getElementById('welcomePage');
+            
+            if (welcomePage) welcomePage.style.display = 'none';
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ' + role;
+            messageDiv.innerHTML = '<div class="message-avatar">' + (role === 'ai' ? '🤖' : '👤') + '</div><div class="message-content">' + content + '</div>';
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        function showTyping() {
+            document.getElementById('typingIndicator').classList.add('show');
+            scrollToBottom();
+        }
+        
+        function hideTyping() {
+            document.getElementById('typingIndicator').classList.remove('show');
+        }
+        
+        function scrollToBottom() {
+            const container = document.getElementById('chatContainer');
+            setTimeout(() => { container.scrollTop = container.scrollHeight; }, 100);
+        }
+        
+        // 分类导航
+        function showCategory(category) {
+            const welcomePage = document.getElementById('welcomePage');
+            const messagesContainer = document.getElementById('messagesContainer');
+            
+            if (category === 'all') {
+                welcomePage.style.display = 'flex';
+                messagesContainer.innerHTML = '';
+                return;
+            }
+            
+            welcomePage.style.display = 'none';
+            messagesContainer.innerHTML = '';
+            
+            const categoryMessages = {
+                game: '🎮 游戏时间到！选择你想玩的游戏：',
+                office: '💼 办公工具已就绪！选择你需要的功能：',
+                entertainment: '🎪 娱乐模式开启！选择你想玩的功能：',
+                study: '📚 学习模式启动！选择你想学习的学科：',
+                guide: '🌍 攻略百科已打开！选择你想查看的攻略：'
+            };
+            
+            addMessage('ai', categoryMessages[category]);
+        }
+        
+        // 发送消息
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage('user', message);
+            input.value = '';
+            
+            await showTyping();
+            
+            const lowMessage = message.toLowerCase();
+            
+            if (lowMessage.includes('退出') || lowMessage.includes('结束')) {
+                hideTyping();
+                addMessage('ai', '👋 期待下次和你聊天！有任何需要随时找我哦～');
+                document.getElementById('welcomePage').style.display = 'flex';
+                document.getElementById('messagesContainer').innerHTML = '';
+                return;
+            }
+            
+            // 检测是否需要打开AI对话模式
+            if (lowMessage.includes('ai') || lowMessage.includes('智能') || lowMessage.includes('深度对话') || lowMessage.includes('真 ai') || lowMessage.includes('人工')) {
+                hideTyping();
+                addMessage('ai', '🤖 正在为你打开AI深度对话模式！这是一个更强大的AI助手，可以回答各种问题～');
+                setTimeout(() => {
+                    openAIChat();
+                }, 1000);
+                return;
+            }
+            
+            if (lowMessage.includes('猜数字')) {
+                hideTyping();
+                startGame('guess');
+            } else if (lowMessage.includes('王者')) {
+                hideTyping();
+                startGame('honor');
+            } else if (lowMessage.includes('计算')) {
+                hideTyping();
+                openCalculator();
+                addMessage('ai', '🧮 计算器已打开！输入表达式或使用虚拟键盘计算～');
+            } else if (lowMessage.includes('待办') || lowMessage.includes('任务')) {
+                hideTyping();
+                openTodoList();
+                addMessage('ai', '📝 待办清单已打开！可以添加、删除和标记任务完成～');
+            } else if (lowMessage.includes('笑话')) {
+                hideTyping();
+                showJoke();
+            } else if (lowMessage.includes('我的世界') || lowMessage.includes('minecraft')) {
+                hideTyping();
+                showGuide();
+            } else if (lowMessage.includes('数学')) {
+                hideTyping();
+                startStudy('math');
+            } else if (lowMessage.includes('语文')) {
+                hideTyping();
+                startStudy('chinese');
+            } else if (lowMessage.includes('英语') || lowMessage.includes('英文')) {
+                hideTyping();
+                startStudy('english');
+            } else if (lowMessage.includes('思政') || lowMessage.includes('政治')) {
+                hideTyping();
+                startStudy('politics');
+            } else if (lowMessage.includes('经济')) {
+                hideTyping();
+                startStudy('economics');
+            } else if (lowMessage.includes('计算机') || lowMessage.includes('电脑')) {
+                hideTyping();
+                startStudy('cs');
+            } else if (lowMessage.includes('机械')) {
+                hideTyping();
+                startStudy('mechanical');
+            } else if (lowMessage.includes('法学') || lowMessage.includes('法律')) {
+                hideTyping();
+                startStudy('law');
+            } else if (lowMessage.includes('医学') || lowMessage.includes('健康')) {
+                hideTyping();
+                startStudy('medical');
+            } else {
+                // 尝试获取AI回复
+                const aiResponse = await getAIReply(message);
+                hideTyping();
+                addMessage('ai', aiResponse);
+            }
+        }
+        
+        // 获取AI回复
+        async function getAIReply(message) {
+            try {
+                const params = new URLSearchParams();
+                params.append('message', message);
+                
+                const response = await fetch(`https://www.oiapi.net/api/BigModel/?${params.toString()}`);
+                const data = await response.json();
+                
+                if (data.code === 1 && data.message) {
+                    return data.message;
+                } else {
+                    return getLocalReply(message);
+                }
+            } catch (error) {
+                console.error('AI请求失败:', error);
+                return getLocalReply(message);
+            }
+        }
+        
+        // 本地回复（备用）
+        function getLocalReply(message) {
+            const replies = [
+                '🤔 你说的是"' + message + '"吗？我还在学习中～可以试试说"猜数字"、"讲笑话"、"打开计算器"等指令哦！',
+                '✨ 这个问题很有意思！目前我主要擅长游戏、办公、学习和娱乐方面的功能，欢迎体验～',
+                '🎯 收到！我会记住你说的。有什么需要帮忙的尽管告诉我～',
+                '💡 这个问题让我想想～虽然我的AI功能可能暂时不可用，但我可以陪你聊天！'
+            ];
+            return replies[Math.floor(Math.random() * replies.length)];
+        }
+        
+        // 弹窗控制
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+            if (modalId === 'guessModal') resetGuessGame();
+            if (modalId === 'honorModal') resetHonorGame();
+        }
+        
+        // 猜数字游戏
+        function startGame(type) {
+            if (type === 'guess') {
+                resetGuessGame();
+                openModal('guessModal');
+            } else if (type === 'honor') {
+                resetHonorGame();
+                openModal('honorModal');
+            }
+        }
+        
+        function resetGuessGame() {
+            guessTarget = Math.floor(Math.random() * 20) + 1;
+            guessAttempts = 0;
+            guessHistory = [];
+            document.getElementById('guessAttempts').textContent = '0';
+            document.getElementById('guessInput').value = '';
+            document.getElementById('guessResult').style.display = 'none';
+            document.getElementById('guessResult').className = 'game-result';
+            document.getElementById('guessHistory').innerHTML = '';
+        }
+        
+        function submitGuess() {
+            const input = document.getElementById('guessInput');
+            const num = parseInt(input.value);
+            
+            if (isNaN(num) || num < 1 || num > 20) {
+                showGuessResult('请输入1-20之间的数字！', 'hint');
+                return;
+            }
+            
+            guessAttempts++;
+            guessHistory.push(num);
+            
+            if (num === guessTarget) {
+                showGuessResult('🎉 恭喜！你猜对了！答案是 ' + guessTarget + '，你用了 ' + guessAttempts + ' 次。', 'win');
+            } else if (guessAttempts >= 10) {
+                showGuessResult('😢 很遗憾，机会用完了。答案是 ' + guessTarget + '。', 'lose');
+            } else if (num < guessTarget) {
+                showGuessResult('📈 猜小了！还剩 ' + (10 - guessAttempts) + ' 次机会。', 'hint');
+            } else {
+                showGuessResult('📉 猜大了！还剩 ' + (10 - guessAttempts) + ' 次机会。', 'hint');
+            }
+            
+            document.getElementById('guessAttempts').textContent = guessAttempts;
+            document.getElementById('guessHistory').innerHTML = guessHistory.map(h => '<span class="history-item">' + h + '</span>').join('');
+            input.value = '';
+        }
+        
+        function showGuessResult(msg, type) {
+            const result = document.getElementById('guessResult');
+            result.textContent = msg;
+            result.className = 'game-result ' + type;
+            result.style.display = 'block';
+        }
+        
+        // 王者荣耀游戏
+        function resetHonorGame() {
+            document.getElementById('heroSelect').style.display = 'block';
+            document.getElementById('battleArena').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('battleActions').style.display = 'grid';
+            document.getElementById('battleLog').innerHTML = '';
+            battleRound = 1;
+            battleOver = false;
+        }
+        
+        function selectHero(index) {
+            userHero = { ...heroes[index] };
+            aiHero = { ...heroes[Math.floor(Math.random() * 4)] };
+            
+            document.getElementById('heroSelect').style.display = 'none';
+            document.getElementById('battleArena').style.display = 'block';
+            
+            updateBattleUI();
+            addBattleLog('你选择了 ' + userHero.name + '，我选择了 ' + aiHero.name + '～公平对战开始！');
+        }
+        
+        function updateBattleUI() {
+            const userPercent = (userHero.hp / userHero.maxHp * 100).toFixed(1);
+            const aiPercent = (aiHero.hp / aiHero.maxHp * 100).toFixed(1);
+            
+            document.getElementById('userHpBar').style.width = userPercent + '%';
+            document.getElementById('aiHpBar').style.width = aiPercent + '%';
+            document.getElementById('userHp').textContent = userHero.hp;
+            document.getElementById('userMaxHp').textContent = userHero.maxHp;
+            document.getElementById('aiHp').textContent = aiHero.hp;
+            document.getElementById('aiMaxHp').textContent = aiHero.maxHp;
+            document.getElementById('battleRound').textContent = battleRound;
+            
+            const skillBtn = document.getElementById('skillBtn');
+            if (userHero.currCd > 0) {
+                skillBtn.classList.add('disabled');
+                skillBtn.textContent = '💥 技能攻击(' + userHero.currCd + '回合)';
+            } else {
+                skillBtn.classList.remove('disabled');
+                skillBtn.textContent = '💥 技能攻击';
+            }
+        }
+        
+        function userBattleAction(action) {
+            if (battleOver) return;
+            
+            let dmg = action === 1 ? userHero.atk : (userHero.currCd === 0 ? userHero.skillDmg : 0);
+            
+            if (action === 2) {
+                if (userHero.currCd === 0) {
+                    userHero.currCd = userHero.skillCd;
+                    addBattleLog('💥 你释放技能！对敌人造成 ' + dmg + ' 点伤害！');
+                } else {
+                    return;
+                }
+            } else {
+                addBattleLog('⚔️ 你使用普通攻击，对敌人造成 ' + dmg + ' 点伤害！');
+            }
+            
+            aiHero.hp = Math.max(0, aiHero.hp - dmg);
+            updateBattleUI();
+            
+            if (aiHero.hp <= 0) {
+                endBattle(true);
+                return;
+            }
+            
+            setTimeout(aiBattleTurn, 600);
+        }
+        
+        function aiBattleTurn() {
+            if (battleOver) return;
+            
+            const aiAct = (aiHero.hp * 100 / aiHero.maxHp <= 30 && aiHero.currCd === 0) ? 2 : Math.floor(Math.random() * 2) + 1;
+            let dmg = aiAct === 1 ? aiHero.atk : (aiHero.currCd === 0 ? aiHero.skillDmg : 0);
+            
+            if (aiAct === 2) {
+                if (aiHero.currCd === 0) {
+                    aiHero.currCd = aiHero.skillCd;
+                    addBattleLog('💥 我释放技能！对你造成 ' + dmg + ' 点伤害！');
+                } else {
+                    addBattleLog('⏳ 我的技能冷却中～');
+                }
+            } else {
+                addBattleLog('⚔️ 我使用普通攻击，对你造成 ' + dmg + ' 点伤害！');
+            }
+            
+            userHero.hp = Math.max(0, userHero.hp - dmg);
+            
+            if (userHero.hp <= 0) {
+                endBattle(false);
+            } else {
+                if (userHero.currCd > 0) userHero.currCd--;
+                if (aiHero.currCd > 0) aiHero.currCd--;
+                battleRound++;
+                updateBattleUI();
+            }
+        }
+        
+        function addBattleLog(msg) {
+            const log = document.getElementById('battleLog');
+            const item = document.createElement('div');
+            item.className = 'battle-log-item';
+            item.textContent = msg;
+            log.insertBefore(item, log.firstChild);
+        }
+        
+        function endBattle(userWin) {
+            battleOver = true;
+            document.getElementById('battleActions').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'block';
+            
+            if (userWin) {
+                document.getElementById('gameOverResult').textContent = '🎉 你赢了！操作超棒！';
+                document.getElementById('gameOverResult').style.color = '#2e7d32';
+            } else {
+                document.getElementById('gameOverResult').textContent = '😢 你输了，下次加油～';
+                document.getElementById('gameOverResult').style.color = '#c62828';
+            }
+        }
+        
+        function restartBattle() {
+            resetHonorGame();
+        }
+        
+        // 计算器
+        function openCalculator() {
+            calcExpression = '';
+            calcDisplayValue = '0';
+            updateCalcDisplay();
+            openModal('calculatorModal');
+        }
+        
+        function updateCalcDisplay() {
+            document.getElementById('calcDisplay').textContent = calcDisplayValue;
+        }
+        
+        function calcInput(val) {
+            if (calcDisplayValue === '0' && val !== '.') {
+                calcDisplayValue = val;
+            } else {
+                calcDisplayValue += val;
+            }
+            calcExpression += val;
+            updateCalcDisplay();
+        }
+        
+        function calcClear() {
+            calcExpression = '';
+            calcDisplayValue = '0';
+            updateCalcDisplay();
+        }
+        
+        function calcEqual() {
+            try {
+                const result = eval(calcExpression);
+                calcDisplayValue = result.toString();
+                calcExpression = result.toString();
+            } catch (e) {
+                calcDisplayValue = 'Error';
+                calcExpression = '';
+            }
+            updateCalcDisplay();
+        }
+        
+        // 待办清单
+        function openTodoList() {
+            document.getElementById('todoInput').value = '';
+            renderTodoList();
+            openModal('todoModal');
+        }
+        
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const title = input.value.trim();
+            
+            if (!title) return;
+            
+            todos.push({ title: title, done: false });
+            localStorage.setItem('xiaowan_todos', JSON.stringify(todos));
+            
+            input.value = '';
+            renderTodoList();
+        }
+        
+        function toggleTodo(index) {
+            todos[index].done = !todos[index].done;
+            localStorage.setItem('xiaowan_todos', JSON.stringify(todos));
+            renderTodoList();
+        }
+        
+        function deleteTodo(index) {
+            todos.splice(index, 1);
+            localStorage.setItem('xiaowan_todos', JSON.stringify(todos));
+            renderTodoList();
+        }
+        
+        function renderTodoList() {
+            const list = document.getElementById('todoList');
+            const empty = document.getElementById('todoEmpty');
+            const count = document.getElementById('todoCount');
+            
+            if (todos.length === 0) {
+                empty.style.display = 'block';
+                count.textContent = '已保存 0 个任务';
+                list.innerHTML = '<div class="todo-empty" id="todoEmpty">暂无待办事项</div>';
+                return;
+            }
+            
+            empty.style.display = 'none';
+            count.textContent = '已保存 ' + todos.length + ' 个任务';
+            
+            list.innerHTML = todos.map((todo, index) => 
+                '<div class="todo-item"><input type="checkbox" class="todo-checkbox" ' + (todo.done ? 'checked' : '') + ' onchange="toggleTodo(' + index + ')"><span class="todo-text ' + (todo.done ? 'done' : '') + '">' + escapeHtml(todo.title) + '</span><button class="todo-delete" onclick="deleteTodo(' + index + ')">🗑️</button></div>'
+            ).join('');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // 笑话
+        function showJoke() {
+            const jokes = [
+                "问：为什么数学书忧郁？答：因为它有太多问题～",
+                "问：小鸭子为啥第一次会游泳？答：自带\"鸭掌\"泳圈～",
+                "问：电脑为啥不感冒？答：因为它有防火墙～",
+                "问：吃什么最容易胖？答：吃亏～",
+                "问：灯泡为啥不喜欢聊天？答：怕\"亮\"出秘密～"
+            ];
+            const joke = jokes[Math.floor(Math.random() * jokes.length)];
+            addMessage('ai', '😂 ' + joke);
+        }
+        
+        // 攻略
+        function showGuide() {
+            const guide = '🌍 我的世界生存指南来啦！\n\n1️⃣ 初始资源采集\n   - 用手或木镐采集木头，制作工作台\n   - 用工作台合成木镐，采集石头、煤炭、铁矿\n\n2️⃣ 建立庇护所\n   - 搭建简易小屋，防止夜晚怪物生成\n   - 放置火把照亮周围，避免黑暗刷怪\n\n3️⃣ 食物来源\n   - 捕捉动物并宰杀获取生肉\n   - 种植小麦、胡萝卜等作物\n   - 可酿造金苹果或烤肉提升恢复效果\n\n4️⃣ 基础装备升级\n   - 用铁矿冶炼成铁锭，制作铁装备\n   - 探索地下矿洞，寻找钻石\n   - 用附魔台进行装备附魔\n\n5️⃣ 探索与冒险\n   - 进入下界前准备好护甲、食物\n   - 收集烈焰棒、下界石英\n   - 终极目标：寻找末地要塞，击败末影龙\n\n✨ 祝你在方块世界里玩得开心！';
+            addMessage('ai', guide);
+        }
+        
+        // 学科学习
+        function startStudy(subject) {
+            const subjects = {
+                math: '📐 数学小课堂开课啦！\n\n【基础知识点】\n1. 高等数学：导数核心是"瞬时变化率"，积分是"导数的逆运算"\n2. 线性代数：矩阵乘法需满足"前矩阵列数=后矩阵行数"\n3. 概率论：古典概型需满足"样本空间有限+等可能性"\n\n【互动问答】想了解哪个知识点？\n• 导数计算例：f(x)=x²的导数是f\'(x)=2x\n• 矩阵乘法：[[1,2],[3,4]] × [[5],[6]] = [[17],[39]]\n• 掷骰子出偶数的概率 = 3/6 = 0.5',
+                chinese: '📖 文学积累时间到！\n\n【基础知识点】\n1. 古文常识："四书"指《论语》《孟子》《大学》《中庸》，"五经"含《诗经》《尚书》等\n2. 修辞手法：比喻、拟人、排比\n3. 现代文阅读：主旨题需"抓首尾段+关键词"\n\n【诗词分享】\n李白《静夜思》：\n床前明月光，疑是地上霜。\n举头望明月，低头思故乡。',
+                english: '📚 英语基础巩固！\n\n【基础知识点】\n1. 语法：一般现在时表"常态/真理"，现在完成时表"过去动作影响现在"\n2. 高频词汇：daily（日常的）、achieve（实现）、significance（意义）\n3. 口语："Could you help me?"（礼貌请求）、"I\'m afraid not."（委婉拒绝）\n\n【语法填空】\nHe ______ (go) to school every day.\n答案：goes（一般现在时，主语三单）',
+                politics: '🏛️ 思想理论学习！\n\n【基础知识点】\n1. 马克思主义：核心是"辩证唯物主义"和"历史唯物主义"\n2. 中国特色社会主义："四个全面"战略布局\n3. 道德修养：社会主义核心价值观个人层面\n\n【"四个全面"完整表述】\n• 全面建设社会主义现代化国家\n• 全面深化改革\n• 全面依法治国\n• 全面从严治党',
+                economics: '📊 经济学入门！\n\n【基础知识点】\n1. 微观经济：需求定理"价格上升→需求量下降"\n2. 宏观经济：GDP是"一国一年内生产的最终产品总价值"\n3. 政策工具：财政政策（税收、政府支出）、货币政策（利率、准备金率）\n\n【例题】\n奶茶原价15元每天卖100杯，涨价到25元后每天卖50杯，符合"价格升→需求降"',
+                cs: '💻 计算机基础科普！\n\n【基础知识点】\n1. 硬件：CPU是"运算控制中心"，内存临时存数据，硬盘长期存数据\n2. 软件：操作系统是"硬件与软件的桥梁"\n3. 网络：IP地址是"设备在网络中的唯一标识"\n\n【内存vs硬盘】\n内存断电数据消失，速度快；\n硬盘断电数据保留，速度慢。',
+                mechanical: '⚙️ 机械基础讲解！\n\n【基础知识点】\n1. 机械原理：齿轮机构（传递运动/动力）、凸轮机构（将旋转变往复）\n2. 材料力学：应力=力/截面积\n3. 机械设计：核心是"满足功能+安全可靠"\n\n【齿轮作用】\n一对齿轮啮合，若主动轮10齿、从动轮20齿，\n主动轮转2圈→从动轮转1圈（减速增扭）',
+                law: '⚖️ 法学基础普及！\n\n【基础知识点】\n1. 民法：调整"平等主体间人身/财产关系"\n2. 刑法：规定"犯罪与刑罚"\n3. 宪法：我国根本大法，规定国家性质、公民基本权利\n\n【民法vs刑法区别】\n欠别人1000元不还→民法（需还钱）\n偷别人1000元→刑法（可能判刑）',
+                medical: '🏥 健康知识科普！\n\n【基础知识点】\n1. 生理学：心脏是"循环系统泵"\n2. 病理学：感冒多由病毒引起，细菌感染需用抗生素\n3. 健康常识：成人正常体温36.0-37.2℃\n\n【体温判断】\n37.3-38℃为低热\n38.1-39℃为中度热\n39.1-40℃为高热（高热需及时就医）'
+            };
+            
+            if (subjects[subject]) {
+                addMessage('ai', subjects[subject]);
+            }
+        }
+        
+        // ========== AI对话功能 ==========
+        
+        // AI对话全局变量
+        let aiChatMessages = [];
+        let aiSystemSetting = localStorage.getItem('xiaowan_ai_setting') || '';
+        let isAiLoading = false;
+        
+        // 备用API配置
+        const AI_API_URL = 'https://www.oiapi.net/api/BigModel';
+        
+        // 打开AI对话弹窗
+        function openAIChat() {
+            document.getElementById('aiChatModal').classList.add('show');
+            document.getElementById('aiChatInput').focus();
+            
+            // 如果有保存的角色设定，显示在输入框
+            if (aiSystemSetting) {
+                const settingPreview = aiSystemSetting.length > 30 
+                    ? aiSystemSetting.substring(0, 30) + '...' 
+                    : aiSystemSetting;
+                console.log('当前AI角色设定：' + settingPreview);
+            }
+            
+            // 添加AI输入框的Enter事件
+            const aiChatInput = document.getElementById('aiChatInput');
+            aiChatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendAIChat();
+                }
+            });
+        }
+        
+        // 关闭AI对话弹窗
+        function closeAIChat() {
+            document.getElementById('aiChatModal').classList.remove('show');
+        }
+        
+        // 发送AI对话消息
+        async function sendAIChat() {
+            const input = document.getElementById('aiChatInput');
+            const message = input.value.trim();
+            
+            if (!message || isAiLoading) return;
+            
+            // 添加用户消息到界面
+            addAIMessage('user', message);
+            
+            // 清空输入框
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // 显示加载状态
+            showAILoading();
+            
+            try {
+                isAiLoading = true;
+                document.getElementById('aiChatSend').disabled = true;
+                
+                // 准备请求参数
+                const params = new URLSearchParams();
+                params.append('message', message);
+                
+                // 如果有系统设定，添加system参数
+                if (aiSystemSetting && aiSystemSetting.trim() !== '') {
+                    params.append('system', aiSystemSetting);
+                }
+                
+                // 发送API请求
+                const response = await fetch(`${AI_API_URL}/?${params.toString()}`);
+                const data = await response.json();
+                
+                // 处理API响应
+                if (data.code === 1 && data.message) {
+                    addAIMessage('ai', data.message);
+                } else {
+                    // 如果第一个API失败，尝试备用方法
+                    console.log('主API返回错误，尝试备用方案...');
+                    const backupResponse = await callBackupAPI(message);
+                    addAIMessage('ai', backupResponse);
+                }
+            } catch (error) {
+                console.error('API请求失败:', error);
+                // 尝试备用API
+                try {
+                    const backupResponse = await callBackupAPI(message);
+                    addAIMessage('ai', backupResponse);
+                } catch (backupError) {
+                    addAIMessage('ai', '抱歉，我现在有点忙，请稍后再试。如果问题持续，请检查网络连接。');
+                }
+            } finally {
+                isAiLoading = false;
+                document.getElementById('aiChatSend').disabled = false;
+            }
+        }
+        
+        // 备用API调用
+        async function callBackupAPI(message) {
+            // 本地简单回复作为备用方案
+            const localResponses = [
+                '我理解你的问题！让我思考一下...',
+                '这是一个很有趣的问题！',
+                '好的，我收到了你的消息。',
+                '让我帮你分析一下这个问题。',
+                '我正在学习如何更好地回答这类问题！',
+                '谢谢你的提问，我会继续改进的。',
+                '这个问题很有意思，让我们一起探讨。',
+                '我收到了！虽然我现在可能无法给出完美答案，但我会努力的。'
+            ];
+            
+            // 模拟API延迟
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // 根据消息内容给出相关回复
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('你好') || lowerMessage.includes('hi') || lowerMessage.includes('hello')) {
+                return '你好呀！很高兴见到你！我是小万AI助手。虽然我现在连接AI服务遇到了一些小问题，但我依然可以陪你聊天！你想聊什么呢？😊';
+            }
+            
+            if (lowerMessage.includes('名字') || lowerMessage.includes('是谁')) {
+                return '我是小万AI助手！虽然现在AI服务暂时无法使用，但我可以陪你聊天、玩游戏（猜数字、王者荣耀等）、使用计算器和待办清单等功能。';
+            }
+            
+            if (lowerMessage.includes('帮助') || lowerMessage.includes('能做什么')) {
+                return '我可以帮你做很多事情哦！\n\n🎮 游戏：猜数字、王者荣耀对战\n🧮 工具：计算器、待办清单\n💬 聊天：虽然AI服务暂时不可用，但我可以陪你闲聊\n📚 学习：各学科知识点讲解\n\n虽然现在AI深度对话功能暂时无法使用，但其他功能都可以正常使用！';
+            }
+            
+            if (lowerMessage.includes('问题') || lowerMessage.includes('错误')) {
+                return '抱歉，AI深度对话服务暂时无法使用。这可能是由于API服务暂时不可用导致的。你可以：\n1. 稍后再试\n2. 使用其他功能（游戏、计算器等）\n3. 等待服务恢复\n\n感谢你的理解！🙏';
+            }
+            
+            // 返回随机回复
+            return localResponses[Math.floor(Math.random() * localResponses.length)] + '\n\n（当前AI服务暂时不可用，以上为本地备用回复。请稍后再试或使用其他功能。）';
+        }
+        
+        // 添加AI对话消息到界面
+        function addAIMessage(role, content) {
+            const container = document.getElementById('aiChatMessages');
+            const emptyState = container.querySelector('.ai-chat-empty');
+            
+            // 移除空状态和加载状态
+            if (emptyState) {
+                emptyState.remove();
+            }
+            removeAILoading();
+            
+            // 创建消息元素
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'ai-message ' + role;
+            
+            if (role === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="ai-message-content">${escapeHtml(content)}</div>
+                    <div class="ai-message-avatar">👤</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="ai-message-avatar">🤖</div>
+                    <div class="ai-message-content">${formatAIResponse(content)}</div>
+                `;
+            }
+            
+            container.appendChild(messageDiv);
+            
+            // 保存到消息历史
+            aiChatMessages.push({ role, content, timestamp: Date.now() });
+            
+            // 滚动到底部
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // 显示AI加载动画
+        function showAILoading() {
+            const container = document.getElementById('aiChatMessages');
+            const emptyState = container.querySelector('.ai-chat-empty');
+            
+            // 移除空状态
+            if (emptyState) {
+                emptyState.remove();
+            }
+            
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'ai-loading';
+            loadingDiv.id = 'aiLoading';
+            loadingDiv.innerHTML = `
+                <div class="ai-loading-dot"></div>
+                <div class="ai-loading-dot"></div>
+                <span style="font-size: 13px; color: #666;">AI思考中...</span>
+            `;
+            
+            container.appendChild(loadingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // 移除AI加载动画
+        function removeAILoading() {
+            const loading = document.getElementById('aiLoading');
+            if (loading) {
+                loading.remove();
+            }
+        }
+        
+        // 格式化AI响应（处理换行和代码块）
+        function formatAIResponse(content) {
+            // 处理代码块
+            content = content.replace(/```(\w*)\n([\s\S]*?)```/g, function(match, lang, code) {
+                return '<pre style="background: #f5f5f5; padding: 12px; border-radius: 8px; margin: 10px 0; overflow-x: auto; font-family: monospace; font-size: 13px;"><code>' + escapeHtml(code.trim()) + '</code></pre>';
+            });
+            
+            // 处理行内代码
+            content = content.replace(/`([^`]+)`/g, '<code style="background: #f5f5f5; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 13px;">$1</code>');
+            
+            // 处理换行
+            content = content.replace(/\n/g, '<br>');
+            
+            return content;
+        }
+        
+        // 打开AI角色设置弹窗
+        function openAISetting() {
+            document.getElementById('aiSettingInput').value = aiSystemSetting;
+            document.getElementById('aiSettingModal').classList.add('show');
+        }
+        
+        // 关闭AI角色设置弹窗
+        function closeAISetting() {
+            document.getElementById('aiSettingModal').classList.remove('show');
+        }
+        
+        // 保存AI角色设定
+        function saveAISetting() {
+            const setting = document.getElementById('aiSettingInput').value.trim();
+            
+            if (setting) {
+                aiSystemSetting = setting;
+                localStorage.setItem('xiaowan_ai_setting', setting);
+            } else {
+                aiSystemSetting = '';
+                localStorage.removeItem('xiaowan_ai_setting');
+            }
+            
+            closeAISetting();
+            
+            // 显示提示
+            addAIMessage('ai', '✅ AI角色设定已更新！现在我会以新的角色来回复你～');
+        }
+        
+        // 使用示例设定
+        function useAISetting(setting) {
+            document.getElementById('aiSettingInput').value = setting;
+        }
+    </script>
+</body>
+</html>

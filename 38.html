@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>沉浸式番茄钟</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+    --bg:#1e293b;
+    --card:#334155;
+    --accent:#f43f5e;
+    --accent-light:#fb7185;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --radius:20px;
+    --shadow:0 25px 50px -12px rgba(0,0,0,.4);
+    --transition:.4s cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+    font-family:Inter,system-ui,sans-serif;color:var(--text);
+}
+.container{
+    width:360px;
+    padding:40px 30px;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    text-align:center;
+    transition:transform var(--transition);
+}
+.container:hover{transform:translateY(-5px)}
+h1{font-size:28px;font-weight:700;margin-bottom:10px}
+#display{
+    font-size:64px;
+    font-weight:700;
+    margin:25px 0 35px;
+    letter-spacing:2px;
+    transition:color var(--transition);
+}
+.controls{display:flex;gap:14px;justify-content:center}
+button{
+    flex:1;
+    padding:14px 0;
+    border:none;
+    border-radius:var(--radius);
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background var(--transition),transform var(--transition);
+}
+#startBtn{background:var(--accent);color:#fff}
+#startBtn:hover{background:var(--accent-light);transform:scale(1.05)}
+#resetBtn{background:var(--muted);color:#fff}
+#resetBtn:hover{background:#64748b}
+.progress-ring{
+    margin:0 auto 25px;
+    width:220px;height:220px;
+    position:relative;
+}
+.progress-ring svg{
+    width:100%;height:100%;
+    transform:rotate(-90deg);
+}
+.progress-ring circle{
+    fill:none;
+    stroke:var(--muted);
+    stroke-width:12;
+    stroke-linecap:round;
+}
+.progress-ring .progress{
+    fill:none;
+    stroke:var(--accent);
+    stroke-width:12;
+    stroke-dasharray:628;
+    stroke-dashoffset:628;
+    transition:stroke-dashoffset var(--transition);
+}
+.mode-tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:25px;
+}
+.mode-tabs button{
+    background:transparent;
+    color:var(--muted);
+    border:2px solid var(--muted);
+    padding:8px 0;
+    flex:1;
+}
+.mode-tabs .active{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+}
+.task-input{
+    width:100%;
+    margin-top:25px;
+}
+.task-input input{
+    width:100%;
+    padding:14px 18px;
+    border:none;
+    border-radius:var(--radius);
+    font-size:15px;
+    background:#475569;
+    color:#fff;
+}
+.task-input input::placeholder{color:#cbd5e1}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>番茄钟</h1>
+
+    <div class="mode-tabs">
+        <button id="pomodoroTab" class="active" onclick="setMode('pomodoro')">番茄</button>
+        <button id="shortTab" onclick="setMode('short')">短休</button>
+        <button id="longTab" onclick="setMode('long')">长休</button>
+    </div>
+
+    <div class="progress-ring">
+        <svg>
+            <circle cx="110" cy="110" r="100"></circle>
+            <circle class="progress" cx="110" cy="110" r="100"></circle>
+        </svg>
+    </div>
+
+    <div id="display">25:00</div>
+
+    <div class="controls">
+        <button id="startBtn" onclick="toggleTimer()">开始</button>
+        <button id="resetBtn" onclick="resetTimer()">重置</button>
+    </div>
+
+    <div class="task-input">
+        <input id="taskName" type="text" placeholder="正在做什么任务？" />
+    </div>
+</div>
+
+<script>
+const modes={pomodoro:25*60,short:5*60,long:15*60};
+let mode='pomodoro';
+let timeLeft=modes[mode];
+let timer=null;
+let isRunning=false;
+
+const display=document.getElementById('display');
+const progress=document.querySelector('.progress');
+const circumference=2*Math.PI*100;
+
+function setMode(newMode){
+    mode=newMode;
+    timeLeft=modes[mode];
+    resetTimer();
+    document.querySelectorAll('.mode-tabs button').forEach(btn=>btn.classList.remove('active'));
+    document.getElementById(mode+'Tab').classList.add('active');
+}
+function updateDisplay(){
+    const m=String(Math.floor(timeLeft/60)).padStart(2,'0');
+    const s=String(timeLeft%60).padStart(2,'0');
+    display.textContent=`${m}:${s}`;
+    const offset=circumference*(1-timeLeft/modes[mode]);
+    progress.style.strokeDashoffset=offset;
+}
+function toggleTimer(){
+    if(isRunning){
+        clearInterval(timer);
+        document.getElementById('startBtn').textContent='继续';
+    }else{
+        timer=setInterval(()=>{
+            timeLeft--;
+            updateDisplay();
+            if(timeLeft<=0){
+                clearInterval(timer);
+                playSound();
+                notify();
+                resetTimer();
+            }
+        },1000);
+        document.getElementById('startBtn').textContent='暂停';
+    }
+    isRunning=!isRunning;
+}
+function resetTimer(){
+    clearInterval(timer);
+    timeLeft=modes[mode];
+    updateDisplay();
+    isRunning=false;
+    document.getElementById('startBtn').textContent='开始';
+}
+function playSound(){
+    const audio=new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+    audio.play();
+}
+function notify(){
+    const task=document.getElementById('taskName').value || '番茄钟';
+    if('Notification' in window && Notification.permission==='granted'){
+        new Notification(`${mode==='pomodoro'?'工作结束！':'休息结束！'}`,{body:task});
+    }
+}
+if('Notification' in window){
+    Notification.requestPermission();
+}
+updateDisplay();
+</script>
+</body>
+</html>

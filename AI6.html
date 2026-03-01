@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phi-4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@4/marked.min.js"></script>
+    <style>
+        @keyframes pulse {
+            50% { opacity: .5; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-pulse-custom {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        /* Markdown 样式 */
+        .markdown-content pre {
+            background-color: #f3f3f3;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+        
+        .markdown-content code {
+            background-color: #f3f3f3;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        .markdown-content pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+        
+        .markdown-content blockquote {
+            border-left: 3px solid #e5e5e5;
+            padding-left: 1rem;
+            margin-left: 0;
+            color: #555;
+        }
+        
+        .markdown-content ul, 
+        .markdown-content ol {
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        .markdown-content li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .markdown-content h1, 
+        .markdown-content h2, 
+        .markdown-content h3, 
+        .markdown-content h4, 
+        .markdown-content h5, 
+        .markdown-content h6 {
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .markdown-content h1 { font-size: 1.5rem; }
+        .markdown-content h2 { font-size: 1.3rem; }
+        .markdown-content h3 { font-size: 1.1rem; }
+        
+        .markdown-content a {
+            color: #333;
+            text-decoration: underline;
+        }
+        
+        .markdown-content table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+            font-size: 0.9em;
+        }
+        
+        .markdown-content th, 
+        .markdown-content td {
+            border: 1px solid #e5e5e5;
+            padding: 0.5rem;
+            text-align: left;
+        }
+        
+        .markdown-content th {
+            background-color: #f3f3f3;
+        }
+        
+        .markdown-content hr {
+            border: none;
+            border-top: 1px solid #e5e5e5;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body class="bg-white flex flex-col h-screen">
+    <div id="settings-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-lg font-semibold">角色设置</h3>
+                <button id="close-settings" class="text-gray-700 hover:text-black">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">系统角色设定</label>
+                <textarea id="system-prompt" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-gray-400 focus:border-gray-400" placeholder="例如: 你是一个专业的心理咨询师，用温和的语气回答用户的问题..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">这将影响AI的回复风格和角色定位</p>
+            </div>
+            <div class="flex justify-end border-t pt-4">
+                <button id="save-settings" class="px-4 py-2 bg-gray-800 text-white rounded-md hover:bg-black focus:outline-none focus:ring-1 focus:ring-gray-500">
+                    保存设置
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-white border-b py-3 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-lg sm:text-xl font-medium flex items-center gap-2">
+                <i class="fas fa-robot"></i>
+                <span>Phi-4</span>
+            </h1>
+            <button id="open-settings" class="text-gray-700 hover:text-black p-1 rounded hover:bg-gray-100">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+    </header>
+    
+    <main id="chat-container" class="flex-1 overflow-y-auto py-4 px-4 sm:px-6 max-w-4xl mx-auto w-full">
+        <div class="message ai-message animate-fade-in max-w-3xl mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <div class="markdown-content text-gray-800">
+                你好！我是AI助手，请问有什么可以帮您的吗？
+            </div>
+        </div>
+    </main>
+    
+    <div class="bg-white border-t py-3 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto flex gap-2">
+            <input 
+                id="user-input" 
+                type="text" 
+                placeholder="输入您的问题..." 
+                class="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
+                autocomplete="off"
+            >
+            <button 
+                id="send-button" 
+                class="w-10 h-10 flex items-center justify-center bg-gray-800 text-white rounded-full hover:bg-black focus:outline-none focus:ring-1 focus:ring-gray-500"
+            >
+                <i class="fas fa-paper-plane text-sm"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatContainer = document.getElementById('chat-container');
+            const userInput = document.getElementById('user-input');
+            const sendButton = document.getElementById('send-button');
+            const settingsModal = document.getElementById('settings-modal');
+            const openSettingsBtn = document.getElementById('open-settings');
+            const closeSettingsBtn = document.getElementById('close-settings');
+            const saveSettingsBtn = document.getElementById('save-settings');
+            const systemPromptInput = document.getElementById('system-prompt');
+            
+            const savedSystemPrompt = localStorage.getItem('aiSystemPrompt');
+            if (savedSystemPrompt) {
+                systemPromptInput.value = savedSystemPrompt;
+            }
+            
+            async function sendMessage() {
+                const message = userInput.value.trim();
+                if (message === '') return;
+                
+                addUserMessage(message);
+                userInput.value = '';
+                
+                const reasoningId = showReasoningStatus();
+                
+                const skeletonId = showSkeleton();
+                
+                try {
+                    const systemPrompt = systemPromptInput.value.trim();
+                    
+                    // 调用Phi-4 API
+                    let apiUrl = `https://api.fohok.xin/API/phi-4.php?question=${encodeURIComponent(message)}`;
+                    if (systemPrompt) {
+                        apiUrl += `&system=${encodeURIComponent(systemPrompt)}`;
+                    }
+                    
+                    const response = await fetch(apiUrl);
+                    const data = await response.json();
+                    
+                    if (data.code === 200) {
+                        removeSkeleton(skeletonId);
+                        removeReasoningStatus(reasoningId);
+                        addAIMessage(data.content);
+                    } else {
+                        throw new Error('返回错误');
+                    }
+                } catch (error) {
+                    removeSkeleton(skeletonId);
+                    removeReasoningStatus(reasoningId);
+                    addAIMessage('抱歉，获取回复时出错了。请稍后再试。');
+                    console.error('调用错误:', error);
+                }
+            }
+            
+            function addUserMessage(text) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message user-message animate-fade-in max-w-3xl mb-4 ml-auto p-3 sm:p-4 bg-gray-800 text-white rounded-lg';
+                messageDiv.textContent = text;
+                chatContainer.appendChild(messageDiv);
+                scrollToBottom();
+            }
+            
+            function addAIMessage(text) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message ai-message animate-fade-in max-w-3xl mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200';
+                
+                // 使用marked.js渲染Markdown-AI模型大多数返回Markdown语法
+                messageDiv.innerHTML = `<div class="markdown-content text-gray-800">${marked.parse(text)}</div>`;
+                
+                chatContainer.appendChild(messageDiv);
+                scrollToBottom();
+            }
+            
+            function showSkeleton() {
+                const skeletonId = 'skeleton-' + Date.now();
+                const skeletonDiv = document.createElement('div');
+                skeletonDiv.id = skeletonId;
+                skeletonDiv.className = 'message ai-message max-w-3xl mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200';
+                
+                skeletonDiv.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="h-4 bg-gray-200 rounded-full animate-pulse-custom w-3/4"></div>
+                        <div class="h-4 bg-gray-200 rounded-full animate-pulse-custom w-full"></div>
+                        <div class="h-4 bg-gray-200 rounded-full animate-pulse-custom w-5/6"></div>
+                    </div>
+                `;
+                
+                chatContainer.appendChild(skeletonDiv);
+                scrollToBottom();
+                return skeletonId;
+            }
+            
+            function removeSkeleton(id) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.remove();
+                }
+            }
+            
+            function showReasoningStatus() {
+                const reasoningId = 'reasoning-' + Date.now();
+                const reasoningDiv = document.createElement('div');
+                reasoningDiv.id = reasoningId;
+                reasoningDiv.className = 'text-xs text-gray-500 mb-2 flex items-center gap-1';
+                
+                reasoningDiv.innerHTML = `
+                    <span>Phi-4正在思考</span>
+                    <span class="flex gap-1">
+                        <span class="inline-block h-1.5 w-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0s"></span>
+                        <span class="inline-block h-1.5 w-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></span>
+                        <span class="inline-block h-1.5 w-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></span>
+                    </span>
+                `;
+                
+                const userMessages = document.querySelectorAll('.user-message');
+                if (userMessages.length > 0) {
+                    userMessages[userMessages.length - 1].after(reasoningDiv);
+                } else {
+                    chatContainer.appendChild(reasoningDiv);
+                }
+                
+                scrollToBottom();
+                return reasoningId;
+            }
+            
+            function removeReasoningStatus(id) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.remove();
+                }
+            }
+            
+            function scrollToBottom() {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+            
+            sendButton.addEventListener('click', sendMessage);
+            
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            openSettingsBtn.addEventListener('click', function() {
+                settingsModal.classList.remove('hidden');
+            });
+            
+            closeSettingsBtn.addEventListener('click', function() {
+                settingsModal.classList.add('hidden');
+            });
+            
+            saveSettingsBtn.addEventListener('click', function() {
+                localStorage.setItem('aiSystemPrompt', systemPromptInput.value);
+                settingsModal.classList.add('hidden');
+                addAIMessage('角色设置已保存，将影响后续对话');
+            });
+            
+            settingsModal.addEventListener('click', function(e) {
+                if (e.target === settingsModal) {
+                    settingsModal.classList.add('hidden');
+                }
+            });
+            
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>

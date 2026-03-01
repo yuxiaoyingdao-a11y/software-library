@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>247班2025秋季期...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            padding: 10px;
+        }
+        /* 顶部导航栏 */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .back-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+        }
+        .page-title {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+            margin-right: 34px;
+            cursor: pointer;
+        }
+        .wechat-icons {
+            position: absolute;
+            right: 0;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .wechat-icons img {
+            width: 24px;
+            height: 24px;
+        }
+        /* 查询结果标题 */
+        .result-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 10px 0 20px;
+            color: #333;
+        }
+        /* 成绩单表格 - 完全复刻原图样式 */
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .score-table td {
+            border: 1px solid #d9e6f2;
+            padding: 10px 8px;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+        .score-table td:first-child {
+            background-color: #e8f4fc;
+            color: #333;
+            font-weight: 500;
+            width: 35%;
+        }
+        .score-table td:last-child {
+            color: #333;
+            text-align: left;
+            padding-left: 15px;
+            cursor: pointer;
+        }
+        /* 底部提示文字 */
+        .tips-text {
+            color: #007aff;
+            font-size: 16px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        /* 公众号二维码区域 */
+        .qrcode-box {
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .qrcode-desc {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+        }
+        .qrcode-desc strong {
+            font-size: 16px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .qrcode-img {
+            width: 100px;
+            height: 100px;
+            border: 1px solid #eeeeee;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 12px;
+        }
+        /* 底部功能栏 */
+        .footer-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #ffffff;
+            padding: 10px 0;
+            border-radius: 4px;
+        }
+        .footer-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #666;
+        }
+        .footer-item img {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 5px;
+        }
+        /* 易查分标识 */
+        .yichafen-tag {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .yichafen-tag span {
+            color: #007aff;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        /* 编辑弹窗 - 点击单元格后弹出 */
+        .edit-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+        }
+        .edit-modal input {
+            width: 220px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .modal-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .confirm-btn {
+            background: #007aff;
+            color: #ffffff;
+        }
+        .cancel-btn {
+            background: #f0f0f0;
+            color: #666;
+        }
+        /* 遮罩层 */
+        .mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 999;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 遮罩层 -->
+    <div class="mask" id="mask"></div>
+    
+    <!-- 编辑弹窗 -->
+    <div class="edit-modal" id="editModal">
+        <input type="text" id="editInput" placeholder="请输入修改内容">
+        <div class="btn-group">
+            <button class="modal-btn confirm-btn" onclick="confirmEdit()">确定</button>
+            <button class="modal-btn cancel-btn" onclick="cancelEdit()">取消</button>
+        </div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjAgMTJINFYxMkgyMFoiIGZpbGw9IiM0NDQiLz48cGF0aCBkPSJNMTAgMTZNNCAxMkgyTTEwIDhNMTAgMTZNNCAxMkgyTTEwIDhNMTAgMTZNNCAxMkgyTTEwIDhNMTAgMTZNNCAxMkgyTTEwIDgiIGZpbGw9IiM0NDQiIHN0cm9rZT0iIzQ0NCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=" class="back-icon" alt="返回">
+        <div class="page-title" id="classTitle" onclick="showEditModal('classTitle')">247班2025秋季期...</div>
+        <div class="wechat-icons">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkM2LjQ3NyAyIDIgNi40NzcgMiAxMkMyIDE3LjUyMyA2LjQ3NyAyMiAxMiAyMkMyMTUuNTIzIDIyIDIwIDE3LjUyMyAyMCAxMkMyMCA2LjQ3NyAxNS41MjMgMiAxMiAyTTExIDE3Ljk2OEw2LjUxNDcgMTMuNDg0QzUuOTc0NyAxMi45NDQgNS45NzQ3IDEyLjAzNiA2LjUxNDcgMTEuNDk2TDEwLjk3MSA3LjAzNUMxMS40NzEgNi41MzUgMTIuNTI5IDYuNTM1IDEzLjAyOSA3LjAzNUwxNy40ODUzIDExLjQ5NkMxOC4wMjUzIDEyLjAzNiAxOC4wMjUzIDEyLjk0NCAxNy40ODUzIDEzLjQ4NEwxMyAxNy45NjhDMTEuOTc5IDE4Ljk4OSAxMC4wMjEgMTguOTg5IDkgMTcuOTY4TTEyIDE1QzEzLjA4MSAxNSAxNCAxNC4wODEgMTQgMTNDMTQgMTEuOTE5IDEzLjA4MSAxMSAxMiAxMUMxMC45MTkgMTEgMTAgMTEuOTE5IDEwIDEzQzEwIDE0LjA4MSAxMC45MTkgMTUgMTIgMTVaIiBmaWxsPSIjNDQ0Ii8+PC9zdmc+" alt="更多">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkM2LjQ3NyAyIDIgNi40NzcgMiAxMkMyIDE3LjUyMyA2LjQ3NyAyMiAxMiAyMkMyMTUuNTIzIDIyIDIwIDE3LjUyMyAyMCAxMkMyMCA2LjQ3NyAxNS41MjMgMiAxMiAyTTExIDE3Ljk2OEw2LjUxNDcgMTMuNDg0QzUuOTc0NyAxMi45NDQgNS45NzQ3IDEyLjAzNiA2LjUxNDcgMTEuNDk2TDEwLjk3MSA3LjAzNUMxMS40NzEgNi41MzUgMTIuNTI5IDYuNTM1IDEzLjAyOSA3LjAzNUwxNy40ODUzIDExLjQ5NkMxOC4wMjUzIDEyLjAzNiAxOC4wMjUzIDEyLjk0NCAxNy40ODUzIDEzLjQ4NEwxMyAxNy45NjhDMTEuOTc5IDE4Ljk4OSAxMC4wMjEgMTguOTg5IDkgMTcuOTY4TTEyIDE1QzEzLjA4MSAxNSAxNCAxNC4wODEgMTQgMTNDMTQgMTEuOTE5IDEzLjA4MSAxMSAxMiAxMUMxMC45MTkgMTEgMTAgMTEuOTE5IDEwIDEzQzEwIDE0LjA4MSAxMC45MTkgMTUgMTIgMTVaIiBmaWxsPSIjNDQ0Ii8+PC9zdmc+" alt="刷新">
+        </div>
+    </div>
+
+    <!-- 查询结果标题 -->
+    <div class="result-title">查询结果</div>
+
+    <!-- 成绩单表格 - 完全和原图一致 -->
+    <table class="score-table">
+        <tr><td>姓名</td><td id="cell-name" onclick="showEditModal('cell-name')">你的名字</td></tr>
+        <tr><td>语文</td><td id="cell-chinese" onclick="showEditModal('cell-chinese')">43</td></tr>
+        <tr><td>等级</td><td id="cell-chinese-level" onclick="showEditModal('cell-chinese-level')">C+</td></tr>
+        <tr><td>数学</td><td id="cell-math" onclick="showEditModal('cell-math')">33</td></tr>
+        <tr><td>等级</td><td id="cell-math-level" onclick="showEditModal('cell-math-level')">B</td></tr>
+        <tr><td>英语</td><td id="cell-english" onclick="showEditModal('cell-english')">28.5</td></tr>
+        <tr><td>等级</td><td id="cell-english-level" onclick="showEditModal('cell-english-level')">C+</td></tr>
+        <tr><td>物理</td><td id="cell-physics" onclick="showEditModal('cell-physics')">40</td></tr>
+        <tr><td>等级</td><td id="cell-physics-level" onclick="showEditModal('cell-physics-level')">B</td></tr>
+        <tr><td>历史</td><td id="cell-history" onclick="showEditModal('cell-history')">19</td></tr>
+        <tr><td>等级</td><td id="cell-history-level" onclick="showEditModal('cell-history-level')">C+</td></tr>
+        <tr><td>政治</td><td id="cell-politics" onclick="showEditModal('cell-politics')">33</td></tr>
+        <tr><td>等级</td><td id="cell-politics-level" onclick="showEditModal('cell-politics-level')">C+</td></tr>
+        <tr><td>地理</td><td id="cell-geography" onclick="showEditModal('cell-geography')">42</td></tr>
+        <tr><td>等级</td><td id="cell-geography-level" onclick="showEditModal('cell-geography-level')">B+</td></tr>
+        <tr><td>生物</td><td id="cell-biology" onclick="showEditModal('cell-biology')">42</td></tr>
+        <tr><td>等级</td><td id="cell-biology-level" onclick="showEditModal('cell-biology-level')">B+</td></tr>
+        <tr><td>总分</td><td id="cell-total" onclick="showEditModal('cell-total')">280.5</td></tr>
+        <tr><td>等级</td><td id="cell-total-level" onclick="showEditModal('cell-total-level')">B</td></tr>
+    </table>
+
+    <!-- 底部提示 -->
+    <div class="tips-text">对查询结果有疑问请联系我们</div>
+
+    <!-- 公众号二维码区域 -->
+    <div class="qrcode-box">
+        <div class="qrcode-desc">
+            <strong>长按关注查询公众号</strong>
+            快速进入查询 保存结果 接收通知
+        </div>
+        <div class="qrcode-img">二维码</div>
+    </div>
+
+    <!-- 底部功能栏 -->
+    <div class="footer-bar">
+        <div class="footer-item">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkM2LjQ3NyAyIDIgNi40NzcgMiAxMkMyIDE3LjUyMyA2LjQ3NyAyMiAxMiAyMkMyMTUuNTIzIDIyIDIwIDE3LjUyMyAyMCAxMkMyMCA2LjQ3NyAxNS41MjMgMiAxMiAyTTExIDE3Ljk2OEw2LjUxNDcgMTMuNDg0QzUuOTc0NyAxMi45NDQgNS45NzQ3IDEyLjAzNiA2LjUxNDcgMTEuNDk2TDEwLjk3MSA3LjAzNUMxMS40NzEgNi41MzUgMTIuNTI5IDYuNTM1IDEzLjAyOSA3LjAzNUwxNy40ODUzIDExLjQ5NkMxOC4wMjUzIDEyLjAzNiAxOC4wMjUzIDEyLjk0NCAxNy40ODUzIDEzLjQ4NEwxMyAxNy45NjhDMTEuOTc5IDE4Ljk4OSAxMC4wMjEgMTguOTg5IDkgMTcuOTY4TTEyIDE1QzEzLjA4MSAxNSAxNCAxNC4wODEgMTQgMTNDMTQgMTEuOTE5IDEzLjA4MSAxMSAxMiAxMUMxMC45MTkgMTEgMTAgMTEuOTE5IDEwIDEzQzEwIDE0LjA4MSAxMC45MTkgMTUgMTIgMTVaIiBmaWxsPSIjNDQ0Ii8+PC9zdmc+" alt="反馈">
+            <span>反馈</span>
+        </div>
+        <div class="footer-item">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkM2LjQ3NyAyIDIgNi40NzcgMiAxMkMyIDE3LjUyMyA2LjQ3NyAyMiAxMiAyMkMyMTUuNTIzIDIyIDIwIDE3LjUyMyAyMCAxMkMyMCA2LjQ3NyAxNS41MjMgMiAxMiAyTTExIDE3Ljk2OEw2LjUxNDcgMTMuNDg0QzUuOTc0NyAxMi45NDQgNS45NzQ3IDEyLjAzNiA2LjUxNDcgMTEuNDk2TDEwLjk3MSA3LjAzNUMxMS40NzEgNi41MzUgMTIuNTI5IDYuNTM1IDEzLjAyOSA3LjAzNUwxNy40ODUzIDExLjQ5NkMxOC4wMjUzIDEyLjAzNiAxOC4wMjUzIDEyLjk0NCAxNy40ODUzIDEzLjQ4NEwxMyAxNy45NjhDMTEuOTc5IDE4Ljk4OSAxMC4wMjEgMTguOTg5IDkgMTcuOTY4TTEyIDE1QzEzLjA4MSAxNSAxNCAxNC4wODEgMTQgMTNDMTQgMTEuOTE5IDEzLjA4MSAxMSAxMiAxMUMxMC45MTkgMTEgMTAgMTEuOTE5IDEwIDEzQzEwIDE0LjA4MSAxMC45MTkgMTUgMTIgMTVaIiBmaWxsPSIjNDQ0Ii8+PC9zdmc+" alt="锁定">
+            <span>锁定</span>
+        </div>
+        <div class="footer-item">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkM2LjQ3NyAyIDIgNi40NzcgMiAxMkMyIDE3LjUyMyA2LjQ3NyAyMiAxMiAyMkMyMTUuNTIzIDIyIDIwIDE3LjUyMyAyMCAxMkMyMCA2LjQ3NyAxNS41MjMgMiAxMiAyTTExIDE3Ljk2OEw2LjUxNDcgMTMuNDg0QzUuOTc0NyAxMi45NDQgNS45NzQ3IDEyLjAzNiA2LjUxNDcgMTEuNDk2TDEwLjk3MSA3LjAzNUMxMS40NzEgNi41MzUgMTIuNTI5IDYuNTM1IDEzLjAyOSA3LjAzNUwxNy40ODUzIDExLjQ5NkMxOC4wMjUzIDEyLjAzNiAxOC4wMjUzIDEyLjk0NCAxNy40ODUzIDEzLjQ4NEwxMyAxNy45NjhDMTEuOTc5IDE4Ljk4OSAxMC4wMjEgMTguOTg5IDkgMTcuOTY4TTEyIDE1QzEzLjA4MSAxNSAxNCAxNC4wODEgMTQgMTNDMTQgMTEuOTE5IDEzLjA4MSAxMSAxMiAxMUMxMC45MTkgMTEgMTAgMTEuOTE5IDEwIDEzQzEwIDE0LjA4MSAxMC45MTkgMTUgMTIgMTVaIiBmaWxsPSIjNDQ0Ii8+PC9zdmc+" alt="保存">
+            <span>保存</span>
+        </div>
+        <div class="footer-item">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMkM2LjQ3NyAyIDIgNi40NzcgMiAxMkMyIDE3LjUyMyA2LjQ3NyAyMiAxMiAyMkMyMTUuNTIzIDIyIDIwIDE3LjUyMyAyMCAxMkMyMCA2LjQ3NyAxNS41MjMgMiAxMiAyTTExIDE3Ljk2OEw2LjUxNDcgMTMuNDg0QzUuOTc0NyAxMi45NDQgNS45NzQ3IDEyLjAzNiA2LjUxNDcgMTEuNDk2TDEwLjk3MSA3LjAzNUMxMS40NzEgNi41MzUgMTIuNTI5IDYuNTM1IDEzLjAyOSA3LjAzNUwxNy40ODUzIDExLjQ5NkMxOC4wMjUzIDEyLjAzNiAxOC4wMjUzIDEyLjk0NCAxNy40ODUzIDEzLjQ4NEwxMyAxNy45NjhDMTEuOTc5IDE4Ljk4OSAxMC4wMjEgMTguOTg5IDkgMTcuOTY4TTEyIDE1QzEzLjA4MSAxNSAxNCAxNC4wODEgMTQgMTNDMTQgMTEuOTE5IDEzLjA4MSAxMSAxMiAxMUMxMC45MTkgMTEgMTAgMTEuOTE5IDEwIDEzQzEwIDE0LjA4MSAxMC45MTkgMTUgMTIgMTVaIiBmaWxsPSIjNDQ0Ii8+PC9zdmc+" alt="导出">
+            <span>导出</span>
+        </div>
+    </div>
+
+    <!-- 易查分标识 -->
+    <div class="yichafen-tag">
+        <span>发查询用易查分</span>
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAgMTZIMlYwSDEwVjE2ek0xMiAwVjE2SDE0VjBIMTJaIiBmaWxsPSIjNDQ0Ii8+PC9zdmc+" alt="易查分">
+    </div>
+
+    <script>
+        let currentEditId = ''; // 记录当前编辑的单元格ID
+
+        // 显示编辑弹窗
+        function showEditModal(cellId) {
+            currentEditId = cellId;
+            // 获取单元格当前内容并填充到输入框
+            const cellContent = document.getElementById(cellId).innerText;
+            document.getElementById('editInput').value = cellContent;
+            // 显示弹窗和遮罩
+            document.getElementById('editModal').style.display = 'block';
+            document.getElementById('mask').style.display = 'block';
+            // 聚焦输入框
+            document.getElementById('editInput').focus();
+        }
+
+        // 确认修改
+        function confirmEdit() {
+            const newContent = document.getElementById('editInput').value.trim();
+            if (newContent && currentEditId) {
+                document.getElementById(currentEditId).innerText = newContent;
+            }
+            // 关闭弹窗
+            cancelEdit();
+        }
+
+        // 取消修改
+        function cancelEdit() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('mask').style.display = 'none';
+            currentEditId = '';
+            document.getElementById('editInput').value = '';
+        }
+
+        // 点击遮罩层关闭弹窗
+        document.getElementById('mask').addEventListener('click', cancelEdit);
+    </script>
+</body>
+</html>

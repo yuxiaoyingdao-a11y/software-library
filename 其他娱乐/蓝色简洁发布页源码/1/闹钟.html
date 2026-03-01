@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        :root {
+            --bg-color: #f8f9fa ;
+            --text-color: #343a40 ;
+            --clock-hand: #343a40 ;
+            --second-hand: #dc3545 ;
+            --shadow-color: rgba(0,0,0,0.1);
+            --gradient-start: #3498db ;
+            --gradient-end: #2ecc71 ;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #282c34 ;
+                --text-color: #f8f9fa ;
+                --clock-hand: #f8f9fa ;
+                --second-hand: #dc3545 ;
+                --shadow-color: rgba(255,255,255,0.1);
+            }
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+        }
+
+        .time-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            max-width: 480px;
+            padding: 0 10px;
+        }
+
+        /* 左边：指针表盘 */
+        .clock-face {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: transparent;
+            box-shadow: 0 0 10px var(--shadow-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .hour-hand {
+            width: 4px;
+            height: 30px;
+            background: var(--clock-hand);
+            transform-origin: bottom center;
+            position: absolute;
+            left: calc(50% - 2px);
+            bottom: 50%;
+            transition: transform 0.5s ease-out;
+        }
+
+        .minute-hand {
+            width: 3px;
+            height: 50px;
+            background: var(--clock-hand);
+            transform-origin: bottom center;
+            position: absolute;
+            left: calc(50% - 1.5px);
+            bottom: 50%;
+            transition: transform 0.3s ease-out;
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 55px;
+            background: var(--second-hand);
+            transform-origin: bottom center;
+            position: absolute;
+            left: calc(50% - 1px);
+            bottom: 50%;
+            transition: transform 0.1s linear;
+        }
+
+        .digital-display {
+            color: var(--text-color);
+            text-align: center;
+            font-family: Arial, sans-serif;
+            padding: 10px;
+            background: transparent; /* 确保背景透明 */
+        }
+
+        .digital-display h2 {
+            font-size: 1.6rem;
+            margin: 0.5rem 0;
+            background: linear-gradient(to right, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .digital-display p {
+            font-size: 1.0rem;
+            margin: 0.3rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="time-container">
+        <!-- 左边：指针表盘 -->
+        <div class="clock-face">
+            <div class="hour-hand" id="hour-hand"></div>
+            <div class="minute-hand" id="minute-hand"></div>
+            <div class="second-hand" id="second-hand"></div>
+        </div>
+
+        <!-- 右边：数字显示 -->
+        <div class="digital-display">
+            <h2 id="current-time">00:00:00</h2>
+            <p id="current-weekday">星期一</p>
+            <p id="current-date">2025年7月19日</p>
+        </div>
+    </div>
+
+    <script>
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+
+            // 更新数字时间
+            const timeString = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('current-time').textContent = timeString;
+
+            // 更新星期和日期
+            const weekday = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][now.getDay()];
+            document.getElementById('current-weekday').textContent = weekday;
+            const date = now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('current-date').textContent = date;
+
+            // 计算指针角度
+            const hourAngle = ((hours % 12) + minutes / 60) * 30;
+            const minuteAngle = minutes * 6;
+            const secondAngle = seconds * 6;
+
+            // 更新指针样式
+            document.getElementById('hour-hand').style.transform = `rotate(${hourAngle}deg)`;
+            document.getElementById('minute-hand').style.transform = `rotate(${minuteAngle}deg)`;
+            document.getElementById('second-hand').style.transform = `rotate(${secondAngle}deg)`;
+        }
+
+        setInterval(updateTime, 1000);
+        updateTime();
+    </script>
+</body>
+</html>

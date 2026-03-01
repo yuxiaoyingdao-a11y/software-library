@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZT社工库Pro1.0版本</title>
+    <!-- 水墨字体 + 背景纹理 -->
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            /* 淡墨宣纸背景 */
+            background-image: url("https://picsum.photos/id/1060/1000/2000");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: #faf6ed;
+            background-blend-mode: overlay;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+        /* 手机顶部状态栏 */
+        .top-status-bar {
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #ffffff;
+            padding: 8px 15px;
+            font-size: 12px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            font-family: sans-serif;
+        }
+        /* 主标题栏（无设置按钮） */
+        .main-title-bar {
+            background-color: rgba(64, 64, 64, 0.9);
+            color: #f5f0e6;
+            padding: 12px 15px;
+            font-size: 18px;
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+        /* 内容容器 */
+        .container {
+            padding: 12px 15px;
+            background-color: rgba(250, 246, 237, 0.85);
+            margin: 15px;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+        /* 功能分组标题栏 */
+        .group-title {
+            margin: 22px 0 12px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #3a3a3a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #d4cbc0;
+        }
+        .group-title::before {
+            content: "";
+            width: 4px;
+            height: 20px;
+            background-color: #8b7d6b;
+            border-radius: 2px;
+        }
+        /* 按钮网格 */
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        /* 水墨链接按钮（点击跳转新标签，原页面不动） */
+        .func-link {
+            display: block;
+            background-color: rgba(255, 255, 255, 0.7);
+            border: 1px solid #d4cbc0;
+            border-radius: 10px;
+            padding: 15px 0;
+            text-align: center;
+            font-size: 16px;
+            color: #4a4a4a;
+            text-decoration: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            cursor: pointer; /* 鼠标悬浮显示手型 */
+        }
+        .func-link:hover {
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            border-color: #b8aa99;
+            color: #3a3a3a;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部状态栏 -->
+
+    <!-- 主标题栏 -->
+    <div class="main-title-bar">
+        <span>ZT社工库Pro1.0版本</span>
+    </div>
+
+    <!-- 内容容器 -->
+    <div class="container">
+        <!-- 1. 文件处理工具 -->
+        <div class="group-title">文件处理工具</div>
+        <div class="btn-grid">
+            <a href="javascript:void(0)" class="func-link" data-link="1/闹钟.html">闹钟</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://aisite.wejianzhan.com/site/wjzx9owj/0297eb24-85c5-45e5-b720-2809707648a7?bd_vid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnNtknjKxP7tknWf1PWT3rj01Pjm&isUseAppDirect=1&osMa=vivo&pkgName=com.intsig.camscanner&outSourceTag=2&fid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnf&ch=4&fcDocid=5014438133&ch=4&fcDocid=5014438133&bd_bxst=EiaKFf6PeTxe41Ex00DD0QkK20PetdF3K00000kLULFb85Z2EIXJ8e_0000000000acYwbR1PY7APHujwHRYrjb1n10knHR1wRcYfYfdrDnLPZsscjwKf1D4fbmLPjnYwDPaPHb4PHTLf1NKfRRzrjTLP1fLgPYiwqDDCXna0000hbjMqKs000KDFg3z70D00Kf0Hf0NTAwh1_itO_5BVqZgJo8E_t-LULFb2gKbuo2e8lWZoVXJ8e81zgIEThfVYo8tOnglsUOgJo8eQUXq_XrOeQLI000005OOOOOOOOOOCuG3-s">Word格式转换</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://aisite.wejianzhan.com/site/wjzx9owj/0297eb24-85c5-45e5-b720-2809707648a7?bd_vid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnNtknjKxP7tknWf1PWT3rj01Pjm&isUseAppDirect=1&osMa=vivo&pkgName=com.intsig.camscanner&outSourceTag=2&fid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnf&ch=4&fcDocid=5014438133&ch=4&fcDocid=5014438133&bd_bxst=EiaKFf6PeTxe41Ex00DD0QkK20PetdF3K00000kLULFb85Z2EIXJ8e_0000000000acYwbR1PY7APHujwHRYrjb1n10knHR1wRcYfYfdrDnLPZsscjwKf1D4fbmLPjnYwDPaPHb4PHTLf1NKfRRzrjTLP1fLgPYiwqDDCXna0000hbjMqKs000KDFg3z70D00Kf0Hf0NTAwh1_itO_5BVqZgJo8E_t-LULFb2gKbuo2e8lWZoVXJ8e81zgIEThfVYo8tOnglsUOgJo8eQUXq_XrOeQLI000005OOOOOOOOOOCuG3-s">Excel表格工具</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://aisite.wejianzhan.com/site/wjzx9owj/0297eb24-85c5-45e5-b720-2809707648a7?bd_vid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnNtknjKxP7tknWf1PWT3rj01Pjm&isUseAppDirect=1&osMa=vivo&pkgName=com.intsig.camscanner&outSourceTag=2&fid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnf&ch=4&fcDocid=5014438133&ch=4&fcDocid=5014438133&bd_bxst=EiaKFf6PeTxe41Ex00DD0QkK20PetdF3K00000kLULFb85Z2EIXJ8e_0000000000acYwbR1PY7APHujwHRYrjb1n10knHR1wRcYfYfdrDnLPZsscjwKf1D4fbmLPjnYwDPaPHb4PHTLf1NKfRRzrjTLP1fLgPYiwqDDCXna0000hbjMqKs000KDFg3z70D00Kf0Hf0NTAwh1_itO_5BVqZgJo8E_t-LULFb2gKbuo2e8lWZoVXJ8e81zgIEThfVYo8tOnglsUOgJo8eQUXq_XrOeQLI000005OOOOOOOOOOCuG3-s">PPT模板下载</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://aisite.wejianzhan.com/site/wjzx9owj/0297eb24-85c5-45e5-b720-2809707648a7?bd_vid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnNtknjKxP7tknWf1PWT3rj01Pjm&isUseAppDirect=1&osMa=vivo&pkgName=com.intsig.camscanner&outSourceTag=2&fid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnf&ch=4&fcDocid=5014438133&ch=4&fcDocid=5014438133&bd_bxst=EiaKFf6PeTxe41Ex00DD0QkK20PetdF3K00000kLULFb85Z2EIXJ8e_0000000000acYwbR1PY7APHujwHRYrjb1n10knHR1wRcYfYfdrDnLPZsscjwKf1D4fbmLPjnYwDPaPHb4PHTLf1NKfRRzrjTLP1fLgPYiwqDDCXna0000hbjMqKs000KDFg3z70D00Kf0Hf0NTAwh1_itO_5BVqZgJo8E_t-LULFb2gKbuo2e8lWZoVXJ8e81zgIEThfVYo8tOnglsUOgJo8eQUXq_XrOeQLI000005OOOOOOOOOOCuG3-s">文档文字提取</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://aisite.wejianzhan.com/site/wjzx9owj/0297eb24-85c5-45e5-b720-2809707648a7?bd_vid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnNtknjKxP7tknWf1PWT3rj01Pjm&isUseAppDirect=1&osMa=vivo&pkgName=com.intsig.camscanner&outSourceTag=2&fid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnf&ch=4&fcDocid=5014438133&ch=4&fcDocid=5014438133&bd_bxst=EiaKFf6PeTxe41Ex00DD0QkK20PetdF3K00000kLULFb85Z2EIXJ8e_0000000000acYwbR1PY7APHujwHRYrjb1n10knHR1wRcYfYfdrDnLPZsscjwKf1D4fbmLPjnYwDPaPHb4PHTLf1NKfRRzrjTLP1fLgPYiwqDDCXna0000hbjMqKs000KDFg3z70D00Kf0Hf0NTAwh1_itO_5BVqZgJo8E_t-LULFb2gKbuo2e8lWZoVXJ8e81zgIEThfVYo8tOnglsUOgJo8eQUXq_XrOeQLI000005OOOOOOOOOOCuG3-s">文件压缩解压</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://aisite.wejianzhan.com/site/wjzx9owj/0297eb24-85c5-45e5-b720-2809707648a7?bd_vid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnNtknjKxP7tknWf1PWT3rj01Pjm&isUseAppDirect=1&osMa=vivo&pkgName=com.intsig.camscanner&outSourceTag=2&fid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnf&ch=4&fcDocid=5014438133&ch=4&fcDocid=5014438133&bd_bxst=EiaKFf6PeTxe41Ex00DD0QkK20PetdF3K00000kLULFb85Z2EIXJ8e_0000000000acYwbR1PY7APHujwHRYrjb1n10knHR1wRcYfYfdrDnLPZsscjwKf1D4fbmLPjnYwDPaPHb4PHTLf1NKfRRzrjTLP1fLgPYiwqDDCXna0000hbjMqKs000KDFg3z70D00Kf0Hf0NTAwh1_itO_5BVqZgJo8E_t-LULFb2gKbuo2e8lWZoVXJ8e81zgIEThfVYo8tOnglsUOgJo8eQUXq_XrOeQLI000005OOOOOOOOOOCuG3-s">TXT文本编辑</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://aisite.wejianzhan.com/site/wjzx9owj/0297eb24-85c5-45e5-b720-2809707648a7?bd_vid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnNtknjKxP7tknWf1PWT3rj01Pjm&isUseAppDirect=1&osMa=vivo&pkgName=com.intsig.camscanner&outSourceTag=2&fid=PjnkPWm4PHmsn1bdnW0zP1m3PNtznWPxnf&ch=4&fcDocid=5014438133&ch=4&fcDocid=5014438133&bd_bxst=EiaKFf6PeTxe41Ex00DD0QkK20PetdF3K00000kLULFb85Z2EIXJ8e_0000000000acYwbR1PY7APHujwHRYrjb1n10knHR1wRcYfYfdrDnLPZsscjwKf1D4fbmLPjnYwDPaPHb4PHTLf1NKfRRzrjTLP1fLgPYiwqDDCXna0000hbjMqKs000KDFg3z70D00Kf0Hf0NTAwh1_itO_5BVqZgJo8E_t-LULFb2gKbuo2e8lWZoVXJ8e81zgIEThfVYo8tOnglsUOgJo8eQUXq_XrOeQLI000005OOOOOOOOOOCuG3-s">文件批量重命名</a>
+        </div>
+
+        <!-- 2. 媒体编辑工具 -->
+        <div class="group-title">媒体编辑工具</div>
+        <div class="btn-grid">
+            <a href="javascript:void(0)" class="func-link" data-link="https://h5.kwaiying.com/officialWebsite">图片裁剪美化</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://h5.kwaiying.com/officialWebsite">音频剪辑合成</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://h5.kwaiying.com/officialWebsite">视频格式转码</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://h5.kwaiying.com/officialWebsite">表情包制作器</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://h5.kwaiying.com/officialWebsite">铃声裁剪工具</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://h5.kwaiying.com/officialWebsite">视频水印去除</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://h5.kwaiying.com/officialWebsite">图片水印添加</a>
+            <a href="javascript:void(0)" class="func-link" data-link="https://h5.kwaiying.com/officialWebsite">GIF动图制作</a>
+        </div>
+        <!-- 2. 黑客装逼区 -->
+        <div class="group-title">黑客装逼代码</div>
+        <div class="btn-grid">
+            <a href="javascript:void(0)" class="func-link" data-link="黑客_0/index.html">黑客装逼</a>
+            <a href="javascript:void(0)" class="func-link" data-link="黑客终端3.0_0/index.html">黑客终端</a>
+            <a href="javascript:void(0)" class="func-link" data-link="黑客面板_0/index.html">黑客面板</a>
+            <a href="javascript:void(0)" class="func-link" data-link="黑客代码_0/index.html">Neon渗透测试控制台</a>
+        </div>
+        
+        
+        
+        <!-- 3. 仿真QQ微信区 -->
+        <div class="group-title">仿真QQ微信区</div>
+        <div class="btn-grid">
+            <a href="javascript:void(0)" class="func-link" data-link="仿真微信(新版本)_0/index.html">仿制微信模板</a>
+            <a href="javascript:void(0)" class="func-link" data-link="仿制QQ登录_0/index.html">仿制QQ模板</a>
+        </div
+        
+        
+        <!-- 2. 黑客装逼区 -->
+        <div class="group-title">实用工具类</div>
+        <div class="btn-grid">
+            <a href="javascript:void(0)" class="func-link" data-link="仿真微信(新版本)_0/1/qrcode.html">链接生成二维码</a>
+            <a href="javascript:void(0)" class="func-link" data-link="二进制转换器_0.html">二进制转换器_0</a>
+            <a href="javascript:void(0)" class="func-link" data-link="二_十六进制转换器_0.html">十六进制转换器</a>
+            <a href="javascript:void(0)" class="func-link" data-link="反应测试_0/index.html">反应测试</a>
+            <a href="javascript:void(0)" class="func-link" data-link="手机状态信息显示器.html">手机状态信息显示器</a>
+            <a href="javascript:void(0)" class="func-link" data-link="藏头诗.html">藏头诗</a>
+            <a href="javascript:void(0)" class="func-link" data-link="蓝奏云直链解析.html">蓝奏云直链解析</a>
+            <a href="javascript:void(0)" class="func-link" data-link="网络服务器综合测试工具.html">网络服务器综合测试工具</a>
+            <a href="javascript:void(0)" class="func-link" data-link="无限弹窗/index.html">无限弹窗</a>
+            <a href="javascript:void(0)" class="func-link" data-link="随机彩票.html">随机彩票</a>
+            <a href="javascript:void(0)" class="func-link" data-link="简易3d我的世界.html">简易3d我的世界</a>
+            <a href="javascript:void(0)" class="func-link" data-link="QQ头像查询器.html">QQ头像查询器</a>
+            <a href="javascript:void(0)" class="func-link" data-link="赛车对战 正式版.html">赛车对战 正式版</a>
+            <a href="javascript:void(0)" class="func-link" data-link="跳一跳完整版.html">跳一跳完整版</a>
+            <a href="javascript:void(0)" class="func-link" data-link="随机心愿生成器.html">随机心愿生成器</a>
+            <a href="javascript:void(0)" class="func-link" data-link="利用这个软件赚钱教程.html">利用这个软件赚钱教程</a>
+            <a href="javascript:void(0)" class="func-link" data-link="Nnai科技【破解版】_0/index.html">Nnai科技辅助破解版</a>
+            <a href="javascript:void(0)" class="func-link" data-link="SHH远程连接.html">SHH远程连接</a>
+            <a href="javascript:void(0)" class="func-link" data-link="Web路径探测.html">Web路径探测</a>
+            <a href="javascript:void(0)" class="func-link" data-link="代码预览工具.html">代码预览工具</a>
+            <a href="javascript:void(0)" class="func-link" data-link="电子木鱼_0/index.html">电子木鱼</a>
+            <a href="javascript:void(0)" class="func-link" data-link="电子木鱼_3997/index.html">电子木鱼备用版</a>
+            <a href="javascript:void(0)" class="func-link" data-link="万能下载器.html">万能下载器</a>
+            <a href="javascript:void(0)" class="func-link" data-link="日历.html">日历</a>
+        </div>
+
+
+    <!-- 跳转功能脚本（点击按钮在新标签打开链接，原页面不动） -->
+    <script>
+        // 获取所有带链接的按钮
+        const linkButtons = document.querySelectorAll('.func-link[data-link]');
+        // 给每个按钮添加点击事件
+        linkButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // 获取按钮上存储的链接地址
+                const targetLink = this.getAttribute('data-link');
+                // 在新标签页打开链接（原页面保持不动）
+                window.open(targetLink, '_blank');
+            });
+        });
+    </script>
+</body>
+</html>

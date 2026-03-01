@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>萌系工具箱💖</title>
+<style>
+:root{
+  --bg:#fff5f7;
+  --card:#ffffff;
+  --primary:#ff85a2;
+  --secondary:#a8e6cf;
+  --text:#5c3d2e;
+  --radius:24px;
+  --btn-radius:99px;
+  --shadow:0 4px 12px rgba(255,133,162,.18);
+  --vip-bg:rgba(255,133,162,.15);
+  --vip-color:#ff5c8d;
+  --font:"PingFang SC","Helvetica Neue",Arial,Helvetica,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:var(--font);}
+body{background:var(--bg);color:var(--text);padding-top:130px;
+     background-image: radial-gradient(#ffc8dd 1px,transparent 1px);
+     background-size: 14px 14px;}
+header{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:var(--bg);padding:14px 20px 12px;
+  box-shadow:0 2px 8px rgba(255,133,162,.12);text-align:center;
+}
+.title{font-size:26px;font-weight:900;letter-spacing:1px;margin-bottom:8px;}
+.search-box{max-width:480px;margin:0 auto;}
+.search-input{
+  width:100%;height:48px;padding:0 20px;font-size:1.05rem;
+  border:2px solid var(--primary);border-radius:var(--btn-radius);
+  outline:none;background:var(--card);transition:.25s;
+}
+.search-input:focus{box-shadow:0 0 0 4px rgba(255,133,162,.25);}
+.content{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+  gap:16px;padding:16px 20px;
+}
+.tool{
+  position:relative;
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:16px 12px;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:transform .25s;
+}
+.tool:hover{transform:translateY(-6px) scale(1.03);}
+.tool-name{font-size:15px;font-weight:700;margin-bottom:4px;}
+.tool-desc{font-size:12px;color:#888;}
+.star{
+  position:absolute;top:6px;right:8px;font-size:1.3rem;color:#ffd6e8;cursor:pointer;
+  transition:transform .2s;
+}
+.star:hover{transform:scale(1.4);}
+.star.active{color:#ff5c8d;}
+.vip-badge{
+  position:absolute;top:6px;left:8px;
+  background:var(--vip-bg);color:var(--vip-color);
+  font-size:11px;font-weight:600;padding:3px 8px;border-radius:var(--btn-radius);
+}
+@media(max-width:600px){.search-box{max-width:90%}}
+
+.modal{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(255,133,162,.35);z-index:2000;
+  justify-content:center;align-items:center;
+}
+.modal-content{
+  background:var(--card);padding:28px;border-radius:var(--radius);
+  max-width:360px;width:90%;text-align:center;box-shadow:var(--shadow);
+}
+.modal h3{color:var(--vip-color);font-size:22px;margin-bottom:15px;}
+.modal p{margin-bottom:14px;font-size:15px;}
+.modal button{
+  background:linear-gradient(135deg,var(--primary),var(--vip-color));
+  color:#fff;border:none;padding:12px 28px;border-radius:var(--btn-radius);
+  font-size:16px;font-weight:bold;cursor:pointer;transition:.25s;
+}
+.modal button:hover{transform:scale(1.08);}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title">实用工具</h1>
+  <div class="search-box">
+    <input class="search-input" placeholder="搜 133个工具~" oninput="filterTools(this.value)">
+  </div>
+</header>
+
+<div class="content" id="content"></div>
+
+<!-- 弹窗 -->
+<div class="modal" id="vip-modal">
+  <div class="modal-content">
+    <h3>💖 会员限定</h3>
+    <p>该功能仅对会员小可爱开放~</p>
+    <p>永久会员仅需 <strong>8.8</strong> 元 ✨</p>
+    <button onclick="location.href='VIP.html'">立即拥有 🎁</button>
+  </div>
+</div>
+
+<script>
+// 会员状态
+let membershipData = localStorage.getItem('memberStatus') ? 
+    JSON.parse(localStorage.getItem('memberStatus')) : 
+    { isActive: false, expiryDate: null, isPermanent: false };
+
+// 133 个工具完整列表（已修复语法错误）
+const tools = [
+  {name: '图片九宫格', desc: '图片工具', url: '157.html'},
+  {name: '图片拼接', desc: '图片工具', url: '158.html'},
+  {name: '图片压缩', desc: '图片工具,极限压缩', url: '159.html', isVIP: true},
+  {name: '图片转码', desc: '图片转Base64', url: '101.html'},
+  {name: '360搜图', desc: '图片多多', url: 'https://m.image.so.com/'},
+  {name: '举牌①', desc: '美女举牌', url: '49.html', isVIP: true},
+  {name: '像素画', desc: '图转画', url: '84.html'},
+  {name: '图片处理工具', desc: '好用✔️', url: '71.html'},
+  {name: '快手去水印', desc: '搬运视频必备', url: '138.html', isVIP: true},
+  {name: '视频播放器', desc: '在线看视频', url: '98.html'},
+  {name: '抖音解析', desc: '解析视频', url: '29.html'},
+  {name: '聚合解析', desc: '聚合视频图集解析', url: '50.html', isVIP: true},
+  {name: '实时电影榜', desc: '实时更新', url: '52.html'},
+  {name: '音频可视化', desc: '好玩', url: '162.html'},
+  {name: '百科查询', desc: '知识速查', url: '6.html'},
+  {name: '大学查询', desc: '查询大学信息', url: '12.html'},
+  {name: '企业查询', desc: '查询企业信息', url: '15.html'},
+  {name: '诗词查询', desc: '中国古诗之美', url: '16.html'},
+  {name: '食物查询', desc: '查食物卡路里', url: '42.html'},
+  {name: '照妖镜', desc: '快显出妖形', url: '151.html'},
+  {name: '汽车标志', desc: '车标大全', url: '63.html'},
+  {name: '食谱', desc: '菜品多多', url: '64.html'},
+  {name: '网站检测', desc: '网站可用性检测', url: '41.html'},
+  {name: 'IP查询加强', desc: 'IP查询加强版', url: 'ip1.html'},
+  {name: '山东微警务二要素核验', desc: '仅山东人', url: '161.html'},
+  {name: '外国姓氏查询', desc: '100个姓氏', url: '171.html'},
+  {name: '便签', desc: '让生活更美好', url: 'bq.html'},
+  {name: '时间进度条', desc: '珍惜时间', url: '170.html'},
+  {name: '笔记', desc: '随手记录生活', url: '160.html'},
+  {name: '计算器', desc: '计算方便', url: '36.html'},
+  {name: '健康体重计算器', desc: '为您的健康护航', url: '153.html'},
+  {name: '体脂计算机', desc: '体脂率计算', url: '44.html'},
+  {name: '番茄钟', desc: '劳逸结合', url: '38.html'},
+  {name: '目标规划', desc: '想成功必须有目标', url: '40.html'},
+  {name: '计账本', desc: '收支记录', url: '13.html'},
+  {name: '计分牌', desc: '比赛时记分', url: '102.html'},
+  {name: '秒表', desc: '精准计时', url: '9.html'},
+  {name: '尺子', desc: '手机尺子', url: '112.html'},
+  {name: '指南针', desc: '方向', url: '14.html'},
+  {name: '密码生成器', desc: '批量密码生成', url: '39.html'},
+  {name: '文本读写', desc: 'txt文件', url: '127.html'},
+  {name: 'TXT分割', desc: '小说文件神器', url: '73.html'},
+  {name: '文本生成器', desc: '文本批量生成', url: '32.html'},
+  {name: 'URL解析器', desc: '解析网址', url: '47.html'},
+  {name: '网站链接生成', desc: 'URL批量生成', url: '130.html'},
+  {name: '商户订单管理', desc: '手动录入，安全放心', url: '23.html', isVIP: true},
+  {name: '临时邮箱', desc: '隐私安全', url: '76.html', isVIP: true},
+  {name: '邮件代发', desc: '隐私安全', url: '77.html'},
+  {name: '数字大写转换', desc: '启动慢', url: '169.html'},
+  {name: 'QQ泄露查询', desc: '小几率出个户', url: 'QQ.html'},
+  {name: '表白神器', desc: '三秒拿下女神', url: '147.html'},
+  {name: '弹幕', desc: '滚动弹幕', url: '115.html'},
+  {name: '反应测试', desc: '测试你的反应', url: '113.html'},
+  {name: '随机转盘', desc: '自定义选项', url: '43.html'},
+  {name: '支付宝到账语音', desc: '装13', url: '61.html'},
+  {name: '今天吃什么', desc: '选择没有困难', url: '172.html'},
+  {name: '翻译', desc: '中文互译', url: '163.html'},
+  {name: '翻译', desc: '多语言翻译器', url: '103.html'},
+  {name: '摩斯密码翻译', desc: '一键翻译看不懂的', url: '30.html'},
+  {name: '中文转二进制', desc: '二进制转换', url: '131.html'},
+  {name: 'AI起名大师', desc: '有点智障', url: '116.html'},
+  {name: '多语言代码编辑器', desc: '超级强大', url: '135.html', isVIP: true},
+  {name: '前端代码编译器', desc: '想要什么功能？自己写', url: '25.html'},
+  {name: '代码运行器', desc: 'iapp', url: '91.html'},
+  {name: '终端', desc: '成为黑客', url: '89.html'},
+  {name: 'API调试工具', desc: '高级版', url: '70.html'},
+  {name: '去除注释', desc: '去除HTML注释', url: '72.html'},
+  {name: 'CSS混淆', desc: '混淆工具', url: '78.html'},
+  {name: 'Base64加密', desc: 'Base64加解密', url: '79.html'},
+  {name: '网页取源', desc: '输入网址获取源码', url: '74.html'},
+  {name: 'ios风格百度', desc: '美观', url: '90.html'},
+  {name: '逆地理编码', desc: '牛逼', url: '168.html'},
+  {name: '全球汇率', desc: '货币汇率', url: '124.html'},
+  {name: '世界人口', desc: '人口统计', url: '149.html'},
+  {name: '重量单位转换', desc: '100+单位转换', url: '37.html', isVIP: true},
+  {name: '进制转换', desc: '简单方便', url: '31.html'},
+  {name: '干支年转换', desc: '公元年转天干地支', url: '17.html'},
+  {name: '八字转换', desc: '公元年转四柱八字', url: '80.html'},
+  {name: '生肖查询器', desc: '输入年龄查生肖', url: '33.html'},
+  {name: '血型查询', desc: '血型遗传', url: '45.html'},
+  {name: '鸡兔同笼', desc: '一秒出答案', url: '34.html'},
+  {name: '收益计算', desc: '复利收益计算', url: '46.html'},
+  {name: '节日倒计时', desc: '世界重要节日倒计时', url: '105.html'},
+  {name: '法定节日', desc: '可自行添加节日', url: '155.html'},
+  {name: '中国人的节日', desc: '了解传统节日', url: '24.html'},
+  {name: '北斗时钟', desc: '24节气北斗时钟', url: '56.html'},
+  {name: '粒子时钟', desc: '精美时间', url: '8.html'},
+  {name: '人生计时', desc: '动态人生更有意义', url: '19.html'},
+  {name: '经络养生时钟', desc: '养生', url: '69.html'},
+  {name: '随机二要素', desc: '身份生成', url: 'sfz.html'},
+  {name: '身份证补齐', desc: '前17位推后一位', url: '11.html'},
+  {name: '身份证跑线', desc: '暴力跑线', url: '93.html', isVIP: true},
+  {name: '身份证信息查询', desc: '以及无限二要素验证', url: '94.html', isVIP: true},
+  {name: '随机三要素', desc: '姓名身份证建设银行卡', url: '95.html'},
+  {name: '个户生成器', desc: '随机生成', url: '58.html'},
+  {name: '抖音热搜榜', desc: '实时热搜', url: '65.html'},
+  {name: '百度热搜榜', desc: '实时热搜', url: '66.html'},
+  {name: 'B站热搜榜', desc: '实时热搜', url: '142.html'},
+  {name: '豆瓣评分榜', desc: '实时更新', url: '143.html'},
+  {name: '动漫热榜', desc: '实时更新', url: '144.html'},
+  {name: '音乐热榜', desc: '实时更新', url: '145.html'},
+  {name: '电子秤', desc: '数据仅供参考', url: '139.html'},
+  {name: '年龄检测', desc: '计算精确年龄', url: '10.html'},
+  {name: '色盲自测', desc: '看图答题', url: '110.html'},
+  {name: '垃圾分类', desc: '垃圾分类', url: '106.html'},
+  {name: '主席', desc: '中国元首统计', url: '109.html'},
+  {name: '重要电话', desc: '紧急情况没压力', url: '22.html'},
+  {name: '二维码生成器', desc: '文本转二维码', url: '35.html'},
+  {name: '颜色代码', desc: '选色生成代码', url: '48.html'},
+  {name: '全球地震', desc: '实时刷新', url: '134.html'},
+  {name: '天气预报', desc: '精准预测', url: '20.html'},
+  {name: '123云盘解析', desc: '直链解析', url: '28.html'},
+  {name: '搜索中心', desc: '极简上网', url: '7.html'},
+  {name: '亲戚称呼计算器', desc: '再也不惧怕过年', url: '97.html', isVIP: true},
+  {name: '手机短信轰炸', desc: '制裁诈骗犯', url: '83.html', isVIP: true},
+  {name: 'CC测压', desc: '本地发包，仅供娱乐', url: 'cc.html'},
+  {name: 'DDOS', desc: '网站攻击', url: '68.html'},
+  {name: '图标库', desc: '图标多多', url: '82.html'},
+  {name: '今日运势', desc: '运势占卜图片', url: '18.html'},
+  {name: 'webcat个人主页', desc: '查看个人主页', url: '92.html'},
+  {name: '字数统计', desc: '统计一句话里有多少字', url: '96.html'},
+  {name: '手机芯片', desc: '排行', url: '154.html'},
+  {name: '金属熔点', desc: '化学', url: '141.html'},
+  {name: '文本转语音', desc: '人机音', url: '177.html'},
+  {name: '电影票房', desc: '排行榜', url: '178.html'},
+  {name: '简约时钟', desc: '三国时间', url: '179.html'},
+  {name: '网站取链', desc: '链接类型源码', url: '180.html'},
+  {name: '名片生成器', desc: '个人名片生成', url: '181.html'},
+  {name: '车牌反个户', desc: '模糊个户', url: '184.html', isVIP: true},
+  {name: '手机号生成器', desc: '跑现', url: '176.html', isVIP: true},
+];
+
+// 渲染工具列表
+function render(list) {
+  const box = document.getElementById('content');
+  box.innerHTML = '';
+  const categories = [
+    { name: "图片与视觉", keywords: ["图片", "像素画", "举牌",  "名片生成器", "照妖镜"] },
+    { name: "视频与媒体", keywords: ["视频", "快手", "抖音", "音频", "电影"] },
+    { name: "查询与搜索", keywords: ["查询","百科", "大学", "企业", "诗词", "食物", "照妖镜", "汽车标志", "食谱", "网站检测", "IP", "山东", "外国姓氏查询"] },
+    { name: "生活与效率", keywords: ["便签", "时间进度条","笔记", "计算器", "健康", "体脂", "番茄钟", "目标", "账本", "计分牌", "秒表", "尺子", "指南针", "密码", "文本", "TXT", "URL", "临时邮箱", "邮件", "简约时钟", "数字大写转换"] },
+    { name: "社交与娱乐", keywords: ["QQ", "今天吃什么","表白", "弹幕", "反应测试", "转盘", "支付宝"] },
+    { name: "翻译与语言", keywords: ["翻译", "摩斯", "二进制", "文本转语音","AI起名"] },
+    { name: "科技与开发", keywords: ["代码编辑器", "前端代码", "代码运行器", "终端", "API", "注释", "CSS", "Base64", "网页取源", "网页取链", "ios风格","手机号生成器","逆地理编码"] },
+    { name: "数据与转换", keywords: ["汇率", "人口", "单位转换", "进制", "干支", "八字", "生肖", "血型", "鸡兔", "收益"] },
+    { name: "日历与时间", keywords: ["节日倒计时", "法定节日", "中国人节日", "北斗时钟", "粒子时钟", "人生计时", "经络养生"] },
+    { name: "身份与安全", keywords: ["二要素", "身份证", "三要素", "车牌反个户",  "个户生成器"] },
+    { name: "热搜与榜单", keywords: ["热搜", "抖音", "百度", "B站", "豆瓣", "动漫", "电影票房", "音乐"] },
+    { name: "其他", keywords: ["电子秤", "年龄", "色盲", "垃圾分类", "主席", "重要电话", "二维码", "颜色", "地震", "天气", "123云盘", "搜索中心", "亲戚称呼", "短信轰炸", "CC测压", "DDOS", "图标", "运势", "webcat", "字数", "手机芯片", "金属熔点"] }
+  ];
+
+  let categorizedTools = {};
+  categories.forEach(cat => categorizedTools[cat.name] = []);
+
+  list.forEach(tool => {
+    let matched = false;
+    for (let cat of categories) {
+      for (let kw of cat.keywords) {
+        if (tool.name.includes(kw) || tool.desc.includes(kw)) {
+          categorizedTools[cat.name].push(tool);
+          matched = true;
+          break;
+        }
+      }
+      if (matched) break;
+    }
+    if (!matched) categorizedTools["其他"].push(tool);
+  });
+
+  for (let category in categorizedTools) {
+    if (categorizedTools[category].length > 0) {
+      const sectionTitle = document.createElement('div');
+      sectionTitle.style.gridColumn = '1 / -1';
+      sectionTitle.style.fontWeight = 'bold';
+      sectionTitle.style.marginTop = '20px';
+      sectionTitle.style.marginBottom = '10px';
+      sectionTitle.style.fontSize = '16px';
+      sectionTitle.style.color = 'var(--primary)';
+      sectionTitle.textContent = category;
+      box.appendChild(sectionTitle);
+
+      categorizedTools[category].forEach(t => {
+        const listFav = JSON.parse(localStorage.getItem('collections') || '[]');
+        const isFav = listFav.some(it => it.url === t.url);
+        const div = document.createElement('div');
+        div.className = 'tool';
+        div.innerHTML = `
+          ${t.isVIP ? '<span class="vip-badge">💖VIP</span>' : ''}
+          <span class="star ${isFav ? 'active' : ''}" onclick="toggleStar(event, '${t.url}', '${t.name}', '${t.desc}')">★</span>
+          <div class="tool-name">${t.name}</div>
+          <div class="tool-desc">${t.desc}</div>
+        `;
+        if (t.isVIP) {
+          div.onclick = () => checkVIPAccess(t.url);
+        } else {
+          div.onclick = () => location.href = t.url;
+        }
+        box.appendChild(div);
+      });
+    }
+  }
+}
+
+// 收藏
+function toggleStar(e, url, name, desc) {
+  e.stopPropagation();
+  const list = JSON.parse(localStorage.getItem('collections') || '[]');
+  const idx = list.findIndex(it => it.url === url);
+  if (idx > -1) {
+    list.splice(idx, 1);
+  } else {
+    list.push({ url, name, desc, date: new Date().toLocaleDateString('zh-CN') });
+  }
+  localStorage.setItem('collections', JSON.stringify(list));
+  render(tools);
+}
+
+// 搜索
+function filterTools(keyword) {
+  const kw = keyword.trim().toLowerCase();
+  const filtered = tools.filter(t =>
+    t.name.toLowerCase().includes(kw) || t.desc.toLowerCase().includes(kw)
+  );
+  render(filtered);
+}
+
+// VIP 检测
+function checkVIPAccess(url) {
+  if (membershipData.isActive) {
+    location.href = url;
+  } else {
+    document.getElementById('vip-modal').style.display = 'flex';
+  }
+}
+
+function closeModal() {
+  document.getElementById('vip-modal').style.display = 'none';
+}
+
+window.onload = () => render(tools);
+document.getElementById('vip-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>WebCat</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.1s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <img src="appIcon.png" alt="可爱的动态图标" id="shakeImage">
+
+    <script>
+        const img = document.getElementById('shakeImage');
+        let lastX = 0;
+        let lastY = 0;
+
+        // 监听设备摇晃/移动事件
+        window.addEventListener('devicemotion', (event) => {
+            const acceleration = event.accelerationIncludingGravity;
+            const x = acceleration.x;
+            const y = acceleration.y;
+
+            // 计算移动差值，让图片跟随倾斜方向偏移
+            const deltaX = x - lastX;
+            const deltaY = y - lastY;
+
+            // 应用位移，让图片看起来跟着手机晃动
+            img.style.transform = `translate(${deltaX * 5}px, ${deltaY * 5}px)`;
+
+            lastX = x;
+            lastY = y;
+        });
+    </script>
+</body>
+</html>

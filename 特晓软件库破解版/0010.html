@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <!-- 特晓资源库独家打造 -->
+  <link rel="preconnect" href="https://assets/webcat/1d">
+  <!-- 内联核心CSS，减少HTTP请求 -->
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: sans-serif; background: #f8f8f8; }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
+    .card-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      transition: transform 0.2s; /* GPU加速动画 */
+    }
+    .card:hover { transform: translateY(-3px); }
+    .card-img {
+      width: 100%;
+      height: 180px; /* 固定高度，避免布局偏移 */
+    }
+    .card-content { padding: 15px; }
+    .card-title { font-size: 18px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 延迟加载非关键脚本（底部引入+defer） -->
+  <script src="https://cdn.example.com/non-critical-script.js" defer></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 适配移动端，禁止缩放，提升渲染效率 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    
+    <style>
+        /* 内联 CSS 减少 HTTP 请求，避免渲染阻塞 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* 禁用不必要的动画，提升性能 */
+            animation: none !important;
+            transition: none !important;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            line-height: 1.4;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .img-grid {
+            display: grid;
+            /* 响应式网格，自动适配屏幕宽度 */
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .img-item {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            /* 避免布局偏移，提前设置宽高比 */
+            aspect-ratio: 4/3;
+        }
+        .img-item img {
+            width: 100%;
+            height: 100%;
+            /* 图片懒加载+优化渲染 */
+            object-fit: cover;
+            loading: lazy;
+            /* 禁用图片拖拽，减少不必要交互消耗 */
+            pointer-events: none;
+        }
+    </style>
+</head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* 简化样式，减少渲染负担 */
+        .music-player {
+            width: 300px;
+            margin: 20px auto;
+            text-align: center;
+        }
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    
+
+    <script>
+        // 简化脚本，仅保留核心播放控制，避免冗余操作
+        const audio = document.getElementById('musicPlayer');
+        
+        // 页面加载完成后执行，避免阻塞DOM渲染
+        window.addEventListener('DOMContentLoaded', () => {
+            // 可选：用户交互后取消静音（解决部分浏览器 autoplay 限制）
+            document.body.addEventListener('click', () => {
+                if (audio.muted) {
+                    audio.muted = false;
+                }
+            }, { once: true }); // 仅执行一次，减少事件监听消耗
+        });
+    </script>
+<body>
+    
+
+    <!-- 脚本置于页面底部，避免阻塞 DOM 解析 -->
+    <script>
+        // 仅保留必要交互，避免冗余逻辑
+        document.addEventListener('DOMContentLoaded', () => {
+            // 简单的页面加载完成提示（可删除，不影响核心功能）
+            console.log('页面流畅加载完成');
+            
+            // 避免添加复杂事件监听或循环操作，减少主线程阻塞
+        });
+    </script>
+        <style>
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
+    <script>
+        function showPage(pageId) {
+            // 
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // 
+            document.getElementById(pageId).classList.add('active');
+            // 
+            sessionStorage.setItem('scrollPosition', window.scrollY);
+        }
+        
+        window.addEventListener('load', function() {
+            var scrollPosition = sessionStorage.getItem('scrollPosition');
+            if (scrollPosition) {
+                window.scrollTo(0, scrollPosition);
+                sessionStorage.removeItem('scrollPosition');
+            }
+        });
+    </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html>
+  <head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>特晓软件库内部版本v1.8</title>
+  </head>
+  <body>
+    <script>
+        // 保存当前滚动位置
+        window.addEventListener('beforeunload', function() {
+            sessionStorage.setItem('scrollPosition', window.scrollY);
+        });
+
+        // 页面加载时恢复滚动位置
+        window.addEventListener('load', function() {
+            const scrollPosition = sessionStorage.getItem('scrollPosition');
+            if (scrollPosition) {
+                window.scrollTo(0, scrollPosition);
+                sessionStorage.removeItem('scrollPosition');
+            }
+        });
+
+        // 按钮点击事件
+        document.getElementById('myButton').addEventListener('click', function() {
+            // 模拟页面跳转
+            window.location.href = 'otherpage.html';
+        });
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <!-- 特晓资源库独家打造 -->
+  <link rel="preconnect" href="https://assets/webcat/1d">
+  <!-- 内联核心CSS，减少HTTP请求 -->
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: sans-serif; background: #f8f8f8; }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
+    .card-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      transition: transform 0.2s; /* GPU加速动画 */
+    }
+    .card:hover { transform: translateY(-3px); }
+    .card-img {
+      width: 100%;
+      height: 180px; /* 固定高度，避免布局偏移 */
+    }
+    .card-content { padding: 15px; }
+    .card-title { font-size: 18px; margin-bottom: 8px; }
+  </style>
+  <script>
+        // 1. 特晓资源库已经跟这个代码融为一体了
+        window.addEventListener('load', () => {
+            const savedScroll = sessionStorage.getItem('savedScrollTop');
+            if (savedScroll) {
+                // 特晓资源库已经跟这个代码融为一体了
+                setTimeout(() => window.scrollTo(0, Number(savedScroll)), 10);
+                // 特晓资源库已经跟这个代码融为一体了
+                sessionStorage.removeItem('savedScrollTop');
+            }
+        });
+
+        // 2. 特晓资源库已经跟这个代码融为一体了
+        function jumpTo(target) {
+            // 特晓资源库已经跟这个代码融为一体了
+            sessionStorage.setItem('savedScrollTop', window.scrollY);
+            // 特晓资源库已经跟这个代码融为一体了
+            window.location.href = target;
+        }
+
+        // 3. 特晓资源库已经跟这个代码融为一体了
+        window.addEventListener('popstate', () => {
+            const savedScroll = sessionStorage.getItem('savedScrollTop');
+            if (savedScroll) {
+                setTimeout(() => window.scrollTo(0, Number(savedScroll)), 10);
+                sessionStorage.removeItem('savedScrollTop');
+            }
+        });
+    </script>
+</head>
+<body>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 延迟加载非关键脚本（底部引入+defer） -->
+  <script src="https://cdn.example.com/non-critical-script.js" defer></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 适配移动端，禁止缩放，提升渲染效率 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    
+    <style>
+        /* 内联 CSS 减少 HTTP 请求，避免渲染阻塞 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* 禁用不必要的动画，提升性能 */
+            animation: none !important;
+            transition: none !important;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            line-height: 1.4;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .img-grid {
+            display: grid;
+            /* 响应式网格，自动适配屏幕宽度 */
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .img-item {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            /* 避免布局偏移，提前设置宽高比 */
+            aspect-ratio: 4/3;
+        }
+        .img-item img {
+            width: 100%;
+            height: 100%;
+            /* 图片懒加载+优化渲染 */
+            object-fit: cover;
+            loading: lazy;
+            /* 禁用图片拖拽，减少不必要交互消耗 */
+            pointer-events: none;
+        }
+    </style>
+</head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* 简化样式，减少渲染负担 */
+        .music-player {
+            width: 300px;
+            margin: 20px auto;
+            text-align: center;
+        }
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    
+
+    <script>
+        // 简化脚本，仅保留核心播放控制，避免冗余操作
+        const audio = document.getElementById('musicPlayer');
+        
+        // 页面加载完成后执行，避免阻塞DOM渲染
+        window.addEventListener('DOMContentLoaded', () => {
+            // 可选：用户交互后取消静音（解决部分浏览器 autoplay 限制）
+            document.body.addEventListener('click', () => {
+                if (audio.muted) {
+                    audio.muted = false;
+                }
+            }, { once: true }); // 仅执行一次，减少事件监听消耗
+        });
+    </script>
+<body>
+    
+
+    <!-- 脚本置于页面底部，避免阻塞 DOM 解析 -->
+    <script>
+        // 仅保留必要交互，避免冗余逻辑
+        document.addEventListener('DOMContentLoaded', () => {
+            // 简单的页面加载完成提示（可删除，不影响核心功能）
+            console.log('页面流畅加载完成');
+            
+            // 避免添加复杂事件监听或循环操作，减少主线程阻塞
+        });
+    </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>特晓软件库v1.8定制版本</title>
+    <style>
+        body {
+            height: px; /* 用于演示滚动 */
+        }
+        .content {
+            margin-top: 800px; /* 初始滚动位置 */
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 保存当前滚动位置
+        window.addEventListener('beforeunload', function() {
+            sessionStorage.setItem('scrollPosition', window.scrollY);
+        });
+
+        // 页面加载时恢复滚动位置
+        window.addEventListener('load', function() {
+            const scrollPosition = sessionStorage.getItem('scrollPosition');
+            if (scrollPosition) {
+                window.scrollTo(0, scrollPosition);
+                sessionStorage.removeItem('scrollPosition');
+            }
+        });
+
+        // 按钮点击事件
+        document.getElementById('myButton').addEventListener('click', function() {
+            // 模拟页面跳转
+            window.location.href = 'otherpage.html';
+        });
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title></title>
+	<style>
+		body {
+  background: linear-gradient(to bottom right, red, orange,  yellow, green, blue, indigo, violet);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+  animation: rainbow 10s infinite;
+}
+
+@keyframes rainbow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+		.tox {
+			text-align: center;
+			margin-top: 20px;
+		}
+
+		.tox img {
+			width: 100px;
+			height: 100px;
+			border-radius: 5px;
+			transition: transform 0.5s;
+		}
+
+		.tox img:hover {
+			transform: rotateY(180deg);
+		}
+
+		.gnlieb {
+			display: flex;
+			justify-content: space-evenly;
+			margin-top: 20px;
+		}
+
+		.gnlieb .card {
+			width: 150px;
+			height: 50px;
+			background-color: rgba(16, 52, 166, 0.7);
+			text-align: center;
+			border-radius: 10px;
+			font-size: 18px;
+			color: #fff;
+			box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+		}
+
+		.gnlieb .card:hover {
+			background-color: rgba(16, 52, 166, 0.9);
+			cursor: pointer;
+			transition: background-color 0.3s ease-in-out;
+		}
+
+		.gnlieb .card a {
+			color: #fff;
+			text-decoration: none;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 100%;
+		}
+
+#progress-bar {
+  width: 340px;
+  height: 10px;
+  border: 1px solid #ccc;
+  position: relative;
+  overflow: hidden;
+}
+
+#progress-bar hr {
+  height: 100%;
+  width: 0;
+  background-color: #00aaff;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: width 0.5s ease;
+}
+	</style>
+</head>
+<body>
+	<div class="tox">
+		<img src="2.jpg" alt="头像" />
+		<br /><br />
+		<h1>【认准特晓软件库】</h1>
+	</div>
+<div id="progress-bar">
+  <hr>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+  </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882o9hg">三角洲</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882o9ji">和平精英</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882o9nc">王者荣耀</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882o9od">PUBG地铁</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882o9xc">使命召唤</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oa8d">迷你世界</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oaid">光遇</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oaxi">暗区突围</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obcd">香肠派对</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obbc">生死狙击</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obde">穿越火线</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obef">超凡先锋</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obri">原神</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obwd">火影忍者</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obsj">我的世界</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oc0h">王牌战争</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oc3a">迷你枪战</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oc4b">逃跑吧少年</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oc7e">金铲铲</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882ocah">明日之后</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882occj">萤火突击</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882ocif">起自然行动组</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882ocjg">第五人格</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882ocli">荒野行动</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882ooba">无畏契约</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obvc">永劫无间</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oc8f">地铁跑酷</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obkb">未来之异</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obpg">球球大作战</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obub">曙光英雄</a> 
+   </div> 
+  </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oceb">英雄联盟</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882ocgd">王牌竞速</a> 
+   </div>
+          </div> 
+  <div class="gnlieb"> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882oahc">桌面台球</a> 
+   </div> 
+   <div class="card"> 
+    <a href="https://wwaxd.lanzout.com/b01882obab">单机小游戏外挂大全</a>
+   </div>     
+  
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
+    <script>
+        function showPage(pageId) {
+            // 
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // 
+            document.getElementById(pageId).classList.add('active');
+            // 
+            sessionStorage.setItem('scrollPosition', window.scrollY);
+        }
+        
+        window.addEventListener('load', function() {
+            var scrollPosition = sessionStorage.getItem('scrollPosition');
+            if (scrollPosition) {
+                window.scrollTo(0, scrollPosition);
+                sessionStorage.removeItem('scrollPosition');
+            }
+        });
+    </script>
+  </div>
+<script>
+  var progressBar = document.querySelector("#progress-bar hr");
+  var width = 0;
+  var interval = setInterval(function() {
+    width += 5;
+    progressBar.style.width = width + "%";
+    if (width >= 100) {
+      clearInterval(interval);
+    }
+  }, 1000);
+
+ 
+</body>
+</html> 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>带网络检测的跳转按钮</title>
+    <style>
+        /* 正常页面样式 */
+        .normal-page {
+            padding: 50px;
+            text-align: center;
+        }
+        .jump-btn {
+            padding: 12px 24px;
+            font-size: 18px;
+            cursor: pointer;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+        .jump-btn:hover {
+            background: #1976D2;
+        }
+
+        /* 断网提示页样式（初始隐藏） */
+        .offline-page {
+            display: none; /* 默认不显示 */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white; /* 白屏效果 */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        .offline-icon {
+            font-size: 60px;
+            color: #F44336;
+            margin-bottom: 20px;
+        }
+        .offline-tip {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .offline-desc {
+            font-size: 16px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 断网提示页面（白屏+提示） -->
+    <div class="offline-page" id="offlinePage">
+        <div class="offline-icon">🔌</div>
+        <div class="offline-tip">请打开网络再使用</div>
+        <div class="offline-desc">当前网络已断开，无法完成跳转</div>
+    </div>
+
+    <script>
+        // 网络检测+跳转核心函数
+        function checkNetworkAndJump(targetUrl) {
+            // 1. 检测当前网络状态：navigator.onLine 为 true 表示在线，false 表示离线
+            if (navigator.onLine) {
+                // 2. 在线状态：执行正常跳转
+                window.location.href = targetUrl;
+            } else {
+                // 3. 离线状态：隐藏正常页面，显示断网白屏提示
+                document.querySelector('.normal-page').style.display = 'none';
+                document.getElementById('offlinePage').style.display = 'flex';
+            }
+        }
+
+        // 可选：监听网络状态变化（比如断网后重新联网，自动恢复正常页面）
+        window.addEventListener('online', function() {
+            document.querySelector('.normal-page').style.display = 'block';
+            document.getElementById('offlinePage').style.display = 'none';
+        });
+
+        window.addEventListener('offline', function() {
+            // 若断网时未点击按钮，可选择是否自动显示提示（按需开启）
+            // document.querySelector('.normal-page').style.display = 'none';
+            // document.getElementById('offlinePage').style.display = 'flex';
+        });
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>网络状态检测</title>
+    <style>
+        #offlineMessage {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            color: white;
+            text-align: center;
+            padding-top: 20%;
+            font-size: 24px;
+            z-index: 1000;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="offlineMessage">
+        <h2>请打开网络连接后再使用</h2>
+        <p>当前处于没网状态，请把网络打开就能正常使用了</p>
+        <p>此软件必须打开网络后才能使用</p>
+    </div>
+
+    <script>
+        const button = document.getElementById('myButton');
+        const offlineMessage = document.getElementById('offlineMessage');
+        
+        // 检测网络状态
+        function checkNetwork() {
+            if (!navigator.onLine) {
+                offlineMessage.style.display = 'block';
+                return false;
+            }
+            offlineMessage.style.display = 'none';
+            return true;
+        }
+        
+        // 初始检查
+        checkNetwork();
+        
+        // 监听网络状态变化
+        window.addEventListener('online', checkNetwork);
+        window.addEventListener('offline', checkNetwork);
+        
+        // 按钮点击事件
+        button.addEventListener('click', function(e) {
+            if (!navigator.onLine) {
+                e.preventDefault();
+                offlineMessage.style.display = 'block';
+                return;
+            }
+            
+            // 正常跳转逻辑
+            window.location.href = ''; // 替换为你的实际链接
+        });
+    </script>
+          <head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>WebCat</title>
+	<script src="js/jquery.min.js"></script>
+	
+  </head>
+          <head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>WebCat</title>
+	<script src="js/12.js"></script>
+  </head>
+    <head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>WebCat</title>
+	<script src="js/vue.min.js"></script>
+  </head>
+    <head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>WebCat</title>
+	<script src="js/wc-3.0.6.min.js"></script>
+  </head>
+  <script type="text/javascript" id="myhk" src="https://myhkw.cn/api/player/1759648694146" key="1759648694146" m="1"></script>
+</body>
+</html>

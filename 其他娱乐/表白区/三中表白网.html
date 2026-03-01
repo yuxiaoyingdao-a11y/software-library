@@ -1,0 +1,336 @@
+<!DOCTYPE html><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园表白墙 - 勇敢说爱，不负青春</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // 初始化本地存储
+        if (!localStorage.getItem('confessions')) {
+            localStorage.setItem('confessions', JSON.stringify([]));
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5fafe;
+        }
+        .confession-card {
+            transition: all 0.3s ease;
+        }
+        .confession-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .comment-input {
+            display: none;
+        }
+        .comment-item {
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md fixed w-full top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <<i class="fa fa-heart text-pink-500 text-2xl"></</i>
+                <h1 class="text-xl font-bold text-gray-800">校园表白墙</h1>
+            </div>
+            <button id="publish-btn" class="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-full flex items-center space-x-1 transition">
+                <<i class="fa fa-pencil"></</i>
+                <span>发布表白</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 发布表白模态框 -->
+    <div id="publish-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 transform transition-all">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">发布你的表白</h2>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                    <<i class="fa fa-times text-xl"></</i>
+                </button>
+            </div>
+            <form id="confession-form" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 mb-1 font-medium">收件人/标题</label>
+                    <input type="text" name="title" placeholder="例如：致隔壁班的那个TA" 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500">
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-1 font-medium">表白内容</label>
+                    <textarea name="content" rows="4" placeholder="把想对TA说的话写下来吧..." 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500"></textarea>
+                </div>
+                <div class="flex items-center">
+                    <input type="checkbox" id="anonymous" name="anonymous" checked 
+                        class="w-4 h-4 text-pink-500 focus:ring-pink-500">
+                    <label for="anonymous" class="ml-2 text-gray-700">匿名发布</label>
+                </div>
+                <button type="submit" class="w-full bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-lg font-medium transition">
+                    发布表白
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">青春不留遗憾，勇敢表白</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">这里是校园专属表白平台，匿名发布你的心意，让TA知道你的喜欢～</p>
+        </div>
+
+        <!-- 表白列表 -->
+        <div id="confessions-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 表白内容将通过JS动态生成 -->
+        </div>
+
+        <!-- 空状态 -->
+        <div id="empty-state" class="text-center py-20 hidden">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-pink-100 rounded-full mb-4">
+                <<i class="fa fa-heart-o text-pink-500 text-3xl"></</i>
+            </div>
+            <h3 class="text-xl font-medium text-gray-800 mb-2">还没有表白哦</h3>
+            <p class="text-gray-600 mb-6">快来发布第一条表白，开启校园浪漫之旅～</p>
+            <button id="empty-publish-btn" class="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-full flex items-center space-x-1 mx-auto transition">
+                <<i class="fa fa-pencil"></</i>
+                <span>发布第一条表白</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 py-6">
+        <div class="container mx-auto px-4 text-center text-gray-600">
+            <p>© 2025 校园表白墙 | 青春不散场，爱意永留存</p>
+            <p class="mt-2 text-sm">文明表白，禁止恶意攻击 | 保护隐私，快乐交友</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM元素
+        const publishBtn = document.getElementById('publish-btn');
+        const emptyPublishBtn = document.getElementById('empty-publish-btn');
+        const publishModal = document.getElementById('publish-modal');
+        const closeModal = document.getElementById('close-modal');
+        const confessionForm = document.getElementById('confession-form');
+        const confessionsList = document.getElementById('confessions-list');
+        const emptyState = document.getElementById('empty-state');
+
+        // 打开模态框
+        [publishBtn, emptyPublishBtn].forEach(btn => {
+            btn.addEventListener('click', () => {
+                publishModal.classList.remove('hidden');
+                // 聚焦到标题输入框
+                confessionForm.title.focus();
+            });
+        });
+
+        // 关闭模态框
+        closeModal.addEventListener('click', () => {
+            publishModal.classList.add('hidden');
+            confessionForm.reset();
+        });
+
+        // 点击模态框外部关闭
+        publishModal.addEventListener('click', (e) => {
+            if (e.target === publishModal) {
+                publishModal.classList.add('hidden');
+                confessionForm.reset();
+            }
+        });
+
+        // 发布表白
+        confessionForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = confessionForm.title.value.trim();
+            const content = confessionForm.content.value.trim();
+            const anonymous = confessionForm.anonymous.checked;
+
+            // 验证
+            if (!title || !content) {
+                alert('标题和内容不能为空哦～');
+                return;
+            }
+
+            // 创建表白对象
+            const confession = {
+                id: Date.now().toString(), // 唯一ID
+                title,
+                content,
+                anonymous,
+                author: anonymous ? '匿名用户' : '校园同学',
+                date: new Date().toLocaleString('zh-CN', { 
+                    year: 'numeric', 
+                    month: '2-digit', 
+                    day: '2-digit', 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                }),
+                comments: []
+            };
+
+            // 保存到本地存储
+            const confessions = JSON.parse(localStorage.getItem('confessions'));
+            confessions.unshift(confession); // 新增表白放在最前面
+            localStorage.setItem('confessions', JSON.stringify(confessions));
+
+            // 刷新列表
+            renderConfessions();
+            // 关闭模态框
+            publishModal.classList.add('hidden');
+            confessionForm.reset();
+        });
+
+        // 渲染表白列表
+        function renderConfessions() {
+            const confessions = JSON.parse(localStorage.getItem('confessions'));
+            
+            // 显示空状态或列表
+            if (confessions.length === 0) {
+                emptyState.classList.remove('hidden');
+                confessionsList.classList.add('hidden');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            confessionsList.classList.remove('hidden');
+            
+            // 清空列表
+            confessionsList.innerHTML = '';
+            
+            // 渲染每个表白
+            confessions.forEach(confession => {
+                const confessionCard = document.createElement('div');
+                confessionCard.className = 'confession-card bg-white rounded-xl shadow-md p-6';
+                confessionCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800 truncate">${confession.title}</h3>
+                        <span class="text-xs text-gray-500">${confession.date}</span>
+                    </div>
+                    <p class="text-gray-700 mb-4 whitespace-pre-line">${confession.content}</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm text-gray-500">${confession.author}</span>
+                        <div class="flex items-center space-x-4">
+                            <button class="like-btn flex items-center space-x-1 text-gray-500 hover:text-pink-500 transition">
+                                <<i class="fa fa-heart-o"></</i>
+                                <span>喜欢</span>
+                            </button>
+                            <button class="comment-toggle-btn flex items-center space-x-1 text-gray-500 hover:text-blue-500 transition">
+                                <<i class="fa fa-comment-o"></</i>
+                                <span>评论(${confession.comments.length})</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 评论输入框 -->
+                    <div class="comment-input mt-4 flex space-x-2">
+                        <input type="text" placeholder="写下你的评论..." 
+                            class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                        <button class="submit-comment-btn bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg text-sm transition">
+                            发送
+                        </button>
+                    </div>
+                    <!-- 评论列表 -->
+                    <div class="comments-container mt-4 space-y-3">
+                        ${confession.comments.length === 0 
+                            ? '<p class="text-sm text-gray-500 text-center py-2">暂无评论，快来抢沙发～</p>' 
+                            : confession.comments.map(comment => `
+                                <div class="comment-item bg-gray-50 rounded-lg p-3">
+                                    <div class="flex justify-between items-start">
+                                        <span class="text-sm font-medium text-gray-800">${comment.author}</span>
+                                        <span class="text-xs text-gray-500">${comment.date}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mt-1">${comment.content}</p>
+                                </div>
+                            `).join('')
+                        }
+                    </div>
+                `;
+                
+                // 添加到列表
+                confessionsList.appendChild(confessionCard);
+                
+                // 绑定评论切换事件
+                const commentToggleBtn = confessionCard.querySelector('.comment-toggle-btn');
+                const commentInput = confessionCard.querySelector('.comment-input');
+                commentToggleBtn.addEventListener('click', () => {
+                    commentInput.style.display = commentInput.style.display === 'flex' ? 'none' : 'flex';
+                    if (commentInput.style.display === 'flex') {
+                        commentInput.querySelector('input').focus();
+                    }
+                });
+                
+                // 绑定评论提交事件
+                const submitCommentBtn = confessionCard.querySelector('.submit-comment-btn');
+                const commentInputField = confessionCard.querySelector('.comment-input input');
+                submitCommentBtn.addEventListener('click', () => {
+                    const commentContent = commentInputField.value.trim();
+                    if (!commentContent) {
+                        alert('评论内容不能为空哦～');
+                        return;
+                    }
+                    
+                    // 创建评论对象
+                    const comment = {
+                        author: '匿名评论',
+                        content: commentContent,
+                        date: new Date().toLocaleString('zh-CN', { 
+                            hour: '2-digit', 
+                            minute: '2-digit' 
+                        })
+                    };
+                    
+                    // 更新本地存储
+                    const confessions = JSON.parse(localStorage.getItem('confessions'));
+                    const targetConfession = confessions.find(c => c.id === confession.id);
+                    targetConfession.comments.push(comment);
+                    localStorage.setItem('confessions', JSON.stringify(confessions));
+                    
+                    // 刷新列表
+                    renderConfessions();
+                });
+                
+                // 回车提交评论
+                commentInputField.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        submitCommentBtn.click();
+                    }
+                });
+                
+                // 绑定喜欢事件
+                const likeBtn = confessionCard.querySelector('.like-btn');
+                likeBtn.addEventListener('click', () => {
+                    const icon = likeBtn.querySelector('i');
+                    if (icon.classList.contains('fa-heart-o')) {
+                        icon.classList.replace('fa-heart-o', 'fa-heart');
+                        likeBtn.classList.replace('text-gray-500', 'text-pink-500');
+                    } else {
+                        icon.classList.replace('fa-heart', 'fa-heart-o');
+                        likeBtn.classList.replace('text-pink-500', 'text-gray-500');
+                    }
+                });
+            });
+        }
+
+        // 初始化页面
+        renderConfessions();
+    </script>
+</body>
+</html>
+<html>
+  <head>
+	<meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>WebCat</title>
+  </head>
+  <body>	

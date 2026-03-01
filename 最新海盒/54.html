@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蛋仔派对皮肤库</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @font-face {
+            font-family: 'CustomFont';
+            src: url('ziti.woff2') format('woff2'),
+                 url('ziti.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'CustomFont', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 700px;
+            padding: 2.5rem;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+            transform: translateY(-30px);
+            opacity: 0;
+            animation: slideUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #333;
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6c5ce7, #a8a4e6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #6c5ce7, #a8a4e6);
+            border-radius: 2px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 2.5rem;
+        }
+
+        .skin-input {
+            width: 100%;
+            padding: 1.3rem 2.2rem;
+            border: none;
+            background: #f8f9fa;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.06);
+            font-family: 'CustomFont', sans-serif;
+        }
+
+        .skin-input:focus {
+            outline: none;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+            background: #fff;
+            transform: translateY(-3px);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #6c5ce7, #a8a4e6);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 10px rgba(108, 92, 231, 0.25);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 8px 15px rgba(108, 92, 231, 0.35);
+        }
+
+        .skin-preview {
+            position: relative;
+            margin-top: 2rem;
+            border-radius: 18px;
+            overflow: hidden;
+            transform: scale(0.95);
+            opacity: 0;
+            height: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+            background: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .skin-preview.loaded {
+            transform: scale(1);
+            opacity: 1;
+            height: auto;
+            min-height: 300px;
+        }
+
+        .skin-preview.loading {
+            height: 300px;
+        }
+
+        .skin-info {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: rgba(108, 92, 231, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid #6c5ce7;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .download-btn {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 25px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transform: translateY(25px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+            font-weight: 600;
+            color: #555;
+            border: none;
+        }
+
+        .download-btn:hover {
+            background: #fff;
+            color: #6c5ce7;
+            transform: translateY(20px);
+        }
+
+        .skin-preview:hover .download-btn {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 14px 26px;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 90%;
+            white-space: nowrap;
+            backdrop-filter: blur(5px);
+        }
+
+        .toast.visible {
+            top: 25px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(108, 92, 231, 0.2);
+            border-radius: 50%;
+            border-top-color: #6c5ce7;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        .faq-section {
+            margin-top: 3rem;
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .faq-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .faq-item {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .faq-answer {
+            color: #666;
+            line-height: 1.6;
+            padding-left: 28px;
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.8rem;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .skin-input {
+                font-size: 1rem;
+                padding: 1.1rem 1.8rem;
+            }
+            
+            .download-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>蛋仔派对皮肤库</h1>
+        <div class="input-group">
+            <input type="text" class="skin-input" placeholder="输入皮肤编号 (例如: 285)" id="skinId">
+            <button class="search-btn" onclick="loadSkin()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+        
+        <div class="skin-preview" id="preview">
+            <div class="loading-spinner" id="spinner"></div>
+        </div>
+        
+        <div class="skin-info" id="skinInfo"></div>
+        
+        <div class="faq-section">
+            <div class="faq-title">
+                <i class="fas fa-question-circle"></i> 疑难解答
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-right"></i> 如何获取皮肤编号?
+                </div>
+                <div class="faq-answer">
+                    皮肤编号通常可以在游戏内皮肤详情页面找到，或者通过官方发布的皮肤列表查询。
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-right"></i> 为什么找不到我的皮肤?
+                </div>
+                <div class="faq-answer">
+                    可能是编号输入错误，请检查编号是否正确，当前赛季最高编号为399。
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleAnswer(this)">
+                    <i class="fas fa-chevron-right"></i> 下载的图片如何使用?
+                </div>
+                <div class="faq-answer">
+                    下载的PNG图片可以设置为头像、壁纸，或用于非商业性质的个人创作。请遵守游戏官方的使用条款。
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const baseUrl = 'https://party.res.netease.com/m/zt/20231207221035/data/img/';
+        let currentSkinId = null;
+        
+        function showToast(message, success = true) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `${success ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-times-circle"></i>'} ${message}`;
+            toast.classList.add('visible');
+            setTimeout(() => toast.classList.remove('visible'), 3500);
+        }
+
+        function toggleAnswer(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('i');
+            
+            if (answer.style.display === 'block') {
+                answer.style.display = 'none';
+                icon.className = 'fas fa-chevron-right';
+            } else {
+                answer.style.display = 'block';
+                icon.className = 'fas fa-chevron-down';
+            }
+        }
+
+        function resetPreview() {
+            const preview = document.getElementById('preview');
+            preview.innerHTML = '<div class="loading-spinner" id="spinner"></div>';
+            preview.classList.remove('loaded');
+            preview.classList.add('loading');
+            document.getElementById('spinner').style.display = 'block';
+            document.getElementById('skinInfo').style.display = 'none';
+        }
+
+        async function loadSkin() {
+            const skinId = document.getElementById('skinId').value.trim();
+            const preview = document.getElementById('preview');
+            const skinInfo = document.getElementById('skinInfo');
+            
+            if (!skinId) {
+                showToast('请输入有效的皮肤编号', false);
+                return;
+            }
+
+            // 如果查询的是同一个皮肤，直接返回
+            if (currentSkinId === skinId) {
+                showToast('已经是当前皮肤编号');
+                return;
+            }
+            
+            currentSkinId = skinId;
+            resetPreview();
+            
+            const imgUrl = `${baseUrl}${skinId}.png`;
+            
+            try {
+                const response = await fetch(imgUrl);
+                if (!response.ok) throw new Error('皮肤不存在');
+                
+                const img = new Image();
+                img.src = imgUrl;
+                
+                img.onload = () => {
+                    setTimeout(() => {
+                        document.getElementById('spinner').style.display = 'none';
+                        preview.classList.remove('loading');
+                        preview.classList.add('loaded');
+                        preview.innerHTML = `
+                            <img src="${imgUrl}" style="width:100%; display:block;">
+                            <button class="download-btn" onclick="downloadImage('${imgUrl}')">
+                                <i class="fas fa-download"></i>
+                                下载高清皮肤
+                            </button>
+                        `;
+                        
+                        skinInfo.innerHTML = `
+                            <i class="fas fa-info-circle" style="color:#6c5ce7; margin-right:8px;"></i>
+                            已为您找到编号为 <strong>${skinId}</strong> 的皮肤，点击下载按钮保存高清图片
+                        `;
+                        skinInfo.style.display = 'block';
+                        
+                        showToast(`成功加载皮肤 #${skinId}`);
+                    }, 800);
+                };
+                
+                img.onerror = () => {
+                    throw new Error('图片加载失败');
+                };
+            } catch (error) {
+                setTimeout(() => {
+                    document.getElementById('spinner').style.display = 'none';
+                    preview.classList.remove('loading');
+                    skinInfo.innerHTML = `
+                        <i class="fas fa-exclamation-triangle" style="color:#ff4757; margin-right:8px;"></i>
+                        未找到编号为 <strong>${skinId}</strong> 的皮肤，请检查编号是否正确
+                    `;
+                    skinInfo.style.display = 'block';
+                    showToast(error.message || '皮肤不存在', false);
+                    currentSkinId = null;
+                }, 800);
+            }
+        }
+
+        async function downloadImage(url) {
+            try {
+                const skinId = document.getElementById('skinId').value.trim();
+                if (!skinId) return;
+                
+                showToast('正在准备下载...');
+                
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = `蛋仔皮肤-${skinId}.png`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(downloadUrl);
+                a.remove();
+                
+                setTimeout(() => {
+                    showToast(`皮肤 #${skinId} 下载成功`);
+                }, 500);
+            } catch {
+                showToast('下载失败，请重试', false);
+            }
+        }
+
+        document.getElementById('skinId').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') loadSkin();
+        });
+
+        document.querySelectorAll('.faq-answer').forEach(answer => {
+            answer.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

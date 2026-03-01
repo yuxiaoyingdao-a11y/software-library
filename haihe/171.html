@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>外国姓氏大全 - 优雅探索</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --secondary-color: #8B5CF6;
+            --background-color: #F9FAFB;
+            --card-background: #FFFFFF;
+            --text-color: #1F2937;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+            --hover-color: #EEF2FF;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color var(--transition-speed);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin-top: 20px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-container {
+            position: relative;
+            flex-grow: 1;
+            max-width: 400px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: all var(--transition-speed);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .search-container svg {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .count-display {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            padding: 5px 10px;
+            background-color: var(--card-background);
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .table-wrapper {
+            background-color: var(--card-background);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: box-shadow var(--transition-speed);
+        }
+
+        .table-wrapper:hover {
+            box-shadow: 0 6px 25px rgba(0,0,0,0.12);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color var(--transition-speed), transform var(--transition-speed);
+        }
+
+        tbody tr:hover {
+            background-color: var(--hover-color);
+            transform: scale(1.01);
+            cursor: pointer;
+        }
+
+        tbody tr.highlighted {
+            background-color: #E0E7FF;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { background-color: #E0E7FF; }
+            50% { background-color: #C7D2FE; }
+            100% { background-color: #E0E7FF; }
+        }
+
+        td {
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+
+        td:nth-child(2) {
+            color: var(--text-muted);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+        
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-container {
+                max-width: none;
+            }
+            th, td {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>外国姓氏大全</h1>
+            <p>探索世界姓氏，发现文化之美</p>
+        </header>
+
+        <div class="toolbar">
+            <div class="search-container">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" id="searchInput" placeholder="输入姓氏或翻译进行搜索...">
+            </div>
+            <div class="count-display" id="resultCount">共 <strong>100</strong> 个姓氏</div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>英文姓氏</th>
+                        <th>中文翻译/音译</th>
+                    </tr>
+                </thead>
+                <tbody id="surnameTableBody">
+                    <!-- 数据将通过JavaScript填充 -->
+                </tbody>
+            </table>
+            <div id="noResults" class="no-results" style="display: none;">
+                未找到匹配结果。
+            </div>
+        </div>
+
+        <footer>
+            <p>注：中文翻译以常见音译为主，部分参考了约定俗成的译法。</p>
+        </footer>
+    </div>
+
+    <script>
+        const surnames = [
+            "Smith,史密斯", "Johnson,约翰逊", "Williams,威廉姆斯", "Brown,布朗", "Jones,琼斯",
+            "Miller,米勒", "Davis,戴维斯", "Garcia,加西亚", "Rodriguez,罗德里格斯", "Wilson,威尔逊",
+            "Martinez,马丁内斯", "Anderson,安德森", "Taylor,泰勒", "Thomas,托马斯", "Hernandez,赫尔南德斯",
+            "Moore,摩尔/莫尔", "Martin,马丁", "Jackson,杰克逊", "Thompson,汤普森", "White,怀特",
+            "Lopez,洛佩兹", "Lee,李", "Gonzalez,冈萨雷斯", "Harris,哈里斯", "Clark,克拉克",
+            "Lewis,刘易斯", "Robinson,罗宾逊", "Walker,沃克", "Hall,霍尔", "Young,杨",
+            "Allen,艾伦", "Wright,赖特", "King,金", "Scott,斯科特", "Green,格林",
+            "Baker,贝克", "Adams,亚当斯", "Nelson,纳尔逊", "Hill,希尔", "Ramirez,拉米雷斯",
+            "Campbell,坎贝尔", "Mitchell,米切尔", "Roberts,罗伯茨", "Carter,卡特", "Phillips,菲利普斯",
+            "Evans,埃文斯", "Turner,特纳", "Torres,托雷斯", "Parker,帕克", "Collins,柯林斯",
+            "Edwards,爱德华兹", "Stewart,斯图尔特", "Flores,弗洛雷斯", "Morris,莫里斯", "Nguyen,阮",
+            "Murphy,墨菲", "Rivera,里维拉", "Cook,库克", "Rogers,罗杰斯", "Morgan,摩根",
+            "Peterson,彼得森", "Cooper,库珀", "Reed,里德", "Bailey,贝利", "Bell,贝尔",
+            "Murray,默里", "Gray,格雷", "James,詹姆斯", "Reyes,雷耶斯", "Cruz,克鲁兹",
+            "Hughes,休斯", "Price,普赖斯", "Myers,迈尔斯", "Long,朗", "Foster,福斯特",
+            "Sanders,桑德斯", "Ross,罗斯", "Morales,莫拉莱斯", "Powell,鲍威尔", "Sullivan,沙利文",
+            "Russell,拉塞尔", "Ortiz,奥尔蒂斯", "Jenkins,詹金斯", "Gutierrez,古铁雷斯", "Perry,佩里",
+            "Butler,巴特勒", "Barnes,巴恩斯", "Fisher,费舍尔", "Henderson,亨德森", "Coleman,科尔曼",
+            "Simmons,西蒙斯", "Patterson,帕特森", "Jordan,乔丹", "Reynolds,雷诺兹", "Hamilton,汉密尔顿",
+            "Graham,格雷厄姆", "Kim,金", "Gonzales,冈萨雷斯", "Alexander,亚历山大", "Ramos,拉莫斯"
+        ];
+
+        const tableBody = document.getElementById('surnameTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const resultCount = document.getElementById('resultCount');
+        const noResults = document.getElementById('noResults');
+        let allRows = [];
+
+        function populateTable(data) {
+            tableBody.innerHTML = '';
+            data.forEach(([english, chinese], index) => {
+                const row = document.createElement('tr');
+                row.style.animationDelay = `${index * 0.02}s`;
+                row.innerHTML = `
+                    <td>${english}</td>
+                    <td>${chinese}</td>
+                `;
+                tableBody.appendChild(row);
+                allRows.push(row);
+            });
+        }
+        
+        function filterTable(query) {
+            const q = query.toLowerCase();
+            let visibleCount = 0;
+            allRows = [];
+            
+            const filteredData = surnames.map(item => item.split(','))
+                .filter(([english, chinese]) => 
+                    english.toLowerCase().includes(q) || chinese.toLowerCase().includes(q)
+                );
+            
+            populateTable(filteredData);
+            visibleCount = filteredData.length;
+            
+            resultCount.innerHTML = `显示 <strong>${visibleCount}</strong> / ${surnames.length} 个姓氏`;
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        // Initial population
+        populateTable(surnames.map(item => item.split(',')));
+
+        // Search input event listener
+        searchInput.addEventListener('input', (e) => {
+            filterTable(e.target.value);
+        });
+
+        // Row highlight on click
+        tableBody.addEventListener('click', (e) => {
+            const row = e.target.closest('tr');
+            if (row) {
+                document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('highlighted'));
+                row.classList.add('highlighted');
+            }
+        });
+    </script>
+
+</body>
+</html>

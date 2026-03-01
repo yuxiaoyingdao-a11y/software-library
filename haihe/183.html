@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>萌娃可爱视频</title>
+  <style>
+    body { margin: 0; padding: 20px 10px; background: #f5f5f5; min-height: 100vh; box-sizing: border-box; }
+   .top-title { text-align: center; font: bold 20px sans-serif; color: #333; margin: 0 0 15px; padding: 10px 0; }
+   .sub-title { text-align: center; font: 15px sans-serif; color: #666; margin: 0 0 25px; }
+   .video-container { width: 100%; position: relative; padding-top: 177.78%; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 30px; }
+    video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+    #nextBtn { width: 100%; padding: 18px 0; margin: 0 0 40px; background: #ff3b30; color: white; border: none; border-radius: 10px; font: bold 17px sans-serif; cursor: pointer; }
+    #nextBtn:active { background: #d12c22; }
+    #nextBtn:disabled { background: #ccc; cursor: not-allowed; }
+    .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font: 16px sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="top-title">萌娃可爱视频</div>
+  <div class="sub-title">每日更新海量萌娃视频</div>
+  <div class="video-container">
+    <div class="loading" id="loading">加载中...</div>
+    <video id="videoPlayer" controls autoplay loop preload="metadata"></video>
+  </div>
+  <button id="nextBtn">切换下一条视频</button>
+
+  <script>
+    const video = document.getElementById('videoPlayer');
+    const btn = document.getElementById('nextBtn');
+    const loading = document.getElementById('loading');
+    const api = 'https://api.jkyai.top/API/kamwxl.php';
+    let preloadBlob = null;
+    let isLoading = false;
+
+    async function preload() {
+      if (isLoading) return;
+      try {
+        const res = await fetch(api, { priority: 'high' });
+        if (res.ok) preloadBlob = await res.blob();
+      } catch (e) {}
+    }
+
+    async function loadVideo() {
+      if (isLoading) return;
+      isLoading = true;
+      btn.disabled = true;
+      loading.style.display = 'block';
+      video.src = '';
+      try {
+        let blob;
+        if (preloadBlob) {
+          blob = preloadBlob;
+          preloadBlob = null;
+        } else {
+          const res = await fetch(api, { priority: 'high' });
+          if (!res.ok) throw '';
+          blob = await res.blob();
+        }
+        const url = URL.createObjectURL(blob);
+        video.src = url;
+        video.onloadeddata = () => {
+          loading.style.display = 'none';
+          video.play().catch(() => {});
+          isLoading = false;
+          btn.disabled = false;
+          preload();
+        };
+      } catch (e) {
+        loading.style.display = 'none';
+        isLoading = false;
+        btn.disabled = false;
+        preload();
+      }
+    }
+
+    btn.onclick = loadVideo;
+    preload();
+    loadVideo();
+  </script>
+</body>
+</html>

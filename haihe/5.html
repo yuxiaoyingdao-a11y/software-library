@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>软件库导航</title>
+<style>
+:root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1e293b;--m:#64748b;--r:16px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+body{background:var(--bg);color:var(--t);padding:20px}
+.container{max-width:840px;margin:0 auto}
+.header{
+  margin:0 auto 48px;
+  text-align:center;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  background:var(--bg);
+  padding:10px 0;
+}
+.title{
+  font-size:2.2rem;
+  font-weight:700;
+  background:linear-gradient(135deg,var(--p),var(--s));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.card{background:var(--c);border-radius:var(--r);box-shadow:0 2px 12px rgba(0,0,0,.06);padding:24px;cursor:pointer;position:relative;transition:.3s}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(0,0,0,.1)}
+.name{font-weight:600;margin-bottom:6px}
+.desc{font-size:.9rem;color:var(--m);line-height:1.4}
+.star{
+  position:absolute;
+  top:8px; right:8px;
+  font-size:1.3rem;
+  color:#ccc;
+  cursor:pointer;
+  transition:color .3s;
+}
+.star.active{color:#f59e0b;}
+.back{position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:linear-gradient(135deg,var(--p),var(--s));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;transition:.25s}
+.back:hover{transform:scale(1.1)}
+@media (max-width:600px){.title{font-size:1.9rem}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header"><h1 class="title">软件库导航</h1></header>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="back" onclick="history.back()">←</div>
+
+<script>
+const repos=[
+{name:"分享基地",desc:"B站工具合集",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"滚哥网盘",desc:"TV/PC/源码",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"陈蛋蛋宝藏库",desc:"电脑软件公众号",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"新起点软件库",desc:"良心出品合集",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"少宇团队合集",desc:"全网精选",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"软件分享基地",desc:"实用免费软件",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"A分享合集",desc:"绿色免费软件",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"星辰软件合集",desc:"最新有趣软件",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"软件库9",desc:"精选资源",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"软件库10",desc:"实用工具",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"软件库11",desc:"游戏辅助",url:"https://wwxt.lanzout.com/b014wr9xib"},
+{name:"软件库12",desc:"破解资源",url:"https://wwxt.lanzout.com/b014wr9xib"}
+];
+
+let collections=JSON.parse(localStorage.getItem('collections')||'[]');
+
+function render(){
+  const grid=document.getElementById('grid');
+  grid.innerHTML=repos.map(r=>{
+    const isStarred=collections.some(c=>c.url===r.url);
+    return`
+      <div class="card" onclick="openLink('${r.url}')">
+        <span class="star ${isStarred?'active':''}" onclick="toggleStar(event,'${r.url}')">★</span>
+        <div class="name">${r.name}</div>
+        <div class="desc">${r.desc}</div>
+      </div>`;
+  }).join('');
+}
+
+function openLink(url){
+  window.open(url,'_blank');
+}
+
+function toggleStar(e,url){
+  e.stopPropagation();
+  const idx=collections.findIndex(c=>c.url===url);
+  if(idx>-1){
+    collections.splice(idx,1);
+  }else{
+    const item=repos.find(r=>r.url===url);
+    if(item) collections.push(item);
+  }
+  localStorage.setItem('collections',JSON.stringify(collections));
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>21点简化版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #0a6e3f;
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        /* 牌桌区域 */
+        .table {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+        
+        /* 庄家和玩家区域 */
+        .dealer-area, .player-area {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .area-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        /* 牌的样式 */
+        .cards {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            min-height: 120px;
+        }
+        
+        .card {
+            width: 60px;
+            height: 90px;
+            background-color: white;
+            border-radius: 8px;
+            color: black;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: transparent;
+        }
+        
+        .card .top, .card .bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .card .middle {
+            text-align: center;
+            font-size: 24px;
+            margin: auto 0;
+        }
+        
+        .card.hearts .top, .card.hearts .bottom, .card.hearts .middle,
+        .card.diamonds .top, .card.diamonds .bottom, .card.diamonds .middle {
+            color: #e74c3c;
+        }
+        
+        /* 控制按钮区域 */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn.hit {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn.stand {
+            background-color: #e67e22;
+            color: white;
+        }
+        
+        .btn.restart {
+            background-color: #2ecc71;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* 结果弹窗 */
+        .result {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            width: 85%;
+            max-width: 300px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+        
+        .result h2 {
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>21点简化版</h1>
+        
+        <div class="table">
+            <!-- 庄家区域 -->
+            <div class="dealer-area">
+                <div class="area-title">
+                    <span>庄家</span>
+                    <span>点数: <span id="dealer-score">?</span></span>
+                </div>
+                <div class="cards" id="dealer-cards">
+                    <!-- 庄家的牌将动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 玩家区域 -->
+            <div class="player-area">
+                <div class="area-title">
+                    <span>玩家</span>
+                    <span>点数: <span id="player-score">0</span></span>
+                </div>
+                <div class="cards" id="player-cards">
+                    <!-- 玩家的牌将动态生成 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 控制按钮 -->
+        <div class="controls">
+            <button class="btn hit" id="hit-btn">要牌</button>
+            <button class="btn stand" id="stand-btn">停牌</button>
+        </div>
+        <button class="btn restart" id="restart-btn">重新开始</button>
+        
+        <!-- 结果弹窗 -->
+        <div class="result" id="result">
+            <h2 id="result-text">游戏结束</h2>
+            <button class="btn restart" onclick="restartGame()">再来一局</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const game = {
+            deck: [],
+            playerCards: [],
+            dealerCards: [],
+            isPlayerTurn: true,
+            isGameOver: false
+        };
+        
+        // 初始化牌组
+        function createDeck() {
+            const suits = ['hearts', 'diamonds', 'clubs', 'spades']; // 花色
+            const values = [
+                { name: 'A', value: 11 },
+                { name: '2', value: 2 },
+                { name: '3', value: 3 },
+                { name: '4', value: 4 },
+                { name: '5', value: 5 },
+                { name: '6', value: 6 },
+                { name: '7', value: 7 },
+                { name: '8', value: 8 },
+                { name: '9', value: 9 },
+                { name: '10', value: 10 },
+                { name: 'J', value: 10 },
+                { name: 'Q', value: 10 },
+                { name: 'K', value: 10 }
+            ];
+            
+            let deck = [];
+            for (let suit of suits) {
+                for (let value of values) {
+                    deck.push({
+                        suit: suit,
+                        name: value.name,
+                        value: value.value
+                    });
+                }
+            }
+            
+            // 洗牌
+            return deck.sort(() => Math.random() - 0.5);
+        }
+        
+        // 计算牌的点数
+        function calculateScore(cards) {
+            let score = 0;
+            let aces = 0;
+            
+            for (let card of cards) {
+                score += card.value;
+                if (card.name === 'A') aces++;
+            }
+            
+            // 处理A的点数（超过21点时A算1点）
+            while (score > 21 && aces > 0) {
+                score -= 10;
+                aces--;
+            }
+            
+            return score;
+        }
+        
+        // 创建牌的DOM元素
+        function createCardElement(card, isFaceDown = false) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = `card ${card.suit} ${isFaceDown ? 'card-back' : ''}`;
+            
+            if (isFaceDown) {
+                cardDiv.innerHTML = '<div class="middle"></div>';
+                return cardDiv;
+            }
+            
+            cardDiv.innerHTML = `
+                <div class="top">
+                    <span>${card.name}</span>
+                </div>
+                <div class="middle">${getSuitSymbol(card.suit)}</div>
+                <div class="bottom">
+                    <span>${card.name}</span>
+                </div>
+            `;
+            
+            return cardDiv;
+        }
+        
+        // 获取花色符号
+        function getSuitSymbol(suit) {
+            switch (suit) {
+                case 'hearts': return '♥';
+                case 'diamonds': return '♦';
+                case 'clubs': return '♣';
+                case 'spades': return '♠';
+                default: return '';
+            }
+        }
+        
+        // 发牌给玩家
+        function dealToPlayer() {
+            if (!game.isPlayerTurn || game.isGameOver) return;
+            
+            const card = game.deck.pop();
+            game.playerCards.push(card);
+            
+            // 更新UI
+            const playerCardsEl = document.getElementById('player-cards');
+            playerCardsEl.appendChild(createCardElement(card));
+            
+            // 更新分数
+            const playerScore = calculateScore(game.playerCards);
+            document.getElementById('player-score').textContent = playerScore;
+            
+            // 检查是否爆牌
+            if (playerScore > 21) {
+                endGame(false); // 玩家爆牌，输了
+            }
+        }
+        
+        // 庄家发牌逻辑
+        function dealerPlay() {
+            game.isPlayerTurn = false;
+            
+            // 显示庄家的所有牌
+            const dealerCardsEl = document.getElementById('dealer-cards');
+            dealerCardsEl.innerHTML = '';
+            game.dealerCards.forEach(card => {
+                dealerCardsEl.appendChild(createCardElement(card));
+            });
+            
+            // 显示庄家分数
+            const dealerScore = calculateScore(game.dealerCards);
+            document.getElementById('dealer-score').textContent = dealerScore;
+            
+            // 庄家策略：点数小于17就继续要牌
+            setTimeout(() => {
+                if (dealerScore < 17 && !game.isGameOver) {
+                    const card = game.deck.pop();
+                    game.dealerCards.push(card);
+                    dealerCardsEl.appendChild(createCardElement(card));
+                    
+                    const newScore = calculateScore(game.dealerCards);
+                    document.getElementById('dealer-score').textContent = newScore;
+                    
+                    if (newScore > 21) {
+                        endGame(true); // 庄家爆牌，玩家赢
+                    } else {
+                        dealerPlay(); // 递归继续发牌
+                    }
+                } else {
+                    // 比较点数决定胜负
+                    const playerScore = calculateScore(game.playerCards);
+                    const dealerScore = calculateScore(game.dealerCards);
+                    
+                    if (dealerScore > 21) {
+                        endGame(true);
+                    } else if (dealerScore >= playerScore) {
+                        endGame(false);
+                    } else {
+                        endGame(true);
+                    }
+                }
+            }, 1000); // 延迟1秒，模拟思考过程
+        }
+        
+        // 结束游戏
+        function endGame(isPlayerWin) {
+            game.isGameOver = true;
+            const resultText = document.getElementById('result-text');
+            
+            if (isPlayerWin) {
+                resultText.textContent = '恭喜你赢了！';
+            } else {
+                resultText.textContent = '很遗憾，你输了';
+            }
+            
+            document.getElementById('result').style.display = 'block';
+        }
+        
+        // 重新开始游戏
+        function restartGame() {
+            // 重置游戏状态
+            game.deck = createDeck();
+            game.playerCards = [];
+            game.dealerCards = [];
+            game.isPlayerTurn = true;
+            game.isGameOver = false;
+            
+            // 清空UI
+            document.getElementById('player-cards').innerHTML = '';
+            document.getElementById('dealer-cards').innerHTML = '';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('player-score').textContent = '0';
+            document.getElementById('dealer-score').textContent = '?';
+            
+            // 初始发牌
+            // 玩家发两张
+            dealToPlayer();
+            setTimeout(dealToPlayer, 500);
+            
+            // 庄家发两张（一张正面，一张反面）
+            const card1 = game.deck.pop();
+            game.dealerCards.push(card1);
+            
+            const card2 = game.deck.pop();
+            game.dealerCards.push(card2);
+            
+            const dealerCardsEl = document.getElementById('dealer-cards');
+            dealerCardsEl.appendChild(createCardElement(card1));
+            dealerCardsEl.appendChild(createCardElement(card2, true)); // 第二张牌背面朝上
+        }
+        
+        // 事件监听
+        document.getElementById('hit-btn').addEventListener('click', dealToPlayer);
+        document.getElementById('stand-btn').addEventListener('click', dealerPlay);
+        document.getElementById('restart-btn').addEventListener('click', restartGame);
+        
+        // 支持触摸滑动操作（额外优化）
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+        
+        document.addEventListener('touchend', (e) => {
+            if (game.isGameOver) return;
+            
+            const touchEndX = e.changedTouches[0].clientX;
+            const diffX = touchEndX - touchStartX;
+            
+            // 右滑相当于要牌
+            if (diffX > 50) {
+                dealToPlayer();
+            }
+            // 左滑相当于停牌
+            else if (diffX < -50) {
+                dealerPlay();
+            }
+        });
+        
+        // 初始化游戏
+        restartGame();
+    </script>
+</body>
+</html>

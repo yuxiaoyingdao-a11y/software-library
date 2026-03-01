@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>邮件代发 · 优雅版</title>
+    <!-- 字体 & 图标 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #f3f4f6;
+            --card: rgba(255, 255, 255, 0.55);
+            --radius: 16px;
+        }
+        *{box-sizing:border-box;font-family:'Inter',sans-serif}
+        body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e0e7ff 0%,#c7d2fe 100%);}
+        .card{
+            width:420px;max-width:90vw;padding:36px 32px 40px;
+            background:var(--card);
+            border:1px solid rgba(255,255,255,.45);
+            border-radius:var(--radius);
+            box-shadow:0 8px 32px rgba(31,38,135,.15);
+            backdrop-filter:blur(12px);
+            transition:transform .35s,box-shadow .35s;
+        }
+        .card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(31,38,135,.25);}
+        h2{margin:0 0 24px;font-weight:600;color:#111827;text-align:center}
+        label{font-size:14px;font-weight:500;color:#374151;margin-bottom:6px;display:block}
+        input,textarea{
+            width:100%;padding:12px 14px;
+            border:1px solid #d1d5db;
+            border-radius:10px;
+            font-size:14px;
+            transition:border .25s,box-shadow .25s,background .25s;
+        }
+        input:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.15);background:#fff}
+        textarea{min-height:110px;resize:vertical}
+        .btn{
+            width:100%;padding:12px 0;
+            color:#fff;font-size:15px;font-weight:600;
+            background:var(--primary);
+            border:none;border-radius:10px;
+            cursor:pointer;
+            transition:background .25s,transform .25s;
+            position:relative;overflow:hidden;
+        }
+        .btn:hover{background:var(--primary-dark);transform:translateY(-2px)}
+        .btn:active{transform:translateY(0)}
+        /* 发送动画 */
+        .btn.sending{
+            pointer-events:none;
+            background:#a5b4fc;
+            animation:sendingAnim 1.2s forwards;
+        }
+        @keyframes sendingAnim{
+            0%   {transform:scale(1);border-radius:10px}
+            20%  {transform:scale(.95)}
+            50%  {border-radius:50%;width:48px;height:48px;margin:6px auto}
+            80%  {transform:scale(1.05)}
+            100% {transform:scale(1);border-radius:10px;background:#10b981}
+        }
+        .btn .txt{transition:opacity .3s}
+        .btn.sending .txt{opacity:0}
+        .btn .check{display:none}
+        .btn.done  .check{display:inline}
+        .btn.done  .txt{display:none}
+
+        /* 倒计时数字翻牌 */
+        .countdown{
+            text-align:center;
+            font-size:14px;
+            color:#6b7280;
+            margin:10px 0;
+            perspective:200px;
+        }
+        .flip{
+            display:inline-block;
+            padding:2px 6px;
+            border-radius:6px;
+            background:#e5e7eb;
+            color:#111827;
+            font-weight:600;
+            transform-origin:50% 50%;
+            animation:flip .6s;
+        }
+        @keyframes flip{
+            0%   {transform:rotateX(0)}
+            50%  {transform:rotateX(-90deg)}
+            100% {transform:rotateX(0)}
+        }
+
+        /* 成功提示条 */
+        .toast{
+            position:fixed;top:-60px;left:50%;
+            transform:translateX(-50%);
+            background:#10b981;color:#fff;
+            padding:12px 24px;border-radius:10px;
+            font-size:14px;font-weight:500;
+            transition:top .4s;
+            z-index:999;
+        }
+        .toast.show{top:20px}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>邮件代发</h2>
+
+        <label>收件人邮箱</label>
+        <input type="email" id="email" placeholder="xxx@qq.com" />
+
+        <label>邮件主题</label>
+        <input type="text" id="subject" placeholder="请输入标题" />
+
+        <label>发送内容</label>
+        <textarea id="content" placeholder="请输入正文…"></textarea>
+
+        <button class="btn" id="sendBtn" onclick="sendEmail()">
+            <span class="txt">发送邮件</span>
+            <i data-lucide="check" class="check" width="20" height="20"></i>
+        </button>
+
+        <div class="countdown" id="countdown"></div>
+    </div>
+
+    <div class="toast" id="toast">发送成功，请查收！</div>
+
+    <script>
+        /* lucide icon */
+        lucide.createIcons();
+
+        /* API */
+        const apiBaseUrl = 'https://api.fohok.xin/API/mail.php';
+
+        /* 工具：Flip 数字 */
+        function flipNumber(el,val){
+            el.innerHTML='';
+            const s=String(val).padStart(2,'0');
+            [...s].forEach(d=>{
+                const span=document.createElement('span');
+                span.className='flip';
+                span.textContent=d;
+                el.appendChild(span);
+            });
+        }
+
+        /* 发送逻辑 */
+        async function sendEmail(){
+            const email = emailInput.value.trim();
+            const subject = subjectInput.value.trim();
+            const content = contentInput.value.trim();
+
+            if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('邮箱格式不正确');return}
+            if(!subject){alert('请填写主题');return}
+            if(!content){alert('请填写正文');return}
+
+            sendBtn.classList.add('sending');
+            sendBtn.disabled = true;
+
+            const params = new URLSearchParams({root:email,name:'邮件发送',sjt:subject,content});
+            try{
+                await fetch(`${apiBaseUrl}?${params}`);
+                // 成功动效
+                sendBtn.classList.remove('sending');
+                sendBtn.classList.add('done');
+                showToast();
+                startCountdown(60);
+            }catch(e){
+                alert('发送失败，请稍后重试');
+                sendBtn.classList.remove('sending');
+                sendBtn.disabled = false;
+            }
+        }
+
+        /* 倒计时 */
+        function startCountdown(sec){
+            let t=sec;
+            const cd=document.getElementById('countdown');
+            const tick=()=>{
+                flipNumber(cd,t);
+                t--;
+                if(t<0){cd.textContent='';sendBtn.classList.remove('done');sendBtn.disabled=false;return}
+                setTimeout(tick,1000);
+            };
+            tick();
+        }
+
+        /* Toast */
+        function showToast(){
+            const toast=document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(()=>toast.classList.remove('show'),2500);
+        }
+
+        /* DOM 缓存 */
+        const emailInput=document.getElementById('email');
+        const subjectInput=document.getElementById('subject');
+        const contentInput=document.getElementById('content');
+        const sendBtn=document.getElementById('sendBtn');
+    </script>
+</body>
+</html>

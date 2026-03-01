@@ -1,0 +1,18 @@
+
+
+
+
+
+
+
+
+
+<script src="js/jquery.min.js"></script>
+<script src="js/any-touch.umd.min.js"></script>
+<script src="js/Viewer.js"></script>
+<script src="js/Xtiper.js"></script>
+<script src="js/NZMsgBox.js"></script>
+<script src="js/js-watermark.js"></script>
+<script src="js/WhiteSevsUtils.js"></script>
+<script src="js/user.js"></script>
+<script src="js/a.js"></script>

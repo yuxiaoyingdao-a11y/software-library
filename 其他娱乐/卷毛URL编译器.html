@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卷毛URL编码工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+            line-height: 1.6;
+        }
+        .container {
+            background: #f5f5f5;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+      .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            font-size: 14px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            flex: 1;
+            transition: background 0.3s;
+        }
+      button:hover {
+            background: #0056b3;
+        }
+        button.decode-btn {
+            background: #28a745;
+        }
+        button.decode-btn:hover {
+            background: #218838;
+        }
+        button.copy-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        button.copy-btn:hover {
+            background: #e0a800;
+        }
+        .result-group {
+            border-top: 1px dashed #ccc;
+            padding-top: 20px;
+        }
+        .copy-alert {
+            color: #28a745;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+        <h1>URL编码/解码</h1>
+        <h3>作者：卷毛</h3>
+        <div class="input-group">
+            <label for="inputText">输入需要处理的文本：</label>
+            <textarea id="inputText" placeholder="例如：%E5%8D%B7%E6%AF%9B%E7%89%9B%E9%80%BC666/卷毛牛逼666"></textarea>
+        </div>
+        
+        <div class="btn-group">
+            <button id="encodeBtn">URL编码</button>
+            <button id="decodeBtn" class="decode-btn">URL解码</button>
+        </div>
+        
+        <div class="result-group">
+            <label for="resultText">处理结果：</label>
+            <textarea id="resultText" readonly placeholder="处理后的结果将显示在这里"></textarea>
+            <button id="copyBtn" class="copy-btn">复制结果</button>
+            <div class="copy-alert" id="copyAlert">复制成功！</div>
+        </div>
+    </div>
+    <script>
+        // 获取DOM元素
+        const inputText = document.getElementById('inputText');
+        const resultText = document.getElementById('resultText');
+        const encodeBtn = document.getElementById('encodeBtn');
+        const decodeBtn = document.getElementById('decodeBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyAlert = document.getElementById('copyAlert');
+
+        // URL编码功能
+        encodeBtn.addEventListener('click', () => {
+            const text = inputText.value.trim();
+            if (!text) {
+                alert('请输入需要编码的文本');
+                return;
+            }
+          try {
+                const encoded = encodeURIComponent(text);
+                resultText.value = encoded;
+            } catch (e) {
+                resultText.value = '编码失败：' + e.message;
+            }
+        });
+
+        // URL解码功能
+        decodeBtn.addEventListener('click', () => {
+            const text = inputText.value.trim();
+            if (!text) {
+                alert('请输入需要解码的文本');
+                return;
+            }
+            try {
+                const decoded = decodeURIComponent(text);
+                resultText.value = decoded;
+            } catch (e) {
+                resultText.value = '解码失败：可能是无效的URL编码字符串';
+            }
+        });
+
+        // 复制结果功能
+        copyBtn.addEventListener('click', () => {
+            const result = resultText.value.trim();
+            if (!result) {
+                alert('没有可复制的内容');
+                return;
+            }
+            resultText.select();
+            document.execCommand('copy');
+            
+            // 显示复制成功提示
+copyAlert.style.display = 'block';
+            setTimeout(() => {
+                copyAlert.style.display = 'none';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

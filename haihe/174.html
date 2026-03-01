@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>萌萌抽奖小站</title>
+<style>
+:root{
+  --pink:#ffd9e2;
+  --purple:#e7d9ff;
+  --font:#6a4c93;
+  --shadow:0 8px 20px rgba(0,0,0,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Comic Sans MS","微软雅黑",sans-serif;}
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,var(--pink) 0%,var(--purple) 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--font);
+  padding:20px;
+}
+.wrapper{
+  width:100%;max-width:360px;
+  text-align:center;
+  background:#ffffff80;
+  border-radius:30px;
+  padding:25px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(5px);
+}
+h1{
+  font-size:28px;
+  margin-bottom:15px;
+  letter-spacing:2px;
+  text-shadow:0 0 10px rgba(255,255,255,.9);
+}
+.top-info{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+.info-card{
+  flex:1;
+  margin:0 4px;
+  padding:12px 0;
+  background:#fff7;
+  border-radius:15px;
+  box-shadow:0 4px 10px rgba(0,0,0,.05);
+}
+.info-card span:first-child{
+  font-size:12px;
+  opacity:.8;
+}
+.info-card span:last-child{
+  display:block;
+  font-size:20px;
+  font-weight:bold;
+  margin-top:4px;
+}
+button{
+  border:none;
+  outline:none;
+  font-size:16px;
+  padding:14px 0;
+  width:100%;
+  border-radius:25px;
+  margin:8px 0;
+  cursor:pointer;
+  transition:.3s;
+  color:#fff;
+  background:linear-gradient(135deg,#ff85a2,#c2a2ff);
+  box-shadow:var(--shadow);
+}
+button:hover{transform:translateY(-3px);}
+button:disabled{opacity:.5;cursor:not-allowed;}
+.msg{
+  margin-top:12px;
+  font-size:15px;
+  min-height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+.confetti{
+  position:absolute;
+  width:10px;height:10px;
+  background:#ff85a2;
+  opacity:0;
+  border-radius:50%;
+  pointer-events:none;
+}
+@keyframes pop{
+  0%{transform:scale(0) rotate(0deg);opacity:1;}
+  100%{transform:scale(1.2) rotate(360deg);opacity:0;}
+}
+
+.prize-card{
+  margin-top:15px;
+  padding:14px 18px;
+  background:#fff7;
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  text-align:left;
+}
+.prize-card h3{
+  text-align:center;
+  margin-bottom:6px;
+  font-size:15px;
+}
+.prize-item{
+  display:block;
+  font-size:14px;
+  line-height:1.9;
+  border-bottom:1px dashed #ff85a266;
+  padding:3px 0;
+}
+.prize-item:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <h1>🎀 抽奖大厅 🎀</h1>
+
+  <div class="top-info">
+    <div class="info-card">
+      <span>💰 余额</span>
+      <span id="money">0</span>
+    </div>
+    <div class="info-card">
+      <span>📅 连续签到</span>
+      <span id="days">0</span>
+    </div>
+  </div>
+
+  <button onclick="dailySign()">✨ 每日签到 +10</button>
+  <button id="drawBtn" onclick="draw()">🎲 开始抽奖 -10</button>
+
+  <div class="msg" id="msg">今天也要元气满满哟～</div>
+
+  <div class="prize-card">
+    <h3>📌 抽奖说明 & 奖品池</h3>
+    <span class="prize-item">中奖总概率：15%</span>
+    <span class="prize-item">🥇 永久会员 5%</span>
+    <span class="prize-item">🧧 0.1元红包 10%</span>
+    <span class="prize-item">😢 未中奖 85%</span>
+  </div>
+</div>
+
+<script>
+const $ = sel=>document.querySelector(sel);
+let money = +localStorage.money || 0;
+let days  = +localStorage.days  || 0;
+let last  = localStorage.last   || '';
+update();
+
+function update(){
+  $('#money').textContent = money;
+  $('#days').textContent = days;
+  $('#drawBtn').disabled = money < 10;
+}
+function dailySign(){
+  const today = new Date().toDateString();
+  if(last === today){alert("今天已经签到过啦！");return;}
+  money += 10; days += 1; last = today;
+  save(); update();
+  alert("签到成功，+10海币！");
+}
+function draw(){
+  if(money < 10){alert("余额不够哦～");return;}
+  money -= 10; save(); update();
+  $('#msg').textContent = "转呀转～";
+  setTimeout(()=>{
+    const rand = Math.random();
+    if(rand < 0.05){
+      const code = "xhvip"+
+        Array.from({length:6},()=>[1,3,5,7,9][~~(Math.random()*5)]).join('')+
+        Array.from({length:2},()=>[2,4,6,8][~~(Math.random()*4)]).join('')+
+        '0'+String.fromCharCode(65+~~(Math.random()*26));
+      $('#msg').innerHTML = `🎉 恭喜永久会员！<br><b>${code}</b>`;
+      createConfetti();
+    }else if(rand < 0.15){
+      const now = new Date();
+      const timeStr = now.toLocaleString('zh-CN', { hour12: false });
+      $('#msg').innerHTML = `${timeStr}<br>你抽得了0.1元奖励，请截图找管理员。`;
+    }else{
+      $('#msg').textContent = "很遗憾，这次没中奖～";
+    }
+  },800);
+}
+function save(){
+  localStorage.money = money;
+  localStorage.days  = days;
+  localStorage.last  = last;
+}
+function createConfetti(){
+  for(let i=0;i<40;i++){
+    const c = document.createElement('div');
+    c.className='confetti';
+    c.style.left = ~~(Math.random()*100)+'%';
+    c.style.top  = ~~(Math.random()*100)+'%';
+    c.style.background = ['#ff85a2','#c2a2ff','#a2d2ff'][~~(Math.random()*3)];
+    document.body.appendChild(c);
+    c.style.animation = `pop ${.6+Math.random()*.4}s forwards`;
+    setTimeout(()=>c.remove(),1000);
+  }
+}
+</script>
+</body>
+</html>

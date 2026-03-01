@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微信登录 - 初始选择</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .wx-page {
+      width: 100%;
+      max-width: 400px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+
+    .wx-title {
+      font-size: 20px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 30px;
+      color: #333;
+    }
+
+    .wx-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      margin-bottom: 10px;
+    }
+
+    .wx-btn-primary {
+      background-color: #1aad19;
+      color: #fff;
+    }
+
+    .wx-btn-primary:hover {
+      background-color: #179b16;
+    }
+
+    .wx-footer-links {
+      text-align: center;
+      margin-top: 20px;
+      color: #999;
+    }
+
+    .wx-footer-links a {
+      color: #1aad19;
+      text-decoration: none;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wx-page">
+    <div style="text-align: center; margin-bottom: 30px;">
+      <img src="appIcon.png" 
+           alt="微信图标" 
+           style="width: 80px;" />
+    </div>
+    <!-- 跳转至手机号登录页 -->
+    <button class="wx-btn wx-btn-primary" onclick="window.location.href='phone-login.html'">手机号登录</button>
+    <!-- 跳转至账号密码登录页 -->
+    <button class="wx-btn wx-btn-primary" onclick="window.location.href='account-login.html'">微信号/QQ号/邮箱登录</button>
+    <div class="wx-footer-links">
+      <!-- 跳转至更多选项页 -->
+      <a href="javascript:;" onclick="window.location.href='more-options.html'">更多选项</a>
+    </div>
+  </div>
+</body>
+</html>

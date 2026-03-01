@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML注释去除工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .tool-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section, .output-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.4rem;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+        
+        .code-container {
+            background-color: #2c3e50;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .code-header {
+            background-color: #1a2530;
+            color: #ecf0f1;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .code-header span {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .code-area {
+            width: 100%;
+            height: 400px;
+            background-color: #1e2a38;
+            color: #ecf0f1;
+            padding: 20px;
+            border: none;
+            resize: vertical;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .code-area:focus {
+            outline: none;
+        }
+        
+        .stats {
+            background-color: #34495e;
+            color: #bdc3c7;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-3px);
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+            transform: translateY(-3px);
+        }
+        
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #d68910;
+            transform: translateY(-3px);
+        }
+        
+        .info-box {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-title {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-title i {
+            color: #3498db;
+            margin-right: 10px;
+        }
+        
+        .info-content {
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .info-content ul {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        
+        .info-content li {
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            background-color: #f1c40f;
+            padding: 2px 5px;
+            border-radius: 3px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .tool-container {
+                flex-direction: column;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-code"></i> HTML注释去除工具</h1>
+            <p class="subtitle">快速移除HTML代码中的单行和多行注释，提高代码可读性和减小文件大小。支持实时预览和统计信息。</p>
+        </header>
+        
+        <div class="tool-container">
+            <div class="input-section">
+                <div class="section-title">
+                    <i class="fas fa-code"></i>
+                    <h2>输入HTML代码</h2>
+                </div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>原始HTML（包含注释）</span>
+                        <div class="char-count">字符数: <span id="inputCharCount">0</span></div>
+                    </div>
+                    <textarea id="htmlInput" class="code-area" placeholder="在此粘贴或输入带有注释的HTML代码..."></textarea>
+                    <div class="stats">
+                        <div>注释行数: <span id="commentLineCount">0</span></div>
+                        <div>注释字符数: <span id="commentCharCount">0</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <div class="section-title">
+                    <i class="fas fa-file-code"></i>
+                    <h2>去除注释后的代码</h2>
+                </div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>处理后的HTML（无注释）</span>
+                        <div class="char-count">字符数: <span id="outputCharCount">0</span></div>
+                    </div>
+                    <textarea id="htmlOutput" class="code-area" placeholder="处理后的HTML代码将显示在这里..." readonly></textarea>
+                    <div class="stats">
+                        <div>减少行数: <span id="reducedLineCount">0</span></div>
+                        <div>减少字符数: <span id="reducedCharCount">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="removeCommentsBtn" class="btn btn-primary">
+                <i class="fas fa-filter"></i> 去除注释
+            </button>
+            <button id="copyBtn" class="btn btn-success">
+                <i class="fas fa-copy"></i> 复制结果
+            </button>
+            <button id="clearBtn" class="btn btn-secondary">
+                <i class="fas fa-trash-alt"></i> 清空所有
+            </button>
+            <button id="loadExampleBtn" class="btn btn-warning">
+                <i class="fas fa-code"></i> 加载示例
+            </button>
+        </div>
+        
+        <div class="info-box">
+            <div class="info-title">
+                <i class="fas fa-info-circle"></i>
+                <h3>关于HTML注释去除工具</h3>
+            </div>
+            <div class="info-content">
+                <p>此工具可以帮助您快速从HTML代码中移除注释，使代码更简洁并减小文件大小。它能够识别并移除以下类型的注释：</p>
+                <ul>
+                    <li><span class="highlight">单行注释</span>: <code>&lt;!-- 这是一个单行注释 --&gt;</code></li>
+                    <li><span class="highlight">多行注释</span>: <code>&lt;!-- 这是一个多行注释，
+可以跨越多行 --&gt;</code></li>
+                    <li><span class="highlight">条件注释</span> (IE特有): <code>&lt;!--[if IE]&gt; ... &lt;![endif]--&gt;</code></li>
+                </ul>
+                <p><strong>使用提示</strong>:</p>
+                <ul>
+                    <li>注释去除功能会保留代码中的实际内容，仅移除注释标记和注释内容</li>
+                    <li>处理后的代码会保持原有的缩进和格式</li>
+                    <li>条件注释也会被移除，因为现代浏览器已不再支持IE条件注释</li>
+                    <li>使用"加载示例"按钮可以查看工具如何处理包含各种注释的HTML代码</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const htmlInput = document.getElementById('htmlInput');
+            const htmlOutput = document.getElementById('htmlOutput');
+            const removeCommentsBtn = document.getElementById('removeCommentsBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const loadExampleBtn = document.getElementById('loadExampleBtn');
+            
+            // 统计元素
+            const inputCharCount = document.getElementById('inputCharCount');
+            const outputCharCount = document.getElementById('outputCharCount');
+            const commentLineCount = document.getElementById('commentLineCount');
+            const commentCharCount = document.getElementById('commentCharCount');
+            const reducedLineCount = document.getElementById('reducedLineCount');
+            const reducedCharCount = document.getElementById('reducedCharCount');
+            
+            // 更新输入字符统计
+            htmlInput.addEventListener('input', updateInputStats);
+            
+            // 去除注释按钮点击事件
+            removeCommentsBtn.addEventListener('click', removeComments);
+            
+            // 复制结果按钮点击事件
+            copyBtn.addEventListener('click', copyOutput);
+            
+            // 清空按钮点击事件
+            clearBtn.addEventListener('click', clearAll);
+            
+            // 加载示例按钮点击事件
+            loadExampleBtn.addEventListener('click', loadExample);
+            
+            // 更新输入统计信息
+            function updateInputStats() {
+                const inputText = htmlInput.value;
+                inputCharCount.textContent = inputText.length;
+                
+                // 计算注释行数和字符数
+                let commentLines = 0;
+                let commentChars = 0;
+                
+                // 匹配HTML注释的正则表达式
+                const commentRegex = /<!--[\s\S]*?-->/g;
+                let match;
+                
+                while ((match = commentRegex.exec(inputText)) !== null) {
+                    const commentText = match[0];
+                    commentChars += commentText.length;
+                    
+                    // 计算注释中的行数
+                    const linesInComment = commentText.split('\n').length;
+                    commentLines += linesInComment;
+                }
+                
+                commentLineCount.textContent = commentLines;
+                commentCharCount.textContent = commentChars;
+            }
+            
+            // 去除HTML注释的主函数
+            function removeComments() {
+                let html = htmlInput.value.trim();
+                
+                if (!html) {
+                    alert('请输入HTML代码！');
+                    return;
+                }
+                
+                // 保存原始信息用于统计
+                const originalLength = html.length;
+                const originalLines = html.split('\n').length;
+                
+                // 移除HTML注释的正则表达式
+                // 这个正则表达式会匹配<!--到-->之间的所有内容，包括换行
+                const commentPattern = /<!--[\s\S]*?-->/g;
+                
+                // 移除注释
+                const cleanedHtml = html.replace(commentPattern, '');
+                
+                // 显示处理后的HTML
+                htmlOutput.value = cleanedHtml;
+                
+                // 更新输出统计信息
+                updateOutputStats(cleanedHtml, originalLength, originalLines);
+            }
+            
+            // 更新输出统计信息
+            function updateOutputStats(cleanedHtml, originalLength, originalLines) {
+                const cleanedLength = cleanedHtml.length;
+                const cleanedLines = cleanedHtml.split('\n').length;
+                
+                outputCharCount.textContent = cleanedLength;
+                reducedCharCount.textContent = originalLength - cleanedLength;
+                reducedLineCount.textContent = originalLines - cleanedLines;
+            }
+            
+            // 复制输出结果到剪贴板
+            function copyOutput() {
+                if (!htmlOutput.value) {
+                    alert('没有可复制的内容！请先去除注释。');
+                    return;
+                }
+                
+                htmlOutput.select();
+                htmlOutput.setSelectionRange(0, 99999); // 移动设备支持
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        // 临时改变按钮文本和颜色，提示用户复制成功
+                        const originalText = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> 已复制！';
+                        copyBtn.style.backgroundColor = '#27ae60';
+                        
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalText;
+                            copyBtn.style.backgroundColor = '';
+                        }, 2000);
+                    } else {
+                        alert('复制失败，请手动选择并复制文本。');
+                    }
+                } catch (err) {
+                    console.error('复制失败: ', err);
+                    alert('复制失败，请手动选择并复制文本。');
+                }
+            }
+            
+            // 清空输入和输出
+            function clearAll() {
+                if (htmlInput.value || htmlOutput.value) {
+                    if (confirm('确定要清空所有内容吗？')) {
+                        htmlInput.value = '';
+                        htmlOutput.value = '';
+                        resetAllStats();
+                    }
+                }
+            }
+            
+            // 重置所有统计信息
+            function resetAllStats() {
+                inputCharCount.textContent = '0';
+                outputCharCount.textContent = '0';
+                commentLineCount.textContent = '0';
+                commentCharCount.textContent = '0';
+                reducedLineCount.textContent = '0';
+                reducedCharCount.textContent = '0';
+            }
+            
+            // 加载示例HTML代码
+            function loadExample() {
+                const exampleHtml = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 这是一个单行注释 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>示例页面</title>
+    <style>
+        /* CSS注释不会被这个工具移除，因为这不是HTML注释 */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 
+        这是一个多行注释
+        可以跨越多行
+        包含多个句子
+    -->
+    <header>
+        <h1>欢迎使用HTML注释去除工具</h1>
+        <!-- <p>这个段落在注释中，不会被显示</p> -->
+    </header>
+    
+    <main>
+        <p>这是一个正常的段落。</p>
+        
+        <!-- 下面的div原本有注释，现在被注释掉了 -->
+        <!--
+        <div class="old-content">
+            <p>这段内容已经被注释掉</p>
+        </div>
+        -->
+        
+        <div class="new-content">
+            <p>这是新的内容。</p>
+        </div>
+        
+        <!--[if IE]>
+        <p>这是针对IE浏览器的条件注释内容。</p>
+        <![endif]-->
+    </main>
+    
+    <footer>
+        <!-- 页脚注释 -->
+        <p>&copy; 2023 示例网站。保留所有权利。</p>
+    </footer>
+    
+    <script>
+        // JavaScript单行注释
+        console.log("页面加载完成");
+        
+        /*
+         * JavaScript多行注释
+         * 这个也不会被移除
+         */
+    <\/script>
+</body>
+</html>`;
+                
+                htmlInput.value = exampleHtml;
+                updateInputStats();
+                removeComments();
+            }
+            
+            // 初始化时更新一次输入统计
+            updateInputStats();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>账号锁定</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            margin: 0 auto;
+        }
+        
+        .lock-screen {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px 20px;
+            margin-top: 50px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .lock-icon {
+            font-size: 60px;
+            color: #ff3b30;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .timer {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff3b30;
+            margin-bottom: 25px;
+        }
+        
+        .contact-support {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #888;
+        }
+        
+        .contact-support a {
+            color: #007aff;
+            text-decoration: none;
+        }
+        
+        .unlock-button {
+            background-color: #007aff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            max-width: 200px;
+            margin: 10px auto;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .unlock-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .unlock-button:hover:not(:disabled) {
+            background-color: #0062cc;
+        }
+        
+        .attempts-info {
+            font-size: 14px;
+            color: #ff3b30;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="lock-screen">
+            <div class="lock-icon">🔒</div>
+            <h1>账号已锁定</h1>
+            <p>由于多次输入错误密码，您的账号已被暂时锁定以保护您的信息安全。</p>
+            
+            <div class="timer" id="countdown">剩余解锁时间: 30:00</div>
+            
+            <button class="unlock-button" id="unlockBtn" disabled>尝试解锁</button>
+            
+            <div class="attempts-info" id="attemptsInfo">剩余尝试次数: 3</div>
+            
+            <div class="contact-support">
+                如果问题持续存在，请联系 <a href="https://qq.com">客服支持</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 锁定时间设置（30分钟）
+        let lockTime = 30 * 60; // 30分钟，以秒为单位
+        let attemptsLeft = 3; // 剩余尝试次数
+        
+        // 获取DOM元素
+        const countdownEl = document.getElementById('countdown');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const attemptsInfoEl = document.getElementById('attemptsInfo');
+        
+        // 更新倒计时显示
+        function updateCountdown() {
+            const minutes = Math.floor(lockTime / 60);
+            const seconds = lockTime % 60;
+            
+            countdownEl.textContent = `剩余解锁时间: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            
+            if (lockTime <= 0) {
+                clearInterval(timer);
+                countdownEl.textContent = "账号已解锁";
+                unlockBtn.disabled = false;
+            } else {
+                lockTime--;
+            }
+        }
+        
+        // 启动倒计时
+        const timer = setInterval(updateCountdown, 1000);
+        
+        // 初始化显示
+        updateCountdown();
+        attemptsInfoEl.textContent = `剩余尝试次数: ${attemptsLeft}`;
+        
+        // 解锁按钮点击事件
+        unlockBtn.addEventListener('click', function() {
+            if (lockTime <= 0) {
+                // 这里可以添加解锁逻辑，例如验证身份等
+                attemptsLeft--;
+                
+                if (attemptsLeft <= 0) {
+                    // 如果尝试次数用完，重新锁定
+                    lockTime = 30 * 60;
+                    attemptsLeft = 3;
+                    unlockBtn.disabled = true;
+                    clearInterval(timer);
+                    const newTimer = setInterval(updateCountdown, 1000);
+                    alert("验证失败，账号已重新锁定30分钟");
+                } else {
+                    // 显示剩余尝试次数
+                    attemptsInfoEl.textContent = `剩余尝试次数: ${attemptsLeft}`;
+                    alert("验证失败，请重试");
+                }
+            }
+        });
+        
+        // 检查本地存储中的锁定状态
+        function checkLockStatus() {
+            const lockData = localStorage.getItem('accountLockData');
+            
+            if (lockData) {
+                const data = JSON.parse(lockData);
+                const now = Math.floor(Date.now() / 1000);
+                
+                if (data.lockTime > now) {
+                    // 账号仍处于锁定状态
+                    lockTime = data.lockTime - now;
+                    attemptsLeft = data.attemptsLeft;
+                    
+                    // 更新显示
+                    attemptsInfoEl.textContent = `剩余尝试次数: ${attemptsLeft}`;
+                    unlockBtn.disabled = true;
+                    clearInterval(timer);
+                    const newTimer = setInterval(updateCountdown, 1000);
+                } else {
+                    // 锁定已过期
+                    localStorage.removeItem('accountLockData');
+                }
+            }
+        }
+        
+        // 页面加载时检查锁定状态
+        window.addEventListener('load', checkLockStatus);
+        
+        // 模拟锁定账号的函数（实际应用中由登录失败触发）
+        function lockAccount() {
+            const lockTime = 30 * 60; // 30分钟
+            const unlockTime = Math.floor(Date.now() / 1000) + lockTime;
+            
+            const lockData = {
+                lockTime: unlockTime,
+                attemptsLeft: 3
+            };
+            
+            localStorage.setItem('accountLockData', JSON.stringify(lockData));
+        }
+    </script>
+</body>
+</html>

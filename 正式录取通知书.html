@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正式录取通知书（带红色电子章+邮件/PDF 格式统一）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* 操作区样式 */
+        .operate-box { 
+            max-width: 650px; 
+            margin: 0 auto 20px; 
+            padding: 20px; 
+            border: 1px solid #e8e5d7; 
+            border-radius: 8px; 
+            background: #fff; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+        }
+        .input-group { margin-bottom: 15px; }
+        label { 
+            display: block; 
+            margin-bottom: 6px; 
+            color: #333; 
+            font-size: 14px; 
+            font-weight: 500; 
+        }
+        input { 
+            width: 100%; 
+            padding: 10px; 
+            box-sizing: border-box; 
+            border: 1px solid #dcd6c9; 
+            border-radius: 4px; 
+            font-size: 14px; 
+            font-family: "SimSun", "Microsoft YaHei", serif; 
+        }
+        input:focus { 
+            outline: none; 
+            border-color: #c82333; 
+            box-shadow: 0 0 0 2px rgba(200, 35, 51, 0.1); 
+        }
+        .btn-group { 
+            display: flex; 
+            gap: 12px; 
+            margin-top: 10px; 
+        }
+        button { 
+            flex: 1; 
+            padding: 12px; 
+            border: none; 
+            border-radius: 4px; 
+            font-size: 16px; 
+            font-weight: 500; 
+            cursor: pointer; 
+            transition: background 0.3s; 
+        }
+        #sendBtn { 
+            background: #c82333; 
+            color: #fff; 
+        }
+        #sendBtn:hover { background: #a71d2a; }
+        #exportBtn { 
+            background: #343a40; 
+            color: #fff; 
+        }
+        #exportBtn:hover { background: #23272b; }
+
+        /* 通知书预览区样式（和 PDF 导出复用） */
+        .notice-box { 
+            max-width: 650px; 
+            margin: 0 auto; 
+            padding: 50px 60px; 
+            border: 2px solid #d4af37; 
+            border-radius: 2px; 
+            background: #fff; 
+            position: relative; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+            font-family: "SimSun", "Microsoft YaHei", serif; 
+        }
+        .notice-title { 
+            text-align: center; 
+            font-size: 28px; 
+            font-weight: bold; 
+            color: #c82333; 
+            margin-bottom: 40px; 
+            letter-spacing: 2px; 
+        }
+        .notice-content { 
+            font-size: 18px; 
+            line-height: 2.2; 
+            color: #333; 
+            text-indent: 2em; 
+            margin-bottom: 30px; 
+        }
+        .notice-info { 
+            font-size: 18px; 
+            line-height: 2; 
+            color: #333; 
+            margin-left: 2em; 
+            margin-bottom: 40px; 
+        }
+        .seal-container { 
+            position: absolute; 
+            right: 60px; 
+            bottom: 50px; 
+            width: 150px; 
+            height: 150px; 
+        }
+        .red-seal { 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(200, 35, 51, 0.1); 
+            border: 2px solid #c82333; 
+            border-radius: 50%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            color: #c82333; 
+            font-size: 14px; 
+            line-height: 1.5; 
+            text-align: center; 
+        }
+        .notice-footer { 
+            margin-top: 120px; 
+            text-align: right; 
+            font-size: 16px; 
+            color: #333; 
+            line-height: 1.8; 
+        }
+        .font-semibold { font-weight: 600; }
+
+        /* 提示信息 */
+        .msg { 
+            max-width: 650px; 
+            margin: 15px auto; 
+            padding: 12px; 
+            border-radius: 4px; 
+            text-align: center; 
+            font-size: 14px; 
+            display: none; 
+        }
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border: 1px solid #c3e6cb; 
+        }
+    </style>
+</head>
+<body>
+<!-- 操作输入区 -->
+    <div class="operate-box">
+        <div class="input-group">
+            <label>考生邮箱（接收录取通知书）：</label>
+            <input type="email" id="studentEmail" placeholder="例如：2024xxx@xx.edu.cn" required>
+        </div>
+        <div class="input-group">
+            <label>考生姓名：</label>
+            <input type="text" id="studentName" placeholder="请输入考生姓名" required>
+        </div>
+        <div class="input-group">
+            <label>录取专业：</label>
+            <input type="text" id="admitMajor" placeholder="请输入录取专业名称" required>
+        </div>
+        <div class="input-group">
+            <label>报到日期（格式：2024年9月1日）：</label>
+            <input type="text" id="reportDate" value="2024年9月1日" required>
+        </div>
+        <div class="input-group">
+            <label>学校名称：</label>
+            <input type="text" id="schoolName" placeholder="请输入学校全称" required>
+        </div>
+        <div class="input-group">
+            <label>招生办电话：</label>
+            <input type="text" id="schoolPhone" placeholder="例如：010-12345678" required>
+        </div>
+        <div class="btn-group">
+            <button id="sendBtn" onclick="sendAdmissionNotice()">发送录取通知书</button>
+            <button id="exportBtn" onclick="exportToPDF()">导出PDF文件</button>
+        </div>
+    </div>
+<!-- 提示信息 -->
+    <div class="msg success" id="successMsg">录取通知书发送成功！考生将收到邮件通知</div>
+
+    <!-- 通知书预览区（和PDF导出复用） -->
+    <div class="notice-box" id="noticePreview">
+        <h2 class="notice-title">录取通知书</h2>
+        <div class="notice-content">
+            尊敬的<span id="previewName" class="font-semibold">__________</span>同学：
+        </div>
+        <div class="notice-content">
+            经我校招生委员会审核，您已符合我校录取条件，现正式录取您为<span id="previewMajor" class="font-semibold">__________</span>专业2024级新生。请您凭本通知书及相关证件，于<span id="previewDate" class="font-semibold">__________</span>前往学校指定地点报到。
+        </div>
+        <div class="notice-info">
+            1. 报到时需携带身份证、高考准考证、本通知书原件；<br>
+            2. 具体报到流程及注意事项，请查看学校招生官网通知；<br>
+            3. 如有疑问，可拨打招生办电话：<span id="previewPhone" class="font-semibold">__________</span>。
+        </div>
+        <div class="notice-footer">
+            <div id="previewSchool" class="font-semibold">__________</div>
+            <div>招生办公室</div>
+            <div id="previewTime">2024年7月15日</div>
+        </div>
+        <div class="seal-container">
+            <div class="red-seal">
+                <span id="sealSchool">__________</span><br>
+                招生办公室<br>
+                电子专用章
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiBaseUrl = 'https://api.fohok.xin/API/mail.php';
+        document.getElementById('successMsg').style.display = 'none';
+
+        // 页面加载时初始化日期
+        window.onload = function() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            document.getElementById('previewTime').textContent = `${year}年${month}月${day}日`;
+        };
+
+        // 实时更新预览区内容
+        function updateNoticePreview() {
+            const name = document.getElementById('studentName').value.trim() || '__________';
+            const major = document.getElementById('admitMajor').value.trim() || '__________';
+            const date = document.getElementById('reportDate').value.trim() || '__________';
+            const school = document.getElementById('schoolName').value.trim() || '__________';
+            const phone = document.getElementById('schoolPhone').value.trim() || '__________';
+
+            document.getElementById('previewName').textContent = name;
+            document.getElementById('previewMajor').textContent = major;
+            document.getElementById('previewDate').textContent = date;
+            document.getElementById('previewSchool').textContent = school;
+            document.getElementById('previewPhone').textContent = phone;
+            document.getElementById('sealSchool').textContent = school;
+        }
+
+        // 监听输入框变化，更新预览
+        document.getElementById('studentName').addEventListener('input', updateNoticePreview);
+        document.getElementById('admitMajor').addEventListener('input', updateNoticePreview);
+        document.getElementById('reportDate').addEventListener('input', updateNoticePreview);
+        document.getElementById('schoolName').addEventListener('input', updateNoticePreview);
+        document.getElementById('schoolPhone').addEventListener('input', updateNoticePreview);
+
+        // 发送邮件函数（核心：用innerHTML生成HTML格式内容）
+        async function sendAdmissionNotice() {
+            const email = document.getElementById('studentEmail').value.trim();
+            const name = document.getElementById('studentName').value.trim();
+            const major = document.getElementById('admitMajor').value.trim();
+            const school = document.getElementById('schoolName').value.trim();
+            const phone = document.getElementById('schoolPhone').value.trim();
+            const date = document.getElementById('reportDate').value.trim();
+
+            // 校验输入
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                alert('请输入正确的考生邮箱');
+                return;
+            }
+            if (!name || !major || !school) {
+                alert('请完整填写 考生姓名、录取专业、学校名称');
+                return;
+            }
+
+            // 生成和PDF完全一致的HTML内容（直接复用页面预览的DOM结构）
+            const noticeHtml = document.getElementById('noticePreview').innerHTML;
+
+            // 构造邮件参数（关键：用HTML格式发送）
+            const params = new URLSearchParams({
+                root: email,
+                name: '录取通知书',
+                sjt: `【${school}】${name}同学录取通知书`,
+                // 邮件内容用HTML格式，兼容支持HTML的邮箱
+                content: `<html><body>${noticeHtml}</body></html>` 
+            });
+            const apiUrl = `${apiBaseUrl}?${params}`;
+
+// 发送状态控制
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.textContent = '发送中...';
+            sendBtn.disabled = true;
+            document.getElementById('successMsg').style.display = 'none';
+
+            try {
+                await fetch(apiUrl);
+                document.getElementById('successMsg').style.display = 'block';
+            } catch (error) {
+                alert('发送失败，请稍后重试');
+            } finally {
+                sendBtn.textContent = '发送录取通知书';
+                sendBtn.disabled = false;
+            }
+        }
+
+        // 导出PDF函数（复用预览区DOM）
+        function exportToPDF() {
+            updateNoticePreview();
+            const noticeElement = document.getElementById('noticePreview');
+            const opt = {
+                margin: 10,
+                filename: `[${document.getElementById('schoolName').value.trim()}]${document.getElementById('studentName').value.trim()}录取通知书.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(noticeElement).save();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>播放器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
+            background: #f8f9fa;
+            color: #212529;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .upload-area {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .upload-area:hover {
+            transform: translateY(-2px);
+        }
+
+        .upload-input {
+            display: none;
+        }
+
+        .upload-label {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .upload-label:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+        }
+
+        .url-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 25px;
+            margin: 20px 0;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .url-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .player-container {
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            display: none;
+            margin-top: 20px;
+        }
+
+        video {
+            width: 100%;
+            display: block;
+        }
+
+        .controls {
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .player-container:hover .controls {
+            opacity: 1;
+        }
+
+        .btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 5px;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+        }
+
+        .progress-container {
+            flex: 1;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .time-display {
+            color: white;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .volume-slider {
+            width: 60px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .upload-area {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>播放器</header>
+
+    <div class="container">
+        <div class="upload-area">
+            <input type="file" id="file-input" class="upload-input" accept="video/*">
+            <label for="file-input" class="upload-label">选择本地视频</label>
+            <br>
+            <input type="url" id="url-input" class="url-input" placeholder="或粘贴在线视频URL">
+            <button class="upload-label" onclick="playURL()">播放</button>
+        </div>
+
+        <div class="player-container" id="player">
+            <video id="video" preload="metadata"></video>
+            <div class="controls">
+                <button class="btn" id="play-btn">▶</button>
+                <button class="btn" onclick="skip(-10)">⏪</button>
+                <button class="btn" onclick="skip(10)">⏩</button>
+                
+                <div class="progress-container" onclick="seek(event)">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress"></div>
+                    </div>
+                </div>
+                
+                <span class="time-display">
+                    <span id="current">00:00</span> / <span id="duration">00:00</span>
+                </span>
+                
+                <button class="btn" id="mute-btn">🔊</button>
+                <input type="range" class="volume-slider" id="volume" min="0" max="1" step="0.1" value="1">
+                
+                <button class="btn" onclick="toggleFullscreen()">⛶</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const urlInput = document.getElementById('url-input');
+        const player = document.getElementById('player');
+        const video = document.getElementById('video');
+        const playBtn = document.getElementById('play-btn');
+        const progress = document.getElementById('progress');
+        const currentTime = document.getElementById('current');
+        const duration = document.getElementById('duration');
+        const muteBtn = document.getElementById('mute-btn');
+        const volumeSlider = document.getElementById('volume');
+
+        // 本地文件播放
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                video.src = URL.createObjectURL(file);
+                showPlayer();
+            }
+        });
+
+        // URL播放
+        function playURL() {
+            const url = urlInput.value.trim();
+            if (url) {
+                video.src = url;
+                showPlayer();
+            }
+        }
+
+        // 显示播放器
+        function showPlayer() {
+            player.style.display = 'block';
+            video.load();
+            video.addEventListener('loadedmetadata', () => {
+                duration.textContent = formatTime(video.duration);
+            });
+        }
+
+        // 播放控制
+        playBtn.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                playBtn.textContent = '❚❚';
+            } else {
+                video.pause();
+                playBtn.textContent = '▶';
+            }
+        });
+
+        // 进度条
+        video.addEventListener('timeupdate', () => {
+            progress.style.width = (video.currentTime / video.duration * 100) + '%';
+            currentTime.textContent = formatTime(video.currentTime);
+        });
+
+        function seek(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            video.currentTime = pos * video.duration;
+        }
+
+        function skip(seconds) {
+            video.currentTime += seconds;
+        }
+
+        // 音量控制
+        volumeSlider.addEventListener('input', (e) => {
+            video.volume = e.target.value;
+            updateMuteIcon();
+        });
+
+        muteBtn.addEventListener('click', () => {
+            video.muted = !video.muted;
+            updateMuteIcon();
+        });
+
+        function updateMuteIcon() {
+            muteBtn.textContent = video.muted || video.volume === 0 ? '🔇' : '🔊';
+        }
+
+        // 全屏
+        function toggleFullscreen() {
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            } else {
+                player.requestFullscreen();
+            }
+        }
+
+        // 格式化时间
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '00:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // URL输入回车支持
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') playURL();
+        });
+    </script>
+</body>
+</html>

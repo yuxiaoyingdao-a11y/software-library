@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手机绘画工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: none;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f5f5;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background-color: #fff;
+        }
+        
+        #drawing-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+        
+        #toolbar {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            background-color: #333;
+            color: white;
+        }
+        
+        .tool-group {
+            display: flex;
+            align-items: center;
+        }
+        
+        .tool-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            padding: 8px;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+        
+        .tool-btn.active {
+            color: #4CAF50;
+        }
+        
+        #color-picker {
+            width: 30px;
+            height: 30px;
+            border: none;
+            padding: 0;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+        
+        #brush-size {
+            width: 60px;
+            margin: 0 5px;
+        }
+        
+        #undo-btn, #redo-btn, #clear-btn, #save-btn {
+            font-size: 18px;
+        }
+        
+        @media (max-width: 480px) {
+            .tool-btn {
+                font-size: 18px;
+                padding: 6px;
+            }
+            
+            #brush-size {
+                width: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="canvas-container">
+            <canvas id="drawing-canvas"></canvas>
+        </div>
+        
+        <div id="toolbar">
+            <div class="tool-group">
+                <button id="brush-btn" class="tool-btn active" title="画笔">🖌️</button>
+                <button id="eraser-btn" class="tool-btn" title="橡皮">🧽</button>
+                <input type="color" id="color-picker" value="#000000" title="颜色选择">
+            </div>
+            
+            <div class="tool-group">
+                <span>粗细:</span>
+                <input type="range" id="brush-size" min="1" max="50" value="5">
+            </div>
+            
+            <div class="tool-group">
+                <button id="undo-btn" class="tool-btn" title="撤销">↩️</button>
+                <button id="redo-btn" class="tool-btn" title="重做">↪️</button>
+                <button id="clear-btn" class="tool-btn" title="清空">🗑️</button>
+                <button id="save-btn" class="tool-btn" title="保存">💾</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('drawing-canvas');
+            const ctx = canvas.getContext('2d');
+            const brushBtn = document.getElementById('brush-btn');
+            const eraserBtn = document.getElementById('eraser-btn');
+            const colorPicker = document.getElementById('color-picker');
+            const brushSize = document.getElementById('brush-size');
+            const undoBtn = document.getElementById('undo-btn');
+            const redoBtn = document.getElementById('redo-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const saveBtn = document.getElementById('save-btn');
+            
+            let isDrawing = false;
+            let currentTool = 'brush';
+            let currentColor = colorPicker.value;
+            let currentSize = brushSize.value;
+            let undoStack = [];
+            let redoStack = [];
+            
+            // 调整画布大小
+            function resizeCanvas() {
+                const container = document.getElementById('canvas-container');
+                canvas.width = container.offsetWidth;
+                canvas.height = container.offsetHeight;
+                
+                // 保存空白画布状态
+                saveState();
+            }
+            
+            // 保存当前画布状态
+            function saveState() {
+                undoStack.push(canvas.toDataURL());
+                redoStack = []; // 清空重做栈
+            }
+            
+            // 初始化
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 工具切换
+            brushBtn.addEventListener('click', function() {
+                currentTool = 'brush';
+                brushBtn.classList.add('active');
+                eraserBtn.classList.remove('active');
+            });
+            
+            eraserBtn.addEventListener('click', function() {
+                currentTool = 'eraser';
+                eraserBtn.classList.add('active');
+                brushBtn.classList.remove('active');
+            });
+            
+            // 颜色和大小变化
+            colorPicker.addEventListener('input', function() {
+                currentColor = this.value;
+            });
+            
+            brushSize.addEventListener('input', function() {
+                currentSize = this.value;
+            });
+            
+            // 绘画功能
+            function startDrawing(e) {
+                isDrawing = true;
+                draw(e);
+                saveState(); // 开始绘画时保存状态
+            }
+            
+            function stopDrawing() {
+                isDrawing = false;
+                ctx.beginPath();
+            }
+            
+            function draw(e) {
+                if (!isDrawing) return;
+                
+                ctx.lineWidth = currentSize;
+                ctx.lineCap = 'round';
+                
+                if (currentTool === 'brush') {
+                    ctx.strokeStyle = currentColor;
+                    ctx.globalCompositeOperation = 'source-over';
+                } else {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.globalCompositeOperation = 'destination-out';
+                }
+                
+                // 获取触摸或鼠标位置
+                let x, y;
+                if (e.touches) {
+                    const rect = canvas.getBoundingClientRect();
+                    x = e.touches[0].clientX - rect.left;
+                    y = e.touches[0].clientY - rect.top;
+                } else {
+                    x = e.offsetX;
+                    y = e.offsetY;
+                }
+                
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            }
+            
+            // 鼠标事件
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // 触摸事件
+            canvas.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                startDrawing(e);
+            });
+            
+            canvas.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+                draw(e);
+            });
+            
+            canvas.addEventListener('touchend', function(e) {
+                e.preventDefault();
+                stopDrawing();
+            });
+            
+            // 功能按钮
+            undoBtn.addEventListener('click', function() {
+                if (undoStack.length > 1) {
+                    redoStack.push(undoStack.pop());
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0);
+                    };
+                    img.src = undoStack[undoStack.length - 1];
+                }
+            });
+            
+            redoBtn.addEventListener('click', function() {
+                if (redoStack.length > 0) {
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0);
+                        undoStack.push(redoStack.pop());
+                    };
+                    img.src = redoStack[redoStack.length - 1];
+                }
+            });
+            
+            clearBtn.addEventListener('click', function() {
+                if (confirm('确定要清空画布吗？')) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    saveState();
+                }
+            });
+            
+            saveBtn.addEventListener('click', function() {
+                const link = document.createElement('a');
+                link.download = 'drawing-' + new Date().toISOString().slice(0, 10) + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        });
+    </script>
+</body>
+</html>

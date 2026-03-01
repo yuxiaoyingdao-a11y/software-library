@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件加密保护系统</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .upload-area {
+            background: white;
+            border: 3px dashed #4a6cf7;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: #f8f9ff;
+            border-color: #6a11cb;
+        }
+        
+        .upload-area i {
+            font-size: 48px;
+            color: #4a6cf7;
+            margin-bottom: 15px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-info {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .encrypt-btn {
+            background: linear-gradient(135deg, #4a6cf7, #6a11cb);
+            color: white;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+            padding: 15px;
+            font-size: 16px;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result-area {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .success {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .copy-area {
+            margin-top: 25px;
+            border: 2px dashed #4a6cf7;
+            border-radius: 10px;
+            padding: 20px;
+            background: #f8f9ff;
+        }
+        
+        .code-container {
+            position: relative;
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #333;
+        }
+        
+        .encrypted-code {
+            color: #d4d4d4;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .copy-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .security-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .feature {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            color: white;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .result-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-header h3 {
+            color: #4a6cf7;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .result-header p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 文件加密保护系统</h1>
+        
+        <div class="upload-area" id="uploadArea">
+            <i>📁</i>
+            <h3>点击选择HTML文件或拖拽文件到此区域</h3>
+            <p>选择您要加密的HTML文件</p>
+            <input type="file" id="fileInput" class="file-input" accept=".html">
+        </div>
+        
+        <div class="file-info" id="fileInfo">
+            <strong>✅ 已选择文件:</strong> <span id="fileName" style="color: #4a6cf7; font-weight: 600;"></span>
+            <br>
+            <strong>📊 文件大小:</strong> <span id="fileSize" style="color: #666;"></span>
+        </div>
+        
+        <div class="btn-group">
+            <button class="encrypt-btn" id="encryptBtn" disabled>🚀 一键加密文件</button>
+        </div>
+        
+        <div class="result-area" id="resultArea">
+            <div class="status loading hidden" id="loadingStatus">⏳ 正在加密文件...</div>
+            <div class="status error hidden" id="errorStatus">❌ 加密失败</div>
+            <div class="status success hidden" id="successStatus">✅ 加密成功!</div>
+            
+            <div id="resultContent">
+                <div class="result-header">
+                    <h3>✅ 加密成功！</h3>
+                    <p>加密后的HTML代码已生成</p>
+                    <p>请复制以下代码并保存为 <strong>.html</strong> 文件</p>
+                </div>
+            </div>
+            
+            <div class="copy-area" id="copyArea">
+                <div class="code-container">
+                    <pre class="encrypted-code" id="encryptedCode">加密后的代码将显示在这里...</pre>
+                </div>
+                <button class="copy-btn" id="copyBtn">📋 点击复制加密代码</button>
+                <div class="copy-success" id="copySuccess">✅ 代码已成功复制到剪贴板！</div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <p>💡 <strong>使用方法：</strong>选择HTML文件 → 一键加密 → 复制代码 → 保存为新HTML文件</p>
+        </div>
+        
+        <div class="security-features">
+            <div class="feature">🔐 AES-256加密</div>
+            <div class="feature">🔄 自动解密</div>
+            <div class="feature">🌀 代码混淆</div>
+            <div class="feature">🚫 防复制</div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const encryptBtn = document.getElementById('encryptBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultContent = document.getElementById('resultContent');
+        const copyArea = document.getElementById('copyArea');
+        const encryptedCode = document.getElementById('encryptedCode');
+        const copyBtn = document.getElementById('copyBtn');
+        const copySuccess = document.getElementById('copySuccess');
+        const loadingStatus = document.getElementById('loadingStatus');
+        const errorStatus = document.getElementById('errorStatus');
+        const successStatus = document.getElementById('successStatus');
+
+        let selectedFile = null;
+
+        // 初始化隐藏结果区域
+        resultArea.style.display = 'none';
+        copyArea.style.display = 'none';
+
+        // 文件选择处理
+        fileInput.addEventListener('change', function(e) {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                fileName.textContent = selectedFile.name;
+                fileSize.textContent = (selectedFile.size / 1024).toFixed(2) + ' KB';
+                fileInfo.style.display = 'block';
+                encryptBtn.disabled = false;
+            }
+        });
+
+        // 拖拽功能
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.background = '#f0f4ff';
+            this.style.borderColor = '#6a11cb';
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.background = 'white';
+            this.style.borderColor = '#4a6cf7';
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.background = 'white';
+            this.style.borderColor = '#4a6cf7';
+            selectedFile = e.dataTransfer.files[0];
+            if (selectedFile) {
+                fileInput.files = e.dataTransfer.files;
+                fileName.textContent = selectedFile.name;
+                fileSize.textContent = (selectedFile.size / 1024).toFixed(2) + ' KB';
+                fileInfo.style.display = 'block';
+                encryptBtn.disabled = false;
+            }
+        });
+
+        // 点击上传区域触发文件选择
+        uploadArea.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        // 显示状态
+        function showStatus(type, message = '') {
+            loadingStatus.classList.add('hidden');
+            errorStatus.classList.add('hidden');
+            successStatus.classList.add('hidden');
+            
+            resultArea.style.display = 'block';
+
+            if (type === 'loading') {
+                loadingStatus.textContent = message || '⏳ 处理中...';
+                loadingStatus.classList.remove('hidden');
+                copyArea.style.display = 'none';
+            } else if (type === 'error') {
+                errorStatus.textContent = message || '❌ 处理错误';
+                errorStatus.classList.remove('hidden');
+                copyArea.style.display = 'none';
+            } else if (type === 'success') {
+                successStatus.textContent = message || '✅ 操作成功!';
+                successStatus.classList.remove('hidden');
+                copyArea.style.display = 'block';
+            }
+        }
+
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                return successful;
+            } catch (err) {
+                document.body.removeChild(textarea);
+                return false;
+            }
+        }
+
+        // 只加密body内容，保持HTML结构完整
+        function extractBodyContent(html) {
+            const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+            if (bodyMatch && bodyMatch[1]) {
+                return bodyMatch[1].trim();
+            }
+            return html; // 如果没有body标签，返回整个内容
+        }
+
+        // 加密文件
+        encryptBtn.addEventListener('click', async function() {
+            if (!selectedFile) {
+                alert('请选择文件');
+                return;
+            }
+
+            showStatus('loading', '🔐 正在加密文件...');
+
+            try {
+                const originalHTML = await selectedFile.text();
+                
+                // 提取body内容进行加密
+                const bodyContent = extractBodyContent(originalHTML);
+                
+                // 使用固定的密钥和IV
+                const key = CryptoJS.enc.Utf8.parse('12345678901234567890123456789012');
+                const iv = CryptoJS.enc.Utf8.parse('1234567890123456');
+                
+                // 加密body内容
+                const encrypted = CryptoJS.AES.encrypt(bodyContent, key, {
+                    iv: iv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+
+                const encryptedData = encrypted.toString();
+
+                // 构建完整的加密HTML，保持结构完整
+                const protectedHTML = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>受保护的内容</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"><\/script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #666;
+        }
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #e74c3c;
+            font-size: 16px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading" class="loading">🔄 正在加载内容...</div>
+    <div id="content" class="hidden"></div>
+    <div id="error" class="hidden error">❌ 加载失败，请检查文件完整性</div>
+
+    <script>
+        function decryptAndDisplay() {
+            try {
+                const encryptedData = "${encryptedData}";
+                const key = CryptoJS.enc.Utf8.parse('12345678901234567890123456789012');
+                const iv = CryptoJS.enc.Utf8.parse('1234567890123456');
+                
+                console.log('开始解密...');
+                
+                const decrypted = CryptoJS.AES.decrypt(encryptedData, key, {
+                    iv: iv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                
+                const originalContent = decrypted.toString(CryptoJS.enc.Utf8);
+                
+                console.log('解密结果:', originalContent ? '成功' : '失败');
+                
+                if (originalContent) {
+                    document.getElementById('content').innerHTML = originalContent;
+                    document.getElementById('content').classList.remove('hidden');
+                    document.getElementById('loading').classList.add('hidden');
+                    console.log('内容显示成功');
+                } else {
+                    throw new Error('解密失败：无法获取原始内容');
+                }
+            } catch(error) {
+                console.error('解密错误:', error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('error').classList.remove('hidden');
+                document.getElementById('error').textContent = '❌ 解密失败: ' + error.message;
+            }
+        }
+        
+        // 页面加载后自动解密
+        window.addEventListener('load', function() {
+            console.log('页面加载完成，开始解密...');
+            decryptAndDisplay();
+        });
+        
+        // 保护措施
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                e.preventDefault();
+            }
+        });
+    <\/script>
+</body>
+</html>`;
+
+                // 显示加密代码
+                encryptedCode.textContent = protectedHTML;
+                showStatus('success', '✅ 加密完成!');
+
+                // 复制功能
+                copyBtn.onclick = function() {
+                    if (copyToClipboard(protectedHTML)) {
+                        copySuccess.style.display = 'block';
+                        copyBtn.textContent = '✅ 已复制';
+                        copyBtn.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+                        
+                        setTimeout(() => {
+                            copySuccess.style.display = 'none';
+                            copyBtn.textContent = '📋 点击复制加密代码';
+                            copyBtn.style.background = 'linear-gradient(135deg, #00b09b, #96c93d)';
+                        }, 3000);
+                    } else {
+                        alert('复制失败，请手动选择代码复制');
+                    }
+                };
+
+            } catch (error) {
+                console.error('加密错误:', error);
+                showStatus('error', '❌ 加密失败: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>撸了么 Ultra - 极致自律</title>
+    <!-- 引入 Vant UI CSS -->
+    <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/vant@4/lib/index.css" />
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Vue 3, Vant JS, Phosphor Icons -->
+    <script src="https://fastly.jsdelivr.net/npm/vue@3"></script>
+    <script src="https://fastly.jsdelivr.net/npm/vant@4/lib/vant.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        :root {
+            --van-primary-color: #3b82f6;
+            --app-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+        }
+        /* 暗黑模式配置 */
+        .dark-theme {
+            --app-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --van-background-2: #1e293b;
+            --van-text-color: #f1f5f9;
+            --van-cell-background: #1e293b;
+            --van-cell-text-color: #f1f5f9;
+            --van-cell-value-color: #94a3b8;
+        }
+        body { 
+            background-color: var(--app-bg); 
+            color: var(--text-main); 
+            transition: background-color 0.3s, color 0.3s; 
+            font-family: -apple-system, system-ui, "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 极致卡片设计：无边框，软阴影 */
+        .glass-card { 
+            background: var(--card-bg); 
+            border-radius: 32px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03); 
+        }
+        /* 热力图 */
+        .heatmap-grid { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; }
+        .heat-box { aspect-ratio: 1; border-radius: 3px; background-color: #e2e8f0; }
+        .dark-theme .heat-box { background-color: #334155; }
+        .heat-active { background-color: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.4); }
+        
+        /* 隐藏滚动条 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        /* 底部安全区 */
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+        /* 页面切换动画 */
+        .fade-slide-enter-active, .fade-slide-leave-active { transition: all 0.3s ease; }
+        .fade-slide-enter-from, .fade-slide-leave-to { opacity: 0; transform: translateY(15px); }
+        
+        [v-cloak] { display: none; }
+    </style>
+</head>
+<body :class="{'dark-theme': settings.isDark}">
+    <div id="app" v-cloak class="max-w-[430px] mx-auto min-h-screen flex flex-col relative overflow-hidden">
+        
+        <!-- 1. 深度伪装模式：真正的待办工具 -->
+        <transition name="van-fade">
+            <div v-if="settings.deepDisguise" class="fixed inset-0 bg-[var(--app-bg)] z-[999] p-8 flex flex-col">
+                <div class="flex justify-between items-center mb-8">
+                    <h1 class="text-3xl font-bold">今日任务</h1>
+                    <!-- 退出按钮 -->
+                    <button @click="settings.deepDisguise = false" class="w-10 h-10 bg-gray-100 dark:bg-slate-800 rounded-full flex items-center justify-center active:scale-90 transition-transform">
+                        <i class="ph-bold ph-x text-gray-500"></i>
+                    </button>
+                </div>
+                <div class="flex-1 space-y-4 overflow-y-auto no-scrollbar">
+                    <div v-for="t in ['英语听力练习 30min', '完成项目总结报告', '购买下周生活用品', '健身房力量训练', '整理下周日程表']" 
+                         class="p-5 glass-card flex items-center space-x-4">
+                        <div class="w-6 h-6 border-2 border-blue-500 rounded-full"></div>
+                        <span class="font-medium opacity-80">{{t}}</span>
+                    </div>
+                    <div class="p-6 border-2 border-dashed border-gray-200 dark:border-slate-700 rounded-[30px] text-center text-gray-400">
+                        <p class="text-xs font-bold">+ 添加任务</p>
+                    </div>
+                </div>
+                <div class="py-6 text-center">
+                    <p class="text-[10px] text-gray-300 uppercase tracking-widest font-bold">数据已同步至云端</p>
+                </div>
+            </div>
+        </transition>
+
+        <!-- 主界面头部 -->
+        <header class="px-6 pt-12 pb-4 flex justify-between items-center z-10">
+            <div>
+                <h1 class="text-3xl font-black tracking-tighter">
+                    {{ settings.isPrivate ? '备忘录' : '撸了么 Ultra' }}
+                </h1>
+                <p class="text-blue-500 text-xs font-bold mt-1 tracking-widest uppercase">
+                    {{ currentLevel }} · {{ healthScore }}% 能量
+                </p>
+            </div>
+            <div class="flex space-x-3">
+                <!-- 暗黑切换 -->
+                <div @click="settings.isDark = !settings.isDark" class="w-10 h-10 glass-card flex items-center justify-center text-amber-400 active:scale-90 transition-transform">
+                    <i :class="settings.isDark ? 'ph-fill ph-moon' : 'ph-fill ph-sun'" class="text-xl"></i>
+                </div>
+                <!-- 紧急按钮 -->
+                <div @click="showEmergency = true" class="w-10 h-10 bg-red-500 rounded-2xl flex items-center justify-center text-white active:scale-90 transition-transform shadow-lg shadow-red-200">
+                    <i class="ph-bold ph-shield-warning text-xl"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <main class="flex-1 px-5 pb-32 overflow-y-auto no-scrollbar">
+            <transition name="fade-slide" mode="out-in">
+                
+                <!-- Tab 0: 首页 -->
+                <div v-if="activeTab === 0" :key="0" class="space-y-6">
+                    <!-- 身体状态圆环 -->
+                    <div class="glass-card p-6 flex items-center justify-between">
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-black text-slate-400 uppercase">身体状态评估</p>
+                            <p class="text-2xl font-black">{{ healthStatus }}</p>
+                            <p class="text-[10px] text-emerald-500 font-bold">自律水平正在快速回升</p>
+                        </div>
+                        <van-circle v-model:current-rate="healthScore" :rate="healthScore" :stroke-width="120" size="70px" layer-color="#f1f5f9" color="#3b82f6" />
+                    </div>
+
+                    <!-- 坚持天数大卡片 -->
+                    <div class="relative p-8 rounded-[40px] bg-gradient-to-br from-blue-600 to-indigo-800 text-white shadow-2xl shadow-blue-500/30 overflow-hidden">
+                        <div class="relative z-10">
+                            <p class="text-blue-100 text-xs font-bold uppercase tracking-widest opacity-70">已连续坚持</p>
+                            <div class="flex items-baseline mt-2">
+                                <span class="text-8xl font-black tracking-tighter">{{ streakDays }}</span>
+                                <span class="text-2xl font-bold ml-2">天</span>
+                            </div>
+                            <div class="mt-8 p-4 bg-white/10 rounded-2xl backdrop-blur-md">
+                                <p class="text-xs leading-relaxed font-medium italic">“{{ dynamicQuote }}”</p>
+                            </div>
+                        </div>
+                        <i class="ph-fill ph-crown absolute -right-10 -bottom-10 text-[200px] opacity-10 -rotate-12"></i>
+                    </div>
+
+                    <!-- 年度轨迹热力图 -->
+                    <div class="glass-card p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">年度自律轨迹</p>
+                            <span class="text-[10px] font-bold text-blue-500">累计 {{ logs.length }} 次记录</span>
+                        </div>
+                        <div class="heatmap-grid">
+                            <div v-for="day in 90" :key="day" class="heat-box" :class="{'heat-active': hasLogAt(day)}"></div>
+                        </div>
+                    </div>
+
+                    <!-- 戒断里程碑 -->
+                    <div class="flex space-x-3 overflow-x-auto pb-2 no-scrollbar">
+                        <div v-for="m in milestones" :key="m.days" 
+                             :class="streakDays >= m.days ? 'bg-amber-400 text-white shadow-lg shadow-amber-200' : 'glass-card text-gray-300'"
+                             class="flex-shrink-0 px-5 py-3 rounded-2xl flex items-center space-x-2 transition-all">
+                            <i :class="m.icon" class="text-lg"></i>
+                            <span class="text-xs font-bold whitespace-nowrap">{{ m.label }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 记录按钮 -->
+                    <van-button @click="showLogAction = true" block round size="large" type="primary" class="!h-16 !text-lg !font-black !shadow-xl !border-none">
+                        记录一次起飞
+                    </van-button>
+                </div>
+
+                <!-- Tab 1: 统计分析 -->
+                <div v-else-if="activeTab === 1" :key="1" class="space-y-6">
+                    <div class="glass-card p-6 text-center">
+                        <p class="text-gray-400 text-xs font-black uppercase mb-2">平均起飞周期</p>
+                        <h2 class="text-5xl font-black text-blue-500">{{ avgCycle }} <small class="text-sm">天/次</small></h2>
+                    </div>
+
+                    <div class="glass-card p-6">
+                        <p class="text-xs font-black text-gray-400 uppercase mb-6">触发诱因深度画像</p>
+                        <div class="space-y-5">
+                            <div v-for="(count, type) in triggerStats" :key="type">
+                                <div class="flex justify-between text-xs font-bold mb-2">
+                                    <span>{{ type }}</span>
+                                    <span class="text-blue-500">{{ Math.round(count/logs.length*100 || 0) }}%</span>
+                                </div>
+                                <div class="h-2 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-blue-500" :style="{ width: (count/logs.length*100 || 0) + '%' }"></div>
+                                </div>
+                            </div>
+                            <div v-if="logs.length === 0" class="text-center py-4 text-gray-300 text-sm">暂无分析数据</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: 设置中心 -->
+                <div v-else :key="2" class="space-y-4">
+                    <div class="glass-card overflow-hidden">
+                        <van-cell-group inset :border="false">
+                            <van-cell center title="机长年龄" :value="settings.age + ' 岁'" />
+                            <div class="px-5 pb-5"><van-slider v-model="settings.age" :min="12" :max="60" /></div>
+                            <van-cell center title="暗黑模式">
+                                <template #right-icon><van-switch v-model="settings.isDark" size="20" /></template>
+                            </van-cell>
+                            <van-cell center title="隐私伪装模式">
+                                <template #right-icon><van-switch v-model="settings.isPrivate" size="20" /></template>
+                            </van-cell>
+                            <van-cell center title="深度伪装 3.0" label="变身为待办清单" is-link @click="settings.deepDisguise = true" />
+                        </van-cell-group>
+                    </div>
+                    
+                    <div class="glass-card overflow-hidden">
+                        <van-cell-group inset :border="false">
+                            <van-cell title="导出备份 (JSON)" is-link @click="onExport" />
+                            <van-cell title="清空所有记录" title-class="text-red-500 font-bold" @click="onClear" />
+                        </van-cell-group>
+                    </div>
+                    <p class="text-center text-gray-300 text-[10px] font-bold uppercase tracking-widest mt-4">Luleme Ultra v4.5.0</p>
+                </div>
+            </transition>
+        </main>
+
+        <!-- 底部导航 -->
+        <van-tabbar v-model="activeTab" active-color="#3b82f6" inactive-color="#94a3b8" :border="false" class="safe-bottom !bg-[var(--card-bg)] shadow-[0_-1px_20px_rgba(0,0,0,0.03)]">
+            <van-tabbar-item><template #icon><i class="ph-fill ph-house-line text-2xl"></i></template>主页</van-tabbar-item>
+            <van-tabbar-item><template #icon><i class="ph-fill ph-chart-bar text-2xl"></i></template>分析</van-tabbar-item>
+            <van-tabbar-item><template #icon><i class="ph-fill ph-user-gear text-2xl"></i></template>设置</van-tabbar-item>
+        </van-tabbar>
+
+        <!-- 紧急冷静 Overlay -->
+        <van-overlay :show="showEmergency" @click="showEmergency = false" z-index="100">
+            <div class="flex items-center justify-center h-full px-8">
+                <div class="glass-card p-10 w-full text-center space-y-6" @click.stop>
+                    <div class="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-500">
+                        <i class="ph-fill ph-hand-palm text-6xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-black text-slate-800 dark:text-white">冷静 60 秒</h3>
+                        <p class="text-gray-500 text-sm mt-3 leading-relaxed">
+                            你已经在这条路上走了 <span class="text-blue-500 font-bold">{{streakDays}} 天</span>。
+                            现在的冲动只是瞬间的错觉，<br>深呼吸，5分钟后你会感谢现在的自己。
+                        </p>
+                    </div>
+                    <van-button block round type="primary" size="large" @click="showEmergency = false" class="!font-bold">我冷静下来了</van-button>
+                </div>
+            </div>
+        </van-overlay>
+
+        <!-- 记录诱因 Sheet -->
+        <van-action-sheet v-model:show="showLogAction" title="发生了什么？">
+            <div class="p-6 grid grid-cols-2 gap-4">
+                <button v-for="t in ['压力过大', '刷到诱导', '无聊消遣', '失眠焦虑', '情绪低落', '其他']" 
+                        @click="confirmLog(t)" 
+                        class="p-5 glass-card border border-gray-50 dark:border-slate-700 text-sm font-bold active:scale-95 transition-all">
+                    {{t}}
+                </button>
+            </div>
+        </van-action-sheet>
+
+    </div>
+
+    <script>
+        const { createApp, ref, computed, onMounted, watch } = Vue;
+
+        createApp({
+            setup() {
+                const activeTab = ref(0);
+                const showEmergency = ref(false);
+                const showLogAction = ref(false);
+                
+                // 数据持久化
+                const logs = ref(JSON.parse(localStorage.getItem('llm_ultra_logs') || '[]'));
+                const settings = ref(JSON.parse(localStorage.getItem('llm_ultra_set') || '{"age":22, "isPrivate":false, "isDark":false, "deepDisguise":false}'));
+
+                // 计算属性
+                const streakDays = computed(() => {
+                    if (logs.value.length === 0) return 0;
+                    const lastTs = Math.max(...logs.value.map(l => l.ts));
+                    return Math.floor((Date.now() - lastTs) / (1000 * 3600 * 24));
+                });
+
+                const healthScore = computed(() => Math.min(streakDays.value * 8 + 10, 100));
+                
+                const healthStatus = computed(() => {
+                    const s = healthScore.value;
+                    if (s < 30) return "虚弱修复中";
+                    if (s < 60) return "能量回升中";
+                    if (s < 90) return "精力充沛";
+                    return "巅峰状态";
+                });
+
+                const currentLevel = computed(() => {
+                    const d = streakDays.value;
+                    if (d < 3) return "觉醒者";
+                    if (d < 7) return "自律新星";
+                    if (d < 15) return "意志士官";
+                    return "荣耀机长";
+                });
+
+                const dynamicQuote = computed(() => {
+                    const d = streakDays.value;
+                    if (d === 0) return "没关系，每一次重启都是为了更好的出发。";
+                    if (d < 3) return "最难的是前三天，你正在经历蜕变。";
+                    return "你已经掌控了欲望，你是自己身体的主人。";
+                });
+
+                const milestones = [
+                    { days: 3, label: '初级自律', icon: 'ph-bold ph-medal' },
+                    { days: 7, label: '精力回归', icon: 'ph-bold ph-lightning' },
+                    { days: 14, label: '多巴胺重塑', icon: 'ph-bold ph-brain' },
+                    { days: 30, label: '脱胎换骨', icon: 'ph-bold ph-crown' }
+                ];
+
+                const triggerStats = computed(() => {
+                    const s = {};
+                    logs.value.forEach(l => s[l.reason] = (s[l.reason] || 0) + 1);
+                    return s;
+                });
+
+                const avgCycle = computed(() => {
+                    if (logs.value.length < 2) return '--';
+                    const sorted = [...logs.value].sort((a,b) => a.ts - b.ts);
+                    const range = sorted[sorted.length-1].ts - sorted[0].ts;
+                    return (range / (1000*3600*24) / logs.value.length).toFixed(1);
+                });
+
+                const hasLogAt = (dayNum) => {
+                    const target = new Date();
+                    target.setDate(target.getDate() - (90 - dayNum));
+                    const dateStr = target.toISOString().split('T')[0];
+                    return logs.value.some(l => l.date === dateStr);
+                };
+
+                // 方法
+                const confirmLog = (reason) => {
+                    const now = new Date();
+                    logs.value.push({
+                        ts: Date.now(),
+                        date: now.toISOString().split('T')[0],
+                        reason
+                    });
+                    showLogAction.value = false;
+                    vant.showSuccessToast('记录已更新');
+                };
+
+                const onExport = () => {
+                    const blob = new Blob([JSON.stringify(logs.value)], {type: 'application/json'});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'luleme_backup.json';
+                    a.click();
+                };
+
+                const onClear = () => {
+                    vant.showConfirmDialog({ title: '危险操作', message: '确定清空所有数据吗？' })
+                        .then(() => logs.value = []);
+                };
+
+                // 监听
+                watch([logs, settings], () => {
+                    localStorage.setItem('llm_ultra_logs', JSON.stringify(logs.value));
+                    localStorage.setItem('llm_ultra_set', JSON.stringify(settings.value));
+                }, { deep: true });
+
+                return {
+                    activeTab, showEmergency, showLogAction, logs, settings,
+                    streakDays, healthScore, healthStatus, currentLevel, dynamicQuote,
+                    milestones, triggerStats, avgCycle, hasLogAt,
+                    confirmLog, onExport, onClear
+                };
+            }
+        }).use(vant).mount('#app');
+    </script>
+</body>
+</html>

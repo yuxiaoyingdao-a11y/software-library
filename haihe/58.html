@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地址生成器</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .address-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #4CAF50;
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .options {
+            margin: 20px 0;
+        }
+        label {
+            margin-right: 15px;
+        }
+        .copy-btn {
+            background-color: #2196F3;
+        }
+        .copy-btn:hover {
+            background-color: #0b7dda;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>个户生成器</h1>
+        
+        <div class="options">
+            <label>
+                <input type="checkbox" id="include-name" checked> 包含姓名
+            </label>
+            <label>
+                <input type="checkbox" id="include-phone" checked> 包含电话
+            </label>
+            <label>
+                <input type="checkbox" id="include-postcode" checked> 包含邮编
+            </label>
+        </div>
+        
+        <button id="generate-btn">生成地址</button>
+        <button id="copy-btn" class="copy-btn">复制地址</button>
+        
+        <div class="address-box" id="address-output">
+            点击"生成地址"按钮生成随机地址...
+        </div>
+    </div>
+
+    <script>
+        // 姓氏列表
+        const lastNames = ['王', '李', '张', '刘', '陈', '杨', '赵', '黄', '周', '吴', 
+                         '徐', '孙', '胡', '朱', '高', '林', '何', '郭', '马', '罗'];
+        
+        // 名字列表
+        const firstNames = ['伟', '芳', '娜', '秀英', '敏', '静', '丽', '强', '磊', '军', 
+                          '洋', '勇', '艳', '杰', '娟', '涛', '明', '超', '秀兰', '霞'];
+        
+        // 城市列表
+        const cities = ['北京市', '上海市', '广州市', '深圳市', '成都市', '杭州市', '武汉市', 
+                       '重庆市', '西安市', '苏州市', '天津市', '南京市', '长沙市', '郑州市'];
+        
+        // 区县列表
+        const districts = ['朝阳区', '海淀区', '浦东新区', '福田区', '天河区', '武侯区', 
+                          '西湖区', '洪山区', '渝北区', '雁塔区', '工业园区', '鼓楼区'];
+        
+        // 街道列表
+        const streets = ['人民路', '中山路', '解放路', '建设路', '和平路', '新华路', 
+                        '文化路', '胜利路', '延安路', '青年路', '东风路', '光明路'];
+        
+        // 生成随机数字
+        function getRandomNumber(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+        
+        // 生成随机电话号码
+        function generatePhoneNumber() {
+            const prefixes = ['130', '131', '132', '133', '135', '136', '137', '138', '139', 
+                             '150', '151', '152', '153', '155', '156', '157', '158', '159', 
+                             '180', '181', '182', '183', '185', '186', '187', '188', '189'];
+            const prefix = prefixes[getRandomNumber(0, prefixes.length - 1)];
+            const suffix = String(getRandomNumber(10000000, 99999999));
+            return prefix + suffix;
+        }
+        
+        // 生成随机邮编
+        function generatePostcode() {
+            return String(getRandomNumber(100000, 999999));
+        }
+        
+        // 生成随机地址
+        function generateAddress() {
+            const includeName = document.getElementById('include-name').checked;
+            const includePhone = document.getElementById('include-phone').checked;
+            const includePostcode = document.getElementById('include-postcode').checked;
+            
+            const lastName = lastNames[getRandomNumber(0, lastNames.length - 1)];
+            const firstName = firstNames[getRandomNumber(0, firstNames.length - 1)];
+            const city = cities[getRandomNumber(0, cities.length - 1)];
+            const district = districts[getRandomNumber(0, districts.length - 1)];
+            const street = streets[getRandomNumber(0, streets.length - 1)];
+            const building = getRandomNumber(1, 50);
+            const room = getRandomNumber(101, 999);
+            
+            let address = '';
+            
+            if (includeName) {
+                address += `${lastName}${firstName} `;
+            }
+            
+            address += `${city}${district}${street}${building}号${room}室`;
+            
+            if (includePhone) {
+                address += `\n电话: ${generatePhoneNumber()}`;
+            }
+            
+            if (includePostcode) {
+                address += `\n邮编: ${generatePostcode()}`;
+            }
+            
+            document.getElementById('address-output').innerText = address;
+            return address;
+        }
+        
+        // 复制地址到剪贴板
+        function copyToClipboard() {
+            const addressText = document.getElementById('address-output').innerText;
+            navigator.clipboard.writeText(addressText).then(() => {
+                alert('地址已复制到剪贴板！');
+            }).catch(err => {
+                console.error('复制失败: ', err);
+                // 备用方法
+                const textarea = document.createElement('textarea');
+                textarea.value = addressText;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('地址已复制到剪贴板！');
+            });
+        }
+        
+        // 事件监听
+        document.getElementById('generate-btn').addEventListener('click', generateAddress);
+        document.getElementById('copy-btn').addEventListener('click', copyToClipboard);
+        
+        // 初始生成一个地址
+        generateAddress();
+    </script>
+</body>
+</html>

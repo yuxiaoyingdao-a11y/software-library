@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>去除云注入弹窗 · 图文教程</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        :root{
+            --theme:#0066ff;
+            --bg:#f4f7fa;
+            --card:#fff;
+            --text:#333;
+            --muted:#666;
+            --radius:12px;
+            --shadow:0 4px 16px rgba(0,0,0,.08);
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB",sans-serif;
+            background:var(--bg);
+            color:var(--text);
+            line-height:1.7;
+            padding:2rem 1rem;
+        }
+        h1{
+            text-align:center;
+            font-size:2rem;
+            margin-bottom:.5rem;
+            color:var(--theme);
+        }
+        .subtitle{
+            text-align:center;
+            font-size:.9rem;
+            color:var(--muted);
+            margin-bottom:2rem;
+        }
+        .card{
+            max-width:680px;
+            margin:0 auto 1.2rem;
+            background:var(--card);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow);
+            padding:1.5rem 2rem;
+        }
+        .step-list{
+            counter-reset:step;
+            list-style:none;
+        }
+        .step-list li{
+            counter-increment:step;
+            margin-bottom:.8rem;
+            position:relative;
+            padding-left:2.2rem;
+        }
+        .step-list li::before{
+            content:counter(step);
+            position:absolute;
+            left:0;
+            top:0;
+            width:1.5rem;
+            height:1.5rem;
+            background:var(--theme);
+            color:#fff;
+            font-size:.8rem;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        code{
+            background:#eef1f5;
+            padding:.15em .4em;
+            border-radius:4px;
+            font-family:Consolas,Monaco,monospace;
+            font-size:.9em;
+            color:#d63384;
+        }
+        .copy-box{
+            display:flex;
+            gap:.6rem;
+            margin-top:1rem;
+        }
+        .copy-box input{
+            flex:1;
+            padding:.55rem .7rem;
+            border:1px solid #d0d7e2;
+            border-radius:6px;
+            font-family:Consolas,Monaco,monospace;
+        }
+        .copy-box button{
+            background:var(--theme);
+            color:#fff;
+            border:none;
+            padding:.55rem 1rem;
+            border-radius:6px;
+            cursor:pointer;
+            transition:background .2s;
+        }
+        .copy-box button:hover{ background:#0055d9 }
+        .tip{
+            font-size:.85rem;
+            color:var(--muted);
+            padding:.6rem 1rem;
+            border-left:4px solid #ffa400;
+            background:#fff9f0;
+            margin-top:1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>去除云注入弹窗</h1>
+    <p class="subtitle">MT 管理器文字教程 · 双方案备用</p>
+
+    <!-- 方案 A -->
+    <div class="card">
+        <h2>方案 A（推荐）</h2>
+        <ol class="step-list">
+            <li>打开 <strong>MT 管理器</strong>，定位并提取要破解的 APK。</li>
+            <li>长按安装包 → 选择「查看」→ 进入 <code>classes.dex</code>。</li>
+            <li>选择「<strong>Dex 编辑器++</strong>」→ 全选 → 确定。</li>
+            <li>搜索关键字 <code>getshowtype</code>，进入对应方法。</li>
+            <li>在该方法内 <strong>所有以 invoke- 开头</strong> 的指令前加 <code>#</code>（注释）。</li>
+            <li>保存 → 退出 → 重新签名 → 安装，弹窗消失。</li>
+        </ol>
+        <div class="copy-box">
+            <input id="kw1" value="getshowtype" readonly>
+            <button onclick="cp('kw1')">复制关键字</button>
+        </div>
+    </div>
+
+    <!-- 方案 B -->
+    <div class="card">
+        <h2>方案 B（备用）</h2>
+        <p>如果方案 A 搜不到 <code>getshowtype</code>，可尝试此方案：</p>
+        <ol class="step-list">
+            <li>同样进入 <code>classes.dex</code> 的 <strong>Dex 编辑器++</strong>。</li>
+            <li>搜索字符串 <code>invoke-virtual {v0}, Landroid/app/AlertDialog;->show()V</code>。</li>
+            <li>将找到的整行 <strong>删除</strong> 或前面加 <code>#</code>。</li>
+            <li>如果仍有弹窗，再搜索 <code>invoke-direct {p0}, Lcom/cloudinject/feature/App;->()V</code> 并删除/注释。</li>
+            <li>保存 → 退出 → 重新签名 → 安装。</li>
+        </ol>
+        <div class="copy-box">
+            <input id="kw2" value="invoke-virtual {v0}, Landroid/app/AlertDialog;->show()V" readonly>
+            <button onclick="cp('kw2')">复制关键字</button>
+        </div>
+    </div>
+
+    <div class="tip">
+        ⚠️ 个别 APK 做了高级混淆，删除 <code>assets/cloudinject</code> 或修改 <code>AndroidManifest.xml</code> 也能完美解决，具体根据日志灵活处理。
+    </div>
+
+    <script>
+        function cp(id){
+            const el=document.getElementById(id);
+            el.select();
+            document.execCommand('copy');
+            alert('已复制：'+el.value);
+        }
+    </script>
+</body>
+</html>

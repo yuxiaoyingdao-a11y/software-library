@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电子秤</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+       .scale-container {
+            width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+        }
+
+       .display {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        button.calculate {
+            background-color: #007BFF;
+            color: white;
+        }
+
+        button.calculate:hover {
+            background-color: #0056b3;
+        }
+
+        button.clear {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        button.clear:hover {
+            background-color: #bd2130;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scale-container">
+        <h2>电子秤</h2>
+        <div class="display" id="display">请输入重量和单价</div>
+        <label for="weight">请输入物品的重量（单位：千克）：</label>
+        <input type="number" id="weight" placeholder="请输入重量">
+
+        <label for="price">请输入物品的单价（单位：元/千克）：</label>
+        <input type="number" id="price" placeholder="请输入单价">
+
+        <button class="calculate" onclick="calculateTotal()">计算总价</button>
+        <button class="clear" onclick="clearInputs()">清除输入</button>
+    </div>
+    <script>
+        function calculateTotal() {
+            var weight = parseFloat(document.getElementById('weight').value);
+            var price = parseFloat(document.getElementById('price').value);
+            if (!isNaN(weight) &&!isNaN(price)) {
+                var total = weight * price;
+                document.getElementById('display').innerHTML = `物品的总价为：${total} 元`;
+            } else {
+                document.getElementById('display').innerHTML = "请输入有效的数字";
+            }
+        }
+
+        function clearInputs() {
+            document.getElementById('weight').value = "";
+            document.getElementById('price').value = "";
+            document.getElementById('display').innerHTML = "请输入重量和单价";
+        }
+    </script>
+</body>
+
+</html>

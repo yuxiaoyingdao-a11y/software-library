@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>网站提取源码工具</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 15px;
+      background-color: #f5f5f5;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .top-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .input-container {
+      margin-bottom: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    .btn {
+      width: 100%;
+      padding: 16px 0;
+      background-color: #00c6ff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background-color: #fff;
+    }
+    .link-item {
+      margin: 10px 0;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+    .link-item a {
+      color: #0066cc;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .link-item a:hover {
+      text-decoration: underline;
+    }
+    .status {
+      color: #666;
+      line-height: 1.5;
+    }
+    .error {
+      color: #e53e3e;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-title">提取有效链接</div>
+  <div class="input-container">
+    <input type="text" id="urlInput" placeholder="输入目标URL" value="">
+  </div>
+  <button class="btn" id="fetchBtn">提取链接</button>
+  <div id="result" class="status">请写上您的目标网址...</div>
+
+  <script>
+    window.onload = function() {
+      const urlInput = document.getElementById('urlInput');
+      const fetchBtn = document.getElementById('fetchBtn');
+      const result = document.getElementById('result');
+      const linkRegex = /https?:\/\/[^\s"'<>]+/g; // 匹配http/https链接
+
+      fetchBtn.addEventListener('click', async function() {
+        const targetUrl = urlInput.value.trim();
+        if (!targetUrl) {
+          result.textContent = '请输入目标URL';
+          result.className = 'error';
+          return;
+        }
+
+        result.textContent = '正在提取链接...';
+        result.className = 'status';
+        fetchBtn.disabled = true;
+
+        try {
+          // 调用API获取内容
+          const apiUrl = `https://api.jkyai.top/API/wyzyxt.php?url=${encodeURIComponent(targetUrl)}`;
+          const response = await fetch(apiUrl);
+          
+          // 专门处理404等错误状态
+          if (!response.ok) {
+            if (response.status === 404) {
+              throw new Error('API接口未找到链接');
+            } else {
+              throw new Error(`请求失败，状态码：${response.status}`);
+            }
+          }
+
+          // 提取链接
+          const rawData = await response.text();
+          const links = rawData.match(linkRegex) || [];
+
+          if (links.length === 0) {
+            result.textContent = '未提取到任何有效链接';
+            result.className = 'status';
+            return;
+          }
+
+          // 显示链接（可直接点击访问）
+          result.innerHTML = `<div class="status">共提取到 ${links.length} 个有效链接：</div>`;
+          links.forEach(link => {
+            const div = document.createElement('div');
+            div.className = 'link-item';
+            div.innerHTML = `<a href="${link}" target="_blank">${link}</a>`;
+            result.appendChild(div);
+          });
+
+        } catch (error) {
+          result.textContent = `提取失败：${error.message}`;
+          result.className = 'error';
+        } finally {
+          fetchBtn.disabled = false;
+        }
+      });
+    };
+  </script>
+</body>
+</html>

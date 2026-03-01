@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黑客工具箱3.0高风格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #e6f0ff;
+            min-height: 100vh;
+            padding: 15px;
+            padding-bottom: 80px; /* 给底部购买按钮留空间，避免遮挡内容 */
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #121826;
+        }
+
+        .header .menu-icon {
+            font-size: 24px;
+            color: #121826;
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tool-card {
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            color: #121826;
+        }
+
+        .tool-card:hover {
+            background-color: #f5f9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tool-icon {
+            font-size: 22px;
+            margin-right: 10px;
+            color: #3b82f6;
+        }
+
+        .tool-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 卡密弹窗：强制居中显示，确保不被遮挡 */
+        .card-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none; /* 默认隐藏，点击工具后显示 */
+            justify-content: center;
+            align-items: center;
+            z-index: 9999; /* 最高层级，确保弹窗在最上层 */
+        }
+
+        .popup-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 300px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .popup-content h3 {
+            margin-bottom: 15px;
+            color: #3b82f6;
+        }
+
+        .popup-content input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #3b82f6;
+            border-radius: 6px;
+            background-color: #f5f9ff;
+            color: #121826;
+        }
+
+        .popup-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+        }
+
+        .popup-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+        }
+
+        .confirm-btn {
+            background-color: #3b82f6;
+        }
+
+        .cancel-btn {
+            background-color: #64748b;
+        }
+
+        .buy-card-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            background-color: #f59e0b;
+            border: none;
+            display: none;
+            margin: 0 auto;
+        }
+
+        /* 新增：页面底部固定购买按钮（免验证，直接跳转你的链接） */
+        .fixed-buy-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 30px;
+            background-color: #f59e0b;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            z-index: 999; /* 低于弹窗层级，不遮挡弹窗内容 */
+            transition: all 0.3s ease;
+        }
+
+        .fixed-buy-btn:hover {
+            background-color: #d97706; /*  hover时加深颜色，提升交互感 */
+            transform: translateX(-50%) translateY(-2px);
+        }
+        
+        /* 免费功能按钮样式 */
+        .free-tool-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.2);
+            text-align: center;
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+            text-decoration: none;
+        }
+        
+        .free-tools-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* 状态提示 */
+        .status-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            border-radius: 5px;
+            background: #4ade80;
+            color: white;
+            font-weight: 500;
+            z-index: 10000;
+            display: none;
+        }
+        
+        .status-message.error {
+            background: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>卡密请输入:mingyuenb666</h1>
+        <div class="menu-icon">🎉</div>
+    </div>
+
+    <!-- 状态提示 -->
+    <div class="status-message" id="statusMessage"></div>
+
+    <!-- 实用功能（仅月卡/年卡/永久卡可使用） -->
+    <div class="section-title">实用功能🤔</div>
+    <div class="tools-grid">
+        <div class="tool-card" data-url="https://www.cccimg.com/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">彩虹外链</div></div>
+        <div class="tool-card" data-url="https://www.ip138.com/sj/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">手机号查询</div></div>
+        <div class="tool-card" data-url="https://57d7.198324.com/yx.qbcx.apk?auth_key=1757685486-SxQXDm8LUidwhwrU-0-19ba5db6dbae37c1dd0d02e8eaa9da3f" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">Q绑查询</div></div>
+        <div class="tool-card" data-url="https://www.sojson.com/qushuiyin/ks.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">快手图集解析</div></div>
+        <div class="tool-card" data-url="https://github.com/python-telegram-bot/python-telegram-bot?use_xbridge3=true&loader_name=forest&need_sec_link=1&sec_link_scene=im&theme=dark" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">短信轰炸</div></div>
+        <div class="tool-card" data-url="https://qq.ip138.com/weather/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">天气查询</div></div>
+        <div class="tool-card" data-url="https://www.jiemadi.com/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">短信接码</div></div>
+        <div class="tool-card" data-url="https://qq.ip138.com/idsearch/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">身份证号查询</div></div>
+        <div class="tool-card" data-url="https://m.liantu.com/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">生成二维码</div></div>
+        <div class="tool-card" data-url="https://www.ip138.com/post/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">邮编查询</div></div>
+        <div class="tool-card" data-url="https://www.ip138.com/ems/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">快递查询</div></div>
+        <div class="tool-card" data-url="https://cp.ip138.com/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">彩票开奖查询</div></div>
+        <div class="tool-card" data-url="https://remeins.com/index/app/viewsource/tools/getHttpData.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">网站取源</div></div>
+        <div class="tool-card" data-url="https://tool.zaofuye.com/toolbox/chepai.html/tools/getHttpData.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">车牌号查询</div></div>
+        <div class="tool-card" data-url="https://www.zxgongju.com/textflip//tools/getHttpData.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">翻转工具</div></div>
+        <div class="tool-card" data-url="http://www.52tong.com/" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">银行卡查询</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/151.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">qq头像获取</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/428.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">违章查询</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/835.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">网盘提取码查询</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/357.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">微信收款生成</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/30.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">IP地址查询</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/39.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">邮编区号查询</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/1201.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">短信生成器</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/856.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">证件照制作</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/148.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">网页在线制作</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/427.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">学历查询</div></div>
+        <div class="tool-card" data-url="https://tool.caoniang.com/post/134.html" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">邮件轰炸机</div></div>
+        <div class="tool-card" data-url="https://wwaxd.lanzout.com/b01882og3e" data-type="basic"><div class="tool-icon">✅</div><div class="tool-name">明月软件库下载</div></div>
+    </div>
+
+    <!-- 会员功能（所有卡密均可使用） -->
+    <div class="section-title">会员功能😊↓</div>
+    <div class="tools-grid">
+        <div class="tool-card" data-url="http://www.hacku.cn/i/DDoS/" data-type="vip"><div class="tool-icon">💟</div><div class="tool-name">DDOS攻击</div></div>
+        <div class="tool-card" data-url="http://qq.huakus.cn/" data-type="vip"><div class="tool-icon">🉑</div><div class="tool-name">查QQ好友私密相册</div></div>
+        <div class="tool-card" data-url="https://moakt.com/zh" data-type="vip"><div class="tool-icon">🈹</div><div class="tool-name">邮箱接码</div></div>
+        <div class="tool-card" data-url="https://www.dute.org/fake-id-card-number" data-type="vip"><div class="tool-icon">🛂</div><div class="tool-name">生成身份证号</div></div>
+    </div>
+    
+    <div class="section-title">免费功能🤔</div>
+    <div class="free-tools-container">
+        <a href="http://tool.hz9.net/confundirjs/" class="free-tool-btn">JS代码混合加密</a>
+        <a href="http://tool.hz9.net/base64/" class="free-tool-btn">Base64加密</a>
+        <a href="https://www.zepeng.me/" class="free-tool-btn">更多免费功能</a>
+    </div>
+
+    <!-- 卡密弹窗 -->
+    <div class="card-popup" id="cardPopup">
+        <div class="popup-content">
+            <h3>卡密验证</h3>
+            <input type="text" id="cardInput" placeholder="请输入卡密">
+            <div class="popup-buttons">
+                <div class="popup-btn cancel-btn" id="cancelBtn">取消</div>
+                <div class="popup-btn confirm-btn" id="confirmBtn">确认</div>
+            </div>
+            <!-- 弹窗内购买按钮：指向你的链接 -->
+            <button class="buy-card-btn" id="buyCardBtn">购买卡密</button>
+        </div>
+    </div>
+
+    <!-- 底部固定购买按钮：免验证，直接跳转你的链接 -->
+    <button class="fixed-buy-btn" id="fixedBuyBtn">点我直接下载明月软件库</button>
+
+    <script>
+        // 1. 卡密配置：key=卡密，value={有效期(毫秒), 权限等级}
+        // 权限等级：full=全部功能（实用+会员），vipOnly=仅会员功能
+        const cardConfig = {
+            "mingyuenb666": { expire: Infinity, auth: "full" }, // 永久卡-全部功能
+            "chinb4": { expire: 30 * 24 * 60 * 60 * 1000, auth: "full" }, // 月卡-全部功能（30天）
+            "cxinnb3": { expire: 12 * 30 * 24 * 60 * 60 * 1000, auth: "full" }, // 年卡-全部功能（12个月）
+            "chxnb2": { expire: 24 * 60 * 60 * 1000, auth: "vipOnly" }, // 天卡-仅会员功能（1天）
+            "chxinb1": { expire: 60 * 60 * 1000, auth: "vipOnly" } // 体验卡-仅会员功能（1小时）
+        };
+
+        // 2. 全局变量：当前点击的工具信息（链接+类型）、存储激活记录
+        let currentTool = { url: "", type: "" }; // type: basic=实用功能, vip=会员功能
+        const buyCardBtn = document.getElementById("buyCardBtn");
+        const cardPopup = document.getElementById("cardPopup");
+        const cardInput = document.getElementById("cardInput");
+        const confirmBtn = document.getElementById("confirmBtn");
+        const cancelBtn = document.getElementById("cancelBtn");
+        const fixedBuyBtn = document.getElementById("fixedBuyBtn");
+        const statusMessage = document.getElementById("statusMessage");
+        const activatedRecord = JSON.parse(localStorage.getItem("toolActivatedRecord")) || {}; // {卡密: 激活时间戳}
+        
+        // 3. 添加事件监听器
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为所有工具卡片添加点击事件
+            document.querySelectorAll('.tool-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const url = this.getAttribute('data-url');
+                    const type = this.getAttribute('data-type');
+                    checkAuth(url, type);
+                });
+            });
+            
+            // 弹窗按钮事件
+            confirmBtn.addEventListener('click', verifyCard);
+            cancelBtn.addEventListener('click', hideCardPopup);
+            buyCardBtn.addEventListener('click', buyCard);
+            fixedBuyBtn.addEventListener('click', buyCard);
+            
+            // 按回车键确认卡密
+            cardInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    verifyCard();
+                }
+            });
+            
+            // 检查是否有已激活的卡密
+            checkActivatedCards();
+        });
+
+        // 4. 检查已激活卡密
+        function checkActivatedCards() {
+            const now = Date.now();
+            let hasValidCard = false;
+            
+            for (const card in activatedRecord) {
+                if (activatedRecord.hasOwnProperty(card) && cardConfig[card]) {
+                    const activateTime = activatedRecord[card];
+                    const { expire } = cardConfig[card];
+                    
+                    if (now - activateTime < expire) {
+                        hasValidCard = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (hasValidCard) {
+                showStatus("已有激活的卡密，欢迎使用！", "success");
+            }
+        }
+
+        // 5. 核心：工具点击验证（区分工具类型+卡密权限）
+        function checkAuth(toolUrl, toolType) {
+            currentTool = { url: toolUrl, type: toolType };
+            // 查找已激活且未过期的卡密
+            const validCard = Object.keys(activatedRecord).find(card => {
+                if (!cardConfig[card]) return false;
+                
+                const { expire } = cardConfig[card];
+                const activateTime = activatedRecord[card];
+                return activateTime && (Date.now() - activateTime < expire);
+            });
+
+            if (validCard) {
+                // 有有效卡密：检查权限是否匹配工具类型
+                const { auth } = cardConfig[validCard];
+                if (toolType === "vip") {
+                    // 会员功能：所有卡密都能进
+                    window.location.href = toolUrl;
+                } else {
+                    // 实用功能：仅full权限（月/年/永久卡）能进
+                    if (auth === "full") {
+                        window.location.href = toolUrl;
+                    } else {
+                        showStatus("权限不足！体验卡/天卡仅支持使用会员功能，实用功能需升级月卡/年卡/永久卡~", "error");
+                    }
+                }
+            } else {
+                // 无有效卡密：弹验证弹窗
+                showCardPopup();
+            }
+        }
+
+        // 6. 显示状态消息
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = type === "error" ? "status-message error" : "status-message";
+            statusMessage.style.display = "block";
+            
+            setTimeout(() => {
+                statusMessage.style.display = "none";
+            }, 3000);
+        }
+
+        // 7. 弹窗控制
+        function showCardPopup() {
+            cardPopup.style.display = "flex";
+            buyCardBtn.style.display = "none";
+            cardInput.value = "";
+            cardInput.focus();
+        }
+        
+        function hideCardPopup() {
+            cardPopup.style.display = "none";
+            currentTool = { url: "", type: "" }; // 重置当前工具
+        }
+
+        // 8. 卡密验证（验证通过记录激活时间+提示权限）
+        function verifyCard() {
+            const inputCard = cardInput.value.trim();
+            const cardInfo = cardConfig[inputCard];
+
+            if (cardInfo) {
+                // 卡密有效：记录激活时间
+                activatedRecord[inputCard] = Date.now();
+                localStorage.setItem("toolActivatedRecord", JSON.stringify(activatedRecord));
+
+                // 提示卡密类型+权限
+                let tip = "卡密验证成功！\n";
+                if (inputCard === "mingyuenb666") tip += "类型：永久卡 | 权限：全部功能（实用+会员）";
+                else if (inputCard === "chub555") tip += "类型：月卡（30天） | 权限：全部功能（实用+会员）";
+                else if (inputCard === "chuxnnb444") tip += "类型：年卡（12个月） | 权限：全部功能（实用+会员）";
+                else if (inputCard === "chux") tip += "类型：天卡（1天） | 权限：仅会员功能";
+                else if (inputCard === "chxinnb1") tip += "类型：体验卡（1小时） | 权限：仅会员功能";
+                
+                showStatus(tip, "success");
+                hideCardPopup();
+                // 验证后自动跳转当前工具（需二次校验权限）
+                setTimeout(() => {
+                    checkAuth(currentTool.url, currentTool.type);
+                }, 1000);
+            } else {
+                showStatus("卡密错误，请重新输入！", "error");
+                buyCardBtn.style.display = "block";
+            }
+        }
+
+        // 9. 购买卡密：跳转你提供的链接 https://wwaxd.lanzout.com/b01882og3e
+        function buyCard() {
+            window.location.href = "https://wwaxd.lanzout.com/b01882og3e";
+        }
+    </script>
+</body>
+</html>

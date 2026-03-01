@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>食物卡路里速查表 · 完整版</title>
+<style>
+:root{
+    --bg:linear-gradient(135deg,#ffecd2 0%,#fcb69f 100%);
+    --card:rgba(255,255,255,.75);
+    --text:#2d3748;
+    --primary:#ff6b6b;
+    --radius:24px;
+    --shadow:0 20px 40px rgba(0,0,0,.08);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    font-family:var(--font);
+    background:var(--bg);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+    color:var(--text);
+}
+.container{max-width:900px;width:100%;animation:fadeIn .8s ease forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    font-size:32px;
+    font-weight:700;
+    color:#fff;
+    text-shadow:0 2px 4px rgba(0,0,0,.1);
+}
+.search-box{
+    display:flex;
+    justify-content:center;
+    margin-bottom:25px;
+}
+input{
+    width:100%;
+    max-width:320px;
+    padding:14px 20px;
+    border:none;
+    border-radius:var(--radius);
+    background:rgba(255,255,255,.8);
+    font-size:16px;
+    box-shadow:0 8px 16px rgba(0,0,0,.05);
+    transition:background .3s,box-shadow .3s;
+}
+input:focus{
+    background:#fff;
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
+    outline:none;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--card);
+    backdrop-filter:blur(10px);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    animation:slideUp .6s ease forwards;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+thead{
+    background:var(--primary);
+    color:#fff;
+}
+th,td{
+    padding:16px 20px;
+    text-align:left;
+    transition:background .3s;
+}
+tbody tr{
+    transform:translateX(-100%);
+    animation:rowSlide .5s ease forwards;
+}
+tbody tr:nth-child(odd){animation-delay:.05s}
+tbody tr:nth-child(even){animation-delay:.1s}
+@keyframes rowSlide{to{transform:translateX(0)}}
+tbody tr:hover{background:rgba(255,255,255,.9)}
+@media(max-width:600px){
+    th,td{padding:12px 14px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>食物卡路里速查表</h1>
+    <div class="search-box">
+        <input id="search" type="text" placeholder="输入食物名称搜索…">
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>食物名称</th>
+                <th>每100克热量(kcal)</th>
+                <th>常见份量热量(kcal)</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+            <!-- 谷物 -->
+            <tr><td>大米饭</td><td>116</td><td>小碗150g=174</td></tr>
+            <tr><td>馒头</td><td>223</td><td>个100g=223</td></tr>
+            <tr><td>全麦面包</td><td>250</td><td>片30g=75</td></tr>
+            <tr><td>燕麦片</td><td>389</td><td>碗40g=156</td></tr>
+            <tr><td>荞麦面</td><td>343</td><td>份100g=343</td></tr>
+            <tr><td>红薯</td><td>99</td><td>个300g=297</td></tr>
+            <tr><td>玉米</td><td>106</td><td>根150g=159</td></tr>
+            <tr><td>紫薯</td><td>86</td><td>个200g=172</td></tr>
+            <tr><td>小米</td><td>361</td><td>碗50g=180</td></tr>
+            <tr><td>薏米</td><td>357</td><td>碗50g=179</td></tr>
+
+            <!-- 肉类 -->
+            <tr><td>鸡胸肉</td><td>133</td><td>块100g=133</td></tr>
+            <tr><td>瘦牛肉</td><td>106</td><td>块50g=53</td></tr>
+            <tr><td>瘦猪肉</td><td>143</td><td>片100g=143</td></tr>
+            <tr><td>鸡翅</td><td>194</td><td>只80g=155</td></tr>
+            <tr><td>三文鱼</td><td>139</td><td>片100g=139</td></tr>
+            <tr><td>虾仁</td><td>99</td><td>只10g=10</td></tr>
+            <tr><td>鳕鱼</td><td>82</td><td>片100g=82</td></tr>
+            <tr><td>鸭胸</td><td>135</td><td>片100g=135</td></tr>
+            <tr><td>火腿</td><td>226</td><td>片30g=68</td></tr>
+            <tr><td>牛排</td><td>271</td><td>块150g=407</td></tr>
+
+            <!-- 蛋奶 -->
+            <tr><td>鸡蛋</td><td>144</td><td>个60g=86</td></tr>
+            <tr><td>全脂牛奶</td><td>54</td><td>杯250ml=135</td></tr>
+            <tr><td>酸奶</td><td>59</td><td>杯100g=59</td></tr>
+            <tr><td>奶酪</td><td>403</td><td>片20g=81</td></tr>
+            <tr><td>豆浆</td><td>31</td><td>杯250ml=78</td></tr>
+
+            <!-- 蔬菜 -->
+            <tr><td>黄瓜</td><td>15</td><td>根120g=18</td></tr>
+            <tr><td>西兰花</td><td>34</td><td>朵100g=34</td></tr>
+            <tr><td>西红柿</td><td>19</td><td>个165g=31</td></tr>
+            <tr><td>菠菜</td><td>28</td><td>把100g=28</td></tr>
+            <tr><td>胡萝卜</td><td>41</td><td>根60g=25</td></tr>
+            <tr><td>生菜</td><td>14</td><td>片50g=7</td></tr>
+            <tr><td>青椒</td><td>26</td><td>个75g=20</td></tr>
+            <tr><td>洋葱</td><td>40</td><td>个100g=40</td></tr>
+            <tr><td>土豆</td><td>76</td><td>个150g=114</td></tr>
+            <tr><td>蘑菇</td><td>22</td><td>把100g=22</td></tr>
+
+            <!-- 水果 -->
+            <tr><td>苹果</td><td>52</td><td>个160g=83</td></tr>
+            <tr><td>香蕉</td><td>91</td><td>根100g=91</td></tr>
+            <tr><td>草莓</td><td>32</td><td>颗14g=4</td></tr>
+            <tr><td>橙子</td><td>47</td><td>个180g=85</td></tr>
+            <tr><td>葡萄</td><td>67</td><td>串100g=67</td></tr>
+            <tr><td>芒果</td><td>60</td><td>个200g=120</td></tr>
+            <tr><td>西瓜</td><td>30</td><td>片200g=60</td></tr>
+            <tr><td>桃子</td><td>39</td><td>个150g=59</td></tr>
+            <tr><td>蓝莓</td><td>57</td><td>盒125g=71</td></tr>
+            <tr><td>柠檬</td><td>29</td><td>个58g=17</td></tr>
+
+            <!-- 坚果 -->
+            <tr><td>核桃</td><td>654</td><td>每日10g=65</td></tr>
+            <tr><td>花生</td><td>567</td><td>每日10g=57</td></tr>
+            <tr><td>杏仁</td><td>579</td><td>每日10g=58</td></tr>
+            <tr><td>腰果</td><td>553</td><td>每日10g=55</td></tr>
+            <tr><td>南瓜子</td><td>559</td><td>每日10g=56</td></tr>
+
+            <!-- 零食/甜品 -->
+            <tr><td>薯片</td><td>548</td><td>包50g=274</td></tr>
+            <tr><td>巧克力</td><td>550</td><td>块20g=110</td></tr>
+            <tr><td>冰淇淋</td><td>207</td><td>球50g=103</td></tr>
+            <tr><td>蛋糕</td><td>257</td><td>片80g=206</td></tr>
+            <tr><td>饼干</td><td>433</td><td>片10g=43</td></tr>
+
+            <!-- 油脂/调味 -->
+            <tr><td>橄榄油</td><td>884</td><td>勺10g=88</td></tr>
+            <tr><td>黄油</td><td>720</td><td>勺10g=72</td></tr>
+            <tr><td>花生酱</td><td>588</td><td>勺20g=118</td></tr>
+            <tr><td>酱油</td><td>53</td><td>勺15g=8</td></tr>
+            <tr><td>白砂糖</td><td>400</td><td>勺10g=40</td></tr>
+
+            <!-- 其它 -->
+            <tr><td>豆腐</td><td>76</td><td>块100g=76</td></tr>
+            <tr><td>海带</td><td>43</td><td>份100g=43</td></tr>
+            <tr><td>紫薯干</td><td>335</td><td>包30g=101</td></tr>
+            <tr><td>苏打水</td><td>0</td><td>罐330ml=0</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+const search=document.getElementById('search');
+const tbody=document.getElementById('tbody');
+const rows=[...tbody.rows];
+
+search.addEventListener('input',()=>{
+    const val=search.value.toLowerCase();
+    rows.forEach(r=>{
+        const txt=r.cells[0].textContent.toLowerCase();
+        r.style.display=txt.includes(val)?'':'none';
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>二进制转换器</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .input-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    textarea {
+      width: 100%;
+      height: 100px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      resize: vertical;
+      font-family: monospace;
+    }
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    .copy-btn {
+      background: #2ecc71;
+    }
+    .copy-btn:hover {
+      background: #27ae60;
+    }
+    .options {
+      margin-bottom: 15px;
+    }
+    .option-group {
+      margin-bottom: 10px;
+    }
+    .option-group input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+    }
+    .result-box {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 5px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+      min-height: 100px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔢 二进制转换器</h1>
+    
+    <div class="input-group">
+      <label for="inputText">📝 输入内容：</label>
+      <textarea id="inputText" placeholder="输入文本、二进制或数字...（支持emoji表情）"></textarea>
+    </div>
+    
+    <div class="button-group">
+      <button onclick="convertTextToBinary()">文本 → 二进制</button>
+      <button onclick="convertBinaryToText()">二进制 → 文本</button>
+      <button onclick="convertNumberToBinary()">数字 → 二进制</button>
+      <button onclick="convertBinaryToNumber()">二进制 → 数字</button>
+    </div>
+    
+    <div class="options">
+      <div class="option-group">
+        <label for="separator">分隔符：</label>
+        <input type="text" id="separator" value=" " placeholder="如：空格、逗号等">
+      </div>
+      <div class="option-group">
+        <label for="secretKey">密钥（支持中文）：</label>
+        <input type="text" id="secretKey" placeholder="输入密钥（可选）">
+      </div>
+    </div>
+    
+    <div class="input-group">
+      <label>📤 转换结果：</label>
+      <div id="result" class="result-box"></div>
+      <button class="copy-btn" onclick="copyResult()">复制结果</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已复制到剪贴板！</div>
+
+  <script>
+    // 显示提示信息
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+
+    // 复制结果功能
+    function copyResult() {
+      const resultDiv = document.getElementById('result');
+      const textToCopy = resultDiv.textContent;
+      
+      if (!textToCopy.trim()) {
+        showToast('没有内容可复制！');
+        return;
+      }
+      
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('已复制结果！');
+      }).catch(err => {
+        console.error('复制失败:', err);
+        // 降级方案：使用document.execCommand
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('已复制结果（兼容模式）！');
+      });
+    }
+
+    // 改进的文本转二进制函数 - 完全支持emoji
+    function convertTextToBinary() {
+      const input = document.getElementById('inputText').value;
+      const separator = document.getElementById('separator').value || ' ';
+      const key = document.getElementById('secretKey').value;
+      const resultDiv = document.getElementById('result');
+      
+      if (!input.trim()) {
+        resultDiv.textContent = '请输入要转换的文本！';
+        return;
+      }
+      
+      // 使用TextEncoder正确处理所有Unicode字符（包括emoji）
+      let binaryParts = [];
+      
+      // 处理密钥
+      if (key) {
+        const keyBinary = encodeStringToBinary(key, separator);
+        binaryParts = keyBinary;
+      }
+      
+      // 处理主文本
+      const textBinary = encodeStringToBinary(input, separator);
+      binaryParts = binaryParts.concat(textBinary);
+      
+      resultDiv.textContent = binaryParts.join(separator);
+    }
+
+    // 改进的二进制转文本函数 - 完全支持emoji
+    function convertBinaryToText() {
+      const input = document.getElementById('inputText').value;
+      const separator = document.getElementById('separator').value || ' ';
+      const key = document.getElementById('secretKey').value;
+      const resultDiv = document.getElementById('result');
+      
+      if (!input.trim()) {
+        resultDiv.textContent = '请输入二进制字符串！';
+        return;
+      }
+      
+      // 分割二进制字符串
+      const binaryParts = input.split(separator);
+      
+      // 处理密钥（如果存在）
+      let textBinaryParts = [];
+      if (key) {
+        const keyLength = getBinaryLength(key, separator);
+        if (binaryParts.length > keyLength) {
+          textBinaryParts = binaryParts.slice(keyLength);
+        } else {
+          textBinaryParts = binaryParts;
+        }
+      } else {
+        textBinaryParts = binaryParts;
+      }
+      
+      // 解码二进制为文本
+      const text = decodeBinaryToText(textBinaryParts, separator);
+      resultDiv.textContent = text;
+    }
+
+    // 使用TextEncoder和TextDecoder API（现代浏览器支持）
+    function encodeStringToBinary(text, separator) {
+      try {
+        const encoder = new TextEncoder();
+        const uint8Array = encoder.encode(text);
+        let binaryParts = [];
+        
+        for (let byte of uint8Array) {
+          binaryParts.push(byte.toString(2).padStart(8, '0'));
+        }
+        
+        return binaryParts;
+      } catch (e) {
+        // 降级方案：手动处理（支持emoji）
+        return manualEncodeToBinary(text, separator);
+      }
+    }
+
+    // 手动编码函数 - 完全支持emoji和其他Unicode字符
+    function manualEncodeToBinary(text, separator) {
+      let binaryParts = [];
+      
+      for (let i = 0; i < text.length; i++) {
+        const char = text.charAt(i);
+        const codePoint = text.codePointAt(i);
+        
+        if (codePoint) {
+          // 处理代理对（emoji等4字节字符）
+          if (codePoint > 0xFFFF) {
+            // 这是一个代理对字符（如emoji）
+            const binary = codePoint.toString(2).padStart(16, '0');
+            // 分成两个字节组（实际上是4字节的UTF-8编码）
+            // 这里我们直接转换为16位二进制表示，然后由TextDecoder处理
+            // 更好的方式是获取UTF-8字节
+            const utf8Bytes = getUTF8BytesFromCodePoint(codePoint);
+            for (let byte of utf8Bytes) {
+              binaryParts.push(byte.toString(2).padStart(8, '0'));
+            }
+            i++; // 跳过代理对的第二个字符
+          } else {
+            // 普通字符
+            const utf8Bytes = getUTF8BytesFromCodePoint(codePoint);
+            for (let byte of utf8Bytes) {
+              binaryParts.push(byte.toString(2).padStart(8, '0'));
+            }
+          }
+        }
+      }
+      
+      return binaryParts;
+    }
+
+    // 根据codePoint获取UTF-8字节数组
+    function getUTF8BytesFromCodePoint(codePoint) {
+      const bytes = [];
+      
+      if (codePoint <= 0x7F) {
+        // 1字节
+        bytes.push(codePoint);
+      } else if (codePoint <= 0x7FF) {
+        // 2字节
+        bytes.push(0xC0 | (codePoint >> 6));
+        bytes.push(0x80 | (codePoint & 0x3F));
+      } else if (codePoint <= 0xFFFF) {
+        // 3字节
+        bytes.push(0xE0 | (codePoint >> 12));
+        bytes.push(0x80 | ((codePoint >> 6) & 0x3F));
+        bytes.push(0x80 | (codePoint & 0x3F));
+      } else if (codePoint <= 0x10FFFF) {
+        // 4字节 - 支持emoji
+        bytes.push(0xF0 | (codePoint >> 18));
+        bytes.push(0x80 | ((codePoint >> 12) & 0x3F));
+        bytes.push(0x80 | ((codePoint >> 6) & 0x3F));
+        bytes.push(0x80 | (codePoint & 0x3F));
+      }
+      
+      return bytes;
+    }
+
+    // 使用TextDecoder API解码
+    function decodeBinaryToText(binaryParts, separator) {
+      try {
+        // 首先尝试使用现代API
+        const binaryString = binaryParts.map(part => parseInt(part, 2).toString(16).padStart(2, '0')).join('');
+        const bytes = [];
+        
+        for (let i = 0; i < binaryParts.length; i++) {
+          const byte = parseInt(binaryParts[i], 2);
+          bytes.push(byte);
+        }
+        
+        const uint8Array = new Uint8Array(bytes);
+        const decoder = new TextDecoder();
+        return decoder.decode(uint8Array);
+      } catch (e) {
+        // 降级方案：手动解码
+        return manualDecodeFromBinary(binaryParts, separator);
+      }
+    }
+
+    // 手动解码函数
+    function manualDecodeFromBinary(binaryParts, separator) {
+      try {
+        const bytes = binaryParts.map(part => parseInt(part, 2));
+        const uint8Array = new Uint8Array(bytes);
+        const decoder = new TextDecoder();
+        return decoder.decode(uint8Array);
+      } catch (e) {
+        // 如果TextDecoder不可用，使用更基础的解码方式
+        let result = '';
+        let byteBuffer = [];
+        
+        for (let part of binaryParts) {
+          const byte = parseInt(part, 2);
+          byteBuffer.push(byte);
+          
+          // 尝试解码UTF-8字符
+          if (byteBuffer.length >= 1) {
+            const potentialText = tryDecodeUTF8(byteBuffer);
+            if (potentialText) {
+              result += potentialText;
+              byteBuffer = [];
+            }
+          }
+        }
+        
+        // 处理剩余字节
+        if (byteBuffer.length > 0) {
+          const potentialText = tryDecodeUTF8(byteBuffer);
+          if (potentialText) {
+            result += potentialText;
+          } else {
+            // 如果无法解码，显示原始字节信息
+            result += '[无法解码的字节: ' + byteBuffer.map(b => b.toString(16)).join(' ') + ']';
+          }
+        }
+        
+        return result;
+      }
+    }
+
+    // 尝试解码UTF-8字节缓冲区
+    function tryDecodeUTF8(byteBuffer) {
+      if (byteBuffer.length === 0) return null;
+      
+      try {
+        const uint8Array = new Uint8Array(byteBuffer);
+        const decoder = new TextDecoder();
+        return decoder.decode(uint8Array);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // 获取二进制字符串的总长度（用于密钥处理）
+    function getBinaryLength(text, separator) {
+      const binaryParts = encodeStringToBinary(text, separator);
+      return binaryParts.length;
+    }
+
+    // 数字转二进制（保持不变）
+    function convertNumberToBinary() {
+      const input = document.getElementById('inputText').value;
+      const separator = document.getElementById('separator').value || ' ';
+      const resultDiv = document.getElementById('result');
+      
+      if (!input.trim()) {
+        resultDiv.textContent = '请输入数字！';
+        return;
+      }
+      
+      const number = parseFloat(input);
+      if (isNaN(number)) {
+        resultDiv.textContent = '❌ 请输入有效的数字！';
+        return;
+      }
+      
+      const integerPart = Math.floor(Math.abs(number));
+      let binaryStr = integerPart.toString(2);
+      
+      if (number % 1 !== 0) {
+        binaryStr += '.';
+        let fractionalPart = Math.abs(number) - integerPart;
+        let precision = 10;
+        
+        while (fractionalPart > 0 && precision-- > 0) {
+          fractionalPart *= 2;
+          const bit = Math.floor(fractionalPart);
+          binaryStr += bit;
+          fractionalPart -= bit;
+        }
+      }
+      
+      if (number < 0) {
+        binaryStr = '-' + binaryStr;
+      }
+      
+      resultDiv.textContent = binaryStr;
+    }
+
+    // 二进制转数字（保持不变）
+    function convertBinaryToNumber() {
+      const input = document.getElementById('inputText').value;
+      const separator = document.getElementById('separator').value || ' ';
+      const resultDiv = document.getElementById('result');
+      
+      if (!input.trim()) {
+        resultDiv.textContent = '请输入二进制数字！';
+        return;
+      }
+      
+      const cleanBinary = input.replace(new RegExp(separator, 'g'), '');
+      
+      if (/^[01+-]+$/.test(cleanBinary)) {
+        const decimal = parseInt(cleanBinary, 2);
+        resultDiv.textContent = decimal.toString();
+      } else {
+        resultDiv.textContent = '❌ 请输入有效的二进制数字（仅含0和1，可包含正负号）';
+      }
+    }
+
+    // 复制功能（保持不变）
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

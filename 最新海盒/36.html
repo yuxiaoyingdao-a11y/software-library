@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全屏iOS计算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent; /* 移除点击高亮 */
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            touch-action: manipulation;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            background: #000;
+        }
+
+        .display {
+            flex: 1;
+            color: white;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-end;
+            font-size: 20vw;
+            padding: 20px;
+            line-height: 1;
+            transition: font-size 0.3s;
+            overflow: hidden;
+        }
+
+        .buttons {
+            flex: 2;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        button {
+            border: none;
+            border-radius: 50%;
+            aspect-ratio: 1/1;
+            font-size: 6vw;
+            cursor: pointer;
+            background: #333;
+            color: white;
+            transition: 
+                filter 0.1s,
+                transform 0.1s;
+            user-select: none;
+            outline: none !important; /* 移除轮廓线 */
+        }
+
+        button:active {
+            filter: brightness(130%);
+            transform: scale(0.95);
+        }
+
+        button.operator {
+            background: #ff9f0a;
+            font-size: 7vw;
+        }
+
+        button.operator.active {
+            background: white;
+            color: #ff9f0a;
+        }
+
+        button.gray {
+            background: #a5a5a5;
+            color: black;
+        }
+
+        .span-2 {
+            grid-column: span 2;
+            aspect-ratio: 2/1;
+            border-radius: 35px !important;
+        }
+
+        @media (min-width: 500px) {
+            .calculator {
+                height: auto;
+                max-height: 90vh;
+                border-radius: 20px;
+                margin: 20px;
+            }
+            
+            .display {
+                font-size: 100px;
+                min-height: 200px;
+            }
+            
+            button {
+                font-size: 30px;
+            }
+            
+            button.operator {
+                font-size: 35px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display">0</div>
+        <div class="buttons">
+            <button class="gray" data-action="clear">AC</button>
+            <button class="gray" data-action="sign">±</button>
+            <button class="gray" data-action="percent">%</button>
+            <button class="operator" data-action="divide">÷</button>
+            
+            <button data-action="number">7</button>
+            <button data-action="number">8</button>
+            <button data-action="number">9</button>
+            <button class="operator" data-action="multiply">×</button>
+            
+            <button data-action="number">4</button>
+            <button data-action="number">5</button>
+            <button data-action="number">6</button>
+            <button class="operator" data-action="subtract">-</button>
+            
+            <button data-action="number">1</button>
+            <button data-action="number">2</button>
+            <button data-action="number">3</button>
+            <button class="operator" data-action="add">+</button>
+            
+            <button data-action="number" class="span-2">0</button>
+            <button data-action="decimal">.</button>
+            <button class="operator" data-action="calculate">=</button>
+        </div>
+    </div>
+
+    <script>
+        let currentValue = '0';
+        let firstOperand = null;
+        let operator = null;
+        let shouldResetScreen = false;
+        const display = document.querySelector('.display');
+
+        document.querySelector('.buttons').addEventListener('click', (e) => {
+            if (!e.target.matches('button')) return;
+            
+            const action = e.target.dataset.action;
+            const button = e.target;
+            
+            if (action === 'number') handleNumber(button.textContent);
+            if (action === 'decimal') handleDecimal();
+            if (action === 'clear') handleClear();
+            if (action === 'sign') handleSign();
+            if (action === 'percent') handlePercent();
+            if (action === 'operator') handleOperator(action);
+            if (action === 'add' || action === 'subtract' || 
+                action === 'multiply' || action === 'divide') handleOperator(action);
+            if (action === 'calculate') handleCalculate();
+            
+            updateDisplay();
+        });
+
+        function handleNumber(num) {
+            if (currentValue === '0' || shouldResetScreen) {
+                currentValue = num;
+                shouldResetScreen = false;
+            } else {
+                currentValue += num;
+            }
+        }
+
+        function handleDecimal() {
+            if (shouldResetScreen) {
+                currentValue = '0.';
+                shouldResetScreen = false;
+                return;
+            }
+            if (!currentValue.includes('.')) {
+                currentValue += '.';
+            }
+        }
+
+        function handleClear() {
+            currentValue = '0';
+            firstOperand = null;
+            operator = null;
+            shouldResetScreen = false;
+        }
+
+        function handleSign() {
+            currentValue = (parseFloat(currentValue) * -1).toString();
+        }
+
+        function handlePercent() {
+            currentValue = (parseFloat(currentValue) / 100).toString();
+        }
+
+        function handleOperator(nextOperator) {
+            const inputValue = parseFloat(currentValue);
+            if (operator !== null && !shouldResetScreen) {
+                calculate();
+            }
+            firstOperand = inputValue;
+            operator = nextOperator;
+            shouldResetScreen = true;
+        }
+
+        function handleCalculate() {
+            if (operator === null || shouldResetScreen) return;
+            calculate();
+            operator = null;
+        }
+
+        function calculate() {
+            const inputValue = parseFloat(currentValue);
+            if (operator === 'add') {
+                currentValue = (firstOperand + inputValue).toString();
+            } else if (operator === 'subtract') {
+                currentValue = (firstOperand - inputValue).toString();
+            } else if (operator === 'multiply') {
+                currentValue = (firstOperand * inputValue).toString();
+            } else if (operator === 'divide') {
+                currentValue = inputValue === 0 ? '错误' : (firstOperand / inputValue).toString();
+            }
+            firstOperand = parseFloat(currentValue);
+            shouldResetScreen = true;
+        }
+
+        function updateDisplay() {
+            const display = document.querySelector('.display');
+            display.textContent = currentValue.replace(/(\..\d{5})\d+/, "$1");
+            
+            // 动态字体调整
+            const containerWidth = display.offsetWidth;
+            const numLength = currentValue.toString().length;
+            let fontSize = Math.min(
+                containerWidth / (numLength * 0.6),
+                parseFloat(getComputedStyle(display).fontSize)
+            );
+            
+            fontSize = Math.min(fontSize, 100);
+            fontSize = Math.max(fontSize, 20);
+            display.style.fontSize = `${fontSize}px`;
+        }
+    </script>
+</body>
+</html>

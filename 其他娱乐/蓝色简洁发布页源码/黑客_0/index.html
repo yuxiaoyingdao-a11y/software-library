@@ -1,0 +1,479 @@
+<html lang="zh-CN">
+ <head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>终端入侵</title> 
+  <style>
+        :root {
+            --primary-color: #00ff9d;
+            --secondary-color: #00b8ff;
+            --error-color: #ff2d75;
+            --text-color: #e0e0e0;
+            --bg-color: #0a0e17;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Courier New', monospace;
+            color: var(--text-color);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #terminal {
+            width: 95%;
+            max-width: 900px;
+            height: 90%;
+            padding: 20px;
+            overflow: auto;
+            background-color: rgba(10, 14, 23, 0.9);
+            border: 1px solid var(--primary-color);
+            box-shadow: 0 0 15px var(--primary-color),
+                        inset 0 0 10px rgba(0, 255, 157, 0.3);
+            border-radius: 5px;
+            position: relative;
+        }
+        
+        #terminal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                      transparent, var(--primary-color), transparent);
+            animation: scanline 6s linear infinite;
+        }
+        
+        @keyframes scanline {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        
+        .terminal-line {
+            margin: 8px 0;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        
+        .prompt {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .input-line {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        #command-input {
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 16px;
+            flex-grow: 1;
+            outline: none;
+            caret-color: var(--primary-color);
+            letter-spacing: 0.5px;
+        }
+        
+        #cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: var(--primary-color);
+            animation: blink 1s step-end infinite;
+        }
+        
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        .system-message {
+            color: var(--secondary-color);
+        }
+        
+        .warning-message {
+            color: var(--error-color);
+        }
+        
+        .success-message {
+            color: var(--primary-color);
+        }
+        
+        .directory {
+            color: #ff9d00;
+        }
+        
+        .file {
+            color: #b388ff;
+        }
+        
+        .executable {
+            color: #00e5ff;
+        }
+        
+        .glitch {
+            animation: glitch 0.3s linear;
+        }
+        
+        @keyframes glitch {
+            0% { text-shadow: 1px 0 var(--primary-color), -1px 0 var(--error-color); }
+            25% { text-shadow: -1px 0 var(--primary-color), 1px 0 var(--error-color); }
+            50% { text-shadow: 1px 0 var(--error-color), -1px 0 var(--primary-color); }
+            75% { text-shadow: -1px 0 var(--error-color), 1px 0 var(--primary-color); }
+            100% { text-shadow: 1px 0 var(--primary-color), -1px 0 var(--error-color); }
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 3px;
+            background-color: rgba(255, 255, 255, 0.1);
+            margin: 10px 0;
+            border-radius: 3px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        #header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 255, 157, 0.3);
+            padding-bottom: 10px;
+        }
+        
+        #status {
+            color: var(--primary-color);
+            font-size: 0.9em;
+        }
+    </style> 
+  <script src="js/jq.js"></script> 
+ </head> 
+ <body id="v1"> 
+  <div id="terminal"> 
+   <div id="header"> 
+    <div id="v2" class="system-message">
+      量子终端 v2.4.1 
+    </div> 
+    <div id="status">
+      安全连接已建立 
+    </div> 
+   </div> 
+   <div id="terminal-content"> 
+    <p id="v3" class="terminal-line system-message">初始化量子加密通道...</p> 
+    <p id="v4" class="terminal-line success-message">&gt;&gt;&gt; 连接成功 &lt;&lt;&lt;</p> 
+    <p id="v5" class="terminal-line system-message">节点: QTN-8472 (延迟: 23ms)</p> 
+    <p id="v6" class="terminal-line system-message">输入 "help" 获取命令列表</p> 
+    <div id="command-history"></div> 
+    <div class="progress-container" id="progress-container"> 
+     <div class="progress-bar" id="progress-bar"></div> 
+    </div> 
+    <div id="v7" class="input-line"> 
+     <span id="v8" class="prompt">root@quantum:~# </span> 
+     <input type="text" id="command-input" autofocus=""> 
+     <span id="cursor"></span> 
+    </div> 
+   </div> 
+  </div> 
+  <script>
+        // 灵风
+        const commandInput = document.getElementById('command-input');
+        const commandHistory = document.getElementById('command-history');
+        const terminal = document.getElementById('terminal');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const statusElement = document.getElementById('status');
+        
+        // 灵风
+        terminal.addEventListener('click', () => {
+            commandInput.focus();
+        });
+        
+        // 灵风
+        const commands = {
+            help: {
+                description: "显示所有可用命令",
+                execute: () => {
+                    let output = "量子终端 - 可用命令:\n\n";
+                    for (const cmd in commands) {
+                        output += `  ${cmd.padEnd(15)} ${commands[cmd].description}\n`;
+                    }
+                    return output + "\n输入 'man <命令>' 查看详细用法";
+                }
+            },
+            clear: {
+                description: "清空终端屏幕",
+                execute: () => {
+                    commandHistory.innerHTML = '';
+                    return "";
+                }
+            },
+            ls: {
+                description: "列出目录内容",
+                execute: () => {
+                    return `<span class="directory">bin</span>\t<span class="directory">etc</span>\t<span class="directory">home</span>\n<span class="file">config.ini</span>\t<span class="executable">quantum</span>\t<span class="file">readme.txt</span>`;
+                }
+            },
+            cd: {
+                description: "切换目录",
+                execute: (args) => {
+                    if (!args[0]) return "用法: cd <目录>";
+                    return `切换到目录: ${args[0]}`;
+                }
+            },
+            scan: {
+                description: "扫描网络系统",
+                execute: () => {
+                    return simulateOperation("网络扫描", [
+                        "启动量子扫描器...",
+                        "探测网络节点...",
+                        "分析安全协议...",
+                        "发现3个潜在漏洞",
+                        "扫描完成!"
+                    ], "system-message");
+                }
+            },
+            hack: {
+                description: "执行黑客入侵",
+                execute: () => {
+                    return simulateOperation("系统入侵", [
+                        "绕过防火墙...",
+                        "注入量子病毒...",
+                        "破解加密算法...",
+                        "获取root权限...",
+                        "入侵成功!"
+                    ], "success-message", true);
+                }
+            },
+            encrypt: {
+                description: "加密数据",
+                execute: () => {
+                    return simulateOperation("数据加密", [
+                        "初始化AES-512...",
+                        "生成量子密钥...",
+                        "加密数据流...",
+                        "验证完整性...",
+                        "加密完成!"
+                    ], "system-message");
+                }
+            },
+            decrypt: {
+                description: "解密数据",
+                execute: () => {
+                    return simulateOperation("数据解密", [
+                        "验证加密签名...",
+                        "解密数据流...",
+                        "重建文件结构...",
+                        "解密完成!"
+                    ], "success-message");
+                }
+            },
+            ddos: {
+                description: "发起DDoS攻击",
+                execute: () => {
+                    return simulateOperation("分布式攻击", [
+                        "连接僵尸网络...",
+                        "同步攻击向量...",
+                        "发动洪水攻击...",
+                        "目标系统崩溃...",
+                        "攻击成功!"
+                    ], "warning-message", true);
+                }
+            },
+            inject: {
+                description: "注入恶意代码",
+                execute: () => {
+                    return simulateOperation("代码注入", [
+                        "准备纳米负载...",
+                        "建立隐蔽通道...",
+                        "注入系统核心...",
+                        "激活后门程序...",
+                        "注入成功!"
+                    ], "success-message", true);
+                }
+            },
+            man: {
+                description: "显示命令手册",
+                execute: (args) => {
+                    if (!args[0]) return "用法: man <命令>";
+                    const cmd = args[0].toLowerCase();
+                    if (commands[cmd]) {
+                        return `${cmd} - ${commands[cmd].description}\n\n示例用法将在此显示...`;
+                    } else {
+                        return `没有 ${cmd} 命令的手册条目`;
+                    }
+                }
+            },
+            neofetch: {
+                description: "显示系统信息",
+                execute: () => {
+                    return `
+<span class="success-message">root@quantum</span>
+----------------
+<span class="system-message">OS</span>: Quantum Terminal 2.4.1
+<span class="system-message">Host</span>: QTN-8472
+<span class="system-message">Kernel</span>: 5.15.0-quantum
+<span class="system-message">Uptime</span>: ${Math.floor(Math.random() * 24)} hours
+<span class="system-message">Shell</span>: zsh 5.8
+<span class="system-message">CPU</span>: Quantum Processor X-12
+<span class="system-message">Memory</span>: 16GB / 32GB
+                    `;
+                }
+            },
+            exit: {
+                description: "退出终端",
+                execute: () => {
+                    setTimeout(() => {
+                        document.body.innerHTML = `
+                            <div style="color:var(--primary-color); text-align:center; padding-top:20%; font-family:'Courier New', monospace;">
+                                <h1>量子连接已终止</h1>
+                                <p>所有痕迹已清除</p>
+                            </div>
+                        `;
+                    }, 500);
+                    return "正在关闭量子隧道...";
+                }
+            }
+        };
+        
+        function simulateOperation(name, steps, messageClass, showProgress = false) {
+            if (showProgress) {
+                progressContainer.style.display = 'block';
+                progressBar.style.width = '0%';
+                
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 20;
+                    progressBar.style.width = `${Math.min(progress, 100)}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            progressContainer.style.display = 'none';
+                        }, 500);
+                    }
+                }, 300);
+            }
+            
+            // 灵风
+            addMessage(`开始${name}...`, "system-message");
+            
+            // 灵风
+            steps.forEach((step, index) => {
+                setTimeout(() => {
+                    addMessage(step, index === steps.length - 1 ? messageClass : "system-message");
+                    
+                    // 灵风
+                    if (index === steps.length - 1) {
+                        addGlitchEffect();
+                        updateStatus(`${name}完成`);
+                    }
+                }, (index + 1) * 800);
+            });
+            
+            return "";
+        }
+        
+        function addMessage(text, className = "terminal-line") {
+            const line = document.createElement('p');
+            line.className = `terminal-line ${className}`;
+            
+            // 灵风删死母
+            if (typeof text === 'string' && text.includes('<')) {
+                line.innerHTML = text;
+            } else {
+                line.textContent = text;
+            }
+            
+            commandHistory.appendChild(line);
+            scrollToBottom();
+        }
+        
+        function addGlitchEffect() {
+            const lines = document.querySelectorAll('.terminal-line');
+            const lastLine = lines[lines.length - 1];
+            
+            lastLine.classList.add('glitch');
+            setTimeout(() => {
+                lastLine.classList.remove('glitch');
+            }, 300);
+        }
+        
+        function updateStatus(text) {
+            statusElement.textContent = text;
+            setTimeout(() => {
+                statusElement.textContent = "安全连接已建立";
+            }, 5000);
+        }
+        
+        function scrollToBottom() {
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+        
+        commandInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const commandText = commandInput.value.trim();
+                commandInput.value = '';
+                
+                if (!commandText) return;
+                
+                // 灵风
+                const inputLine = document.createElement('p');
+                inputLine.className = 'terminal-line';
+                inputLine.innerHTML = `<span class="prompt">root@quantum:~# </span>${commandText}`;
+                commandHistory.appendChild(inputLine);
+                
+                // 灵风
+                const parts = commandText.split(' ');
+                const commandName = parts[0].toLowerCase();
+                const args = parts.slice(1);
+                
+                if (commands[commandName]) {
+                    const output = commands[commandName].execute(args);
+                    if (output) {
+                        addMessage(output);
+                    }
+                } else {
+                    addMessage(`命令未找到: ${commandName}\n输入 "help" 获取可用命令`, "warning-message");
+                }
+                
+                scrollToBottom();
+            }
+        });
+        
+        // 灵风
+        setTimeout(() => {
+            addGlitchEffect();
+        }, 1000);
+        
+        // 灵风
+        setInterval(() => {
+            if (document.activeElement !== commandInput) {
+                commandInput.focus();
+            }
+        }, 500);
+    </script>  
+ </body>
+</html>

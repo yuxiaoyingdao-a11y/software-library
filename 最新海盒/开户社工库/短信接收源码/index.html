@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>柒月为十三的工具库 v5.3.1</title>
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;font-family:"Comic Sans MS","幼圆",sans-serif;}
+        body {
+            background: url('image_download_314104000.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            padding: 20px 10px 60px 10px;
+            overflow-x:hidden;
+            position:relative;
+        }
+        body::before {content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,248,252,0.7);z-index:-1;}
+
+        /* 强制更新弹窗（优先级最高） */
+        .update-mask {position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:9999999;display:none;justify-content:center;align-items:center;}
+        .update-box {width:85%;max-width:450px;background:#fff;border-radius:15px;padding:25px;text-align:center;}
+        .update-title {font-size:20px;color:#FF69B4;margin-bottom:15px;}
+        .update-text {font-size:14px;margin-bottom:20px;color:#333;line-height:1.5;}
+        .update-btn {background:#FF69B4;color:#fff;border:none;padding:10px 25px;border-radius:8px;font-size:16px;cursor:pointer;}
+
+        /* 公告弹窗 */
+        .notice-mask {position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:999999;display:flex;justify-content:center;align-items:center;}
+        .notice-box {width:90%;max-width:500px;background:#fff;border-radius:15px;padding:30px;box-shadow:0 5px 20px rgba(0,0,0,0.3);border:2px solid #FF69B4;}
+        .notice-title {font-size:22px;color:#FF69B4;text-align:center;margin-bottom:15px;}
+        .notice-content {font-size:14px;line-height:1.6;margin-bottom:25px;text-align:left;}
+        .notice-btn-group {display:flex;justify-content:space-around;gap:10px;}
+        .notice-btn {padding:10px 20px;border:none;border-radius:8px;font-size:16px;cursor:pointer;transition:all 0.2s;}
+        .btn-agree {background:#FF69B4;color:#fff;}
+        .btn-know {background:#4CAF50;color:#fff;}
+
+        /* 音乐边框 */
+        .music-border {position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:99999;border:2px solid transparent;border-radius:8px;animation:borderFlash 2s infinite alternate;}
+        @keyframes borderFlash {0%{border-color:#FF69B4;box-shadow:0 0 8px #FF69B4;}20%{border-color:#00ffff;box-shadow:0 0 8px #00ffff;}40%{border-color:#ffff00;box-shadow:0 0 8px #ffff00;}60%{border-color:#ff00ff;box-shadow:0 0 8px #ff00ff;}80%{border-color:#00ff00;box-shadow:0 0 8px #00ff00;}100%{border-color:#FF69B4;box-shadow:0 0 8px #FF69B4;}}
+        
+        /* 头像区域 */
+        .avatar-container {position:relative;margin:30px 0 20px;text-align:center;width:100%;}
+        .avatar-wrapper {width:200px;height:200px;border-radius:50%;overflow:hidden;border:8px solid #FF69B4;box-shadow:0 0 20px rgba(255,105,180,0.8);margin:0 auto;background:#fff;}
+        #avatar {width:100%;height:100%;object-fit:cover;}
+        .playing-info {margin-top:10px;padding:5px 15px;background:rgba(255,105,180,0.1);border:1px solid #FF69B4;border-radius:20px;color:#FF69B4;font-size:14px;font-weight:bold;display:inline-block;}
+
+        /* 作者信息 */
+        .author-desc {margin-top:15px;color:#800080;font-size:16px;font-weight:bold;text-shadow:0 0 5px #FF69B4,1px 1px 2px #fff;line-height:1.5;}
+        
+        /* 功能区 */
+        .func-main {width:100%;max-width:1600px;margin:20px auto;flex:1;}
+        .func-header {text-align:center;color:#FF69B4;margin-bottom:20px;}
+        .func-header h2 {font-size:24px;text-shadow:1px 1px 2px #fff;}
+        .func-header p {font-size:12px;color:#FF69B4;margin-bottom:10px;}
+        .category-box {margin-bottom:20px;background:rgba(255,250,250,0.95);border-radius:12px;padding:12px;box-shadow:0 3px 10px rgba(255,105,180,0.2);border-bottom:3px solid #FF69B4;width:100%;}
+        .category-title {color:#FF69B4;font-size:16px;margin-bottom:10px;padding-left:8px;border-left:3px solid #FF69B4;display:flex;align-items:center;gap:6px;}
+        .category-title span {font-size:18px;}
+        .func-grid {display:grid;grid-template-columns:repeat(auto-fill, minmax(85px, 1fr));gap:6px;width:100%;}
+        .func-item {background:#fff;border-radius:6px;padding:6px;text-align:center;cursor:pointer;transition:all 0.1s ease;box-shadow:0 1px 3px rgba(0,0,0,0.05);border:1px solid transparent;}
+        .func-item:hover {transform:translateY(-1px);box-shadow:0 2px 5px rgba(255,105,180,0.3);border-color:#FF69B4;}
+        .func-icon {font-size:16px;margin-bottom:3px;color:#FF69B4;}
+        .func-text {font-size:9px;color:#800080;font-weight:bold;line-height:1.1;}
+        .safe-tag {font-size:7px;color:#FF69B4;margin-top:2px;}
+
+        /* 动态提示 */
+        .dynamic-island {position:fixed;top:15px;left:50%;transform:translateX(-50%);padding:8px 15px;background:rgba(255,105,180,0.9);border-radius:20px;color:#fff;font-size:13px;font-weight:bold;z-index:99999;opacity:0;transition:opacity 0.3s ease;}
+        .dynamic-island.show {opacity:1;}
+
+        /* 点击遮罩 */
+        .page-tap-cover {position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.1);z-index:9998;display:flex;justify-content:center;align-items:center;}
+        .page-tap-tip {font-size:18px;color:#FF69B4;padding:20px 30px;background:rgba(255,250,250,0.9);border-radius:15px;border:2px solid #FF69B4;}
+        
+        /* 手机端适配 */
+        @media (max-width:768px) {
+            .func-grid {grid-template-columns:repeat(auto-fill, minmax(70px, 1fr));gap:4px;}
+            .func-item {padding:4px;}
+            .func-icon {font-size:14px;}
+            .func-text {font-size:8px;}
+            .avatar-wrapper {width:140px;height:140px;}
+        }
+
+        /* 底部栏 */
+        .bottom-bar {
+            position:fixed;bottom:0;left:0;width:100%;height:50px;
+            background:#FFFFFF;display:flex;justify-content:center;align-items:center;
+            color:#FF69B4;font-size:14px;z-index:999;border-top:2px solid #FF69B4;font-weight:bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- 强制更新弹窗 -->
+    <div class="update-mask" id="updateMask">
+        <div class="update-box">
+            <h3 class="update-title">📢 版本强制更新</h3>
+            <p class="update-text">当前v5.2.0版本已停用<br>请更新至v5.3.1后使用全部功能</p>
+            <button class="update-btn" id="updateBtn">立即更新</button>
+        </div>
+    </div>
+
+    <!-- 公告弹窗 -->
+    <div class="notice-mask" id="noticeMask">
+        <div class="notice-box">
+            <h3 class="notice-title">📢 v5.3.1 版本更新公告</h3>
+            <div class="notice-content">
+                1. 精简至15个核心工具，大幅提升启动速度；<br>
+                2. 优化跳转逻辑，避免卡顿闪退；<br>
+                3. 保留单音频播放，体验更流畅。
+            </div>
+            <div class="notice-btn-group">
+                <button class="notice-btn btn-agree" id="agreeBtn">同意并使用</button>
+                <button class="notice-btn btn-know" id="knowBtn">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音乐边框 -->
+    <div class="music-border"></div>
+
+    <!-- 动态提示 -->
+    <div class="dynamic-island" id="dynamicIsland">点击开启音乐</div>
+
+    <!-- 点击遮罩 -->
+    <div class="page-tap-cover" id="pageTapCover">
+        <div class="page-tap-tip">点击页面任意位置，开启工具库～</div>
+    </div>
+
+    <!-- 头像区域 -->
+    <div class="avatar-container">
+        <div class="avatar-wrapper">
+            <img id="avatar" src="image_download_1766314104000.jpg" alt="头像">
+        </div>
+        <div class="playing-info" id="playingInfo">当前无播放内容</div>
+        <p class="author-desc">作者：柒月为十三 | 版本 v5.3.1</p>
+    </div>
+
+    <!-- 精简功能区（仅3类15个工具） -->
+    <div class="func-main">
+        <div class="func-header">
+            <h2>✨ 15个核心免费工具中心 ✨</h2>
+            <p>✅ 官方链接 | 安全跳转 | 版本 v5.3.1 | 无闪退</p>
+        </div>
+
+        <!-- 临时邮箱（5个） -->
+        <div class="category-box">
+            <div class="category-title"><span>📧</span>临时邮箱</div>
+            <div class="func-grid">
+                <div class="func-item" onclick="safeOpen('https://temp-mail.org/','Temp Mail')"><div class="func-icon">📧</div><div class="func-text">Temp Mail</div><div class="safe-tag">✅ 免费</div></div>
+                <div class="func-item" onclick="safeOpen('https://temp-mail.io/','临时邮箱')"><div class="func-icon">📨</div><div class="func-text">临时邮箱</div><div class="safe-tag">✅ 免注册</div></div>
+                <div class="func-item" onclick="safeOpen('https://www.guerrillamail.com/','隐私邮箱')"><div class="func-icon">🔒</div><div class="func-text">隐私邮箱</div><div class="safe-tag">✅ 隐私</div></div>
+                <div class="func-item" onclick="safeOpen('https://tempemail.co/','临时邮箱')"><div class="func-icon">⏳</div><div class="func-text">临时邮箱</div><div class="safe-tag">✅ 免费</div></div>
+                <div class="func-item" onclick="safeOpen('https://www.mailinator.com/','Mailinator')"><div class="func-icon">📧</div><div class="func-text">Mailinator</div><div class="safe-tag">✅ 免费</div></div>
+            </div>
+        </div>
+
+        <!-- 虚拟手机号（5个） -->
+        <div class="category-box">
+            <div class="category-title"><span>📱</span>虚拟手机号&验证码</div>
+            <div class="func-grid">
+                <div class="func-item" onclick="safeOpen('https://sms-activate.org/','SMS-Activate')"><div class="func-icon">🇷🇺</div><div class="func-text">SMS-Activate</div><div class="safe-tag">✅ 正规</div></div>
+                <div class="func-item" onclick="safeOpen('https://receive-smss.com/','在线收短信')"><div class="func-icon">🌐</div><div class="func-text">在线收短信</div><div class="safe-tag">✅ 免费</div></div>
+                <div class="func-item" onclick="safeOpen('https://www.freesmsverification.com/','免费验证码')"><div class="func-icon">🆓</div><div class="func-text">免费验证码</div><div class="safe-tag">✅ 无注册</div></div>
+                <div class="func-item" onclick="safeOpen('https://temp-number.com/','临时号码')"><div class="func-icon">📲</div><div class="func-text">临时号码</div><div class="safe-tag">✅ 隐私</div></div>
+                <div class="func-item" onclick="safeOpen('https://receive-a-sms.com/','收短信')"><div class="func-icon">📥</div><div class="func-text">收短信</div><div class="safe-tag">✅ 免费</div></div>
+            </div>
+        </div>
+
+        <!-- 实用工具（5个） -->
+        <div class="category-box">
+            <div class="category-title"><span>🛠️</span>实用工具</div>
+            <div class="func-grid">
+                <div class="func-item" onclick="safeOpen('https://convertio.co/zh/','格式转换')"><div class="func-icon">🔄</div><div class="func-text">格式转换</div><div class="safe-tag">✅ 免费</div></div>
+                <div class="func-item" onclick="safeOpen('https://smallpdf.com/cn','SmallPDF')"><div class="func-icon">📄</div><div class="func-text">SmallPDF</div><div class="safe-tag">✅ 免费</div></div>
+                <div class="func-item" onclick="safeOpen('https://www.office.com/','在线Office')"><div class="func-icon">🖥️</div><div class="func-text">在线Office</div><div class="safe-tag">✅ 免费</div></div>
+                <div class="func-item" onclick="safeOpen('https://www.canva.com/','Canva设计')"><div class="func-icon">🎨</div><div class="func-text">Canva设计</div><div class="safe-tag">✅ 免费</div></div>
+                <div class="func-item" onclick="safeOpen('https://tools.fun/','综合工具')"><div class="func-icon">🧰</div><div class="func-text">综合工具</div><div class="safe-tag">✅ 免费</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部栏 -->
+    <div class="bottom-bar">柒月为十三的工具库 | v5.3.1 | 15个核心免费工具</div>
+
+    <!-- 单音频播放（延迟加载） -->
+    <audio id="musicPlayer" preload="none" playsinline webkit-playsinline loop>
+        <source src="boss.mp3" type="audio/mpeg">
+        您的浏览器不支持音频播放
+    
+
+    <script>
+        // ========== 强制更新核心逻辑 ==========
+        const CURRENT_VERSION = "5.3.1";
+        const UPDATE_URL = "http://a.ruansky.com/user/6469031/"; // 你的更新链接
+        const updateMask = document.getElementById('updateMask');
+        const updateBtn = document.getElementById('updateBtn');
+
+        // 版本对比函数
+        function compareVersion(v1, v2) {
+            const arr1 = v1.split(".").map(Number);
+            const arr2 = v2.split(".").map(Number);
+            const len = Math.max(arr1.length, arr2.length);
+            for (let i = 0; i < len; i++) {
+                const num1 = arr1[i] || 0;
+                const num2 = arr2[i] || 0;
+                if (num1 > num2) return 1;
+                if (num1 < num2) return -1;
+            }
+            return 0;
+        }
+
+        // 检查版本，旧版v5.2.0直接显示强制更新弹窗
+        function checkForceUpdate() {
+            const oldVersion = localStorage.getItem("app_version") || "5.2.0";
+            if (compareVersion(CURRENT_VERSION, oldVersion) > 0) {
+                updateMask.style.display = "flex";
+                document.body.style.pointerEvents = "none"; // 锁定页面
+                updateMask.style.pointerEvents = "auto";
+            } else {
+                localStorage.setItem("app_version", CURRENT_VERSION);
+            }
+        }
+
+        // 点击更新按钮跳转你的下载链接
+        updateBtn.addEventListener('click', () => {
+            window.open(UPDATE_URL, "_blank");
+        });
+
+        // 页面加载立即检查更新
+        window.onload = function() {
+            checkForceUpdate();
+        };
+        // ========== 强制更新逻辑结束 ==========
+
+        // 存储版本号
+        localStorage.setItem("app_version", "5.3.1");
+
+        // 核心元素获取
+        const noticeMask = document.getElementById('noticeMask');
+        const agreeBtn = document.getElementById('agreeBtn');
+        const knowBtn = document.getElementById('knowBtn');
+        const dynamicIsland = document.getElementById('dynamicIsland');
+        const pageTapCover = document.getElementById('pageTapCover');
+        const musicPlayer = document.getElementById('musicPlayer');
+        const playingInfo = document.getElementById('playingInfo');
+
+        // 提示框函数
+        function showTip(text) {
+            dynamicIsland.textContent = text;
+            dynamicIsland.classList.add('show');
+            setTimeout(() => dynamicIsland.classList.remove('show'), 2500);
+        }
+
+        // 公告弹窗逻辑
+        agreeBtn.addEventListener('click', () => {
+            noticeMask.style.display = 'none';
+            showTip('✅ v5.3.1 版本已就绪，功能全部开放');
+        });
+        knowBtn.addEventListener('click', () => {
+            noticeMask.style.display = 'none';
+            showTip('✅ 欢迎使用 v5.3.1 版本');
+        });
+
+        // 单音频播放逻辑
+        function playSingleAudio() {
+            musicPlayer.load();
+            musicPlayer.play().then(() => {
+                playingInfo.textContent = "音乐：最霸气~小七";
+                showTip('正在播放：最霸气');
+            }).catch(err => {
+                playingInfo.textContent = "音频播放失败";
+                showTip('⚠️ 音频加载失败，不影响工具使用');
+            });
+        }
+
+        // 点击遮罩关闭+播放音频
+        pageTapCover.addEventListener('click', () => {
+            pageTapCover.style.display = 'none';
+            playSingleAudio();
+        });
+
+        // 安全跳转函数（核心优化：延迟300ms，避免并发请求）
+        function safeOpen(url, name) {
+            showTip(`准备打开：${name}`);
+            setTimeout(() => window.open(url, '_blank'), 300);
+        }
+
+        // 禁止页面缩放
+        document.addEventListener('mousewheel', e => {
+            if (e.ctrlKey || e.metaKey) e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && [61,107,173,109,187,189].includes(e.keyCode)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

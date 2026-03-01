@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✨ 萌萌海仓 ✨</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Comic Sans MS', 'Nunito', 'Microsoft YaHei', sans-serif;
+    }
+    
+    body {
+        background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 100%);
+        color: #444;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+        padding: 10px;
+    }
+    
+    .page-container {
+        max-width: 1200px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    /* 顶部超萌区域 */
+    .header-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 20px;
+        background: #fff;
+        border-radius: 25px;
+        box-shadow: 0 5px 20px rgba(255, 192, 203, 0.3);
+        border: 3px dashed #ffb6c1;
+    }
+    
+    .logo-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        margin-bottom: 15px;
+    }
+    
+    .logo-section img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #ffb6c1;
+        box-shadow: 0 0 15px rgba(255, 182, 193, 0.8);
+        animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+    
+    .logo-text {
+        margin-top: 10px;
+        text-align: center;
+    }
+    
+    .logo-text h1 {
+        font-size: 1.5rem;
+        color: #ff69b4;
+        font-weight: bold;
+        text-shadow: 0 0 5px #fff;
+    }
+    
+    .logo-text p {
+        color: #ff85a2;
+        margin-top: 5px;
+        font-size: 0.85rem;
+    }
+    
+    .marquee-container {
+        width: 100%;
+        padding: 15px;
+        background: #fff0f5;
+        border-radius: 15px;
+        border: 2px solid #ffb6c1;
+    }
+    
+    .marquee-item {
+        padding: 10px 15px;
+        margin: 8px 0;
+        background: #fff;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        box-shadow: 0 3px 10px rgba(255, 182, 193, 0.2);
+        color: #ff69b4;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+    
+    /* 分类容器超萌样式 */
+    .categories-wrapper {
+        width: 100%;
+    }
+    
+    .category-container {
+        background: #fff;
+        border-radius: 25px;
+        padding: 20px 15px 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 20px rgba(255, 192, 203, 0.25);
+        position: relative;
+        overflow: hidden;
+        border: 3px solid #ffb6c1;
+    }
+    
+    .category-title {
+        position: absolute;
+        top: 0;
+        left: 0;
+        background: linear-gradient(45deg, #ff69b4, #ff85a2);
+        color: #fff;
+        padding: 8px 18px;
+        border-radius: 0 0 20px 0;
+        font-weight: bold;
+        font-size: 1rem;
+        box-shadow: 0 3px 10px rgba(255, 105, 180, 0.4);
+        z-index: 2;
+        transform: rotate(-2deg);
+    }
+    
+    .buttons-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    .card {
+        height: 80px;
+        background: linear-gradient(135deg, #fff 0%, #fff5f8 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(255, 192, 203, 0.2);
+        border: 2px solid #ffb6c1;
+        overflow: hidden;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(255, 192, 203, 0.4);
+        border-color: #ff69b4;
+    }
+    
+    .card a {
+        color: #ff69b4;
+        text-decoration: none;
+        font-size: 1.1rem;
+        text-align: center;
+        padding: 10px;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        font-weight: bold;
+        transition: color 0.3s;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+    
+    .card:hover a {
+        color: #ff1493;
+    }
+    
+    /* 页脚超萌样式 */
+    footer {
+        text-align: center;
+        padding: 20px;
+        margin-top: 30px;
+        background: #fff;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        color: #ff69b4;
+        box-shadow: 0 5px 15px rgba(255, 192, 203, 0.3);
+        border: 3px dashed #ffb6c1;
+    }
+    
+    footer p {
+        letter-spacing: 0.5px;
+        margin: 5px 0;
+    }
+    
+    /* 装饰元素 */
+    .decor-circle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 192, 203, 0.2);
+        z-index: 0;
+        animation: float 4s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .circle-1 {
+        width: 100px;
+        height: 100px;
+        top: -30px;
+        right: -30px;
+    }
+    
+    .circle-2 {
+        width: 70px;
+        height: 70px;
+        bottom: -20px;
+        left: -20px;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 900px) {
+        .header-container {
+            padding: 15px;
+        }
+        
+        body {
+            padding: 8px;
+        }
+        
+        .logo-section img {
+            width: 70px;
+            height: 70px;
+        }
+        
+        .logo-text h1 {
+            font-size: 1.3rem;
+        }
+        
+        .logo-text p {
+            font-size: 0.8rem;
+        }
+        
+        .buttons-container {
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+        
+        .card {
+            height: 75px;
+        }
+        
+        .card a {
+            font-size: 1rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .buttons-container {
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        
+        .card {
+            height: 70px;
+        }
+        
+        .card a {
+            font-size: 0.95rem;
+        }
+    }
+    
+    /* 动画效果 */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .category-container {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+    
+    .category-container:nth-child(1) { animation-delay: 0.1s; }
+    .category-container:nth-child(2) { animation-delay: 0.2s; }
+    .category-container:nth-child(3) { animation-delay: 0.3s; }
+    .category-container:nth-child(4) { animation-delay: 0.4s; }
+    .category-container:nth-child(5) { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+    <!-- 装饰元素 -->
+    <div class="decor-circle circle-1"></div>
+    <div class="decor-circle circle-2"></div>
+    
+    <div class="page-container">
+        <!-- 顶部超萌区域 -->
+        <div class="header-container">
+            <div class="logo-section">
+                <img src="Screenshot_2025_0819_021032.png" alt="萌萌">
+                <div class="logo-text">
+                    <h1>✨ 海仓 ✨</h1>
+                    <p>萌系资源 · 可爱分享</p>
+                </div>
+            </div>
+            <div class="marquee-container">
+                <div class="marquee-item">🌸 海仓变身超萌导航啦！汇集全网最可爱的优质资源 ~</div>
+                <div class="marquee-item">💖 各种萌萌哒软件工具收录完毕，号称全网最强的初凉和泽轩软件库都在这里啦！</div>
+                <div class="marquee-item">🎀 遇到问题或想要更多萌萌哒资源？欢迎加群1051696572一起卖萌讨论！</div>
+            </div>
+        </div>
+
+        <!-- 分类容器 -->
+        <div class="categories-wrapper">
+            <div class="category-container">
+                <div class="category-title">🎮 热门萌游</div>
+                <div class="buttons-container">
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l1v08tc">和平精英</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l1v0uqb">PUBG</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l1vswdi">王者荣耀</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9rpva">原神</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9rqlg">英雄联盟</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9rqvg">永劫无间</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l213wpg">我的世界</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9qk5i">使命召唤</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9qhaf">穿越火线</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9qhgb">香肠派对</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9ryjc">明日之后</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9qhxi">第五人格</a></div>
+                </div>
+            </div>
+
+            <div class="category-container">
+                <div class="category-title">🛠️ 萌系工具</div>
+                <div class="buttons-container">
+                    <div class="card"><a href="https://pan.quark.cn/s/fea20e155a06">解锁VIP大全</a></div>
+                    <div class="card"><a href="https://pan.quark.cn/s/2147edb0face">外网软件</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l1wzr5i">苹果桌面</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l1wzrbe">漫画小说</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l21342f">壁纸破解</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9rrpg">电报软件</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9rzti">影视破解</a></div>
+                    <div class="card"><a href="https://wwxl.lanzouk.com/b03q596fa">实用工具</a></div>
+                </div>
+            </div>
+
+            <div class="category-container">
+                <div class="category-title">💻 开发萌源</div>
+                <div class="buttons-container">
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l2130mb">开源源码</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l21365a">开发教程</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l21367c">刷root教程</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l2136mh">GG脚本教程</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l213wbc">黄鸟抓包教程</a></div>
+                    <div class="card"><a href="https://wwxl.lanzouk.com/b03qcflle">root工具大全</a></div>
+                    <div class="card"><a href="https://wwv.lanzouh.com/b03q8i2pi">源码大全</a></div>
+                    <div class="card"><a href="https://wwv.lanzouh.com/b03qafaje">插件内核源码</a></div>
+                </div>
+            </div>
+
+            <div class="category-container">
+                <div class="category-title">🎮 萌游专区</div>
+                <div class="buttons-container">
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9s1qh">桌球游戏MOD</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9qh4j">PUBG地铁逃生</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9rrkb">光遇直装</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9ys0j">明日方舟</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9rqza">荒野行动</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9qk6j">太空杀</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9rpmb">球球大作战</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9roha">未来之异</a></div>
+                </div>
+            </div>
+
+            <div class="category-container">
+                <div class="category-title">🌟 其他萌源</div>
+                <div class="buttons-container">
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l1v08ad">学习资料</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l2135sh">网络吃瓜</a></div>
+                    <div class="card"><a href="https://oobp.lanzoul.com/b00l2135ti">社工萌源</a></div>
+                    <div class="card"><a href="https://wwxl.lanzoul.com/b009h9ruaj">吃瓜网站</a></div>
+                    <div class="card"><a href="https://m.buyiju.com/bazi/">可爱算命</a></div>
+                    <div class="card"><a href="https://cdn.198434.com/cli/H5/sheep2sheepkun/">坤坤小游戏</a></div>
+                    <div class="card"><a href="http://api.tangdouz.com/tg.php">舔狗日记</a></div>
+                    <div class="card"><a href="https://m.5577.com/d/668464">安卓破解大全</a></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer>
+            <p>资源仅供学习交流，请遵守法律法规，下载后24小时内删除哦~</p>
+            <p>💖 记得常回来看看，我们会持续更新更多萌萌哒资源！</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 滚动位置保存
+            const savedPosition = sessionStorage.getItem('scrollPosition');
+            if (savedPosition) {
+                window.scrollTo(0, parseInt(savedPosition, 10));
+                sessionStorage.removeItem('scrollPosition');
+            }
+            
+            // 链接点击事件
+            document.querySelectorAll('.card:not(.empty) a').forEach(link => {
+                link.addEventListener('click', function() {
+                    sessionStorage.setItem('scrollPosition', window.scrollY);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

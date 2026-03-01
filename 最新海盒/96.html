@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极简字数·标点统计</title>
+<style>
+    :root{
+        --bg:#f5f7fa;
+        --card:#fff;
+        --primary:#007aff;
+        --secondary:#8e8e93;
+        --accent:#ff3b30;
+        --para:#ff9500;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+        font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+        background:var(--bg);
+        color:#000;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        min-height:100vh;
+        padding:0 20px;
+    }
+    header{
+        width:100%;
+        max-width:720px;
+        text-align:center;
+        margin-top:44px;
+        margin-bottom:24px;
+    }
+    h1{
+        font-size:32px;
+        font-weight:600;
+        letter-spacing:.4px;
+    }
+    .card{
+        width:100%;
+        max-width:720px;
+        background:var(--card);
+        border-radius:20px;
+        box-shadow:0 12px 36px rgba(0,0,0,.05);
+        padding:36px 40px 40px;
+    }
+    textarea{
+        width:100%;
+        height:220px;
+        border:none;
+        resize:none;
+        font-size:20px;
+        line-height:1.65;
+        color:#000;
+        background:transparent;
+    }
+    textarea::placeholder{color:#c7c7cc}
+    textarea:focus{outline:none}
+    .divider{
+        height:1px;
+        background:#e5e5ea;
+        margin:28px 0 24px;
+    }
+    .stats{
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+        gap:24px;
+        text-align:center;
+    }
+    .stat-box{
+        padding:12px 8px;
+        border-radius:12px;
+        background:var(--bg);
+        transition:transform .2s;
+    }
+    .stat-box:hover{transform:translateY(-2px)}
+    .label{
+        font-size:14px;
+        color:var(--secondary);
+    }
+    .value{
+        font-size:28px;
+        font-weight:600;
+        margin-top:6px;
+    }
+    .value.total{color:var(--primary)}
+    .value.cn{color:#34c759}
+    .value.en{color:#af52de}
+    .value.punc{color:var(--accent)}
+    .value.para{color:var(--para)}
+</style>
+</head>
+<body>
+<header>
+    <h1>字数统计</h1>
+</header>
+<div class="card">
+    <textarea id="txt" placeholder="开始输入文字…" autofocus></textarea>
+    <div class="divider"></div>
+    <div class="stats">
+        <div class="stat-box">
+            <div class="label">总字数</div>
+            <div class="value total" id="total">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">中文</div>
+            <div class="value cn" id="cn">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">其他字</div>
+            <div class="value en" id="en">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">标点</div>
+            <div class="value punc" id="punc">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">段落</div>
+            <div class="value para" id="para">0</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const txt   = document.getElementById('txt');
+const total = document.getElementById('total');
+const cn    = document.getElementById('cn');
+const en    = document.getElementById('en');
+const punc  = document.getElementById('punc');
+const para  = document.getElementById('para');
+
+function count(){
+    const str = txt.value;
+
+    const chinese = (str.match(/[\u4e00-\u9fa5]/g)          || []).length;
+    const english = (str.match(/[a-zA-Z0-9]/g)              || []).length;
+    const punctuation = (str.match(/[，。！？；：""''（）【】《》、.…—]/g) || []).length;
+    const paragraphs = str.trim() === '' ? 0 : str.trim().split(/\n+/).length;
+
+    cn.textContent    = chinese;
+    en.textContent    = english;
+    punc.textContent  = punctuation;
+    para.textContent  = paragraphs;
+    total.textContent = chinese + english + punctuation;
+}
+
+txt.addEventListener('input', count);
+</script>
+</body>
+</html>

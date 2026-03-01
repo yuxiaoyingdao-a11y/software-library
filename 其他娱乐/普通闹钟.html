@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS闹钟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+        
+        .clock {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 10px solid #2c3e50;
+        }
+        
+        .clock::before {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #e74c3c;
+            border-radius: 50%;
+            z-index: 100;
+        }
+        
+        .hour, .minute, .second {
+            position: absolute;
+        }
+        
+        .hour, .hr {
+            width: 160px;
+            height: 160px;
+        }
+        
+        .minute, .min {
+            width: 190px;
+            height: 190px;
+        }
+        
+        .second, .sec {
+            width: 230px;
+            height: 230px;
+        }
+        
+        .hr, .min, .sec {
+            display: flex;
+            justify-content: center;
+            position: absolute;
+            border-radius: 50%;
+        }
+        
+        .hr::before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 80px;
+            background: #2c3e50;
+            z-index: 10;
+            border-radius: 6px 6px 0 0;
+        }
+        
+        .min::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 90px;
+            background: #7f8c8d;
+            z-index: 11;
+            border-radius: 6px 6px 0 0;
+        }
+        
+        .sec::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 150px;
+            background: #e74c3c;
+            z-index: 12;
+            border-radius: 6px 6px 0 0;
+        }
+        
+        /* 时钟数字 */
+        .clock span {
+            position: absolute;
+            inset: 20px;
+            text-align: center;
+            transform: rotate(calc(30deg * var(--i)));
+            color: #2c3e50;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .clock span b {
+            transform: rotate(calc(-30deg * var(--i)));
+            display: inline-block;
+        }
+        
+        /* 数字时间显示 */
+        .digital-clock {
+            background: #2c3e50;
+            color: #fff;
+            padding: 20px 40px;
+            border-radius: 10px;
+            font-size: 36px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .digital-clock span {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 5px;
+        }
+        
+        /* 闹钟控制区 */
+        .alarm-control {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .alarm-control h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .time-picker {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .time-picker select {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 18px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .time-picker select:focus {
+            border-color: #3498db;
+        }
+        
+        .alarm-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .alarm-btn:hover {
+            background: #2980b9;
+        }
+        
+        .alarm-btn.active {
+            background: #e74c3c;
+        }
+        
+        .alarm-status {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                gap: 30px;
+            }
+            
+            .clock {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .digital-clock {
+                font-size: 28px;
+                padding: 15px 30px;
+            }
+            
+            .alarm-control {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="clock">
+            <!-- 时钟指针 -->
+            <div class="hour">
+                <div class="hr" id="hr"></div>
+            </div>
+            <div class="minute">
+                <div class="min" id="min"></div>
+            </div>
+            <div class="second">
+                <div class="sec" id="sec"></div>
+            </div>
+            
+            <!-- 时钟数字 -->
+            <span style="--i:1"><b>12</b></span>
+            <span style="--i:2"><b>1</b></span>
+            <span style="--i:3"><b>2</b></span>
+            <span style="--i:4"><b>3</b></span>
+            <span style="--i:5"><b>4</b></span>
+            <span style="--i:6"><b>5</b></span>
+            <span style="--i:7"><b>6</b></span>
+            <span style="--i:8"><b>7</b></span>
+            <span style="--i:9"><b>8</b></span>
+            <span style="--i:10"><b>9</b></span>
+            <span style="--i:11"><b>10</b></span>
+            <span style="--i:12"><b>11</b></span>
+        </div>
+        
+        <div class="digital-clock">
+            <span id="hours">00</span>
+            <span>:</span>
+            <span id="minutes">00</span>
+            <span>:</span>
+            <span id="seconds">00</span>
+        </div>
+        
+        <div class="alarm-control">
+            <h2>设置闹钟</h2>
+            <div class="time-picker">
+                <select id="alarm-hour">
+                    <option value="">时</option>
+                </select>
+                <select id="alarm-minute">
+                    <option value="">分</option>
+                </select>
+                <select id="alarm-second">
+                    <option value="">秒</option>
+                </select>
+            </div>
+            <button class="alarm-btn" id="set-alarm">设置闹钟</button>
+            <p class="alarm-status" id="alarm-status">闹钟未设置</p>
+        </div>
+    </div>
+
+    <script>
+        // 填充小时选项
+        const alarmHour = document.getElementById('alarm-hour');
+        for (let i = 0; i < 24; i++) {
+            const option = document.createElement('option');
+            option.value = i < 10 ? '0' + i : i;
+            option.text = i < 10 ? '0' + i : i;
+            alarmHour.appendChild(option);
+        }
+        
+        // 填充分钟和秒选项
+        const alarmMinute = document.getElementById('alarm-minute');
+        const alarmSecond = document.getElementById('alarm-second');
+        for (let i = 0; i < 60; i++) {
+            const optionMin = document.createElement('option');
+            optionMin.value = i < 10 ? '0' + i : i;
+            optionMin.text = i < 10 ? '0' + i : i;
+            alarmMinute.appendChild(optionMin);
+            
+            const optionSec = document.createElement('option');
+            optionSec.value = i < 10 ? '0' + i : i;
+            optionSec.text = i < 10 ? '0' + i : i;
+            alarmSecond.appendChild(optionSec);
+        }
+        
+        // 更新时钟函数
+        function updateClock() {
+            const now = new Date();
+            const seconds = now.getSeconds();
+            const minutes = now.getMinutes();
+            const hours = now.getHours() % 12;
+            
+            // 更新模拟时钟
+            document.getElementById('sec').style.transform = `rotate(${seconds * 6}deg)`;
+            document.getElementById('min').style.transform = `rotate(${minutes * 6}deg)`;
+            document.getElementById('hr').style.transform = `rotate(${hours * 30 + minutes * 0.5}deg)`;
+            
+            // 更新数字时钟
+            document.getElementById('seconds').textContent = seconds < 10 ? '0' + seconds : seconds;
+            document.getElementById('minutes').textContent = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById('hours').textContent = now.getHours() < 10 ? '0' + now.getHours() : now.getHours();
+            
+            // 检查闹钟
+            checkAlarm(now);
+        }
+        
+        // 初始化时钟
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // 闹钟功能
+        let alarmTime = null;
+        const setAlarmBtn = document.getElementById('set-alarm');
+        const alarmStatus = document.getElementById('alarm-status');
+        
+        setAlarmBtn.addEventListener('click', function() {
+            if (alarmTime) {
+                // 清除现有闹钟
+                alarmTime = null;
+                setAlarmBtn.textContent = '设置闹钟';
+                setAlarmBtn.classList.remove('active');
+                alarmStatus.textContent = '闹钟未设置';
+            } else {
+                // 设置新闹钟
+                const hour = alarmHour.value;
+                const minute = alarmMinute.value;
+                const second = alarmSecond.value;
+                
+                if (!hour || !minute || !second) {
+                    alert('请选择完整的时间');
+                    return;
+                }
+                
+                alarmTime = `${hour}:${minute}:${second}`;
+                setAlarmBtn.textContent = '关闭闹钟';
+                setAlarmBtn.classList.add('active');
+                alarmStatus.textContent = `闹钟设置: ${alarmTime}`;
+            }
+        });
+        
+        function checkAlarm(now) {
+            if (!alarmTime) return;
+            
+            const currentTime = `${now.getHours() < 10 ? '0' + now.getHours() : now.getHours()}:${now.getMinutes() < 10 ? '0' + now.getMinutes() : now.getMinutes()}:${now.getSeconds() < 10 ? '0' + now.getSeconds() : now.getSeconds()}`;
+            
+            if (currentTime === alarmTime) {
+                alert('闹钟响了！');
+                alarmTime = null;
+                setAlarmBtn.textContent = '设置闹钟';
+                setAlarmBtn.classList.remove('active');
+                alarmStatus.textContent = '闹钟未设置';
+            }
+        }
+    </script>
+</body>
+</html>

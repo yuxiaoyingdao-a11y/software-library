@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音视频解析 - 星宇云API</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff0050;
+            --secondary-color: #fe2c55;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            background-color: #f9f9f9;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 0, 80, 0.2);
+            outline: none;
+            background-color: #fff;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: width 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 80, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            animation: slideUp 0.5s ease-in-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .video-container {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .video-info {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .video-thumbnail {
+            width: 120px;
+            height: 120px;
+            border-radius: var(--border-radius);
+            object-fit: cover;
+            margin-right: 20px;
+            transition: var(--transition);
+        }
+
+        .video-thumbnail:hover {
+            transform: scale(1.05);
+        }
+
+        .video-details {
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .video-author {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .author-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(45deg, #00c851, #00a041);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-top: 15px;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 200, 81, 0.4);
+        }
+
+        .download-btn i {
+            margin-right: 8px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto;
+            border: 4px solid rgba(255, 0, 80, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #ff3860;
+            background-color: #fff5f7;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            display: none;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            margin-top: 15px;
+        }
+
+        .footer-links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            margin: 0 10px;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+            
+            .video-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .video-thumbnail {
+                margin-right: 0;
+                margin-bottom: 15px;
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">抖音视频解析</div>
+            <p class="subtitle">快速解析抖音视频，下载无水印高清视频</p>
+        </header>
+
+        <div class="card">
+            <div class="input-group">
+                <input type="text" id="videoUrl" class="input-field" placeholder="请输入抖音视频链接..." required>
+            </div>
+            <button id="parseBtn" class="btn">
+                <i class="fas fa-search"></i> 解析视频
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>正在解析视频，请稍候...</p>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="result" id="result">
+                <div class="video-container">
+                    <video id="videoPlayer" controls width="100%" style="max-height: 500px;"></video>
+                </div>
+
+                <div class="video-info">
+                    <img id="videoThumbnail" class="video-thumbnail" src="" alt="视频缩略图">
+                    <div class="video-details">
+                        <h3 id="videoTitle" class="video-title"></h3>
+                        <div class="video-author">
+                            <img id="authorAvatar" class="author-avatar" src="" alt="作者头像">
+                            <span id="authorName"></span>
+                        </div>
+                        <a id="downloadBtn" href="#" class="download-btn" download>
+                            <i class="fas fa-download"></i> 下载无水印视频
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const parseBtn = document.getElementById('parseBtn');
+            const videoUrl = document.getElementById('videoUrl');
+            const result = document.getElementById('result');
+            const loading = document.getElementById('loading');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // 视频元素
+            const videoPlayer = document.getElementById('videoPlayer');
+            const videoThumbnail = document.getElementById('videoThumbnail');
+            const videoTitle = document.getElementById('videoTitle');
+            const authorAvatar = document.getElementById('authorAvatar');
+            const authorName = document.getElementById('authorName');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            // 解析按钮点击事件
+            parseBtn.addEventListener('click', function() {
+                parseVideo();
+            });
+
+            // 支持回车键解析
+            videoUrl.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    parseVideo();
+                }
+            });
+
+            function parseVideo() {
+                const url = videoUrl.value.trim();
+                
+                if (!url) {
+                    showError("请输入抖音视频链接");
+                    return;
+                }
+
+                // 显示加载状态
+                loading.style.display = 'block';
+                result.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // 调用API解析视频
+                fetch(`https://api.fohok.xin/API/dyjx.php?url=${encodeURIComponent(url)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        loading.style.display = 'none';
+                        
+                        if (data.code === 200) {
+                            displayVideoInfo(data.data);
+                        } else {
+                            showError(data.msg || "解析失败，请检查链接是否正确");
+                        }
+                    })
+                    .catch(error => {
+                        loading.style.display = 'none';
+                        showError("网络错误，请稍后重试");
+                        console.error('Error:', error);
+                    });
+            }
+
+            function displayVideoInfo(videoData) {
+                // 填充视频信息
+                videoTitle.textContent = videoData.title || '无标题';
+                authorName.textContent = videoData.author || '未知作者';
+                
+                // 设置视频和缩略图
+                videoPlayer.src = videoData.video_url || videoData.play_url;
+                videoThumbnail.src = videoData.cover || videoData.thumb;
+                authorAvatar.src = videoData.author_avatar || 'https://via.placeholder.com/100';
+                
+                // 设置下载链接
+                downloadBtn.href = videoData.video_url || videoData.play_url;
+                
+                // 显示结果
+                result.style.display = 'block';
+            }
+
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                setTimeout(() => {
+                    errorMessage.style.display = 'none';
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>

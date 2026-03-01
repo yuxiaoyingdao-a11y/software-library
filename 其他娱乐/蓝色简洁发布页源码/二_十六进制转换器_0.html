@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二进制/十六进制转换器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .settings-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #555;
+            outline: none;
+        }
+        
+        .settings-menu {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 100;
+            width: 220px;
+        }
+        
+        .settings-menu.show {
+            display: block;
+        }
+        
+        .mode-switch {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .mode-switch label {
+            margin-right: 10px;
+        }
+        
+        .hex-options {
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        
+        .option-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option-item input {
+            margin-right: 8px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .btn-copy {
+            background-color: #28a745;
+        }
+        
+        .btn-copy:hover {
+            background-color: #218838;
+        }
+        
+        .result {
+            margin-top: 20px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        .option-group {
+            margin-bottom: 15px;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            z-index: 99;
+            display: none;
+        }
+        
+        .overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="settings-btn" id="settingsBtn">⚙️</button>
+        
+        <div class="settings-menu" id="settingsMenu">
+            <div class="mode-switch">
+                <label>模式:</label>
+                <select id="modeSelect">
+                    <option value="binary">二进制</option>
+                    <option value="hex">十六进制</option>
+                </select>
+            </div>
+            
+            <div class="hex-options">
+                <div class="option-item">
+                    <input type="checkbox" id="hexPrefix" checked>
+                    <label for="hexPrefix">添加"0x"前缀</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="hexUppercase" checked>
+                    <label for="hexUppercase">使用大写字母</label>
+                </div>
+            </div>
+            
+            <!-- 新增的三个设置选项 -->
+            <div class="option-item">
+                <input type="checkbox" id="autoRemoveSpace" checked>
+                <label for="autoRemoveSpace">自动去除空格分隔符（当自定义分隔符时）</label>
+            </div>
+            
+            <div class="option-item">
+                <button id="saveSettings" style="width: 100%; padding: 8px; background-color: #17a2b8; color: white; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 10px;">💾保存设置</button>
+            </div>
+            
+            <div class="option-item">
+                <button id="clearSettings" style="width: 100%; padding: 8px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">清除本地信息</button>
+            </div>
+        </div>
+        
+        <h1 id="title">二进制转换器</h1>
+        
+        <div class="input-group">
+            <label for="inputText">输入文本/数字:</label>
+            <textarea id="inputText" placeholder="请输入要转换的文本或数字..."></textarea>
+        </div>
+        
+        <div class="btn-group">
+            <button id="btnTextToBinary">文本 → <span class="mode-text">二进制</span></button>
+            <button id="btnBinaryToText"><span class="mode-text">二进制</span> → 文本</button>
+        </div>
+        
+        <div class="btn-group">
+            <button id="btnNumberToBinary">数字 → <span class="mode-text">二进制</span></button>
+            <button id="btnBinaryToNumber"><span class="mode-text">二进制</span> → 数字</button>
+        </div>
+        
+        <div class="option-group">
+            <label for="delimiter">分隔符:</label>
+            <input type="text" id="delimiter" value=" " placeholder="输入分隔符，默认为空格">
+        </div>
+        
+        <div class="option-group">
+            <label for="key">密钥 (可选):</label>
+            <input type="text" id="key" placeholder="输入密钥 (支持十六进制或文本)">
+        </div>
+        
+        <div class="result">
+            <label for="resultText">结果:</label>
+            <textarea id="resultText" readonly></textarea>
+        </div>
+        
+        <button class="btn-copy" id="btnCopy">复制结果</button>
+        
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <script>
+        // 全局状态
+        let currentMode = 'binary';
+        let hexPrefixEnabled = true;
+        let hexUppercaseEnabled = true;
+        
+        // 获取DOM元素
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsMenu = document.getElementById('settingsMenu');
+        const modeSelect = document.getElementById('modeSelect');
+        const hexPrefixCheckbox = document.getElementById('hexPrefix');
+        const hexUppercaseCheckbox = document.getElementById('hexUppercase');
+        const modeTextElements = document.querySelectorAll('.mode-text');
+        const titleElement = document.getElementById('title');
+        const btnTextToBinary = document.getElementById('btnTextToBinary');
+        const btnBinaryToText = document.getElementById('btnBinaryToText');
+        const btnNumberToBinary = document.getElementById('btnNumberToBinary');
+        const btnBinaryToNumber = document.getElementById('btnBinaryToNumber');
+        const inputText = document.getElementById('inputText');
+        const resultText = document.getElementById('resultText');
+        const delimiter = document.getElementById('delimiter');
+        const key = document.getElementById('key');
+        const btnCopy = document.getElementById('btnCopy');
+        const toast = document.getElementById('toast');
+        const overlay = document.getElementById('overlay');
+        
+        // 新增的设置元素
+        const autoRemoveSpaceCheckbox = document.getElementById('autoRemoveSpace');
+        const saveSettingsBtn = document.getElementById('saveSettings');
+        const clearSettingsBtn = document.getElementById('clearSettings');
+
+        // 初始化设置
+        hexPrefixCheckbox.checked = hexPrefixEnabled;
+        hexUppercaseCheckbox.checked = hexUppercaseEnabled;
+        autoRemoveSpaceCheckbox.checked = true; // 默认开启自动去除空格分隔符
+
+        // 事件监听
+        settingsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            settingsMenu.classList.toggle('show');
+            overlay.classList.toggle('show');
+        });
+        
+        overlay.addEventListener('click', () => {
+            settingsMenu.classList.remove('show');
+            overlay.classList.remove('show');
+        });
+        
+        // 阻止设置菜单内的点击事件冒泡
+        settingsMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+        
+        modeSelect.addEventListener('change', (e) => {
+            currentMode = e.target.value;
+            updateModeUI();
+        });
+        
+        hexPrefixCheckbox.addEventListener('change', (e) => {
+            hexPrefixEnabled = e.target.checked;
+        });
+        
+        hexUppercaseCheckbox.addEventListener('change', (e) => {
+            hexUppercaseEnabled = e.target.checked;
+        });
+        
+        // 新增设置事件监听
+        autoRemoveSpaceCheckbox.addEventListener('change', (e) => {
+            // 自动去除空格分隔符选项改变
+        });
+        
+        saveSettingsBtn.addEventListener('click', () => {
+            saveSettings();
+        });
+        
+        clearSettingsBtn.addEventListener('click', () => {
+            clearSettings();
+        });
+
+        // 更新UI显示模式
+        function updateModeUI() {
+            const modeText = currentMode === 'binary' ? '二进制' : '十六进制';
+            modeTextElements.forEach(el => el.textContent = modeText);
+            titleElement.textContent = currentMode === 'binary' ? '二进制转换器' : '十六进制转换器';
+        }
+        
+        // 文本转二进制/十六进制
+        btnTextToBinary.addEventListener('click', () => {
+            const text = inputText.value;
+            if (!text) {
+                showToast('请输入要转换的文本');
+                return;
+            }
+            
+            const sep = delimiter.value || ' ';
+            
+            try {
+                let result;
+                if (currentMode === 'binary') {
+                    result = textToBinary(text, sep);
+                } else {
+                    result = textToHex(text, sep);
+                }
+                resultText.value = result;
+            } catch (e) {
+                showToast('转换失败: ' + e.message);
+            }
+        });
+        
+        // 二进制/十六进制转文本
+        btnBinaryToText.addEventListener('click', () => {
+            const binaryText = inputText.value;
+            if (!binaryText) {
+                showToast('请输入要转换的内容');
+                return;
+            }
+            
+            const sep = delimiter.value || ' ';
+            const keyText = key.value;
+            
+            try {
+                let result;
+                if (currentMode === 'binary') {
+                    result = binaryToText(binaryText, sep, keyText);
+                } else {
+                    result = hexToText(binaryText, sep, keyText);
+                }
+                resultText.value = result;
+            } catch (e) {
+                showToast('转换失败: ' + e.message);
+            }
+        });
+        
+        // 数字转二进制/十六进制
+        btnNumberToBinary.addEventListener('click', () => {
+            const numberText = inputText.value;
+            if (!numberText) {
+                showToast('请输入要转换的数字');
+                return;
+            }
+            
+            try {
+                const number = parseFloat(numberText);
+                let result;
+                if (currentMode === 'binary') {
+                    result = numberToBinary(number);
+                } else {
+                    result = numberToHex(number);
+                }
+                resultText.value = result;
+            } catch (e) {
+                showToast('转换失败: 请输入有效的数字');
+            }
+        });
+        
+        // 二进制/十六进制转数字
+        btnBinaryToNumber.addEventListener('click', () => {
+            const binaryText = inputText.value;
+            if (!binaryText) {
+                showToast('请输入要转换的内容');
+                return;
+            }
+            
+            try {
+                let result;
+                if (currentMode === 'binary') {
+                    result = binaryToNumber(binaryText);
+                } else {
+                    result = hexToNumber(binaryText);
+                }
+                resultText.value = result;
+            } catch (e) {
+                showToast('转换失败: ' + e.message);
+            }
+        });
+        
+        // 复制结果（兼容模式）
+        btnCopy.addEventListener('click', () => {
+            if (!resultText.value) {
+                showToast('没有内容可复制');
+                return;
+            }
+
+            resultText.select();
+            
+            try {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(resultText.value)
+                        .then(() => showToast('已复制到剪贴板！'))
+                        .catch(err => {
+                            console.error('无法使用剪贴板API:', err);
+                            fallbackCopy();
+                        });
+                } else {
+                    fallbackCopy();
+                }
+            } catch (e) {
+                console.error('复制失败:', e);
+                fallbackCopy();
+            }
+        });
+
+        // 降级复制方法
+        function fallbackCopy() {
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('已复制到剪贴板！！！');
+                } else {
+                    showToast('复制失败，请手动复制');
+                }
+            } catch (err) {
+                console.error('降级复制失败:', err);
+                showToast('复制失败，请手动复制');
+            }
+        }
+        
+        // 显示提示信息
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+        
+        // 文本转二进制
+        function textToBinary(text, separator = ' ') {
+            let binaryStr = '';
+            const encoder = new TextEncoder();
+            let bytes = encoder.encode(text);
+            
+            // 处理密钥
+            if (key.value) {
+                const keyBytes = processKey(key.value);
+                bytes = xorBytes(bytes, keyBytes);
+            }
+            
+            for (let i = 0; i < bytes.length; i++) {
+                const byte = bytes[i];
+                binaryStr += byte.toString(2).padStart(8, '0');
+                if (i < bytes.length - 1) {
+                    binaryStr += separator;
+                }
+            }
+            
+            return binaryStr;
+        }
+        
+        // 二进制转文本
+        function binaryToText(binaryStr, separator = ' ', keyText = '') {
+            let binaryArray;
+            if (separator) {
+                binaryArray = binaryStr.split(separator);
+            } else {
+                binaryArray = binaryStr.match(/.{1,8}/g) || [];
+            }
+            
+            let bytes = new Uint8Array(binaryArray.length);
+            for (let i = 0; i < binaryArray.length; i++) {
+                const byte = parseInt(binaryArray[i], 2);
+                if (isNaN(byte) || byte < 0 || byte > 255) {
+                    throw new Error('无效的二进制输入');
+                }
+                bytes[i] = byte;
+            }
+            
+            // 处理密钥
+            if (keyText) {
+                const keyBytes = processKey(keyText);
+                bytes = xorBytes(bytes, keyBytes);
+            }
+            
+            const decoder = new TextDecoder();
+            return decoder.decode(bytes);
+        }
+        
+        // 数字转二进制
+        function numberToBinary(number) {
+            if (number % 1 === 0) {
+                return (number >>> 0).toString(2);
+            } else {
+                const intPart = Math.floor(number);
+                const fracPart = number - intPart;
+                
+                let intBinary = (intPart >>> 0).toString(2);
+                let fracBinary = '';
+                
+                let temp = fracPart;
+                for (let i = 0; i < 20 && temp > 0; i++) {
+                    temp *= 2;
+                    fracBinary += Math.floor(temp);
+                    temp -= Math.floor(temp);
+                }
+                
+                return intBinary + (fracBinary ? '.' + fracBinary : '');
+            }
+        }
+        
+        // 二进制转数字
+        function binaryToNumber(binaryStr) {
+            if (/[^01.-]/.test(binaryStr)) {
+                throw new Error('无效的二进制输入');
+            }
+            
+            if (binaryStr.includes('.')) {
+                const parts = binaryStr.split('.');
+                const intPart = parseInt(parts[0], 2);
+                let fracPart = 0;
+                
+                if (parts[1]) {
+                    for (let i = 0; i < parts[1].length; i++) {
+                        fracPart += parseInt(parts[1][i]) * Math.pow(2, -(i + 1));
+                    }
+                }
+                
+                return intPart + fracPart;
+            } else {
+                return parseInt(binaryStr, 2);
+            }
+        }
+        
+        // 文本转十六进制
+        function textToHex(text, separator = ' ') {
+            let hexStr = '';
+            const encoder = new TextEncoder();
+            let bytes = encoder.encode(text);
+            
+            // 处理密钥
+            if (key.value) {
+                const keyBytes = processKey(key.value);
+                bytes = xorBytes(bytes, keyBytes);
+            }
+            
+            for (let i = 0; i < bytes.length; i++) {
+                const byte = bytes[i];
+                let byteStr = byte.toString(16);
+                
+                if (hexUppercaseEnabled) {
+                    byteStr = byteStr.toUpperCase();
+                }
+                
+                if (hexPrefixEnabled) {
+                    byteStr = '0x' + byteStr;
+                }
+                
+                hexStr += byteStr.padStart(hexPrefixEnabled ? 4 : 2, '0');
+                
+                if (i < bytes.length - 1) {
+                    hexStr += separator;
+                }
+            }
+            
+            return hexStr;
+        }
+        
+        // 十六进制转文本
+        function hexToText(hexStr, separator = ' ', keyText = '') {
+            // 移除"0x"前缀和分隔符
+            const cleanedHex = hexStr.replace(/0x/gi, '').replace(new RegExp(separator, 'g'), '');
+            
+            // 按2位一组分割
+            const hexArray = cleanedHex.match(/.{1,2}/g) || [];
+            
+            let bytes = new Uint8Array(hexArray.length);
+            for (let i = 0; i < hexArray.length; i++) {
+                const byte = parseInt(hexArray[i], 16);
+                if (isNaN(byte) || byte < 0 || byte > 255) {
+                    throw new Error('无效的十六进制输入');
+                }
+                bytes[i] = byte;
+            }
+            
+            // 处理密钥
+            if (keyText) {
+                const keyBytes = processKey(keyText);
+                bytes = xorBytes(bytes, keyBytes);
+            }
+            
+            const decoder = new TextDecoder();
+            return decoder.decode(bytes);
+        }
+        
+        // 数字转十六进制
+        function numberToHex(number) {
+            let hexStr = '';
+            
+            if (number % 1 === 0) {
+                hexStr = number.toString(16);
+            } else {
+                hexStr = number.toString(16);
+            }
+            
+            if (hexUppercaseEnabled) {
+                hexStr = hexStr.toUpperCase();
+            }
+            
+            if (hexPrefixEnabled) {
+                hexStr = '0x' + hexStr;
+            }
+            
+            return hexStr;
+        }
+        
+        // 十六进制转数字
+        function hexToNumber(hexStr) {
+            const cleanedHex = hexStr.replace(/0x/gi, '');
+            
+            if (/[^0-9a-fA-F.-]/.test(cleanedHex)) {
+                throw new Error('无效的十六进制输入');
+            }
+            
+            return parseInt(cleanedHex, 16);
+        }
+        
+        // 处理密钥（支持十六进制和文本格式）
+        function processKey(keyText) {
+            if (/^[0-9a-fA-F]+$/.test(keyText.replace(/0x/gi, ''))) {
+                // 十六进制密钥
+                const hexKey = keyText.replace(/0x/gi, '');
+                const hexArray = hexKey.match(/.{1,2}/g) || [];
+                return new Uint8Array(hexArray.map(h => parseInt(h, 16)));
+            } else {
+                // 文本密钥
+                const encoder = new TextEncoder();
+                return encoder.encode(keyText);
+            }
+        }
+        
+        // 字节异或操作
+        function xorBytes(bytes, keyBytes) {
+            const result = new Uint8Array(bytes.length);
+            for (let i = 0; i < bytes.length; i++) {
+                result[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+            }
+            return result;
+        }
+
+        // 新增功能：保存设置到本地存储
+        function saveSettings() {
+            try {
+                const settings = {
+                    mode: modeSelect.value,
+                    hexPrefix: hexPrefixCheckbox.checked,
+                    hexUppercase: hexUppercaseCheckbox.checked,
+                    autoRemoveSpace: autoRemoveSpaceCheckbox.checked,
+                    delimiter: delimiter.value,
+                    key: key.value
+                };
+                localStorage.setItem('converterSettings', JSON.stringify(settings));
+                showToast('设置已保存！');
+            } catch (e) {
+                showToast('保存设置失败：' + e.message);
+            }
+        }
+
+        // 新增功能：从本地存储加载设置
+        function loadSettings() {
+            try {
+                const savedSettings = localStorage.getItem('converterSettings');
+                if (savedSettings) {
+                    const settings = JSON.parse(savedSettings);
+                    if (settings.mode) modeSelect.value = settings.mode;
+                    if (settings.hexPrefix !== undefined) hexPrefixCheckbox.checked = settings.hexPrefix;
+                    if (settings.hexUppercase !== undefined) hexUppercaseCheckbox.checked = settings.hexUppercase;
+                    if (settings.autoRemoveSpace !== undefined) autoRemoveSpaceCheckbox.checked = settings.autoRemoveSpace;
+                    if (settings.delimiter !== undefined) delimiter.value = settings.delimiter;
+                    if (settings.key !== undefined) key.value = settings.key;
+                    
+                    // 更新UI状态
+                    hexPrefixEnabled = settings.hexPrefix !== undefined ? settings.hexPrefix : true;
+                    hexUppercaseEnabled = settings.hexUppercase !== undefined ? settings.hexUppercase : true;
+                    currentMode = settings.mode || 'binary';
+                    
+                    updateModeUI();
+                }
+            } catch (e) {
+                console.error('加载设置失败:', e);
+            }
+        }
+
+        // 新增功能：清除本地存储的设置
+        function clearSettings() {
+            try {
+                localStorage.removeItem('converterSettings');
+                // 重置为默认值
+                modeSelect.value = 'binary';
+                hexPrefixCheckbox.checked = true;
+                hexUppercaseCheckbox.checked = true;
+                autoRemoveSpaceCheckbox.checked = true;
+                delimiter.value = ' ';
+                key.value = '';
+                
+                // 更新UI状态
+                hexPrefixEnabled = true;
+                hexUppercaseEnabled = true;
+                currentMode = 'binary';
+                
+                updateModeUI();
+                showToast('本地设置已清除！');
+            } catch (e) {
+                showToast('清除设置失败：' + e.message);
+            }
+        }
+
+        // 页面加载时自动加载保存的设置
+        window.addEventListener('load', loadSettings);
+
+        // 分隔符输入时自动处理空格（如果启用了自动去除空格功能）
+        delimiter.addEventListener('input', function() {
+            if (autoRemoveSpaceCheckbox.checked && this.value === ' ') {
+                // 如果用户输入了空格且启用了自动去除，则清空分隔符
+                this.value = '';
+            }
+        });
+    </script>
+</body>
+</html>

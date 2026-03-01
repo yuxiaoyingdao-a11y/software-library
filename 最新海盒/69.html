@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>经络养生时钟</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --text-color: #333;
+            --light-text: #777;
+            --bg-color: #f8f4e9;
+            --card-bg: #fff;
+            --active-color: #6a11cb;
+            --settings-bg: #f5f5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            transition: background-color 0.3s;
+        }
+
+        /* 暗色模式 */
+        body.dark-mode {
+            --primary-color: #8e2de2;
+            --secondary-color: #4a00e0;
+            --text-color: #eee;
+            --light-text: #aaa;
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --active-color: #8e2de2;
+            --settings-bg: #333;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .date-info {
+            text-align: left;
+        }
+        
+        .current-date {
+            font-size: 16px;
+            color: var(--text-color);
+            margin-bottom: 3px;
+        }
+        
+        .lunar-date {
+            font-size: 14px;
+            color: var(--light-text);
+        }
+        
+        .settings-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: var(--text-color);
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .time-display {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .current-time {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--text-color);
+            letter-spacing: 2px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        .app-title {
+            text-align: center;
+            font-size: 20px;
+            color: var(--light-text);
+            margin-bottom: 25px;
+        }
+        
+        .meridian-wheel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .meridian-item {
+            width: 80px;
+            height: 80px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--card-bg);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .meridian-item.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .meridian-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        .meridian-organ {
+            font-size: 14px;
+        }
+        
+        .meridian-desc {
+            font-size: 12px;
+            color: var(--light-text);
+            text-align: center;
+            padding: 0 5px;
+        }
+        
+        .active .meridian-desc {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .detail-panel {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .detail-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .close-detail {
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: var(--light-text);
+            cursor: pointer;
+        }
+        
+        .meridian-time-range {
+            font-size: 14px;
+            color: var(--light-text);
+            margin-bottom: 10px;
+        }
+        
+        .meridian-full-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .acupoints-title {
+            font-size: 16px;
+            margin: 15px 0 10px;
+            color: var(--primary-color);
+        }
+        
+        .acupoints-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .acupoint-item {
+            background-color: rgba(106, 17, 203, 0.1);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--primary-color);
+        }
+        
+        .health-tips {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .health-tips h3 {
+            font-size: 18px;
+            color: var(--text-color);
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .tips-list {
+            list-style-type: none;
+        }
+        
+        .tips-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .tips-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .tip-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--light-text);
+            font-size: 12px;
+        }
+        
+        /* 设置面板 */
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--settings-bg);
+            z-index: 100;
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+            overflow-y: auto;
+        }
+        
+        .settings-panel.show {
+            transform: translateY(0);
+        }
+        
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .settings-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .close-settings {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .settings-section {
+            margin-bottom: 20px;
+        }
+        
+        .settings-section h4 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .switch-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-right: 10px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .theme-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .theme-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .theme-option.selected {
+            border-color: var(--primary-color);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 400px) {
+            .meridian-item {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .meridian-name {
+                font-size: 16px;
+            }
+            
+            .meridian-organ {
+                font-size: 12px;
+            }
+            
+            .meridian-desc {
+                font-size: 10px;
+            }
+            
+            .current-time {
+                font-size: 40px;
+            }
+        }
+        
+        /* 动画 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="date-info">
+            <div class="current-date" id="current-date">2025年6月13日 周五</div>
+            <div class="lunar-date" id="lunar-date">农历五月十八</div>
+        </div>
+        <button class="settings-btn" id="settings-btn"><i class="fas fa-cog"></i></button>
+    </div>
+    
+    <div class="time-display">
+        <div class="current-time" id="current-time">10:39:20</div>
+    </div>
+    
+    <div class="app-title">经络养生时钟</div>
+    
+    <div class="meridian-wheel" id="meridian-wheel">
+        <!-- 时辰项将通过JavaScript动态生成 -->
+    </div>
+    
+    <div class="detail-panel" id="detail-panel">
+        <div class="detail-header">
+            <div class="detail-title" id="detail-title">子时 · 胆经</div>
+            <button class="close-detail" id="close-detail"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="meridian-time-range" id="meridian-time-range">23:00 - 1:00</div>
+        <div class="meridian-full-desc" id="meridian-full-desc">子时胆经最旺，是胆汁运作和骨髓造血时间。此时应进入睡眠状态，促进胆汁新陈代谢。</div>
+        
+        <div class="acupoints-title">相关穴位</div>
+        <div class="acupoints-list" id="acupoints-list">
+            <!-- 穴位将通过JavaScript动态生成 -->
+        </div>
+    </div>
+    
+    <div class="health-tips">
+        <h3>养生建议</h3>
+        <ul class="tips-list" id="tips-list">
+            <!-- 建议项将通过JavaScript动态生成 -->
+        </ul>
+    </div>
+    
+    <div class="footer">
+        遵循自然规律 · 健康生活每一天
+    </div>
+    
+    <!-- 设置面板 -->
+    <div class="settings-panel" id="settings-panel">
+        <div class="settings-header">
+            <div class="settings-title">设置</div>
+            <button class="close-settings" id="close-settings"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="settings-section">
+            <h4>主题设置</h4>
+            <div class="switch-container">
+                <label class="switch">
+                    <input type="checkbox" id="dark-mode-toggle">
+                    <span class="slider"></span>
+                </label>
+                <span>暗色模式</span>
+            </div>
+            
+            <div>主题颜色</div>
+            <div class="theme-options">
+                <div class="theme-option selected" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);" data-primary="#6a11cb" data-secondary="#2575fc"></div>
+                <div class="theme-option" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);" data-primary="#11998e" data-secondary="#38ef7d"></div>
+                <div class="theme-option" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);" data-primary="#eb3349" data-secondary="#f45c43"></div>
+                <div class="theme-option" style="background: linear-gradient(135deg, #614385 0%, #516395 100%);" data-primary="#614385" data-secondary="#516395"></div>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h4>提醒设置</h4>
+            <div class="switch-container">
+                <label class="switch">
+                    <input type="checkbox" id="reminder-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+                <span>时辰提醒</span>
+            </div>
+            
+            <div class="switch-container">
+                <label class="switch">
+                    <input type="checkbox" id="tip-reminder-toggle">
+                    <span class="slider"></span>
+                </label>
+                <span>养生建议提醒</span>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h4>关于</h4>
+            <p style="margin-bottom: 10px; font-size: 14px;">版本: 1.0.0</p>
+            <p style="font-size: 14px;">经络是中医时间医学的重要组成部分，反映了人体气血在十二经脉中循环流注的规律。</p>
+        </div>
+    </div>
+
+    <script>
+        // 完整的农历计算函数
+        function getLunarDate(date) {
+            // 这里简化了农历计算，实际应用中应该使用完整的农历算法或库
+            // 这里我们使用一个简单的近似计算来演示
+            const lunarYear = date.getFullYear();
+            const lunarMonth = (date.getMonth() + 1) % 12 || 12;
+            const lunarDay = (date.getDate() + 5) % 30 || 30;
+            
+            const lunarMonths = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"];
+            const lunarDays = ["初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", 
+                              "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+                              "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+            
+            // 简单的节气判断（不准确，仅演示）
+            const solarTerms = [
+                "小寒", "大寒", "立春", "雨水", "惊蛰", "春分", 
+                "清明", "谷雨", "立夏", "小满", "芒种", "夏至", 
+                "小暑", "大暑", "立秋", "处暑", "白露", "秋分", 
+                "寒露", "霜降", "立冬", "小雪", "大雪", "冬至"
+            ];
+            
+            // 随机显示一个节气（实际应用中应根据具体日期计算）
+            const showSolarTerm = Math.random() > 0.9;
+            const randomTerm = solarTerms[Math.floor(Math.random() * solarTerms.length)];
+            
+            return {
+                year: lunarYear,
+                month: lunarMonths[lunarMonth - 1],
+                day: lunarDays[lunarDay - 1],
+                solarTerm: showSolarTerm ? randomTerm : null
+            };
+        }
+
+        // 子午流注时辰数据（包含穴位信息）
+        const meridianData = [
+            {
+                name: "子时",
+                timeRange: "23:00-1:00",
+                organ: "胆",
+                shortDesc: "细胞重生",
+                description: "子时胆经最旺，是胆汁运作和骨髓造血时间。此时应进入睡眠状态，促进胆汁新陈代谢。胆经主决断，此时休息有助于提高白天的决策能力。",
+                tips: [
+                    "此时应进入深度睡眠，不要熬夜",
+                    "睡前可按摩足少阳胆经穴位",
+                    "避免在此时段进食，减轻胆负担",
+                    "保持右侧卧睡姿有利于胆汁排泄"
+                ],
+                acupoints: ["风池", "肩井", "环跳", "阳陵泉", "足临泣"]
+            },
+            {
+                name: "丑时",
+                timeRange: "1:00-3:00",
+                organ: "肝",
+                shortDesc: "细胞重生",
+                description: "丑时肝经最旺，是肝脏修复和解毒时间。此时深度睡眠有助于肝血推陈出新。肝主疏泄，此时良好的睡眠有助于情绪调节和气血运行。",
+                tips: [
+                    "确保处于睡眠状态，促进肝脏排毒",
+                    "肝火旺者可饮用少量温水",
+                    "避免情绪激动，保持心境平和",
+                    "可按摩太冲穴疏肝理气"
+                ],
+                acupoints: ["太冲", "行间", "期门", "章门", "曲泉"]
+            },
+            {
+                name: "寅时",
+                timeRange: "3:00-5:00",
+                organ: "肺",
+                shortDesc: "皮肤重生",
+                description: "寅时肺经最旺，是呼吸系统排毒时间。此时气血由静转动，是人体血压最低点。肺主皮毛，此时良好的休息有助于皮肤健康。",
+                tips: [
+                    "保持温暖，避免受凉",
+                    "肺病患者此时易醒，可做深呼吸",
+                    "不宜早起运动，应继续休息",
+                    "可按摩太渊穴补益肺气"
+                ],
+                acupoints: ["太渊", "列缺", "尺泽", "中府", "云门"]
+            },
+            {
+                name: "卯时",
+                timeRange: "5:00-7:00",
+                organ: "大肠",
+                shortDesc: "排毒时间",
+                description: "卯时大肠经最旺，是排便最佳时间。此时地户开，应起床排空肠道。大肠主传导，此时排便有助于身体排毒。",
+                tips: [
+                    "起床后喝一杯温水帮助排便",
+                    "可按摩腹部促进肠道蠕动",
+                    "进行轻柔的伸展运动",
+                    "养成此时段定时排便的习惯"
+                ],
+                acupoints: ["合谷", "曲池", "手三里", "天枢", "上巨虚"]
+            },
+            {
+                name: "辰时",
+                timeRange: "7:00-9:00",
+                organ: "胃",
+                shortDesc: "消化时间",
+                description: "辰时胃经最旺，是消化吸收功能最强时间。此时应吃营养丰富的早餐。胃主受纳，此时进食有助于全天能量供应。",
+                tips: [
+                    "一定要吃早餐，避免空腹",
+                    "选择温热、易消化的食物",
+                    "避免生冷、油腻食物",
+                    "可按摩足三里穴健脾胃"
+                ],
+                acupoints: ["足三里", "梁丘", "天枢", "内庭", "丰隆"]
+            },
+            {
+                name: "巳时",
+                timeRange: "9:00-11:00",
+                organ: "脾",
+                shortDesc: "吸收时间",
+                description: "巳时脾经最旺，是脾脏运化水谷精微时间。此时大脑最具活力，工作效率高。脾主运化，此时是学习工作的黄金时段。",
+                tips: [
+                    "此时是工作学习的黄金时间",
+                    "可适量补充水分和水果",
+                    "避免久坐，每小时活动一下",
+                    "可按摩三阴交穴健脾益气"
+                ],
+                acupoints: ["三阴交", "阴陵泉", "血海", "公孙", "太白"]
+            },
+            {
+                name: "午时",
+                timeRange: "11:00-13:00",
+                organ: "心",
+                shortDesc: "血液循环",
+                description: "午时心经最旺，是心气推动血液循环时间。此时宜小憩养心，不宜剧烈运动。心主神明，此时小憩有助于下午精力充沛。",
+                tips: [
+                    "午餐后小憩15-30分钟",
+                    "午餐不宜过饱，七八分即可",
+                    "可按摩内关穴养心安神",
+                    "避免剧烈运动和情绪激动"
+                ],
+                acupoints: ["内关", "神门", "少海", "通里", "少冲"]
+            },
+            {
+                name: "未时",
+                timeRange: "13:00-15:00",
+                organ: "小肠",
+                shortDesc: "净化血液",
+                description: "未时小肠经最旺，是小肠吸收营养时间。此时应适量饮水帮助营养输送。小肠主泌别清浊，此时多喝水有助于营养吸收。",
+                tips: [
+                    "适量补充水分，促进营养吸收",
+                    "可进行轻松的工作或阅读",
+                    "避免立即进行剧烈运动",
+                    "可按摩后溪穴通调小肠"
+                ],
+                acupoints: ["后溪", "腕骨", "支正", "小海", "听宫"]
+            },
+            {
+                name: "申时",
+                timeRange: "15:00-17:00",
+                organ: "膀胱",
+                shortDesc: "大量喝水",
+                description: "申时膀胱经最旺，是人体新陈代谢旺盛时间。此时适合多喝水排毒。膀胱主气化，此时多喝水有助于排出代谢废物。",
+                tips: [
+                    "多喝水，促进代谢废物排出",
+                    "此时记忆力好，适合学习",
+                    "可进行适度的运动锻炼",
+                    "可按摩委中穴通调膀胱"
+                ],
+                acupoints: ["委中", "昆仑", "承山", "至阴", "攒竹"]
+            },
+            {
+                name: "酉时",
+                timeRange: "17:00-19:00",
+                organ: "肾",
+                shortDesc: "补充气血",
+                description: "酉时肾经最旺，是肾脏贮藏精华时间。此时宜放松身心，避免过度劳累。肾主藏精，此时放松有助于肾精封藏。",
+                tips: [
+                    "可泡脚按摩涌泉穴养肾",
+                    "晚餐宜清淡，避免过饱",
+                    "避免剧烈运动和情绪激动",
+                    "可按摩太溪穴补肾益气"
+                ],
+                acupoints: ["涌泉", "太溪", "照海", "复溜", "大赫"]
+            },
+            {
+                name: "戌时",
+                timeRange: "19:00-21:00",
+                organ: "心包",
+                shortDesc: "皮肤",
+                description: "戌时心包经最旺，是心脏外膜气血充盈时间。此时宜放松心情，准备入睡。心包代心受邪，此时放松有助于心脏健康。",
+                tips: [
+                    "可进行轻松的阅读或冥想",
+                    "避免剧烈运动和看刺激内容",
+                    "按摩劳宫穴有助于安神",
+                    "可做舒缓的伸展运动"
+                ],
+                acupoints: ["劳宫", "内关", "大陵", "曲泽", "天泉"]
+            },
+            {
+                name: "亥时",
+                timeRange: "21:00-23:00",
+                organ: "三焦",
+                shortDesc: "小窍",
+                description: "亥时三焦经最旺，是人体免疫系统排毒时间。此时应准备入睡，不宜熬夜。三焦主决渎，此时休息有助于全身气机通畅。",
+                tips: [
+                    "准备入睡，创造安静环境",
+                    "可听轻音乐或做深呼吸",
+                    "避免使用电子设备",
+                    "可按摩外关穴通调三焦"
+                ],
+                acupoints: ["外关", "支沟", "翳风", "角孙", "丝竹空"]
+            }
+        ];
+
+        // 初始化时辰轮盘
+        function initMeridianWheel() {
+            const wheel = document.getElementById('meridian-wheel');
+            wheel.innerHTML = '';
+            
+            meridianData.forEach((meridian, index) => {
+                const item = document.createElement('div');
+                item.className = 'meridian-item';
+                item.dataset.index = index;
+                item.innerHTML = `
+                    <div class="meridian-name">${meridian.name}</div>
+                    <div class="meridian-organ">${meridian.organ}</div>
+                    <div class="meridian-desc">${meridian.shortDesc}</div>
+                `;
+                
+                item.addEventListener('click', function() {
+                    showMeridianDetail(index);
+                });
+                
+                wheel.appendChild(item);
+            });
+        }
+
+        // 显示时辰详情
+        function showMeridianDetail(index) {
+            const meridian = meridianData[index];
+            const detailPanel = document.getElementById('detail-panel');
+            
+            document.getElementById('detail-title').textContent = `${meridian.name} · ${meridian.organ}经`;
+            document.getElementById('meridian-time-range').textContent = meridian.timeRange;
+            document.getElementById('meridian-full-desc').textContent = meridian.description;
+            
+            // 更新穴位列表
+            const acupointsList = document.getElementById('acupoints-list');
+            acupointsList.innerHTML = '';
+            meridian.acupoints.forEach(acupoint => {
+                const item = document.createElement('div');
+                item.className = 'acupoint-item';
+                item.textContent = acupoint;
+                acupointsList.appendChild(item);
+            });
+            
+            detailPanel.style.display = 'block';
+            setTimeout(() => {
+                detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 10);
+        }
+
+        // 关闭时辰详情
+        document.getElementById('close-detail').addEventListener('click', function() {
+            document.getElementById('detail-panel').style.display = 'none';
+        });
+
+        // 更新时间和时辰信息
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            
+            // 格式化时间显示
+            const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('current-time').textContent = timeString;
+            
+            // 格式化日期显示
+            const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+            const dateString = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${weekdays[now.getDay()]}`;
+            document.getElementById('current-date').textContent = dateString;
+            
+            // 获取并显示农历日期
+            const lunarDate = getLunarDate(now);
+            let lunarString = `农历${lunarDate.month}月${lunarDate.day}`;
+            if (lunarDate.solarTerm) {
+                lunarString += ` · ${lunarDate.solarTerm}`;
+            }
+            document.getElementById('lunar-date').textContent = lunarString;
+            
+            // 计算当前时辰 (每个时辰2小时，从23:00开始是子时)
+            let meridianIndex = Math.floor(((hours + 1) % 24) / 2);
+            if (meridianIndex >= meridianData.length) {
+                meridianIndex = 0;
+            }
+            
+            // 更新活动时辰样式
+            const meridianItems = document.querySelectorAll('.meridian-item');
+            meridianItems.forEach((item, index) => {
+                item.classList.remove('active', 'pulse');
+                if (index === meridianIndex) {
+                    item.classList.add('active');
+                    // 每个时辰的前10分钟添加脉冲动画
+                    if (minutes < 10) {
+                        item.classList.add('pulse');
+                    }
+                }
+            });
+            
+            // 更新养生建议
+            const currentMeridian = meridianData[meridianIndex];
+            const tipsList = document.getElementById('tips-list');
+            tipsList.innerHTML = '';
+            currentMeridian.tips.forEach((tip, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="tip-icon">${index + 1}</span>${tip}`;
+                tipsList.appendChild(li);
+            });
+            
+            // 检查是否需要提醒
+            checkReminder(meridianIndex, hours, minutes);
+        }
+
+        // 检查时辰提醒
+        function checkReminder(meridianIndex, hours, minutes) {
+            const reminderEnabled = localStorage.getItem('reminderEnabled') !== 'false';
+            const tipReminderEnabled = localStorage.getItem('tipReminderEnabled') === 'true';
+            
+            if (!reminderEnabled) return;
+            
+            // 每个时辰开始时提醒
+            if (minutes === 0 && tipReminderEnabled) {
+                const meridian = meridianData[meridianIndex];
+                showNotification(`${meridian.name} · ${meridian.organ}经`, meridian.description);
+            }
+        }
+
+        // 显示通知
+        function showNotification(title, message) {
+            // 在实际应用中可以使用浏览器的Notification API
+            // 这里简化为alert
+            if (localStorage.getItem('reminderEnabled') !== 'false') {
+                alert(`${title}\n\n${message}`);
+            }
+        }
+
+        // 设置面板功能
+        document.getElementById('settings-btn').addEventListener('click', function() {
+            document.getElementById('settings-panel').classList.add('show');
+        });
+
+        document.getElementById('close-settings').addEventListener('click', function() {
+            document.getElementById('settings-panel').classList.remove('show');
+        });
+
+        // 暗色模式切换
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        darkModeToggle.addEventListener('change', function() {
+            document.body.classList.toggle('dark-mode', this.checked);
+            localStorage.setItem('darkMode', this.checked);
+        });
+
+        // 主题颜色选择
+        const themeOptions = document.querySelectorAll('.theme-option');
+        themeOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                themeOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                const primary = this.dataset.primary;
+                const secondary = this.dataset.secondary;
+                
+                document.documentElement.style.setProperty('--primary-color', primary);
+                document.documentElement.style.setProperty('--secondary-color', secondary);
+                document.documentElement.style.setProperty('--active-color', primary);
+                
+                localStorage.setItem('themePrimary', primary);
+                localStorage.setItem('themeSecondary', secondary);
+            });
+        });
+
+        // 提醒设置
+        const reminderToggle = document.getElementById('reminder-toggle');
+        reminderToggle.addEventListener('change', function() {
+            localStorage.setItem('reminderEnabled', this.checked);
+        });
+
+        const tipReminderToggle = document.getElementById('tip-reminder-toggle');
+        tipReminderToggle.addEventListener('change', function() {
+            localStorage.setItem('tipReminderEnabled', this.checked);
+        });
+
+        // 加载保存的设置
+        function loadSettings() {
+            // 暗色模式
+            const darkMode = localStorage.getItem('darkMode') === 'true';
+            document.body.classList.toggle('dark-mode', darkMode);
+            darkModeToggle.checked = darkMode;
+            
+            // 主题颜色
+            const primary = localStorage.getItem('themePrimary') || '#6a11cb';
+            const secondary = localStorage.getItem('themeSecondary') || '#2575fc';
+            document.documentElement.style.setProperty('--primary-color', primary);
+            document.documentElement.style.setProperty('--secondary-color', secondary);
+            document.documentElement.style.setProperty('--active-color', primary);
+            
+            // 选中对应的主题选项
+            themeOptions.forEach(option => {
+                if (option.dataset.primary === primary && option.dataset.secondary === secondary) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+            
+            // 提醒设置
+            const reminderEnabled = localStorage.getItem('reminderEnabled') !== 'false';
+            reminderToggle.checked = reminderEnabled;
+            
+            const tipReminderEnabled = localStorage.getItem('tipReminderEnabled') === 'true';
+            tipReminderToggle.checked = tipReminderEnabled;
+        }
+
+        // 初始加载
+        initMeridianWheel();
+        loadSettings();
+        updateTime();
+        
+        // 每秒更新一次
+        setInterval(updateTime, 1000);
+        
+        // 检查通知权限
+        if ('Notification' in window) {
+            Notification.requestPermission();
+        }
+    </script>
+</body>
+</html>

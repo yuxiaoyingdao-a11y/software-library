@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>山东微警务二要素</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fff;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus {
+            border-color: #1a73e8;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #1557b0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>微警务山东二要素核验（仅山东有用）</h1>
+        <div class="input-group">
+            <input type="text" id="nameInput" placeholder="输入姓名">
+        </div>
+        <div class="input-group">
+            <input type="text" id="idInput" placeholder="输入身份证号">
+        </div>
+        <button onclick="searchName()">查询</button>
+    </div>
+
+    <script>
+        function searchName() {
+            const name = document.getElementById('nameInput').value.trim();
+            const id = document.getElementById('idInput').value.trim();
+            
+            if (name === '' && id === '') {
+                alert('请输入姓名或身份证号！');
+                return;
+            }
+            
+            let url = 'https://msjw.gat.shandong.gov.cn/populationclient/qucha.shtml?';
+            let isFirstParam = true;
+            
+            if (name !== '') {
+                const encodedName = encodeURIComponent(name);
+                url += `xm=${encodedName}`;
+                isFirstParam = false;
+            }
+            
+            if (id !== '') {
+                if (!isFirstParam) {
+                    url += '&';
+                }
+                url += `sfzh=${encodeURIComponent(id)}`;
+            }
+            
+            url += '&zongshu=7856';
+            
+            window.location.href = url;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="JS文件加密工具，在线加密，保护您的代码安全！">
+    <meta property="og:title" content="JS文件加密 - 在线免费加密JS代码">
+    <meta property="og:description" content="JavaScript代码在线加密，安全便捷，在线保护您的代码安全！">
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <title>JavaScript文件加密工具</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --dark-bg: #1a1a2e;
+            --dark-surface: #16213e;
+            --dark-border: #0f3460;
+            --text-primary: #fff;
+            --text-secondary: #a0a0a0;
+            --success-color: #4ade80;
+            --warning-color: #fbbf24;
+            --error-color: #f87171;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-surface) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(22, 33, 62, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-container {
+            display: flex;
+            background: rgba(15, 52, 96, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-button::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.3s ease;
+        }
+
+        .tab-button.active {
+            color: var(--text-primary);
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .tab-button.active::before {
+            width: 100%;
+        }
+
+        .tab-button:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        textarea.form-input {
+            min-height: 200px;
+            resize: vertical;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .file-upload {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-label:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .result-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .result-textarea {
+            background: #0f1419;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #e2e8f0;
+            min-height: 200px;
+            resize: vertical;
+            width: 100%;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: var(--success-color);
+        }
+
+        .toast.error {
+            background: var(--error-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .tab-button {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>JavaScript文件加密工具</h1>
+            <p>专业级代码保护，让您的JavaScript代码安全无忧</p>
+            <div class="features">
+                <div class="feature"><i class="fas fa-shield-alt"></i> AES-256加密</div>
+                <div class="feature"><i class="fas fa-lock"></i> 完整性校验</div>
+                <div class="feature"><i class="fas fa-rocket"></i> 高性能</div>
+                <div class="feature"><i class="fas fa-download"></i> 一键导出</div>
+            </div>
+        </header>
+
+        <nav class="tab-container">
+            <button class="tab-button active" onclick="switchTab('input')">
+                <i class="fas fa-code"></i> 输入代码
+            </button>
+            <button class="tab-button" onclick="switchTab('file')">
+                <i class="fas fa-upload"></i> 上传文件
+            </button>
+        </nav>
+
+        <div id="input-tab" class="tab-content active">
+            <div class="form-group">
+                <label for="jsCode">输入要加密的 JavaScript 代码：</label>
+                <textarea id="jsCode" class="form-input" placeholder="在此粘贴您的JavaScript代码..."></textarea>
+            </div>
+        </div>
+
+        <div id="file-tab" class="tab-content">
+            <div class="form-group">
+                <label for="jsFile">选择 JavaScript 文件：</label>
+                <div class="file-upload">
+                    <label for="jsFile" class="file-upload-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <br>点击选择或拖拽文件到此处
+                        <br><small>支持 .js 文件</small>
+                    </label>
+                    <input type="file" id="jsFile" accept=".js" onchange="handleFileUpload(event)">
+                </div>
+                <div id="fileInfo" style="margin-top: 10px; color: var(--text-secondary);"></div>
+            </div>
+        </div>
+
+        <div style="padding: 0 40px;">
+            <div class="form-group">
+                <label for="encryptionKey">加密密钥：</label>
+                <input type="password" id="encryptionKey" class="form-input" placeholder="输入强密码（建议32字符以上）">
+                <small style="color: var(--text-secondary); margin-top: 5px; display: block;">
+                    密钥越复杂，加密强度越高
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="copyrightNotice">版权声明：</label>
+                <input type="text" id="copyrightNotice" class="form-input" 
+                       value="/* 独九月网络©️版权所有 - 未经授权禁止反编译 */">
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="encryptCode()">
+                    <i class="fas fa-lock"></i> 开始加密
+                </button>
+                <button class="btn btn-secondary" onclick="clearAll()">
+                    <i class="fas fa-trash"></i> 清空
+                </button>
+            </div>
+
+            <div class="result-section">
+                <div class="result-header">
+                    <h3><i class="fas fa-key"></i> 加密结果</h3>
+                    <div>
+                        <button class="btn btn-secondary" onclick="copyResult()">
+                            <i class="fas fa-copy"></i> 复制
+                        </button>
+                        <button class="btn btn-secondary" onclick="testCode()">
+                            <i class="fas fa-play"></i> 测试
+                        </button>
+                        <button class="btn btn-secondary" onclick="downloadResult()">
+                            <i class="fas fa-download"></i> 下载
+                        </button>
+                    </div>
+                </div>
+                <textarea id="encryptedResult" class="result-textarea" readonly 
+                          placeholder="加密后的代码将显示在这里..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // 切换标签页
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (tabName === 'input') {
+                document.querySelector('.tab-button:nth-child(1)').classList.add('active');
+                document.getElementById('input-tab').classList.add('active');
+            } else {
+                document.querySelector('.tab-button:nth-child(2)').classList.add('active');
+                document.getElementById('file-tab').classList.add('active');
+            }
+        }
+
+        // 文件上传处理
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const fileInfo = document.getElementById('fileInfo');
+            fileInfo.innerHTML = `
+                <i class="fas fa-file-code"></i> ${file.name} 
+                (${(file.size / 1024).toFixed(2)} KB)
+            `;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('jsCode').value = e.target.result;
+                switchTab('input');
+            };
+            reader.readAsText(file);
+        }
+
+        // 显示提示消息
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 高强度加密
+        function encryptCode() {
+            const jsCode = document.getElementById('jsCode').value;
+            const key = document.getElementById('encryptionKey').value;
+            const copyright = document.getElementById('copyrightNotice').value;
+
+            if (!jsCode.trim()) {
+                showToast('请输入要加密的JavaScript代码', 'error');
+                return;
+            }
+
+            if (!key.trim()) {
+                showToast('请输入加密密钥', 'error');
+                return;
+            }
+
+            if (key.length < 16) {
+                if (!confirm('⚠️ 密钥较短可能影响安全性，建议32字符以上，是否继续？')) {
+                    return;
+                }
+            }
+
+            try {
+                // 显示加载状态
+                const btn = event.target;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 加密中...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    const encrypted = performEncryption(jsCode, key, copyright);
+                    document.getElementById('encryptedResult').value = encrypted;
+                    showToast('✅ 加密成功！');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }, 1000);
+
+            } catch (error) {
+                showToast('❌ 加密失败：' + error.message, 'error');
+            }
+        }
+
+        function performEncryption(code, key, copyright) {
+            const salt = CryptoJS.lib.WordArray.random(128/8);
+            const iv = CryptoJS.lib.WordArray.random(128/8);
+            
+            const derivedKey = CryptoJS.PBKDF2(key, salt, {
+                keySize: 256/32,
+                iterations: 10000
+            });
+
+            const encrypted = CryptoJS.AES.encrypt(code, derivedKey, { 
+                iv: iv,
+                padding: CryptoJS.pad.Pkcs7,
+                mode: CryptoJS.mode.CBC
+            });
+
+            const encryptedData = {
+                ct: encrypted.ciphertext.toString(CryptoJS.enc.Base64),
+                iv: iv.toString(CryptoJS.enc.Hex),
+                salt: salt.toString(CryptoJS.enc.Hex)
+            };
+
+            const encryptedJson = JSON.stringify(encryptedData);
+            const base64Encoded = btoa(encryptedJson);
+
+            return `${copyright}
+(function(){
+    try {
+        var encrypted = '${base64Encoded}';
+        var data = JSON.parse(atob(encrypted));
+        var key = CryptoJS.PBKDF2('${key}', CryptoJS.enc.Hex.parse(data.salt), {
+            keySize: 256/32,
+            iterations: 10000
+        });
+        var decrypted = CryptoJS.AES.decrypt(data.ct, key, {
+            iv: CryptoJS.enc.Hex.parse(data.iv),
+            padding: CryptoJS.pad.Pkcs7,
+            mode: CryptoJS.mode.CBC
+        });
+        eval(decrypted.toString(CryptoJS.enc.Utf8));
+    } catch(e) {
+        console.error('解密失败：', e);
+    }
+})();`;
+        }
+
+        function copyResult() {
+            const result = document.getElementById('encryptedResult').value;
+            if (!result) {
+                showToast('没有可复制的内容', 'error');
+                return;
+            }
+
+            navigator.clipboard.writeText(result).then(() => {
+                showToast('已复制到剪贴板');
+            });
+        }
+
+        function testCode() {
+            const result = document.getElementById('encryptedResult').value;
+            if (!result) {
+                showToast('没有可测试的代码', 'error');
+                return;
+            }
+
+            try {
+                eval(result);
+                showToast('代码测试成功！请查看控制台输出');
+            } catch (e) {
+                showToast('测试失败：' + e.message, 'error');
+            }
+        }
+
+        function downloadResult() {
+            const result = document.getElementById('encryptedResult').value;
+            if (!result) {
+                showToast('没有可下载的内容', 'error');
+                return;
+            }
+
+            const blob = new Blob([result], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'encrypted.js';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('文件下载成功！');
+        }
+
+        function clearAll() {
+            if (confirm('确定要清空所有内容吗？')) {
+                document.getElementById('jsCode').value = '';
+                document.getElementById('encryptedResult').value = '';
+                document.getElementById('encryptionKey').value = '';
+                document.getElementById('jsFile').value = '';
+                document.getElementById('fileInfo').innerHTML = '';
+                showToast('已清空所有内容');
+            }
+        }
+
+        // 拖拽上传支持
+        const fileUpload = document.querySelector('.file-upload-label');
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.style.background = 'rgba(255, 255, 255, 0.2)';
+        });
+
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.style.background = 'rgba(255, 255, 255, 0.05)';
+        });
+
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.style.background = 'rgba(255, 255, 255, 0.05)';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('jsFile').files = files;
+                handleFileUpload({ target: { files } });
+            }
+        });
+    </script>
+</body>
+</html>

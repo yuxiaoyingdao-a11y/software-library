@@ -1,0 +1,936 @@
+<!-- 模拟程序 并非真正的外挂 你拿去玩游戏也并不是真正的封号 这个只是起到心理作用 -->
+<!-- 模拟程序 并非真正的外挂 你拿去玩游戏也并不是真正的封号 这个只是起到心理作用 -->
+<!-- 模拟程序 并非真正的外挂 你拿去玩游戏也并不是真正的封号 这个只是起到心理作用 -->
+<!-- 模拟程序 并非真正的外挂 你拿去玩游戏也并不是真正的封号 这个只是起到心理作用 -->
+
+<!--作者：傻白城QQ号:3836853813 --><!--作者：傻白城QQ号:3836853813 -->
+<!--作者：傻白城QQ号:3836853813 --><!--作者：傻白城QQ号:3836853813 -->
+<!--作者：傻白城QQ号:3836853813 --><!--作者：傻白城QQ号:3836853813 -->
+
+<!--可以一起来互相交流学习 可提供资源 API资源 矢量图 无水印无背景图  -->
+<!--可以一起来互相交流学习 可提供资源 API资源 矢量图 无水印无背景图  -->
+<!--可以一起来互相交流学习 可提供资源 API资源 矢量图 无水印无背景图  -->
+<!--可以一起来互相交流学习 可提供资源 API资源 矢量图 无水印无背景图  -->
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手机登录系统 - 完整版</title>
+    <style>
+        /* 重置样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: manipulation;
+        }
+        
+        /* 图标容器 - 背景动画 */
+        #icon-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .falling-icon {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.6;
+            animation: fall linear forwards;
+            will-change: transform;
+            color: #0f0;
+            text-shadow: 0 0 4px rgba(0, 255, 0, 0.2);
+            transition: transform 0.1s ease-out;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-50px) rotate(0deg);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 登录面板 - 玻璃化效果 */
+        .login-container {
+            position: relative;
+            z-index: 10;
+            width: 85%;
+            max-width: 380px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 35px 28px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .login-container:active {
+            transform: scale(0.99);
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0f0, #000, #0f0);
+            opacity: 0.7;
+        }
+        
+        .login-title {
+            font-size: 26px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #000;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .login-desc {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            opacity: 0.8;
+        }
+        
+        /* 状态指示器 */
+        .status-bar {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: center;
+        }
+        
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+            transition: all 0.3s ease;
+        }
+        
+        .status-dot.active {
+            background: #0f0;
+            box-shadow: 0 0 8px #0f0;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .status-dot.shake {
+            background: #ff6b6b;
+            box-shadow: 0 0 8px #ff6b6b;
+            animation: shake-pulse 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+        
+        @keyframes shake-pulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(5deg); }
+            75% { transform: scale(1.2) rotate(-5deg); }
+        }
+        
+        .login-btn {
+            background: #000;
+            color: #0f0;
+            border: 2px solid #0f0;
+            border-radius: 50px;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            outline: none;
+            box-shadow: 0 4px 15px rgba(0, 255, 0, 0.15);
+            margin-top: 10px;
+        }
+        
+        .login-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0, 255, 0, 0.25);
+        }
+        
+        .login-btn:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 6px 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        .login-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 激活按钮 */
+        .activate-btn {
+            background: #fff;
+            color: #000;
+            border: 1px solid #ccc;
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 14px;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 500;
+        }
+        
+        .activate-btn:hover {
+            background: #f0f0f0;
+            border-color: #0f0;
+            color: #0f0;
+        }
+        
+        .activate-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .loading {
+            display: none;
+            margin-top: 15px;
+            color: #0f0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(15, 255, 15, 0.3);
+            border-radius: 50%;
+            border-top-color: #0f0;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 8px;
+            display: none;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .success-message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #0f0;
+            border-radius: 8px;
+            color: #0f0;
+            font-size: 14px;
+            font-weight: 500;
+            animation: pulse 2s infinite;
+        }
+        
+        .error-message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #f00;
+            border-radius: 8px;
+            color: #f00;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        /* 按钮点击波纹效果 */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(15, 255, 15, 0.3);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        .footer-info {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            z-index: 10;
+            padding: 0 20px;
+        }
+        
+        /* 摇一摇提示 */
+        .shake-hint {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        
+        .shake-hint.show {
+            opacity: 1;
+        }
+        
+        /* 触摸激活提示 */
+        .touch-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 14px;
+            z-index: 30;
+            display: none;
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .touch-hint button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .login-container {
+                width: 90%;
+                padding: 30px 22px;
+            }
+            .login-title {
+                font-size: 24px;
+            }
+            .login-btn {
+                padding: 14px;
+                font-size: 15px;
+            }
+            .activate-btn {
+                padding: 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 摇一摇提示 -->
+    <div class="shake-hint" id="shake-hint">摇一摇手机，图标会混乱飞舞！</div>
+    
+    <!-- 触摸激活提示（iOS需要） -->
+    <div class="touch-hint" id="touch-hint">
+        <div>📱 请触摸屏幕激活传感器</div>
+        <div style="font-size: 12px; margin-top: 8px; opacity: 0.8;">iOS需要用户触摸才能启用陀螺仪</div>
+        <button id="touch-activate-btn">激活并启用</button>
+    </div>
+    
+    <!-- 图标背景容器 -->
+    <div id="icon-container"></div>
+    
+    <!-- 登录面板 -->
+    <div class="login-container" id="login-panel">
+        <h1 class="login-title">欢迎登录</h1>
+        <p class="login-desc">倾斜手机控制图标方向，摇一摇触发混乱模式</p>
+        
+        <!-- 状态指示器 -->
+        <div class="status-bar" id="status-bar">
+            <div class="status-row">
+                <span class="status-dot" id="sensor-dot"></span>
+                <span id="sensor-text">传感器未激活</span>
+            </div>
+            <div class="status-row">
+                <span class="status-dot" id="shake-dot"></span>
+                <span id="shake-text">摇一摇检测中</span>
+            </div>
+        </div>
+        
+        <!-- 激活按钮（仅在需要时显示） -->
+        <button id="activate-btn" class="activate-btn">👆 点击激活传感器</button>
+        
+        <!-- 登录按钮 -->
+        <button id="login-btn" class="login-btn">立即登录</button>
+        
+        <div class="spinner"></div>
+        <div class="loading">正在安全登录中...</div>
+        <div class="success-message">✓ 登录成功！</div>
+        <div class="error-message" id="error-message"></div>
+    </div>
+    
+    <div class="footer-info">安全登录系统 • 倾斜手机控制图标 • 摇一摇触发混乱</div>
+
+    <script>
+        // ==================== 配置区域 ====================
+        const CONFIG = {
+            // 请修改为您的实际跳转地址
+            // 示例1：跳转到本地文件（测试用）
+            loginUrl: 'nv.html',
+            
+            // 示例2：跳转到其他本地文件
+            // loginUrl: 'nv.html',
+            
+            // 示例3：跳转到URL（真实部署）
+            // loginUrl: 'nv.html',
+            
+            // 传感器配置
+            gyroSensitivity: 8,
+            shakeThreshold: 15,
+            maxIcons: 40,
+            autoStart: true
+        };
+        
+        // ==================== 图标集合 ====================
+        const icons = [
+            '📱', '💻', '🖥️', '🖱️', '⌨️','🖲️', '🔋', '🔌', 
+            '😊', '😄', '😍', '🤩', '😎', '🤖', '👍', '🔥',
+            '⚡', '🔒', '🔓', '📶', '📡', '🌐', '💾', '💿',
+            '🎉', '✨', '💚', '🖤', '🤍', '⛔', '✅', '🚀'
+        ];
+        
+        // ==================== 状态管理 ====================
+        let sensorActive = false;
+        let gyroEnabled = false;
+        let motionEnabled = false;
+        let orientation = { alpha: 0, beta: 0, gamma: 0 };
+        let lastAcceleration = { x: 0, y: 0, z: 0 };
+        let shakeCount = 0;
+        let shakeCooldown = false;
+        let autoStartAttempted = false;
+        
+        // 图标管理
+        const activeIcons = new Set();
+        
+        // DOM元素
+        const elements = {
+            sensorDot: document.getElementById('sensor-dot'),
+            sensorText: document.getElementById('sensor-text'),
+            shakeDot: document.getElementById('shake-dot'),
+            shakeText: document.getElementById('shake-text'),
+            activateBtn: document.getElementById('activate-btn'),
+            touchHint: document.getElementById('touch-hint'),
+            touchActivateBtn: document.getElementById('touch-activate-btn'),
+            shakeHint: document.getElementById('shake-hint'),
+            loginPanel: document.getElementById('login-panel'),
+            errorMessage: document.getElementById('error-message')
+        };
+        
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            // 检查配置
+            if (!CONFIG.loginUrl) {
+                showError('请配置登录跳转地址');
+            } else {
+                console.log('✓跳转地址已配置:', CONFIG.loginUrl);
+            }
+            
+            // 初始化所有功能
+            initBackground(); // ←恢复下雨功能
+            initSensors();    // ← 恢复陀螺仪功能
+            initLogin();
+            showShakeHint();
+            
+            // 尝试自动启动传感器
+            if (CONFIG.autoStart) {
+                setTimeout(() => {
+                    if (!sensorActive) {
+                        showTouchHint();
+                    }
+                }, 1000);
+            }
+        });
+        
+        // 显示错误
+        function showError(message) {
+            elements.errorMessage.textContent = message;
+            elements.errorMessage.style.display = 'block';
+            setTimeout(() => {
+                elements.errorMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 显示摇一摇提示
+        function showShakeHint() {
+            setTimeout(() => {
+                elements.shakeHint.classList.add('show');
+                setTimeout(() => {
+                    elements.shakeHint.classList.remove('show');
+                }, 3000);
+            }, 1500);
+        }
+        
+        // 显示触摸激活提示（iOS）
+        function showTouchHint() {
+            if (isIOS()) {
+                elements.touchHint.style.display = 'block';
+            } else {
+                tryActivateSensors();
+            }
+        }
+        
+        // 检测是否iOS
+        function isIOS() {
+            return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+        
+        // ==================== 传感器管理 ====================
+        function initSensors() {
+            elements.touchActivateBtn?.addEventListener('click', () => {
+                elements.touchHint.style.display = 'none';
+                tryActivateSensors();
+            });
+            
+            elements.activateBtn?.addEventListener('click', () => {
+                tryActivateSensors();
+            });
+            
+            elements.loginPanel.addEventListener('click', () => {
+                if (!sensorActive && !autoStartAttempted) {
+                    autoStartAttempted = true;
+                    tryActivateSensors();
+                }
+            });
+        }
+        
+        async function tryActivateSensors() {
+            if (sensorActive) return;
+            
+            updateStatus('sensor', 'loading', '正在激活传感器...');
+            
+            try {
+                // 1. 方向传感器
+                if (window.DeviceOrientationEvent) {
+                    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                        try {
+                            const permission = await DeviceOrientationEvent.requestPermission();
+                            if (permission === 'granted') enableOrientation();
+                        } catch (e) {}
+                    } else {
+                        enableOrientation();
+                    }
+                }
+                
+                // 2. 加速度计
+                if (window.DeviceMotionEvent) {
+                    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+                        try {
+                            const permission = await DeviceMotionEvent.requestPermission();
+                            if (permission === 'granted') enableMotion();
+                        } catch (e) {}
+                    } else {
+                        enableMotion();
+                    }
+                }
+                
+                if (gyroEnabled || motionEnabled) {
+                    sensorActive = true;
+                    updateStatus('sensor', 'active', '传感器已激活');
+                    elements.activateBtn.style.display = 'none';
+                    
+                    setTimeout(() => showShakeHint(), 500);
+                    
+                    if (gyroEnabled && motionEnabled) {
+                        updateStatus('shake', 'active', 'Nnai检测已启用');
+                    } else if (motionEnabled) {
+                        updateStatus('shake', 'active', 'Nnai检测已启用');
+                    } else if (gyroEnabled) {
+                        updateStatus('shake', 'active', '倾斜控制已启用');
+                    }
+                } else {
+                    updateStatus('sensor', 'error', '激活失败，请点击激活');
+                    elements.activateBtn.style.display = 'block';
+                }
+                
+            } catch (error) {
+                console.error('传感器激活失败:', error);
+                updateStatus('sensor', 'error', '激活失败，请重试');
+                elements.activateBtn.style.display = 'block';
+            }
+        }
+        
+        function enableOrientation() {
+            window.addEventListener('deviceorientation', handleOrientation);
+            gyroEnabled = true;
+            console.log('✓ 方向传感器已启用');
+        }
+        
+        function enableMotion() {
+            window.addEventListener('devicemotion', handleMotion, { threshold: 0.1 });
+            motionEnabled = true;
+            console.log('✓ 加速度计已启用');
+        }
+        
+        function handleOrientation(event) {
+            if (!gyroEnabled) return;
+            orientation.beta = event.beta || 0;
+            orientation.gamma = event.gamma || 0;
+            updateIconDirection();
+        }
+        
+        function handleMotion(event) {
+            if (!motionEnabled || !sensorActive) return;
+            
+            const acceleration = event.accelerationIncludingGravity;
+            if (!acceleration) return;
+            
+            const deltaX = Math.abs(acceleration.x - lastAcceleration.x);
+            const deltaY = Math.abs(acceleration.y - lastAcceleration.y);
+            const deltaZ = Math.abs(acceleration.z - lastAcceleration.z);
+            
+            const totalDelta = deltaX + deltaY + deltaZ;
+            
+            if (totalDelta > CONFIG.shakeThreshold && !shakeCooldown) {
+                shakeCount++;
+                
+                elements.shakeDot.classList.add('shake');
+                setTimeout(() => elements.shakeDot.classList.remove('shake'), 300);
+                
+                if (shakeCount > 1) {
+                    triggerChaosMode();
+                    shakeCount = 0;
+                    shakeCooldown = true;
+                    setTimeout(() => shakeCooldown = false, 1500);
+                }
+            } else {
+                shakeCount = Math.max(0, shakeCount - 0.1);
+            }
+            
+            lastAcceleration = {
+                x: acceleration.x,
+                y: acceleration.y,
+                z: acceleration.z
+            };
+        }
+        
+        function triggerChaosMode() {
+            const hint = elements.shakeHint;
+            hint.textContent = '🎉 混乱模式激活！';
+            hint.classList.add('show');
+            
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => createFallingIcon(true), i * 20);
+            }
+            
+            elements.loginPanel.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                elements.loginPanel.style.transform = '';
+            }, 200);
+            
+            setTimeout(() => {
+                hint.classList.remove('show');
+                hint.textContent = '摇一摇手机，图标会混乱飞舞！';
+            }, 2000);
+        }
+        
+        function updateIconDirection() {
+            // 影响新创建的图标
+        }
+        
+        // ==================== 图标动画 ====================
+        function createFallingIcon(isChaos = false) {
+            const container = document.getElementById('icon-container');
+            
+            if (activeIcons.size > CONFIG.maxIcons) {
+                const first = activeIcons.values().next().value;
+                if (first && first.parentNode) {
+                    first.parentNode.removeChild(first);
+                    activeIcons.delete(first);
+                }
+            }
+            
+            const icon = document.createElement('div');
+            icon.className = 'falling-icon';
+            icon.textContent = icons[Math.floor(Math.random() * icons.length)];
+            
+            let startPos = Math.random() * window.innerWidth;
+            const size = 16 + Math.random() * 20;
+            let duration = isChaos ? 3 + Math.random() * 2 : 8 + Math.random() * 8;
+            
+            // 陀螺仪影响图标
+            if (gyroEnabled && sensorActive) {
+                startPos += orientation.gamma * 4;
+                const betaFactor = Math.abs(orientation.beta) / 180;
+                duration *= (1 - betaFactor * 0.4);
+                
+                if (Math.abs(orientation.gamma) > 5) {
+                    icon.style.animation = 'fall-tilt linear forwards';
+                    if (!document.getElementById('tilt-style')) {
+                        const style = document.createElement('style');
+                        style.id = 'tilt-style';
+                        style.textContent = `
+                            @keyframes fall-tilt {
+                                0% { transform: translateY(-50px) rotate(0deg) translateX(0); opacity: 0.6; }
+                                25% { transform: translateY(25vh) rotate(90deg) translateX(${orientation.gamma * 3}px); }
+                                50% { transform: translateY(50vh) rotate(180deg) translateX(${orientation.gamma * 5}px); }
+                                75% { transform: translateY(75vh) rotate(270deg) translateX(${orientation.gamma * 7}px); }
+                                100% { transform: translateY(100vh) rotate(360deg) translateX(${orientation.gamma * 10}px); opacity: 0; }
+                            }
+                        `;
+                        document.head.appendChild(style);
+                    }
+                }
+            }
+            
+            if (isChaos) {
+                startPos = Math.random() * window.innerWidth;
+                icon.style.left = `${startPos}px`;
+                icon.style.animationDuration = `${duration}s`;
+                icon.style.color = Math.random() > 0.5 ? '#000' : '#0f0';
+                icon.style.opacity = Math.random() * 0.6 + 0.4;
+            } else {
+                icon.style.left = `${startPos}px`;
+                icon.style.animationDuration = `${duration}s`;
+            }
+            
+            icon.style.fontSize = `${size}px`;
+            icon.style.animationDelay = `${Math.random() * 0.5}s`;
+            
+            if (Math.random() > 0.7) {
+                icon.style.color = '#0f0';
+                icon.style.textShadow = '0 0 6px rgba(0, 255, 0, 0.5)';
+            } else {
+                icon.style.color = '#000';
+                icon.style.opacity = '0.4';
+            }
+            
+            container.appendChild(icon);
+            activeIcons.add(icon);
+            
+            setTimeout(() => {
+                if (icon.parentNode) {
+                    icon.parentNode.removeChild(icon);
+                    activeIcons.delete(icon);
+                }
+            }, duration * 1000);
+        }
+        
+        // ==================== 背景动画（下雨） ====================
+        function initBackground() {
+            // 初始创建一批图标
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => createFallingIcon(false), i * 300);
+            }
+            
+            // 持续添加新图标
+            setInterval(() => {
+                if (activeIcons.size < CONFIG.maxIcons / 2) {
+                    createFallingIcon(false);
+                }
+            }, 600);
+            
+            console.log('✓ 背景图标下雨功能已启动');
+        }
+        
+        // ==================== 状态指示 ====================
+        function updateStatus(type, state, text) {
+            if (type === 'sensor') {
+                elements.sensorText.textContent = text;
+                elements.sensorDot.className = 'status-dot';
+                if (state === 'active') elements.sensorDot.classList.add('active');
+                if (state === 'error') elements.sensorDot.style.background = '#ff6b6b';
+                if (state === 'loading') elements.sensorDot.style.background = '#ffd93d';
+            } else if (type === 'shake') {
+                elements.shakeText.textContent = text;
+                elements.shakeDot.className = 'status-dot';
+                if (state === 'active') elements.shakeDot.classList.add('active');
+            }
+        }
+        
+        // ==================== 核心跳转函数 ====================
+        function performRedirect() {
+            if (!CONFIG.loginUrl) {
+                showError('未配置跳转地址，请在CONFIG.loginUrl中设置');
+                return false;
+            }
+            
+            console.log('准备跳转到:', CONFIG.loginUrl);
+            
+            try {
+                // 主跳转方式
+                window.location.href = CONFIG.loginUrl;
+                
+                // 检测跳转是否成功
+                setTimeout(() => {
+                    // 如果1秒后还在当前页面，说明跳转失败
+                    if (document.visibilityState !== 'hidden') {
+                        console.log('跳转可能失败，尝试替代方案');
+                        
+                        // 备用方案1: 使用assign
+                        try {
+                            window.location.assign(CONFIG.loginUrl);
+                        } catch (e) {
+                            // 备用方案2: 显示错误
+                            showError('跳转失败:请检查URL是否正确\n' + CONFIG.loginUrl);
+                        }
+                    }
+                }, 1000);
+                
+                return true;
+                
+            } catch (error) {
+                console.error('跳转失败:', error);
+                showError('跳转失败: ' + error.message);
+                return false;
+            }
+        }
+        
+        // ==================== 登录处理 ====================
+        function initLogin() {
+            const loginBtn = document.getElementById('login-btn');
+            const spinner = document.querySelector('.spinner');
+            const loading = document.querySelector('.loading');
+            const success = document.querySelector('.success-message');
+            
+            loginBtn.addEventListener('click', (e) => {
+                // 波纹效果
+                createRipple(e, loginBtn);
+                
+                // 禁用按钮
+                loginBtn.disabled = true;
+                loginBtn.textContent = '登录中...';
+                
+                // 显示加载状态
+                spinner.style.display = 'block';
+                loading.style.display = 'block';
+                
+                // 模拟登录过程
+                setTimeout(() => {
+                    spinner.style.display = 'none';
+                    loading.style.display = 'none';
+                    success.style.display = 'block';
+                    
+                    // 执行跳转
+                    setTimeout(() => {
+                        const redirectSuccess = performRedirect();
+                        
+                        // 如果跳转失败，3秒后重置按钮
+                        if (!redirectSuccess) {
+                            setTimeout(() => {
+                                loginBtn.disabled = false;
+                                loginBtn.textContent = '立即登录';
+                                success.style.display = 'none';
+                            }, 3000);
+                        }
+                    }, 1000); // 登录成功后1秒开始跳转
+                    
+                }, 1500);
+            });
+            
+            // 触摸反馈
+            loginBtn.addEventListener('touchstart', () => {
+                loginBtn.style.transform = 'scale(0.98)';
+            });
+            
+            loginBtn.addEventListener('touchend', () => {
+                setTimeout(() => {
+                    loginBtn.style.transform = '';
+                }, 100);
+            });
+        }
+        
+        //波纹效果
+        function createRipple(event, button) {
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = event.clientX - rect.left - size / 2;
+            const y = event.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            
+            button.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        }
+    </script>
+</body>
+</html>

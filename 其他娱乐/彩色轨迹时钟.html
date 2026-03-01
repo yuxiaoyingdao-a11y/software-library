@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>彩色轨迹时钟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+            transition: background 0.5s ease;
+        }
+        
+        body.light-mode {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .clock-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+        }
+        
+        canvas {
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .time-info {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 400px;
+        }
+        
+        .light-mode .time-info {
+            background: rgba(255, 255, 255, 0.7);
+            color: #333;
+        }
+        
+        .time-info h2 {
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .time-info p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 30px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .light-mode .theme-toggle {
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .toggle-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.3s ease;
+        }
+        
+        .light-mode .toggle-thumb {
+            transform: translateX(30px);
+            background: #ffce54;
+        }
+        
+        .title {
+            color: white;
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .light-mode .title {
+            color: #333;
+            text-shadow: 0 2px 5px rgba(255, 255, 255, 0.5);
+        }
+        
+        @media (max-width: 500px) {
+            .clock-container, .time-info {
+                width: 350px;
+            }
+            
+            .clock-container {
+                height: 350px;
+            }
+            
+            canvas {
+                width: 350px;
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="container">
+        <h1 class="title">时钟</h1>
+        
+        <div class="clock-container">
+            <canvas id="clock" width="400" height="400"></canvas>
+            
+            <div class="theme-toggle" id="theme-toggle">
+                <div class="toggle-thumb"></div>
+            </div>
+        </div>
+        
+        <div class="time-info">
+            <h2 id="time">00:00:00</h2>
+            <p id="date">2023年10月1日 星期日</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('clock');
+            const ctx = canvas.getContext('2d');
+            const timeElement = document.getElementById('time');
+            const dateElement = document.getElementById('date');
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(centerX, centerY) - 20;
+            
+            // 存储秒针轨迹
+            let secondTrail = [];
+            const trailLength = 60; // 保留60个点（一分钟的轨迹）
+            
+            // 颜色配置
+            const colorPalette = [
+                '#FF5252', '#FF4081', '#E040FB', '#7C4DFF', 
+                '#536DFE', '#448AFF', '#40C4FF', '#18FFFF',
+                '#64FFDA', '#69F0AE', '#B2FF59', '#EEFF41'
+            ];
+            
+            // 切换主题
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('light-mode');
+            });
+            
+            // 绘制时钟
+            function drawClock() {
+                // 清除画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const now = new Date();
+                const hours = now.getHours();
+                const minutes = now.getMinutes();
+                const seconds = now.getSeconds();
+                const milliseconds = now.getMilliseconds();
+                
+                // 更新时间显示
+                updateTimeDisplay(now);
+                
+                // 绘制表盘
+                drawClockFace();
+                
+                // 绘制刻度
+                drawHourMarkers();
+                
+                // 绘制秒针轨迹
+                drawSecondTrail();
+                
+                // 绘制时针
+                drawHand(hours % 12 * 30 + minutes * 0.5, radius * 0.5, 6, '#333');
+                
+                // 绘制分针
+                drawHand(minutes * 6 + seconds * 0.1, radius * 0.7, 4, '#555');
+                
+                // 绘制秒针
+                drawHand(seconds * 6 + milliseconds * 0.006, radius * 0.85, 2, '#FF5252');
+                
+                // 绘制中心点
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#FF5252';
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 4, 0, Math.PI * 2);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                
+                // 添加当前秒到轨迹
+                const secondAngle = seconds * 6 + milliseconds * 0.006;
+                const trailRadius = radius * 0.9;
+                const x = centerX + Math.sin(secondAngle * Math.PI / 180) * trailRadius;
+                const y = centerY - Math.cos(secondAngle * Math.PI / 180) * trailRadius;
+                
+                // 获取当前秒对应的颜色
+                const colorIndex = seconds % colorPalette.length;
+                secondTrail.push({x, y, color: colorPalette[colorIndex]});
+                
+                // 保持轨迹长度
+                if (secondTrail.length > trailLength) {
+                    secondTrail.shift();
+                }
+                
+                requestAnimationFrame(drawClock);
+            }
+            
+            // 绘制表盘
+            function drawClockFace() {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                
+                if (body.classList.contains('light-mode')) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                } else {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                }
+                
+                ctx.fill();
+                
+                // 绘制外圈
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.strokeStyle = body.classList.contains('light-mode') ? '#333' : 'white';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+            }
+            
+            // 绘制小时刻度
+            function drawHourMarkers() {
+                for (let i = 0; i < 12; i++) {
+                    const angle = i * 30 * Math.PI / 180;
+                    const startX = centerX + Math.sin(angle) * (radius - 20);
+                    const startY = centerY - Math.cos(angle) * (radius - 20);
+                    const endX = centerX + Math.sin(angle) * (radius - 5);
+                    const endY = centerY - Math.cos(angle) * (radius - 5);
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(endX, endY);
+                    ctx.strokeStyle = body.classList.contains('light-mode') ? '#333' : 'white';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    
+                    // 绘制数字
+                    const textX = centerX + Math.sin(angle) * (radius - 40);
+                    const textY = centerY - Math.cos(angle) * (radius - 40) + 5;
+                    
+                    ctx.font = 'bold 20px Arial';
+                    ctx.fillStyle = body.classList.contains('light-mode') ? '#333' : 'white';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(i === 0 ? '12' : i.toString(), textX, textY);
+                }
+                
+                // 绘制分钟刻度
+                for (let i = 0; i < 60; i++) {
+                    if (i % 5 !== 0) { // 跳过小时刻度位置
+                        const angle = i * 6 * Math.PI / 180;
+                        const startX = centerX + Math.sin(angle) * (radius - 10);
+                        const startY = centerY - Math.cos(angle) * (radius - 10);
+                        const endX = centerX + Math.sin(angle) * (radius - 5);
+                        const endY = centerY - Math.cos(angle) * (radius - 5);
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(startX, startY);
+                        ctx.lineTo(endX, endY);
+                        ctx.strokeStyle = body.classList.contains('light-mode') ? '#666' : 'rgba(255, 255, 255, 0.7)';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            // 绘制指针
+            function drawHand(angle, length, width, color) {
+                const radianAngle = angle * Math.PI / 180;
+                const endX = centerX + Math.sin(radianAngle) * length;
+                const endY = centerY - Math.cos(radianAngle) * length;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(endX, endY);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = width;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+            
+            // 绘制秒针轨迹
+            function drawSecondTrail() {
+                for (let i = 0; i < secondTrail.length; i++) {
+                    const point = secondTrail[i];
+                    
+                    // 根据轨迹点的位置计算大小（越近越大）
+                    const size = 5 + (i / secondTrail.length) * 5;
+                    
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+                    ctx.fillStyle = point.color;
+                    ctx.fill();
+                }
+            }
+            
+            // 更新时间显示
+            function updateTimeDisplay(now) {
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                
+                timeElement.textContent = `${hours}:${minutes}:${seconds}`;
+                
+                // 更新日期
+                const year = now.getFullYear();
+                const month = now.getMonth() + 1;
+                const day = now.getDate();
+                const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                const weekday = weekdays[now.getDay()];
+                
+                dateElement.textContent = `${year}年${month}月${day}日 星期${weekday}`;
+            }
+            
+            // 开始动画
+            drawClock();
+        });
+    </script>
+</body>
+</html>

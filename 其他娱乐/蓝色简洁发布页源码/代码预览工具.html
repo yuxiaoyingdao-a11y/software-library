@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代码预览工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .preview-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            height: 400px;
+        }
+        
+        .preview-header {
+            background: #2ecc71;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .preview-area {
+            padding: 25px;
+            height: 100%;
+            overflow: auto;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 28px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        #code-btn {
+            background: #9b59b6;
+        }
+        
+        #run-btn {
+            background: #2ecc71;
+        }
+        
+        #copy-btn {
+            background: #e74c3c;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: white;
+            font-size: 1rem;
+            max-width: 800px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close {
+            font-size: 28px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .close:hover {
+            color: #e74c3c;
+        }
+        
+        .code-tabs {
+            display: flex;
+            background: #f1f1f1;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .code-area {
+            padding: 0;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 20px;
+            border: none;
+            resize: none;
+            font-family: 'Consolas', monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            background: #272822;
+            color: #f8f8f2;
+        }
+        
+        .modal-controls {
+            padding: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            background: #f8f9fa;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(46, 204, 113, 0.9);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .code-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                text-align: center;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>代码预览工具</h1>
+            <p class="subtitle">编写代码并实时预览效果</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="preview-container">
+                <div class="preview-header">
+                    <h2><i class="fas fa-eye"></i> 实时预览</h2>
+                    <div class="controls">
+                        <button id="run-btn">
+                            <i class="fas fa-play"></i> 运行代码
+                        </button>
+                    </div>
+                </div>
+                <div class="preview-area" id="preview">
+                    <div>
+                        <i class="fas fa-code" style="font-size: 50px; color: #3498db; margin-bottom: 20px;"></i>
+                        <h2>代码预览区域</h2>
+                        <p>点击下方按钮添加代码并查看预览效果</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="code-btn">
+                    <i class="fas fa-plus"></i> 添加/编辑代码
+                </button>
+                <button id="copy-btn">
+                    <i class="fas fa-copy"></i> 复制代码
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>代码预览工具 &copy; 2025</p>
+    </footer>
+
+    <div class="modal" id="code-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-code"></i> 代码编辑器</h2>
+                <span class="close">&times;</span>
+            </div>
+            
+            <div class="code-tabs">
+                <div class="tab active">HTML</div>
+                <div class="tab">CSS</div>
+                <div class="tab">JavaScript</div>
+            </div>
+            
+            <div class="code-area">
+                <textarea id="html-editor"></textarea>
+                <textarea id="css-editor" style="display: none;"></textarea>
+                <textarea id="js-editor" style="display: none;"></textarea>
+            </div>
+            
+            <div class="modal-controls">
+                <button style="background: #2ecc71;">
+                    <i class="fas fa-save"></i> 保存
+                </button>
+                <button style="background: #95a5a6;">
+                    <i class="fas fa-times"></i> 取消
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('code-modal');
+            const closeBtn = document.querySelector('.close');
+            const tabs = document.querySelectorAll('.tab');
+            const codeBtn = document.getElementById('code-btn');
+            const runBtn = document.getElementById('run-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const saveBtn = document.querySelector('.modal-controls button:first-child');
+            const cancelBtn = document.querySelector('.modal-controls button:last-child');
+            const toast = document.getElementById('toast');
+            
+            let currentTab = 'html';
+            
+            codeBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            runBtn.addEventListener('click', updatePreview);
+            copyBtn.addEventListener('click', copyCode);
+            saveBtn.addEventListener('click', saveCode);
+            cancelBtn.addEventListener('click', closeModal);
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.getElementById('html-editor').style.display = 'none';
+                    document.getElementById('css-editor').style.display = 'none';
+                    document.getElementById('js-editor').style.display = 'none';
+                    
+                    if (this.textContent === 'HTML') {
+                        document.getElementById('html-editor').style.display = 'block';
+                        currentTab = 'html';
+                    } else if (this.textContent === 'CSS') {
+                        document.getElementById('css-editor').style.display = 'block';
+                        currentTab = 'css';
+                    } else {
+                        document.getElementById('js-editor').style.display = 'block';
+                        currentTab = 'js';
+                    }
+                });
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            function openModal() {
+                modal.style.display = 'flex';
+            }
+            
+            function closeModal() {
+                modal.style.display = 'none';
+            }
+            
+            function saveCode() {
+                closeModal();
+                showToast('代码已保存');
+            }
+            
+            function updatePreview() {
+                const htmlCode = document.getElementById('html-editor').value;
+                const cssCode = document.getElementById('css-editor').value;
+                const jsCode = document.getElementById('js-editor').value;
+                
+                const preview = document.getElementById('preview');
+                
+                const previewDoc = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <style>${cssCode}</style>
+                    </head>
+                    <body>
+                        ${htmlCode || '<div style="text-align: center; padding: 40px;"><i class="fas fa-code" style="font-size: 50px; color: #3498db; margin-bottom: 20px;"></i><h2>代码预览区域</h2><p>添加一些代码并点击运行查看效果</p></div>'}
+                        <script>${jsCode}<\/script>
+                    </body>
+                    </html>
+                `;
+                
+                preview.innerHTML = '';
+                const iframe = document.createElement('iframe');
+                iframe.style.width = '100%';
+                iframe.style.height = '100%';
+                iframe.style.border = 'none';
+                preview.appendChild(iframe);
+                
+                const iframeDoc = iframe.contentWindow.document;
+                iframeDoc.open();
+                iframeDoc.write(previewDoc);
+                iframeDoc.close();
+                
+                showToast('预览已更新');
+            }
+            
+            function copyCode() {
+                const htmlCode = document.getElementById('html-editor').value;
+                const cssCode = document.getElementById('css-editor').value;
+                const jsCode = document.getElementById('js-editor').value;
+                
+                const combinedCode = `<!DOCTYPE html>
+<html>
+<head>
+    <style>${cssCode}</style>
+</head>
+<body>
+    ${htmlCode}
+    <script>${jsCode}<\/script>
+</body>
+</html>`;
+                
+                const textArea = document.createElement('textarea');
+                textArea.value = combinedCode;
+                document.body.appendChild(textArea);
+                textArea.select();
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        showToast('代码已复制');
+                    } else {
+                        showToast('复制失败');
+                    }
+                } catch (err) {
+                    showToast('复制错误');
+                }
+                
+                document.body.removeChild(textArea);
+            }
+            
+            function showToast(message) {
+                toast.textContent = message;
+                toast.style.display = 'block';
+                
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

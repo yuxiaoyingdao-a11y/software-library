@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极Q工具箱</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Microsoft YaHei', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .feature-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .feature-desc {
+            font-size: 14px;
+            color: #666;
+        }
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            z-index: 100;
+        }
+        
+        /* 弹窗样式 - 缩小版 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 320px; /* 缩小宽度 */
+            max-height: 60vh; /* 缩小高度 */
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transform: translateY(30px);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .modal-header h3 {
+            font-size: 16px; /* 缩小字体 */
+            margin: 0;
+        }
+        
+        .modal-body {
+            padding: 0;
+            max-height: calc(60vh - 60px);
+            overflow-y: auto;
+        }
+        
+        .modal-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px; /* 缩小内边距 */
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .modal-btn:hover {
+            background: #f8f8f8;
+        }
+        
+        .modal-btn:last-child {
+            border-bottom: none;
+        }
+        
+        .modal-btn-icon {
+            width: 30px; /* 缩小图标容器 */
+            height: 30px;
+            border-radius: 8px; /* 缩小圆角 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px; /* 缩小间距 */
+            font-size: 14px; /* 缩小图标 */
+        }
+        
+        .modal-btn-text {
+            flex: 1;
+        }
+        
+        .modal-btn-title {
+            font-weight: bold;
+            font-size: 14px; /* 缩小标题字体 */
+            color: #333;
+            margin-bottom: 2px; /* 缩小间距 */
+        }
+        
+        .modal-btn-desc {
+            font-size: 11px; /* 缩小描述字体 */
+            color: #888;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 10px; /* 向上调整 */
+            right: 10px;
+            width: 25px; /* 缩小关闭按钮 */
+            height: 25px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        /* 功能跳转样式 */
+        .feature-modal {
+            max-width: 85%;
+            max-height: 65vh;
+        }
+        
+        .feature-modal .modal-body {
+            padding: 15px;
+        }
+        
+        .feature-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px; /* 缩小间距 */
+        }
+        
+        .feature-link {
+            display: block;
+            padding: 12px; /* 缩小内边距 */
+            background: #f5f5f5;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px; /* 缩小字体 */
+            transition: background 0.2s, transform 0.2s;
+        }
+        
+        .feature-link:hover {
+            background: #e9e9e9;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 设置按钮 -->
+        <div class="settings-btn" id="settingsBtn">
+            ⚙️
+        </div>
+        
+        <!-- 标题 -->
+        <div class="header">
+            <h1>极Q工具箱</h1>
+            <p>安全实用的QQ辅助工具</p>
+        </div>
+        
+        <!-- 功能列表 -->
+        <div id="features">
+            <!-- 动态生成功能卡片 -->
+        </div>
+    </div>
+    
+    <!-- 设置弹窗 - 缩小版 -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>软件设置</h3>
+                <div class="modal-close" id="closeSettings">×</div>
+            </div>
+            <div class="modal-body">
+                <!-- 精简的按钮列表 -->
+                <div class="modal-btn" id="aboutBtn">
+                    <div class="modal-btn-icon" style="background: #4CAF50; color: white;">
+                        ℹ️
+                    </div>
+                    <div class="modal-btn-text">
+                        <div class="modal-btn-title">关于我们</div>
+                        <div class="modal-btn-desc">了解极Q工具箱详细信息</div>
+                    </div>
+                </div>
+                
+                <div class="modal-btn" id="shareBtn">
+                    <div class="modal-btn-icon" style="background: #2196F3; color: white;">
+                        ↗️
+                    </div>
+                    <div class="modal-btn-text">
+                        <div class="modal-btn-title">分享好友</div>
+                        <div class="modal-btn-desc">将应用分享给朋友</div>
+                    </div>
+                </div>
+                
+                <div class="modal-btn" id="moreBtn">
+                    <div class="modal-btn-icon" style="background: #FF9800; color: white;">
+                        📱
+                    </div>
+                    <div class="modal-btn-text">
+                        <div class="modal-btn-title">更多软件</div>
+                        <div class="modal-btn-desc">探索其他应用</div>
+                    </div>
+                </div>
+                
+                <div class="modal-btn" id="updateBtn">
+                    <div class="modal-btn-icon" style="background: #9C27B0; color: white;">
+                        🔄
+                    </div>
+                    <div class="modal-btn-text">
+                        <div class="modal-btn-title">检测更新</div>
+                        <div class="modal-btn-desc">检查新版本</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 功能跳转弹窗 -->
+    <div class="modal-overlay" id="featureModal">
+        <div class="modal-content feature-modal">
+            <div class="modal-header">
+                <h3 id="featureModalTitle">功能选项</h3>
+                <div class="modal-close" id="closeFeatureModal">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="feature-links" id="featureLinks">
+                    <!-- 动态生成功能跳转链接 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 功能数据
+        const features = [
+            { 
+                title: "透明头像", 
+                desc: "一键制作透明半透明头像并上传",
+                links: [
+                    { name: "在线透明头像制作", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "上传透明头像教程", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "透明头像素材库", url: "https://wwaxd.lanzout.com/b01882oa6b" }
+                ]
+            },
+            { 
+                title: "方块头像", 
+                desc: "修改为正方形QQ头像，新版本支持自定义",
+                links: [
+                    { name: "方块头像生成器", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "自定义方块头像教程", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "热门方块头像模板", url: "https://wwaxd.lanzout.com/b01882oa6b" }
+                ]
+            },
+            { 
+                title: "动态头像", 
+                desc: "修改QQ动态头像",
+                links: [
+                    { name: "动态头像制作工具", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "GIF转动态头像", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "动态头像素材", url: "https://wwaxd.lanzout.com/b01882oa6b" }
+                ]
+            },
+            { 
+                title: "闪照保存", 
+                desc: "保存好友发送的闪照",
+                links: [
+                    { name: "闪照保存教程", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "闪照保存工具下载", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "安全注意事项", url: "https://wwaxd.lanzout.com/b01882oa6b" }
+                ]
+            },
+            { 
+                title: "百变语音", 
+                desc: "更改QQ语音，内置大量语音包",
+                links: [
+                    { name: "语音包下载", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "语音变声教程", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "自定义语音制作", url: "https://wwaxd.lanzout.com/b01882oa6b" }
+                ]
+            },
+            { 
+                title: "DIY聊天气泡", 
+                desc: "设置超长的DIY气泡",
+                links: [
+                    { name: "气泡编辑器", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "气泡样式库", url: "https://wwaxd.lanzout.com/b01882oa6b" },
+                    { name: "气泡使用教程", url: "https://wwaxd.lanzout.com/b01882oa6b" }
+                ]
+            }
+        ];
+        
+        // 弹窗元素
+        const settingsModal = document.getElementById('settingsModal');
+        const featureModal = document.getElementById('featureModal');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const closeSettings = document.getElementById('closeSettings');
+        const closeFeatureModal = document.getElementById('closeFeatureModal');
+        
+        // 设置弹窗按钮
+        const aboutBtn = document.getElementById('aboutBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const moreBtn = document.getElementById('moreBtn');
+        const updateBtn = document.getElementById('updateBtn');
+        
+        // 生成功能卡片
+        function renderFeatures() {
+            const container = document.getElementById('features');
+            container.innerHTML = features.map(feature => `
+                <div class="feature-card" onclick="openFeatureModal('${feature.title}')">
+                    <div class="feature-title">${feature.title}</div>
+                    <div class="feature-desc">${feature.desc}</div>
+                </div>
+            `).join('');
+        }
+        
+        // 打开功能跳转弹窗
+        function openFeatureModal(featureTitle) {
+            const feature = features.find(f => f.title === featureTitle);
+            if (!feature) return;
+            
+            // 设置弹窗标题
+            document.getElementById('featureModalTitle').textContent = feature.title;
+            
+            // 生成跳转链接
+            const linksContainer = document.getElementById('featureLinks');
+            linksContainer.innerHTML = feature.links.map(link => `
+                <a href="${link.url}" target="_blank" class="feature-link">${link.name}</a>
+            `).join('');
+            
+            // 显示弹窗
+            featureModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // 打开设置弹窗
+        function openSettings() {
+            settingsModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // 关闭设置弹窗
+        function closeSettingsModal() {
+            settingsModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // 关闭功能弹窗
+        function closeFeatureModalFunc() {
+            featureModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // 事件监听器
+        settingsBtn.addEventListener('click', openSettings);
+        closeSettings.addEventListener('click', closeSettingsModal);
+        closeFeatureModal.addEventListener('click', closeFeatureModalFunc);
+        
+        // 点击弹窗外部关闭
+        settingsModal.addEventListener('click', function(e) {
+            if (e.target === settingsModal) {
+                closeSettingsModal();
+            }
+        });
+        
+        featureModal.addEventListener('click', function(e) {
+            if (e.target === featureModal) {
+                closeFeatureModalFunc();
+            }
+        });
+        
+        // 设置弹窗按钮点击事件
+        aboutBtn.addEventListener('click', function() {
+            window.open('https://wwaxd.lanzout.com/b01882oa6b', '_blank');
+            closeSettingsModal();
+        });
+        
+        shareBtn.addEventListener('click', function() {
+            window.open('https://wwaxd.lanzout.com/b01882oa6b', '_blank');
+            closeSettingsModal();
+        });
+        
+        moreBtn.addEventListener('click', function() {
+            window.open('https://wwaxd.lanzout.com/b01882oa6b', '_blank');
+            closeSettingsModal();
+        });
+        
+        updateBtn.addEventListener('click', function() {
+            window.open('https://wwaxd.lanzout.com/b01882oa6b', '_blank');
+            closeSettingsModal();
+        });
+        
+        // 页面加载完成后渲染
+        document.addEventListener('DOMContentLoaded', renderFeatures);
+        
+        // 添加键盘支持
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeSettingsModal();
+                closeFeatureModalFunc();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>特晓软件库启动中</title>
+    <style>
+        /* ==================== 全局样式重置 ==================== */
+        * {
+            /* 清除默认边距 */
+            margin: 0;
+            padding: 0;
+            
+            /* 盒模型设置为border-box，便于尺寸计算 */
+            box-sizing: border-box;
+            
+            /* 禁止移动端长按弹出菜单 */
+            -webkit-touch-callout: none;
+            
+            /* 禁止用户选择文本 */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        /* ==================== 页面基础样式 ==================== */
+        body {
+            /* 字体设置 */
+            font-family: 'Arial', sans-serif;
+            
+            /* 背景颜色 */
+            background-color: #f5f5f5;
+            
+            /* 高度设置为视口高度 */
+            height: 100vh;
+            
+            /* 使用flex布局，纵向排列 */
+            display: flex;
+            flex-direction: column;
+            
+            /* 相对定位，为子元素绝对定位提供参考 */
+            position: relative;
+            
+            /* 隐藏溢出内容 */
+            overflow: hidden;
+        }
+        
+        /* ==================== 跳过按钮样式 ==================== */
+        .skip-btn {
+            /* 绝对定位在右上角 */
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            
+            /* 半透明黑色背景 */
+            background-color: rgba(0, 0, 0, 0.3);
+            
+            /* 文字样式 */
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            
+            /* 鼠标指针样式 */
+            cursor: pointer;
+            
+            /* 确保在最上层 */
+            z-index: 10;
+            
+            /* 去除移动端点击高亮 */
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* ==================== 主图片容器 ==================== */
+        .splash-container {
+            /* 占据剩余空间 */
+            flex: 1;
+            
+            /* 宽度填满父容器 */
+            width: 100%;
+            
+            /* 相对定位，为子元素提供定位上下文 */
+            position: relative;
+            
+            /* 隐藏溢出内容 */
+            overflow: hidden;
+        }
+        
+        /* ==================== 启动图片样式 ==================== */
+        .splash-image {
+            /* 尺寸填满容器 */
+            width: 100%;
+            height: 100%;
+            
+            /* 保持比例填充容器 */
+            object-fit: cover;
+            
+            /* 鼠标指针样式 */
+            cursor: pointer;
+        }
+        
+        /* ==================== 底部应用信息区域 ==================== */
+        .app-footer {
+            /* 内边距 */
+            padding: 15px;
+            
+            /* 白色背景 */
+            background-color: white; /* 可以换成其他颜色 黑色black  白色white 红色red  绿色green 蓝色blue  也可以用16进制颜色 #fff #000000 */
+            
+            /* flex布局，水平居中 */
+            display: flex;
+            align-items: center;
+            
+            /* 顶部阴影效果 */
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* ==================== 应用图标样式 ==================== */
+        .app-icon {
+            /* 固定尺寸 */
+            width: 50px;
+            height: 50px;
+            
+            /* 右边距 */
+            margin-right: 15px;
+        }
+        
+        /* ==================== 应用文本容器 ==================== */
+        .app-text {
+            /* 占据剩余宽度 */
+            flex: 1;
+        }
+        
+        /* ==================== 应用名称样式 ==================== */
+        .app-name {
+            /* 字体大小和粗细 */
+            font-size: 16px;
+            font-weight: bold;
+            
+            /* 底部外边距 */
+            margin-bottom: 3px;
+        }
+        
+        /* ==================== 应用描述样式 ==================== */
+        .app-desc {
+            /* 字体大小和颜色 */
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* ==================== 提示信息样式 ==================== */
+        .toast {
+            /* 固定定位居中 */
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            
+            /* 半透明黑色背景 */
+            background-color: rgba(0, 0, 0, 0.7);
+            
+            /* 文字样式 */
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            
+            /* 确保在最上层 */
+            z-index: 100;
+            
+            /* 默认透明 */
+            opacity: 0;
+            
+            /* 淡入淡出效果 */
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- 跳过按钮 -->
+    <button class="skip-btn" id="skipBtn">跳过</button>
+    <!-- 提示信息容器 -->
+    <div class="toast" id="001.html"></div>
+    
+    <!-- 主图片区域 -->
+    <div class="splash-container">
+        <img src="icon.png" alt="App Splash Image" class="splash-image" id="splashImage">
+    </div>
+    
+    <!-- 底部应用信息 -->
+    <div class="app-footer">
+        <div class="app-text">
+            <div class="app-name">特晓软件库v1.8进入中</div>
+            <div class="app-desc">【认准特晓软件库】</div>
+        </div>
+    </div>
+
+    <script>
+    
+            /**
+         * 生成3-5秒之间的随机时间
+         * @return {number} 毫秒数
+         */
+        function getRandomTime() {
+            const options = [3000, 3500, 4000, 4500, 5000]; // 可选时间值数组
+            const randomIndex = Math.floor(Math.random() * options.length); // 随机索引
+            return options[randomIndex]; // 返回随机选择的时间
+        }
+        
+        // 初始化变量
+        const delay = getRandomTime(); // 获取随机延迟时间
+        let timer = setTimeout(redirect, delay); // 设置跳转定时器
+        const toast = document.getElementById('toast'); // 提示元素
+        let longPressTimer; // 长按计时器
+        let clickCount = 0; // 点击计数器
+        let lastClickTime = 0; // 上次点击时间戳
+        const clickThreshold = 3; // 触发跳转需要的点击次数
+        const clickInterval = 1000; // 点击间隔(毫秒)
+        
+        /**
+         * 显示提示信息
+         * @param {string} message 要显示的信息
+         */
+        function showToast(message) {
+            toast.textContent = message; // 设置提示内容
+            toast.style.opacity = 1; // 显示提示
+            setTimeout(() => {
+                toast.style.opacity = 0; // 1秒后淡出
+            }, 1000);
+        }
+        
+        // 图片点击事件处理
+        document.getElementById('splashImage').addEventListener('click', function() {
+            const now = Date.now(); // 当前时间戳
+            
+            // 如果超过间隔时间，重置计数
+            if (now - lastClickTime > clickInterval) {
+                clickCount = 0;
+            }
+            
+            clickCount++; // 增加点击计数
+            lastClickTime = now; // 更新最后点击时间
+            
+            // 显示点击提示
+            showToast(`已点击 ${clickCount}/${clickThreshold}`);
+            
+            // 达到点击次数后跳转
+            if (clickCount >= clickThreshold) {
+                clearTimeout(timer); // 清除自动跳转定时器
+                window.location.href = '001.html'; // 点图片跳转到目标页面
+            }
+        });
+        
+        // 长按事件处理 - 触摸开始
+        document.getElementById('splashImage').addEventListener('touchstart', function() {
+            longPressTimer = setTimeout(() => {
+                showToast('嗯？'); // 500ms后显示长按提示
+            }, 500);
+        });
+        
+        // 长按事件处理 - 触摸结束
+        document.getElementById('splashImage').addEventListener('touchend', function() {
+            clearTimeout(longPressTimer); // 清除长按计时器
+        });
+        
+        // 跳过按钮点击事件
+        document.getElementById('skipBtn').addEventListener('click', function() {
+            clearTimeout(timer); // 清除自动跳转定时器
+            redirect(); // 立即跳转
+        });
+        
+        /**
+         * 跳转函数
+         */
+        function redirect() {
+            window.location.href = '001.html'; // 跳转页面
+        }
+        
+        // 跳过按钮倒计时显示
+        let countdown = Math.ceil(delay / 1000); // 计算秒数
+        const skipBtn = document.getElementById('skipBtn');
+        skipBtn.textContent = `跳过 ${countdown}`; // 初始显示
+        
+        // 倒计时定时器
+        const countdownInterval = setInterval(() => {
+            countdown--; // 减少秒数
+            if (countdown > 0) {
+                skipBtn.textContent = `跳过 ${countdown}`; // 更新显示
+            } else {
+                clearInterval(countdownInterval); // 倒计时结束清除定时器
+            }
+        }, 1000);
+        
+        
+        
+        // 获取图片元素
+const splashImage = document.getElementById('splashImage');
+let isResetting = false; // 标记是否正在重置计时器
+
+// 图片点击事件处理 - 重置跳转时间
+splashImage.addEventListener('click', function() {
+    // 如果正在重置，则忽略后续点击
+    if (isResetting) return;
+    
+    // 设置重置标记
+    isResetting = true;
+    
+    // 清除原有定时器
+    clearTimeout(timer);
+    clearInterval(countdownInterval);
+    
+    // 设置新的10秒跳转定时器
+    timer = setTimeout(redirect, 10000);
+    
+    // 更新倒计时显示为10秒
+    countdown = 10;
+    skipBtn.textContent = `跳过 ${countdown}`;
+    
+    // 重新开始倒计时
+    countdownInterval = setInterval(() => {
+        countdown--;
+        if (countdown > 0) {
+            skipBtn.textContent = `跳过 ${countdown}`;
+        } else {
+            clearInterval(countdownInterval);
+        }
+    }, 1000);
+    
+    // 重置完成后解除标记
+    setTimeout(() => {
+        isResetting = false;
+    }, 300); // 300ms内不会重复响应点击
+});
+
+    </script>
+</body>
+</html>
+<!-- 😈 -->

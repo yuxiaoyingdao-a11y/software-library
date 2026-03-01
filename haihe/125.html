@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>零钱明细</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #ffffff;
+            color: #333;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #fff;
+        }
+        
+        .back-button {
+            font-size: 24px;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        .header-title {
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #fff;
+            padding: 40px 20px 20px;
+        }
+        
+        .money-icon {
+            width: 60px;
+            height: 60px;
+            background-color: #ffcc00;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .money-icon i {
+            font-size: 32px;
+            color: white;
+        }
+        
+        .money-title {
+            font-size: 16px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+        
+        .money-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 40px;
+            cursor: pointer;
+        }
+        
+        .buttons {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .button {
+            width: 40%;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .recharge {
+            background-color: #3adb76;
+            color: white;
+        }
+        
+        .withdraw {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .footer {
+            padding: 20px;
+            text-align: center;
+            background-color: #fff;
+            margin-top: 20px;
+        }
+        
+        .faq {
+            color: #337ab7;
+            font-size: 14px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        
+        .provider {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .amount-input {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            padding: 10px;
+            font-size: 36px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .close-button {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background-color: #3adb76;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-button" id="back-button">&lt;</div>
+        <div class="header-title" id="header-title">零钱明细</div>
+    </div>
+    
+    <div class="content">
+        <div class="money-icon">
+            <i>¥</i>
+        </div>
+        <div class="money-title">我的零钱</div>
+        <div class="money-amount" id="money-amount" ondblclick="showInput()">¥101.69</div>
+    </div>
+    
+    <div class="buttons">
+        <button class="button recharge" onclick="updateAmount()">充值</button>
+        <button class="button withdraw">提现</button>
+    </div>
+    
+    <div class="footer">
+        <div class="faq" onclick="window.location.href='https://link3.cc/xhnb888'">常见问题</div>
+        <div class="provider">本服务由财付通提供</div>
+    </div>
+    
+    <input type="number" class="amount-input" id="amount-input" placeholder="输入金额">
+    
+    <!-- 弹窗 -->
+    <div class="modal" id="backModal">
+        <div class="modal-content">
+            <h3>提示</h3>
+            <p>此功能可以用来装逼，展示给朋友们看你的"丰厚"零钱！</p>
+            <p>双击金额可以自定义修改，让朋友们误以为你真的很有钱~</p>
+            <p>快去分享给你的朋友，让他们也来体验一下吧！</p>
+            <button class="close-button" onclick="closeModal('backModal')">关闭</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="titleModal">
+        <div class="modal-content">
+            <h3>零钱明细</h3>
+            <p>这是一个零钱明细页面，用于展示您的零钱信息。</p>
+            <p>您可以双击金额数字来自定义修改零钱金额。</p>
+            <p>通过自定义金额，您可以轻松地向朋友们展示您的"财富实力"。</p>
+            <p>此页面设计简洁大方，是您日常装逼的必备工具！</p>
+            <button class="close-button" onclick="closeModal('titleModal')">关闭</button>
+        </div>
+    </div>
+    
+    <script>
+        function showInput() {
+            const moneyAmount = document.getElementById('money-amount');
+            const amountInput = document.getElementById('amount-input');
+            
+            amountInput.value = moneyAmount.textContent.replace('¥', '');
+            amountInput.style.display = 'block';
+            amountInput.focus();
+        }
+        
+        function updateAmount() {
+            const amountInput = document.getElementById('amount-input');
+            const moneyAmount = document.getElementById('money-amount');
+            
+            if (amountInput.value) {
+                moneyAmount.textContent = `¥${parseFloat(amountInput.value).toFixed(2)}`;
+            }
+            
+            amountInput.style.display = 'none';
+        }
+        
+        document.getElementById('amount-input').addEventListener('blur', updateAmount);
+        
+        
+        document.getElementById('back-button').addEventListener('click', function() {
+            document.getElementById('backModal').style.display = 'flex';
+        });
+        
+        document.getElementById('header-title').addEventListener('click', function() {
+            document.getElementById('titleModal').style.display = 'flex';
+        });
+        
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>滑动解锁</title>
+    <style>
+        /* 独立滑动解锁组件样式 - 不会影响页面其他元素 */
+        .slider-unlock-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999; /* 确保在最顶层 */
+        }
+        
+        .slider-unlock-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .slider-unlock-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .slider-unlock-desc {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+        
+        .slider-track {
+            width: 100%;
+            height: 50px;
+            background: #f0f0f0;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .slider-thumb {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            border-radius: 50%;
+            position: absolute;
+            left: 0;
+            top: 0;
+            cursor: grab;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+            user-select: none;
+        }
+        
+        .slider-progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(to right, #a1c4fd, #c2e9fb);
+            transition: width 0.3s;
+        }
+        
+        .slider-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            line-height: 50px;
+            color: #888;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .slider-success {
+            color: #4CAF50;
+            font-weight: bold;
+            margin-top: 15px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <!-- 独立滑动解锁组件 -->
+    <div id="sliderUnlock" class="slider-unlock-container">
+        <div class="slider-unlock-box">
+            <h2 class="slider-unlock-title">请滑动解锁</h2>
+            <p class="slider-unlock-desc">拖动滑块到最右侧以继续</p>
+            <div class="slider-track">
+                <div class="slider-thumb" id="sliderThumb"></div>
+                <div class="slider-progress" id="sliderProgress"></div>
+                <div class="slider-text">滑动解锁</div>
+            </div>
+            <div class="slider-success" id="sliderSuccess">验证成功！</div>
+        </div>
+    </div>
+     <!-- 尾 -->
+     
+    <script>
+        // 独立滑动解锁组件逻辑
+        (function() {
+            const sliderThumb = document.getElementById('sliderThumb');
+            const sliderProgress = document.getElementById('sliderProgress');
+            const sliderSuccess = document.getElementById('sliderSuccess');
+            const sliderUnlock = document.getElementById('sliderUnlock');
+            const testBtn = document.getElementById('testBtn');
+            
+            let isDragging = false;
+            let startX = 0;
+            let thumbX = 0;
+            let trackWidth = sliderThumb.parentElement.offsetWidth - sliderThumb.offsetWidth;
+            
+            // 初始化事件监听
+            function initSlider() {
+                sliderThumb.addEventListener('mousedown', onDragStart);
+                document.addEventListener('mousemove', onDragging);
+                document.addEventListener('mouseup', onDragEnd);
+                
+                sliderThumb.addEventListener('touchstart', onDragStart, { passive: false });
+                document.addEventListener('touchmove', onDragging, { passive: false });
+                document.addEventListener('touchend', onDragEnd);
+                
+                window.addEventListener('resize', function() {
+                    trackWidth = sliderThumb.parentElement.offsetWidth - sliderThumb.offsetWidth;
+                });
+            }
+            
+            function onDragStart(e) {
+                isDragging = true;
+                startX = e.clientX || e.touches[0].clientX;
+                thumbX = sliderThumb.offsetLeft;
+                sliderThumb.style.cursor = 'grabbing';
+                e.preventDefault();
+            }
+            
+            function onDragging(e) {
+                if (!isDragging) return;
+                
+                const clientX = e.clientX || e.touches[0].clientX;
+                let x = clientX - startX + thumbX;
+                x = Math.max(0, Math.min(x, trackWidth));
+                
+                sliderThumb.style.left = x + 'px';
+                sliderProgress.style.width = x + 'px';
+                
+                if (x >= trackWidth * 0.95) {
+                    unlockSuccess();
+                }
+                
+                e.preventDefault();
+            }
+            
+            function onDragEnd() {
+                if (!isDragging) return;
+                isDragging = false;
+                sliderThumb.style.cursor = 'grab';
+                
+                if (sliderThumb.offsetLeft < trackWidth * 0.95) {
+                    resetSlider();
+                }
+            }
+            
+            function resetSlider() {
+                sliderThumb.style.transition = 'left 0.4s ease-out';
+                sliderProgress.style.transition = 'width 0.4s ease-out';
+                
+                sliderThumb.style.left = '0';
+                sliderProgress.style.width = '0';
+                
+                setTimeout(() => {
+                    sliderThumb.style.transition = '';
+                    sliderProgress.style.transition = '';
+                }, 400);
+            }
+            
+            function unlockSuccess() {
+                isDragging = false;
+                sliderSuccess.style.opacity = '1';
+                
+                setTimeout(() => {
+                    sliderUnlock.style.opacity = '0';
+                    setTimeout(() => {
+                        sliderUnlock.style.display = 'none';
+                        
+                        // 解锁后可以添加回调函数
+                        if (typeof window.onUnlockSuccess === 'function') {
+                            window.onUnlockSuccess();
+                        }
+                    }, 500);
+                }, 1000);
+            }
+            
+            // 初始化组件
+            initSlider();
+            
+            // 测试按钮 - 仅用于演示
+            testBtn.addEventListener('click', function() {
+                alert('页面已解锁，按钮功能正常！');
+            });
+            
+            // 提供外部控制方法
+            window.sliderUnlock = {
+                show: function() {
+                    sliderUnlock.style.display = 'flex';
+                    sliderUnlock.style.opacity = '1';
+                    resetSlider();
+                },
+                hide: function() {
+                    sliderUnlock.style.opacity = '0';
+                    setTimeout(() => {
+                        sliderUnlock.style.display = 'none';
+                    }, 500);
+                }
+            };
+        })();
+    </script>
+</body>
+</html>

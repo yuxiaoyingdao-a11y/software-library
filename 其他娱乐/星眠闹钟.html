@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MD3 闹钟应用</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <style>
+        :root {
+            /* MD3 动态色彩系统 - 亮色主题 */
+            --primary: #6750A4;
+            --on-primary: #FFFFFF;
+            --primary-container: #EADDFF;
+            --on-primary-container: #21005D;
+            --secondary: #625B71;
+            --on-secondary: #FFFFFF;
+            --secondary-container: #E8DEF8;
+            --on-secondary-container: #1D192B;
+            --surface: #FEF7FF;
+            --surface-dim: #DED8E1;
+            --surface-bright: #FEF7FF;
+            --surface-container-lowest: #FFFFFF;
+            --surface-container-low: #F7F2FA;
+            --surface-container: #F3EDF7;
+            --surface-container-high: #ECE6F0;
+            --on-surface: #1D1B20;
+            --on-surface-variant: #49454F;
+            --outline: #79747E;
+            --outline-variant: #CAC4D0;
+            
+            /* 阴影 */
+            --elevation-1: 0px 1px 3px 1px rgba(0, 0, 0, 0.15), 0px 1px 2px rgba(0, 0, 0, 0.3);
+            --elevation-2: 0px 2px 6px 2px rgba(0, 0, 0, 0.15), 0px 1px 2px rgba(0, 0, 0, 0.3);
+            --elevation-3: 0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px rgba(0, 0, 0, 0.3);
+            
+            /* 圆角 */
+            --radius-small: 4px;
+            --radius-medium: 8px;
+            --radius-large: 16px;
+            --radius-extra-large: 28px;
+            
+            /* 字体 */
+            --font-family: 'Roboto', sans-serif;
+            
+            /* 动画 */
+            --transition: 0.2s cubic-bezier(0.2, 0, 0, 1);
+        }
+        
+        .dark-theme {
+            /* MD3 动态色彩系统 - 暗色主题 */
+            --primary: #D0BCFF;
+            --on-primary: #371E73;
+            --primary-container: #4F378B;
+            --on-primary-container: #EADDFF;
+            --secondary: #CCC2DC;
+            --on-secondary: #332D41;
+            --secondary-container: #4A4458;
+            --on-secondary-container: #E8DEF8;
+            --surface: #141218;
+            --surface-dim: #141218;
+            --surface-bright: #3B383E;
+            --surface-container-lowest: #0F0D13;
+            --surface-container-low: #1D1B20;
+            --surface-container: #211F26;
+            --surface-container-high: #2B2930;
+            --on-surface: #E6E1E5;
+            --on-surface-variant: #CAC4D0;
+            --outline: #938F99;
+            --outline-variant: #49454F;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-family);
+        }
+        
+        body {
+            background-color: var(--surface);
+            color: var(--on-surface);
+            transition: background-color var(--transition), color var(--transition);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 头部 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            margin-bottom: 20px;
+        }
+        
+        .app-title {
+            font-size: 32px;
+            font-weight: 400;
+            color: var(--on-surface);
+        }
+        
+        /* 主题切换按钮 */
+        .theme-toggle {
+            background-color: var(--secondary-container);
+            color: var(--on-secondary-container);
+            border: none;
+            border-radius: var(--radius-extra-large);
+            width: 56px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color var(--transition);
+            box-shadow: var(--elevation-1);
+        }
+        
+        .theme-toggle:hover {
+            background-color: var(--secondary);
+        }
+        
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+        
+        /* 当前时间显示 */
+        .current-time-section {
+            background-color: var(--primary-container);
+            color: var(--on-primary-container);
+            border-radius: var(--radius-large);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--elevation-1);
+            text-align: center;
+        }
+        
+        .current-time-label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+        
+        .current-time {
+            font-size: 48px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+        
+        .current-date {
+            font-size: 16px;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+        
+        /* 闹钟列表 */
+        .alarms-section {
+            margin-bottom: 32px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 16px;
+            color: var(--on-surface);
+        }
+        
+        .alarms-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .alarm-item {
+            background-color: var(--surface-container);
+            border-radius: var(--radius-large);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--elevation-1);
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+        
+        .alarm-item:hover {
+            box-shadow: var(--elevation-2);
+            transform: translateY(-2px);
+        }
+        
+        .alarm-item.active {
+            border-left: 6px solid var(--primary);
+        }
+        
+        .alarm-info {
+            flex-grow: 1;
+        }
+        
+        .alarm-time {
+            font-size: 40px;
+            font-weight: 400;
+            color: var(--on-surface);
+        }
+        
+        .alarm-label {
+            font-size: 14px;
+            color: var(--on-surface-variant);
+            margin-top: 4px;
+        }
+        
+        .alarm-days {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+        }
+        
+        .day-chip {
+            background-color: var(--surface-container-high);
+            color: var(--on-surface-variant);
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: var(--radius-small);
+        }
+        
+        .day-chip.active {
+            background-color: var(--primary);
+            color: var(--on-primary);
+        }
+        
+        /* 开关控件 */
+        .alarm-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 32px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--outline-variant);
+            transition: var(--transition);
+            border-radius: var(--radius-extra-large);
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: var(--surface-container-lowest);
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+        
+        .icon-button {
+            background-color: transparent;
+            color: var(--on-surface-variant);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color var(--transition);
+        }
+        
+        .icon-button:hover {
+            background-color: var(--surface-container-high);
+        }
+        
+        .icon-button:active {
+            background-color: var(--outline-variant);
+        }
+        
+        /* 添加闹钟按钮 */
+        .add-alarm-section {
+            position: fixed;
+            bottom: 24px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .add-alarm-button {
+            background-color: var(--primary);
+            color: var(--on-primary);
+            border: none;
+            border-radius: var(--radius-extra-large);
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: var(--elevation-3);
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+        
+        .add-alarm-button:hover {
+            background-color: var(--primary-container);
+            color: var(--on-primary-container);
+            box-shadow: var(--elevation-2);
+        }
+        
+        .add-alarm-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: var(--surface);
+            border-radius: var(--radius-large);
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--elevation-3);
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background-color: var(--primary-container);
+            color: var(--on-primary-container);
+            padding: 24px;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 400;
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--on-surface-variant);
+        }
+        
+        .time-input {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            border: 2px solid var(--outline-variant);
+            border-radius: var(--radius-medium);
+            background-color: transparent;
+            color: var(--on-surface);
+            transition: border-color var(--transition);
+        }
+        
+        .time-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .days-selector {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .day-select-button {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--outline-variant);
+            background-color: transparent;
+            color: var(--on-surface);
+            border-radius: var(--radius-medium);
+            cursor: pointer;
+            transition: background-color var(--transition), border-color var(--transition);
+        }
+        
+        .day-select-button.selected {
+            background-color: var(--primary);
+            color: var(--on-primary);
+            border-color: var(--primary);
+        }
+        
+        .modal-footer {
+            padding: 16px 24px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        .button {
+            padding: 10px 24px;
+            border-radius: var(--radius-large);
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: background-color var(--transition);
+        }
+        
+        .button-text {
+            background-color: transparent;
+            color: var(--primary);
+        }
+        
+        .button-text:hover {
+            background-color: var(--primary-container);
+        }
+        
+        .button-filled {
+            background-color: var(--primary);
+            color: var(--on-primary);
+        }
+        
+        .button-filled:hover {
+            background-color: var(--primary-container);
+            color: var(--on-primary-container);
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--on-surface-variant);
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .alarm-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .alarm-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .alarm-time {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1 class="app-title">闹钟</h1>
+            <button class="theme-toggle" id="themeToggle">
+                <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+            </button>
+        </div>
+        
+        <!-- 当前时间 -->
+        <div class="current-time-section">
+            <div class="current-time-label">当前时间</div>
+            <div class="current-time" id="currentTime">00:00:00</div>
+            <div class="current-date" id="currentDate">2023年1月1日 星期一</div>
+        </div>
+        
+        <!-- 闹钟列表 -->
+        <div class="alarms-section">
+            <h2 class="section-title">我的闹钟</h2>
+            <div class="alarms-list" id="alarmsList">
+                <!-- 闹钟项目将通过JavaScript动态添加 -->
+                <div class="empty-state" id="emptyState">
+                    <span class="material-symbols-outlined empty-state-icon">schedule</span>
+                    <p>暂无闹钟</p>
+                    <p>点击下方按钮添加第一个闹钟</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 添加闹钟按钮 -->
+        <div class="add-alarm-section">
+            <button class="add-alarm-button" id="addAlarmButton">
+                <span class="material-symbols-outlined">add</span>
+                添加闹钟
+            </button>
+        </div>
+    </div>
+    
+    <!-- 添加/编辑闹钟模态框 -->
+    <div class="modal" id="alarmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">添加闹钟</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="alarmTime">时间</label>
+                    <input type="time" class="time-input" id="alarmTime" value="07:30">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="alarmLabel">标签</label>
+                    <input type="text" class="time-input" id="alarmLabel" placeholder="闹钟标签 (可选)" maxlength="30">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">重复</label>
+                    <div class="days-selector" id="daysSelector">
+                        <!-- 星期按钮将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="button button-text" id="cancelButton">取消</button>
+                <button class="button button-filled" id="saveButton">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 全局变量
+        let alarms = [];
+        let isEditing = false;
+        let editingIndex = -1;
+        let selectedDays = [];
+        
+        // DOM元素
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const currentTimeElement = document.getElementById('currentTime');
+        const currentDateElement = document.getElementById('currentDate');
+        const alarmsList = document.getElementById('alarmsList');
+        const emptyState = document.getElementById('emptyState');
+        const addAlarmButton = document.getElementById('addAlarmButton');
+        const alarmModal = document.getElementById('alarmModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const alarmTimeInput = document.getElementById('alarmTime');
+        const alarmLabelInput = document.getElementById('alarmLabel');
+        const daysSelector = document.getElementById('daysSelector');
+        const cancelButton = document.getElementById('cancelButton');
+        const saveButton = document.getElementById('saveButton');
+        
+        // 星期数据
+        const daysOfWeek = ['日', '一', '二', '三', '四', '五', '六'];
+        const daysFull = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        
+        // 初始化
+        function init() {
+            // 从本地存储加载闹钟
+            loadAlarmsFromStorage();
+            
+            // 初始化星期选择器
+            initDaysSelector();
+            
+            // 更新当前时间
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            
+            // 设置事件监听器
+            setupEventListeners();
+            
+            // 渲染闹钟列表
+            renderAlarmsList();
+            
+            // 检查闹钟是否应该响铃
+            setInterval(checkAlarms, 1000);
+        }
+        
+        // 初始化星期选择器
+        function initDaysSelector() {
+            daysSelector.innerHTML = '';
+            daysOfWeek.forEach((day, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'day-select-button';
+                button.textContent = day;
+                button.dataset.index = index;
+                
+                button.addEventListener('click', () => {
+                    button.classList.toggle('selected');
+                    const dayIndex = parseInt(button.dataset.index);
+                    
+                    if (selectedDays.includes(dayIndex)) {
+                        selectedDays = selectedDays.filter(d => d !== dayIndex);
+                    } else {
+                        selectedDays.push(dayIndex);
+                    }
+                });
+                
+                daysSelector.appendChild(button);
+            });
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 主题切换
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // 添加闹钟按钮
+            addAlarmButton.addEventListener('click', () => openAlarmModal());
+            
+            // 模态框按钮
+            cancelButton.addEventListener('click', closeAlarmModal);
+            saveButton.addEventListener('click', saveAlarm);
+            
+            // 点击模态框外部关闭
+            alarmModal.addEventListener('click', (e) => {
+                if (e.target === alarmModal) {
+                    closeAlarmModal();
+                }
+            });
+        }
+        
+        // 切换主题
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.classList.contains('dark-theme');
+            
+            if (isDark) {
+                body.classList.remove('dark-theme');
+                body.classList.add('light-theme');
+                themeIcon.textContent = 'dark_mode';
+            } else {
+                body.classList.remove('light-theme');
+                body.classList.add('dark-theme');
+                themeIcon.textContent = 'light_mode';
+            }
+            
+            // 保存主题偏好到本地存储
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+        }
+        
+        // 更新当前时间
+        function updateCurrentTime() {
+            const now = new Date();
+            
+            // 格式化时间
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            
+            currentTimeElement.textContent = `${hours}:${minutes}:${seconds}`;
+            
+            // 格式化日期
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const dayOfWeek = daysFull[now.getDay()];
+            
+            currentDateElement.textContent = `${year}年${month}月${day}日 ${dayOfWeek}`;
+        }
+        
+        // 打开闹钟模态框
+        function openAlarmModal(alarmIndex = -1) {
+            isEditing = alarmIndex >= 0;
+            editingIndex = alarmIndex;
+            
+            // 设置模态框标题
+            modalTitle.textContent = isEditing ? '编辑闹钟' : '添加闹钟';
+            
+            // 重置表单
+            selectedDays = [];
+            
+            if (isEditing) {
+                // 编辑现有闹钟
+                const alarm = alarms[alarmIndex];
+                alarmTimeInput.value = alarm.time;
+                alarmLabelInput.value = alarm.label || '';
+                selectedDays = [...alarm.days];
+            } else {
+                // 添加新闹钟 - 默认时间为当前时间+5分钟
+                const now = new Date();
+                now.setMinutes(now.getMinutes() + 5);
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                
+                alarmTimeInput.value = `${hours}:${minutes}`;
+                alarmLabelInput.value = '';
+                selectedDays = [];
+            }
+            
+            // 更新星期选择器状态
+            updateDaysSelector();
+            
+            // 显示模态框
+            alarmModal.style.display = 'flex';
+            
+            // 聚焦到时间输入
+            setTimeout(() => alarmTimeInput.focus(), 100);
+        }
+        
+        // 更新星期选择器
+        function updateDaysSelector() {
+            const dayButtons = daysSelector.querySelectorAll('.day-select-button');
+            dayButtons.forEach((button, index) => {
+                if (selectedDays.includes(index)) {
+                    button.classList.add('selected');
+                } else {
+                    button.classList.remove('selected');
+                }
+            });
+        }
+        
+        // 关闭闹钟模态框
+        function closeAlarmModal() {
+            alarmModal.style.display = 'none';
+        }
+        
+        // 保存闹钟
+        function saveAlarm() {
+            const time = alarmTimeInput.value;
+            const label = alarmLabelInput.value.trim();
+            
+            if (!time) {
+                alert('请选择时间');
+                return;
+            }
+            
+            const alarm = {
+                id: isEditing ? alarms[editingIndex].id : Date.now(),
+                time,
+                label: label || '闹钟',
+                days: [...selectedDays].sort((a, b) => a - b),
+                active: isEditing ? alarms[editingIndex].active : true
+            };
+            
+            if (isEditing) {
+                alarms[editingIndex] = alarm;
+            } else {
+                alarms.push(alarm);
+            }
+            
+            // 保存到本地存储
+            saveAlarmsToStorage();
+            
+            // 重新渲染闹钟列表
+            renderAlarmsList();
+            
+            // 关闭模态框
+            closeAlarmModal();
+        }
+        
+        // 切换闹钟状态
+        function toggleAlarm(index) {
+            alarms[index].active = !alarms[index].active;
+            saveAlarmsToStorage();
+            renderAlarmsList();
+        }
+        
+        // 删除闹钟
+        function deleteAlarm(index) {
+            if (confirm('确定要删除这个闹钟吗？')) {
+                alarms.splice(index, 1);
+                saveAlarmsToStorage();
+                renderAlarmsList();
+            }
+        }
+        
+        // 渲染闹钟列表
+        function renderAlarmsList() {
+            // 清空列表
+            alarmsList.innerHTML = '';
+            
+            if (alarms.length === 0) {
+                // 显示空状态
+                alarmsList.appendChild(emptyState);
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            // 隐藏空状态
+            emptyState.style.display = 'none';
+            
+            // 按时间排序闹钟
+            const sortedAlarms = [...alarms].sort((a, b) => {
+                const timeA = a.time.replace(':', '');
+                const timeB = b.time.replace(':', '');
+                return parseInt(timeA) - parseInt(timeB);
+            });
+            
+            // 创建闹钟项目
+            sortedAlarms.forEach((alarm, index) => {
+                const originalIndex = alarms.findIndex(a => a.id === alarm.id);
+                const alarmItem = document.createElement('div');
+                alarmItem.className = `alarm-item ${alarm.active ? 'active' : ''}`;
+                
+                // 格式化时间显示
+                const [hours, minutes] = alarm.time.split(':');
+                const period = parseInt(hours) >= 12 ? 'PM' : 'AM';
+                const displayHours = parseInt(hours) % 12 || 12;
+                
+                // 格式化重复日期
+                let daysText = '';
+                if (alarm.days.length === 0) {
+                    daysText = '仅一次';
+                } else if (alarm.days.length === 7) {
+                    daysText = '每天';
+                } else if (alarm.days.length === 2 && alarm.days.includes(5) && alarm.days.includes(6)) {
+                    daysText = '周末';
+                } else if (alarm.days.length === 5 && !alarm.days.includes(5) && !alarm.days.includes(6)) {
+                    daysText = '工作日';
+                } else {
+                    daysText = alarm.days.map(day => daysOfWeek[day]).join(' ');
+                }
+                
+                alarmItem.innerHTML = `
+                    <div class="alarm-info">
+                        <div class="alarm-time">${displayHours}:${minutes} <span style="font-size: 16px; color: var(--on-surface-variant)">${period}</span></div>
+                        <div class="alarm-label">${alarm.label}</div>
+                        <div class="alarm-days">
+                            ${alarm.days.map(day => 
+                                `<span class="day-chip ${alarm.active ? 'active' : ''}">${daysOfWeek[day]}</span>`
+                            ).join('')}
+                            ${alarm.days.length === 0 ? '<span class="day-chip">一次</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="alarm-controls">
+                        <label class="switch">
+                            <input type="checkbox" ${alarm.active ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                        <button class="icon-button edit-button" title="编辑">
+                            <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <button class="icon-button delete-button" title="删除">
+                            <span class="material-symbols-outlined">delete</span>
+                        </button>
+                    </div>
+                `;
+                
+                // 添加事件监听器
+                const toggleSwitch = alarmItem.querySelector('input[type="checkbox"]');
+                toggleSwitch.addEventListener('change', () => toggleAlarm(originalIndex));
+                
+                const editButton = alarmItem.querySelector('.edit-button');
+                editButton.addEventListener('click', () => openAlarmModal(originalIndex));
+                
+                const deleteButton = alarmItem.querySelector('.delete-button');
+                deleteButton.addEventListener('click', () => deleteAlarm(originalIndex));
+                
+                alarmsList.appendChild(alarmItem);
+            });
+        }
+        
+        // 检查闹钟是否应该响铃
+        function checkAlarms() {
+            const now = new Date();
+            const currentDay = now.getDay(); // 0-6, 0=周日
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentSecond = now.getSeconds();
+            
+            // 只在整分钟检查（秒为0时）
+            if (currentSecond !== 0) return;
+            
+            alarms.forEach(alarm => {
+                if (!alarm.active) return;
+                
+                const [alarmHour, alarmMinute] = alarm.time.split(':').map(Number);
+                
+                // 检查时间是否匹配
+                const timeMatches = currentHour === alarmHour && currentMinute === alarmMinute;
+                
+                if (!timeMatches) return;
+                
+                // 检查日期是否匹配
+                let dateMatches = false;
+                
+                if (alarm.days.length === 0) {
+                    // 仅一次闹钟 - 需要检查是否已触发过
+                    if (!alarm.triggered) {
+                        dateMatches = true;
+                        alarm.triggered = true;
+                        saveAlarmsToStorage();
+                    }
+                } else {
+                    // 重复闹钟 - 检查当前星期几是否在选中日期中
+                    dateMatches = alarm.days.includes(currentDay);
+                }
+                
+                if (dateMatches) {
+                    triggerAlarm(alarm);
+                }
+            });
+        }
+        
+        // 触发闹钟
+        function triggerAlarm(alarm) {
+            // 这里可以播放声音或显示通知
+            // 由于浏览器限制，我们需要用户交互才能播放声音
+            // 所以我们只显示一个通知
+            
+            if (Notification.permission === "granted") {
+                new Notification(`闹钟 - ${alarm.label}`, {
+                    body: `现在是 ${alarm.time}`,
+                    icon: "https://cdn-icons-png.flaticon.com/512/3208/3208720.png"
+                });
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        new Notification(`闹钟 - ${alarm.label}`, {
+                            body: `现在是 ${alarm.time}`,
+                            icon: "https://cdn-icons-png.flaticon.com/512/3208/3208720.png"
+                        });
+                    }
+                });
+            }
+            
+            // 在页面上显示一个临时提示
+            showAlarmNotification(alarm);
+        }
+        
+        // 显示闹钟通知
+        function showAlarmNotification(alarm) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: var(--primary-container);
+                color: var(--on-primary-container);
+                padding: 16px;
+                border-radius: var(--radius-large);
+                box-shadow: var(--elevation-3);
+                z-index: 1000;
+                max-width: 300px;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            notification.innerHTML = `
+                <div style="font-weight: 500; margin-bottom: 4px;">⏰ ${alarm.label}</div>
+                <div style="font-size: 14px;">现在是 ${alarm.time}，闹钟响了！</div>
+                <button id="closeNotification" style="position: absolute; top: 8px; right: 8px; background: none; border: none; color: inherit; cursor: pointer;">×</button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // 添加关闭按钮事件
+            notification.querySelector('#closeNotification').addEventListener('click', () => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // 5秒后自动关闭
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOut 0.3s ease-out';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+        }
+        
+        // 保存闹钟到本地存储
+        function saveAlarmsToStorage() {
+            localStorage.setItem('alarms', JSON.stringify(alarms));
+        }
+        
+        // 从本地存储加载闹钟
+        function loadAlarmsFromStorage() {
+            const savedAlarms = localStorage.getItem('alarms');
+            if (savedAlarms) {
+                alarms = JSON.parse(savedAlarms);
+            } else {
+                // 如果没有保存的闹钟，创建一些示例数据
+                alarms = [
+                    {
+                        id: 1,
+                        time: "07:30",
+                        label: "起床",
+                        days: [1, 2, 3, 4, 5], // 周一至周五
+                        active: true
+                    },
+                    {
+                        id: 2,
+                        time: "22:00",
+                        label: "睡觉提醒",
+                        days: [0, 1, 2, 3, 4, 5, 6], // 每天
+                        active: true
+                    },
+                    {
+                        id: 3,
+                        time: "12:00",
+                        label: "午餐时间",
+                        days: [1, 2, 3, 4, 5], // 周一至周五
+                        active: false
+                    }
+                ];
+                saveAlarmsToStorage();
+            }
+        }
+        
+        // 加载保存的主题
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.remove('light-theme');
+                document.body.classList.add('dark-theme');
+                themeIcon.textContent = 'light_mode';
+            }
+        }
+        
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 初始化应用
+        loadTheme();
+        init();
+    </script>
+</body>
+</html>

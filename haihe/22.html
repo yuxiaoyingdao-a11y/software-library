@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>重要电话信息</title>
+<style>
+:root{
+  --primary:#006eff;
+  --radius:8px;
+  --shadow:0 4px 12px rgba(0,0,0,.08);
+  --trans:.35s cubic-bezier(.4,0,.2,1);
+  --bg:#f5f7fa;
+}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{margin:0;background:var(--bg)}
+.container{max-width:960px;margin:60px auto;padding:0 20px 40px}
+h1{margin:0 0 20px;text-align:center;color:#333;letter-spacing:2px;animation:fadeInDown .6s both}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+
+/* 搜索条 */
+.search-box{margin-bottom:25px;display:flex;gap:10px;animation:slideIn .5s both}
+@keyframes slideIn{from{opacity:0;transform:translateY(-15px)}to{opacity:1;transform:translateY(0)}}
+.search-box input{flex:1;padding:12px 18px;font-size:16px;border:1px solid #ccd1d9;border-radius:var(--radius);transition:var(--trans)}
+.search-box input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,110,255,.15)}
+.search-box button{padding:0 24px;border:none;background:var(--primary);color:#fff;border-radius:var(--radius);cursor:pointer;transition:var(--trans)}
+.search-box button:hover{background:#0059d1}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+thead{background:#fafafa}
+th,td{padding:14px 18px;text-align:left}
+tbody tr{transition:var(--trans);transform-origin:center}
+tbody tr:hover{background:#f0f6ff;transform:scale(1.01)}
+tbody tr td:nth-child(2){font-weight:600;color:var(--primary);cursor:pointer;position:relative}
+tbody tr td:nth-child(2):hover::after{content:"点击复制";position:absolute;left:0;top:-30px;background:#333;color:#fff;font-size:12px;padding:4px 8px;border-radius:4px;white-space:nowrap}
+tbody tr.hidden{display:none}
+tbody tr.show{animation:fadeIn .4s both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* 回到顶部 */
+#topBtn{position:fixed;right:30px;bottom:-50px;background:var(--primary);color:#fff;border:none;padding:12px;border-radius:50%;cursor:pointer;transition:var(--trans);box-shadow:var(--shadow)}
+#topBtn.show{bottom:30px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>重要电话信息</h1>
+
+  <!-- 搜索 -->
+  <div class="search-box">
+    <input id="searchInput" placeholder="输入关键字搜索…" autocomplete="off">
+    <button onclick="clearInput()">清空</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:25%">类别</th>
+        <th style="width:25%">电话号码</th>
+        <th style="width:50%">说明</th>
+      </tr>
+    </thead>
+    <tbody id="phoneTable">
+      <!-- 数据通过 JS 渲染，可无刷新搜索 -->
+    </tbody>
+  </table>
+</div>
+
+<button id="topBtn" title="回到顶部">↑</button>
+
+<script>
+/* 电话数据（可继续扩展） */
+const data = [
+  {cate:"紧急服务",num:"120",desc:"紧急医疗救援"},
+  {cate:"紧急服务",num:"119",desc:"火灾报警"},
+  {cate:"紧急服务",num:"110",desc:"报警服务"},
+  {cate:"紧急服务",num:"122",desc:"交通事故报警"},
+  {cate:"紧急服务",num:"96110",desc:"反电信网络诈骗预警"},
+  {cate:"公共服务",num:"12345",desc:"市民服务热线"},
+  {cate:"公共服务",num:"95598",desc:"国家电网客服"},
+  {cate:"公共服务",num:"12306",desc:"铁路客户服务中心"},
+  {cate:"公共服务",num:"12315",desc:"消费者权益保护"},
+  {cate:"公共服务",num:"12369",desc:"环保举报热线"},
+  {cate:"公共服务",num:"12333",desc:"劳动保障咨询"},
+  {cate:"公共服务",num:"12366",desc:"税务咨询"},
+  {cate:"公共服务",num:"12331",desc:"食品药品投诉"},
+  {cate:"公共服务",num:"12121",desc:"气象信息查询"},
+  {cate:"企业服务",num:"10086",desc:"中国移动客服"},
+  {cate:"企业服务",num:"10010",desc:"中国联通客服"},
+  {cate:"企业服务",num:"10000",desc:"中国电信客服"},
+  {cate:"企业服务",num:"11185",desc:"邮政服务"},
+  {cate:"银行",num:"95566",desc:"中国银行客服"},
+  {cate:"银行",num:"95588",desc:"工商银行客服"},
+  {cate:"银行",num:"95533",desc:"建设银行客服"},
+  {cate:"银行",num:"95599",desc:"农业银行客服"},
+  {cate:"银行",num:"95559",desc:"交通银行客服"},
+  {cate:"银行",num:"95555",desc:"招商银行客服"},
+  {cate:"互联网",num:"950618",desc:"京东客服"},
+  {cate:"互联网",num:"95188",desc:"阿里巴巴客服"},
+  {cate:"互联网",num:"95166",desc:"滴滴出行客服"},
+  {cate:"快递",num:"95338",desc:"顺丰快递客服"},
+  {cate:"快递",num:"95554",desc:"圆通快递客服"},
+  {cate:"快递",num:"95320",desc:"中通快递客服"},
+  {cate:"国家热线",num:"12393",desc:"医保服务咨询"},
+  {cate:"国家热线",num:"12348",desc:"法律援助咨询"},
+  {cate:"国家热线",num:"12338",desc:"妇女维权咨询"},
+];
+
+/* 渲染 */
+const tbody = document.getElementById('phoneTable');
+function render(list){
+  tbody.innerHTML='';
+  list.forEach((item,idx)=>{
+    const tr = document.createElement('tr');
+    tr.className='show';
+    tr.innerHTML=`
+      <td>${item.cate}</td>
+      <td onclick="copyToClip(this)">${item.num}</td>
+      <td>${item.desc}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+render(data);
+
+/* 搜索 */
+const input = document.getElementById('searchInput');
+input.addEventListener('input',e=>{
+  const kw = e.target.value.trim().toLowerCase();
+  const filtered = data.filter(d=>
+    d.cate.toLowerCase().includes(kw) ||
+    d.num.includes(kw) ||
+    d.desc.toLowerCase().includes(kw)
+  );
+  render(filtered);
+});
+function clearInput(){input.value='';render(data)}
+
+/* 复制号码 */
+function copyToClip(td){
+  navigator.clipboard.writeText(td.innerText).then(()=>{
+    const toast = document.createElement('div');
+    toast.innerText='已复制 '+td.innerText;
+    Object.assign(toast.style,{position:'fixed',left:'50%',top:'20%',transform:'translateX(-50%)',background:'#333',color:'#fff',padding:'8px 14px',borderRadius:'4px',fontSize:'14px',zIndex:999});
+    document.body.appendChild(toast);
+    setTimeout(()=>toast.remove(),1500);
+  });
+}
+
+/* 回到顶部 */
+const topBtn = document.getElementById('topBtn');
+window.addEventListener('scroll',()=>topBtn.classList.toggle('show',window.scrollY>300));
+topBtn.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+</script>
+</body>
+</html>

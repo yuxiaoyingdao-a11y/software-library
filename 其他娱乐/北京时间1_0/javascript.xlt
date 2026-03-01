@@ -1,0 +1,32 @@
+// 新增：防止屏幕休眠的功能
+function preventScreenSleep() {
+    // 创建一个不可见的元素跟随鼠标轨迹轻微晃动，以欺骗系统认为有交互发生
+    let invisibleElement = document.createElement('div');
+    invisibleElement.style.position = 'absolute';
+    invisibleElement.style.width = '1px';
+    invisibleElement.style.height = '1px';
+    invisibleElement.style.opacity = '0';
+    document.body.appendChild(invisibleElement);
+
+    setInterval(() => {
+        // 随机偏移一点位置来触发系统检测到“活动”
+        const x = Math.random() * window.innerWidth;
+        const y = Math.random() * window.innerHeight;
+        invisibleElement.style.left = x + 'px';
+        invisibleElement.style.top = y + 'px';
+    }, 30000); // 每30秒动一下
+}
+
+// 在DOM加载完成后启动该功能
+document.addEventListener('DOMContentLoaded', function () {
+    updateTime();
+    setInterval(updateTime, 1000);
+    applySystemTheme();
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        if (!manualOverride) applySystemTheme();
+    });
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    
+    // 启动防休眠机制
+    preventScreenSleep();
+});

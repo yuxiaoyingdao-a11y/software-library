@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小凯资源库2.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe6ef 100%);
+            min-height: 100vh;
+            padding: 20px 15px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* 标题栏 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #ff6b9e, #ff8dc7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(255,107,158,0.1);
+        }
+        .header p {
+            font-size: 14px;
+            color: #9d6579;
+        }
+        /* 分区样式（圆润卡片） */
+        .section {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(255,107,158,0.06);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,158,0.1);
+        }
+        /* 分区标题栏（粉色渐变） */
+        .section-header {
+            padding: 18px 24px;
+            background: linear-gradient(90deg, #ff6b9e, #ff8dc7);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+        .section-header::after {
+            content: "♡";
+            font-size: 16px;
+            transition: transform 0.3s ease, color 0.3s;
+        }
+        .section-header.collapsed::after {
+            transform: rotate(180deg);
+            color: #ffe6ef;
+        }
+        /* 内容区域 */
+        .section-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+        .section-content.expanded {
+            padding: 24px;
+            max-height: 2000px;
+        }
+        /* 标题组样式 */
+        .title-group {
+            margin-bottom: 22px;
+        }
+        .title-group:last-child {
+            margin-bottom: 0;
+        }
+        .title-group h3 {
+            font-size: 16px;
+            color: #ff6b9e;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #ffe6ef;
+            display: flex;
+            align-items: center;
+        }
+        /* R18标签（粉色系） */
+        .r18-tag {
+            background: linear-gradient(90deg, #ff4777, #ff6b9e);
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-left: 10px;
+            font-weight: normal;
+        }
+        /* 按钮样式（粉色边框+柔色反馈） */
+        .btn-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: white;
+            color: #885066;
+            border: 1px solid #ffe6ef;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn::before {
+            content: "✿";
+            font-size: 12px;
+            color: #ff8dc7;
+            transition: color 0.25s ease;
+        }
+        .btn:hover {
+            background: linear-gradient(90deg, #ff6b9e, #ff8dc7);
+            color: white;
+            border-color: #ff6b9e;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(255,107,158,0.2);
+        }
+        .btn:hover::before {
+            color: white;
+        }
+        /* 声明区域样式（粉色警示） */
+        .disclaimer-section {
+            background: #fff0f5;
+            border-left: 4px solid #ff4777;
+        }
+        .disclaimer-header {
+            background: linear-gradient(90deg, #ff4777, #ff6b9e) !important;
+        }
+        .disclaimer-content {
+            padding: 24px !important;
+            font-size: 13px;
+            color: #9d2948;
+            line-height: 1.8;
+        }
+        .disclaimer-content p {
+            margin-bottom: 12px;
+            position: relative;
+            padding-left: 18px;
+        }
+        .disclaimer-content p::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: #ff4777;
+            font-weight: bold;
+        }
+        .disclaimer-content p:last-child {
+            margin-bottom: 0;
+        }
+        .disclaimer-content strong {
+            color: #d9214e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题栏 -->
+        <div class="header">
+            <h1>小凯资源库2.0</h1>
+            <p>粉色系资源聚合，轻松找你想要的</p>
+        </div>
+
+        <!-- 默认功能分区（默认展开） -->
+        <div class="section">
+            <div class="section-header" onclick="toggleSection(this)">
+                默认功能
+            </div>
+            <div class="section-content expanded">
+                <div class="title-group">
+                    <div class="btn-list">
+                        <a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351" target="_blank" class="btn">关于作者</a>
+                        <a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351" target="_blank" class="btn">共创名单</a>
+                        <a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351" target="_blank" class="btn">交流群</a>
+                        <a href="mqqapi://card/show_pslcard?src_type=internal&version=1&card_type=group&source=qrcode&uin=1080403351" target="_blank" class="btn">反馈</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 软件下载分区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                软件下载
+            </div>
+            <div class="section-content">
+                <!-- 实用软件组 -->
+                <div class="title-group">
+                    <h3>实用软件</h3>
+                    <div class="btn-list">
+                        <a href="https://www.eyunsou.com/soft/guanwang/" target="_blank" class="btn">国外软件下载</a>
+                        <a href="https://www.123865.com/s/OHSMTd-vNRWh" target="_blank" class="btn">黄鸟抓包自带证书</a>
+                        <a href="https://www.123865.com/s/OHSMTd-dNRWh/" target="_blank" class="btn">QQ模块与框架</a>
+                        <a href="https://www.123865.com/s/OHSMTd-hNRWh" target="_blank" class="btn">免root框架</a>
+                        <a href="https://www.123865.com/s/OHSMTd-9NRWh" target="_blank" class="btn">虚拟机大全</a>
+                        <a href="https://www.123865.com/s/OHSMTd-ANRWh" target="_blank" class="btn">锁机生成器</a>
+                        <a href="https://wwbo.lanzouw.com/s/gytu3" target="_blank" class="btn">VPN加速器</a>
+                    </div>
+                </div>
+                <!-- R18软件组 -->
+                <div class="title-group">
+                    <h3>R18软件 <span class="r18-tag">未成年人禁止访问</span></h3>
+                    <div class="btn-list">
+                        <a href="https://wwaxd.lanzout.com/b01882o96f" target="_blank" class="btn">学习资料1</a>
+                        <a href="https://wwaxd.lanzout.com/b01882o96f" target="_blank" class="btn">学习资料2</a>
+                        <a href="https://wwaxd.lanzout.com/b01882o96f" target="_blank" class="btn">学习资料3</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI专区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                AI专区
+            </div>
+            <div class="section-content">
+                <div class="title-group">
+                    <h3>各大AI导航网站</h3>
+                    <div class="btn-list">
+                        <a href="https://ai-bot.cn/" target="_blank" class="btn">AI工具集</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 影视追番分区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                影视追番（小部分R18）
+            </div>
+            <div class="section-content">
+                <div class="title-group">
+                    <h3>在线追番&观影 <span class="r18-tag">含部分限制内容</span></h3>
+                    <div class="btn-list">
+                        <a href="https://www.huolangdm2.com/" target="_blank" class="btn">火狼动漫网</a>
+                        <a href="https://moduzy.net/" target="_blank" class="btn">魔都资源网</a>
+                        <a href="https://www.916dm.com" target="_blank" class="btn">樱花动漫</a>
+                        <a href="http://dm84.net/" target="_blank" class="btn">动漫巴士</a>
+                        <a href="http://www.duobangtuan.com/" target="_blank" class="btn">动漫大全</a>
+                        <a href="https://www.xdmw.cc/" target="_blank" class="btn">新动漫网</a>
+                        <a href="https://www.9tdm.com/" target="_blank" class="btn">九兔动漫</a>
+                        <a href="https://www.sxtygps.com/" target="_blank" class="btn">omofun动漫</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏专区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                游戏专区
+            </div>
+            <div class="section-content">
+                <!-- 在线游戏组 -->
+                <div class="title-group">
+                    <h3>在线游戏</h3>
+                    <div class="btn-list">
+                        <a href="https://www.mc.js.cool/" target="_blank" class="btn">我的世界</a>
+                        <a href="https://pvz.wan1234.com/" target="_blank" class="btn">植物大战僵尸</a>
+                        <a href="http://www.mingrirensheng.com/" target="_blank" class="btn">明日人生模拟器</a>
+                        <a href="https://www.wan1234.com/" target="_blank" class="btn">小部分游戏总和（一）</a>
+                        <a href="http://poki.com" target="_blank" class="btn">国外小游戏</a>
+                        <a href="https://fc.wan1234.com/" target="_blank" class="btn">FC模拟器</a>
+                        <a href="https://phitogether.fun/" target="_blank" class="btn">音游</a>
+                    </div>
+                </div>
+                <!-- R18游戏组 -->
+                <div class="title-group">
+                    <h3>R18游戏下载 <span class="r18-tag">未成年人禁止访问</span></h3>
+                    <div class="btn-list">
+                        <a href="https://www.acgxgame.com/" target="_blank" class="btn">acgxgame</a>
+                        <a href="https://game.acgs.one/" target="_blank" class="btn">绮梦ACG</a>
+                        <a href="https://www.acggw.me/" target="_blank" class="btn">ACG港湾</a>
+                        <a href="https://share.feijipan.com/s/L20YOnL4" target="_blank" class="btn">提取码aNtW</a>
+                        <a href="https://share.feijipan.com/s/BdMWk3xG" target="_blank" class="btn">游戏合集*</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具专区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                工具专区
+            </div>
+            <div class="section-content">
+                <!-- 在线工具箱组 -->
+                <div class="title-group">
+                    <h3>各大在线工具箱</h3>
+                    <div class="btn-list">
+                        <a href="https://ol.woobx.cn/" target="_blank" class="btn">一个木函</a>
+                        <a href="https://uutool.cn/" target="_blank" class="btn">UU在线工具</a>
+                        <a href="https://www.dute.org/" target="_blank" class="btn">独特工具箱</a>
+                        <a href="https://m.sojson.com/" target="_blank" class="btn">sojson工具</a>
+                    </div>
+                </div>
+                <!-- 网络验证组 -->
+                <div class="title-group">
+                    <h3>各大网络验证</h3>
+                    <div class="btn-list">
+                        <a href="http://cloud-inject.com/" target="_blank" class="btn">云注入</a>
+                        <a href="http://www.yunzhuru.cn/" target="_blank" class="btn">菜鸟云注入</a>
+                        <a href="https://yz.52tyun.com/" target="_blank" class="btn">极简云验证</a>
+                    </div>
+                </div>
+                <!-- 在线外链组 -->
+                <div class="title-group">
+                    <h3>在线外链</h3>
+                    <div class="btn-list">
+                        <a href="https://wormhole.app/" target="_blank" class="btn">24小时外链</a>
+                        <a href="https://sb.cnmsb.vip/" target="_blank" class="btn">iapp外链</a>
+                        <a href="https://pan.jl8.top/" target="_blank" class="btn">xn外链</a>
+                        <a href="https://picui.cn/" target="_blank" class="btn">picui图床</a>
+                    </div>
+                </div>
+                <!-- 图片编辑组 -->
+                <div class="title-group">
+                    <h3>图片编辑</h3>
+                    <div class="btn-list">
+                        <a href="https://www.gaituya.com/" target="_blank" class="btn">改图鸭</a>
+                    </div>
+                </div>
+                <!-- 视频工具组 -->
+                <div class="title-group">
+                    <h3>视频工具</h3>
+                    <div class="btn-list">
+                        <a href="http://www.zgei.com/" target="_blank" class="btn">抖音去水印</a>
+                        <a href="https://greenvideo.cc/" target="_blank" class="btn">greenvideo</a>
+                        <a href="https://www.tesicn.com/jiexi/" target="_blank" class="btn">视频解析</a>
+                    </div>
+                </div>
+                <!-- 其他工具组 -->
+                <div class="title-group">
+                    <h3>其他</h3>
+                    <div class="btn-list">
+                        <a href="https://tophub.today/" target="_blank" class="btn">今日热榜</a>
+                        <a href="https://www.uugai.com/" target="_blank" class="btn">logo设计</a>
+                        <a href="https://www.freereceivesms.com/" target="_blank" class="btn">无线手机号</a>
+                        <a href="https://www.opengps.cn/Default.aspx" target="_blank" class="btn">位置定位</a>
+                        <a href="https://lz.qaiu.top/" target="_blank" class="btn">直链解析</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 漫画小说分区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                漫画小说
+            </div>
+            <div class="section-content">
+                <div class="title-group">
+                    <h3>R18漫画 <span class="r18-tag">未成年人禁止访问</span></h3>
+                    <div class="btn-list">
+                        <a href="https://www.wucomic.art/" target="_blank" class="btn">污污漫画</a>
+                        <a href="https://www.favcomic.net/" target="_blank" class="btn">喜漫漫画</a>
+                        <a href="https://wumtt.org/" target="_blank" class="btn">污漫天堂</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 美图壁纸分区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                美图壁纸
+            </div>
+            <div class="section-content">
+                <!-- 普通美图组 -->
+                <div class="title-group">
+                    <h3>美图&壁纸</h3>
+                    <div class="btn-list">
+                        <a href="https://mt123.cc/" target="_blank" class="btn">美图123</a>
+                        <a href="https://www.chnci.cc/" target="_blank" class="btn">Chnci</a>
+                    </div>
+                </div>
+                <!-- R18美图组 -->
+                <div class="title-group">
+                    <h3>R18美图 <span class="r18-tag">未成年人禁止访问</span></h3>
+                    <div class="btn-list">
+                        <a href="https://acg-hentai.com/" target="_blank" class="btn">Porn_comic</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 音乐专区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                音乐专区
+            </div>
+            <div class="section-content">
+                <div class="title-group">
+                    <h3>免费音乐</h3>
+                    <div class="btn-list">
+                        <a href="https://www.qqmp3.vip/" target="_blank" class="btn">米兔音乐</a>
+                    </div>
+                </div>
+                <div class="title-group">
+                    <h3>免费音乐软件</h3>
+                    <div class="btn-list">
+                        <a href="https://iapk.lanzouw.com/b02gnr5aj" target="_blank" class="btn">音乐相关</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 其他分区 -->
+        <div class="section">
+            <div class="section-header collapsed" onclick="toggleSection(this)">
+                其他
+            </div>
+            <div class="section-content">
+                <!-- 资源导航组 -->
+                <div class="title-group">
+                    <h3>各大资源导航网站</h3>
+                    <div class="btn-list">
+                        <a href="https://xiaobaoxia.com" target="_blank" class="btn">小爆虾网站导航</a>
+                        <a href="https://www.liufu.cc/" target="_blank" class="btn">刘付实用网址大全</a>
+                        <a href="https://www.32xf.com/" target="_blank" class="btn">稀饭网址</a>
+                    </div>
+                </div>
+                <!-- 其他软件库组 -->
+                <div class="title-group">
+                    <h3>其他软件库</h3>
+                    <div class="btn-list">
+                        <a href="https://lanzoui.com/s/zym" target="_blank" class="btn">猫猫软件合集</a>
+                        <a href="https://lanzoux.com/s/doup" target="_blank" class="btn">懒ۣۖิ图ۣۖิ美ۣۖิ梦ۣۖิ</a>
+                        <a href="https://lanzoui.com/s/****app" target="_blank" class="btn">share</a>
+                        <a href="https://lanzoux.com/s/mqrkj" target="_blank" class="btn">梦幻库资源分享</a>
+                        <a href="https://iapk.lanzouw.com/s/apk" target="_blank" class="btn">极客起程·软件合集</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 免责声明分区 -->
+        <div class="section disclaimer-section">
+            <div class="section-header disclaimer-header" onclick="toggleSection(this)">
+                免责声明
+            </div>
+            <div class="section-content expanded disclaimer-content">
+                <p>1. 本资源导航由初心改编制作，资源来源于小凯资源库2.0的开源获取，如有侵权，请及时联系作者删除</p>
+               </div>
+        </div>
+    </div>
+
+    <!-- 折叠/展开功能脚本 -->
+    <script>
+        function toggleSection(header) {
+            // 切换标题栏折叠状态
+            header.classList.toggle('collapsed');
+            // 切换内容区域展开状态
+            const content = header.nextElementSibling;
+            content.classList.toggle('expanded');
+        }
+
+        // 页面加载时，默认展开"默认功能"和"免责声明"分区
+        window.onload = function() {
+            const defaultSection = document.querySelector('.section:nth-child(2) .section-content');
+            const disclaimerSection = document.querySelector('.disclaimer-content');
+            defaultSection.classList.add('expanded');
+            disclaimerSection.classList.add('expanded');
+        }
+    </script>
+</body>
+</html>

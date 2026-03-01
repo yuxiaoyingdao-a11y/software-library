@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数字大写转换工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#4080FF',
+                        light: '#E8F3FF',
+                        dark: '#0E42D2',
+                        neutral: '#F5F7FA'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-soft {
+                box-shadow: 0 2px 15px rgba(22, 93, 255, 0.1);
+            }
+            .transition-smooth {
+                transition: all 0.3s ease;
+            }
+            .touch-friendly {
+                touch-action: manipulation;
+            }
+            .input-large {
+                font-size: 1.1rem;
+                padding: 1rem;
+            }
+            .copy-toast {
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.7);
+                color: white;
+                padding: 8px 16px;
+                border-radius: 4px;
+                font-size: 14px;
+                opacity: 0;
+                transition: opacity 0.3s ease, transform 0.3s ease;
+                pointer-events: none;
+                transform: translateX(-50%) translateY(10px);
+            }
+            .copy-toast.show {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            .copy-indicator {
+                position: absolute;
+                background: #22c55e;
+                color: white;
+                padding: 2px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                margin-left: 8px;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+            /* 毛玻璃效果类 */
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            .glass-light {
+                background: rgba(255, 255, 255, 0.7);
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+            }
+            /* 说明弹窗样式 */
+            .modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+            .modal-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+            .modal-content {
+                background: white;
+                border-radius: 10px;
+                width: 90%;
+                max-width: 500px;
+                max-height: 80vh;
+                overflow-y: auto;
+                padding: 20px;
+                transform: translateY(20px);
+                transition: transform 0.3s ease;
+            }
+            .modal-overlay.active .modal-content {
+                transform: translateY(0);
+            }
+            .modal-title {
+                font-size: 1.2rem;
+                font-weight: bold;
+                margin-bottom: 15px;
+                color: #165DFF;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .modal-close {
+                cursor: pointer;
+                font-size: 1.5rem;
+                color: #999;
+                transition: color 0.2s;
+            }
+            .modal-close:hover {
+                color: #333;
+            }
+            .modal-body p {
+                margin-bottom: 10px;
+                line-height: 1.6;
+            }
+            .currency-symbols {
+                display: flex;
+                gap: 15px;
+                margin: 15px 0;
+                flex-wrap: wrap;
+            }
+            .currency-symbol {
+                padding: 5px 10px;
+                border: 1px solid #eee;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+            .currency-symbol:hover {
+                background-color: #f5f5f5;
+                border-color: #ccc;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen font-sans text-gray-800">
+    <!-- 背景装饰元素 -->
+    <div class="fixed -top-20 -right-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
+    <div class="fixed -bottom-32 -left-32 w-96 h-96 bg-secondary/5 rounded-full blur-3xl"></div>
+
+    <!-- 全局复制提示框 -->
+    <div id="copy-toast" class="copy-toast">已复制到剪贴板</div>
+
+    <!-- 说明弹窗1 -->
+    <div id="modal-1" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title">
+                数字转换大写工具使用说明
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>将阿拉伯数字复制粘贴或输入到“输入小写数字金额”中，比如（123456），然后单击“转换为大写金额”按钮。就会在“显示中文大写金额”框中显示自动转换完成的中文大写内容。最后复制转换完成的内容到想到的地方粘贴即可。</p>
+                
+                <p class="font-medium mt-10">常用货币符号：</p>
+                <div class="currency-symbols">
+                    <div class="currency-symbol" data-symbol="¥">人民币: ¥</div>
+                    <div class="currency-symbol" data-symbol="$">美元: $</div>
+                    <div class="currency-symbol" data-symbol="€">欧元: €</div>
+                    <div class="currency-symbol" data-symbol="￡">英镑: ￡</div>
+                </div>
+                <p class="text-sm text-gray-500">(货币符号可直接点击复制使用)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 说明弹窗2 -->
+    <div id="modal-2" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title">
+                人民币大写书写规范
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>中文大写金额数字前应标明“人民币”字样，大写金额数字应紧接“人民币”字样填写，不得留有空白。</p>
+                
+                <p>阿拉伯数字小写金额数字中有“0”时，中文大写应按照汉语语言规律、金额数字构成和防止涂改的要求进行书写。</p>
+                
+                <p>例如：￥206000.75应写成 人民币贰拾万陆仟元零柒角伍分，或写成 人民币贰拾万零陆仟元柒角伍分。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 说明弹窗3 -->
+    <div id="modal-3" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-title">
+                大写金额"整"字使用规则
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>中文大写金额数字到“元”为止的，在“元”之后、应写“整”(或“正”)字；</p>
+                
+                <p>在“角”之后，可以不写“整”(或“正”)字；</p>
+                
+                <p>大写金额数字有“分”的，“分”后面不写“整”(或“正”)字。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 顶部导航栏 - 使用毛玻璃效果 -->
+    <header class="glass-effect shadow-md sticky top-0 z-50 transition-smooth">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-calculator text-primary text-xl"></i>
+                <h1 class="text-[clamp(1rem,5vw,1.3rem)] font-bold">数字大写转换</h1>
+            </div>
+            <button class="text-primary text-xl touch-friendly" id="mobile-menu-button">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 - 占满屏幕宽度，使用毛玻璃效果 -->
+        <div id="mobile-menu" class="hidden glass-effect border-t border-white/20 absolute w-full left-0 shadow-lg">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+                <a href="#converter" class="py-3 text-primary font-medium border-b border-white/10">人民币大写转换</a>
+                <a href="#number-table" class="py-3 text-gray-600 hover:text-primary transition-smooth border-b border-white/10">数字大写表</a>
+                <a href="#unit-table" class="py-3 text-gray-600 hover:text-primary transition-smooth">金额单位表</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-5 relative z-10">
+        <!-- 功能1：人民币大写转换器 - 使用毛玻璃效果 -->
+        <section id="converter" class="glass-effect rounded-xl shadow-soft p-5 mb-6 transform hover:scale-[1.01] transition-smooth">
+            <div class="flex items-center mb-4">
+                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+                    <i class="fa fa-exchange text-primary"></i>
+                </div>
+                <h2 class="text-[clamp(1rem,4vw,1.2rem)] font-bold">人民币大写转换器</h2>
+                <!-- 使用说明图标 -->
+                <button class="ml-2 text-primary hover:text-dark text-sm modal-trigger" data-modal="modal-1">
+                    <i class="fa fa-question-circle"></i> 说明
+                </button>
+            </div>
+            
+            <div class="mb-4 text-gray-600 text-sm">
+                <p>输入阿拉伯数字，转换为人民币大写格式</p>
+            </div>
+            
+            <!-- 手机端垂直排列输入输出框 -->
+            <div class="flex flex-col gap-4">
+                <div class="w-full">
+                    <label for="number-input" class="block text-gray-700 font-medium mb-2 text-sm">请输入阿拉伯数字：</label>
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="number-input" 
+                            placeholder="例如：12345.67" 
+                            class="w-full input-large border border-gray-200/70 bg-white/50 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-smooth"
+                        >
+                        <button id="clear-btn" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-smooth touch-friendly">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500">
+                        <i class="fa fa-info-circle text-primary mr-1"></i>
+                        支持整数和小数（最多两位小数）
+                    </div>
+                </div>
+                
+                <div class="w-full">
+                    <label for="result-output" class="block text-gray-700 font-medium mb-2 text-sm">转换结果（人民币大写）：</label>
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="result-output" 
+                            readonly 
+                            class="w-full input-large bg-primary/5 border border-primary/20 rounded-lg text-primary font-medium cursor-pointer"
+                        >
+                        <button id="copy-btn" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-primary hover:text-dark transition-smooth touch-friendly">
+                            <i class="fa fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 转换按钮放大，便于触摸 -->
+            <div class="mt-6">
+                <button 
+                    id="convert-btn" 
+                    class="w-full py-4 bg-primary hover:bg-dark text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-smooth flex items-center justify-center text-base"
+                >
+                    <i class="fa fa-refresh mr-2"></i>
+                    开始转换
+                </button>
+            </div>
+            
+            <!-- 数字键盘 - 手机端专用，使用轻微透明效果 -->
+            <div class="mt-6 bg-white/40 rounded-lg p-3">
+                <p class="text-center text-xs text-gray-500 mb-2">快捷输入</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">1</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">2</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">3</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">4</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">5</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">6</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">7</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">8</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">9</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">.</button>
+                    <button class="num-btn py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">0</button>
+                    <button id="backspace-btn" class="py-3 bg-white/70 border border-gray-200/50 rounded-lg hover:bg-primary/10 hover:border-primary/30 transition-smooth">
+                        <i class="fa fa-backspace text-gray-600"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 功能2：阿拉伯数字对应大写表 - 使用轻微毛玻璃效果 -->
+        <section id="number-table" class="glass-light rounded-xl shadow-soft p-5 mb-6 transform hover:scale-[1.01] transition-smooth">
+            <div class="flex items-center mb-4">
+                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+                    <i class="fa fa-table text-primary"></i>
+                </div>
+                <h2 class="text-[clamp(1rem,4vw,1.2rem)] font-bold">阿拉伯数字对应大写表</h2>
+                <!-- 使用说明图标 -->
+                <button class="ml-2 text-primary hover:text-dark text-sm modal-trigger" data-modal="modal-2">
+                    <i class="fa fa-question-circle"></i> 说明
+                </button>
+            </div>
+            
+            <div class="mb-4 text-gray-600 text-sm">
+                <p>点击蓝色字可复制</p>
+            </div>
+            
+            <!-- 表格适配手机屏幕，可横向滚动 -->
+            <div class="overflow-x-auto -mx-5 px-5">
+                <table class="w-full min-w-[320px] border-collapse">
+                    <thead>
+                        <tr class="bg-primary/5">
+                            <th class="border border-primary/20 px-3 py-2 text-left text-gray-700 text-xs">阿拉伯数字</th>
+                            <th class="border border-primary/20 px-3 py-2 text-left text-gray-700 text-xs">中文大写</th>
+                            <th class="border border-primary/20 px-3 py-2 text-left text-gray-700 text-xs">人民币大写</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">0</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="零">零</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="零">零</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">1</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="一">一</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="壹">壹</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">2</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="二">二</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="贰">贰</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">3</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="三">三</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="叁">叁</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">4</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="四">四</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="肆">肆</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">5</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="五">五</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="伍">伍</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">6</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="六">六</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="陆">陆</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">7</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="七">七</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="柒">柒</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">8</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="八">八</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="捌">捌</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-3 text-sm">9</td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="九">九</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-3 text-sm relative">
+                                <span class="text-primary copyable" data-text="玖">玖</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 功能3：金额单位(位数)对应表 - 使用轻微毛玻璃效果 -->
+        <section id="unit-table" class="glass-light rounded-xl shadow-soft p-5 transform hover:scale-[1.01] transition-smooth">
+            <div class="flex items-center mb-4">
+                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+                    <i class="fa fa-tags text-primary"></i>
+                </div>
+                <h2 class="text-[clamp(1rem,4vw,1.2rem)] font-bold">金额单位(位数)对应表</h2>
+                <!-- 使用说明图标 -->
+                <button class="ml-2 text-primary hover:text-dark text-sm modal-trigger" data-modal="modal-3">
+                    <i class="fa fa-question-circle"></i> 说明
+                </button>
+            </div>
+            
+            <!-- 表格适配手机屏幕，可横向滚动 -->
+            <div class="overflow-x-auto -mx-5 px-5">
+                <table class="w-full min-w-[320px] border-collapse">
+                    <thead>
+                        <tr class="bg-primary/5">
+                            <th class="border border-primary/20 px-3 py-2 text-left text-gray-700 text-xs">位数</th>
+                            <th class="border border-primary/20 px-3 py-2 text-left text-gray-700 text-xs">单位名称</th>
+                            <th class="border border-primary/20 px-3 py-2 text-left text-gray-700 text-xs">示例（数字）</th>
+                            <th class="border border-primary/20 px-3 py-2 text-left text-gray-700 text-xs">示例（大写）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-2 text-sm">个位数</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="个">个</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm">5</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="伍元">伍元</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-2 text-sm">十位数</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="十">十</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm">20</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="贰拾元">贰拾元</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-2 text-sm">百位数</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="百">百</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm">300</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="叁佰元">叁佰元</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-2 text-sm">千位数</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="千">千</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm">4000</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="肆仟元">肆仟元</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-2 text-sm">万位数</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="万">万</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm">50000</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="伍万元">伍万元</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-2 text-sm">亿位数</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="亿">亿</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm">900000000</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="玖亿元">玖亿元</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-2 text-sm">小数第一位</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="角">角</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm">0.5</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="伍角">伍角</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-primary/5 transition-smooth">
+                            <td class="border border-primary/20 px-3 py-2 text-sm">小数第二位</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="分">分</span>
+                            </td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm">0.06</td>
+                            <td class="border border-primary/20 px-3 py-2 text-sm relative">
+                                <span class="text-primary copyable" data-text="陆分">陆分</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="glass-effect border-t border-white/20 mt-6 py-4 relative z-10">
+        <div class="container mx-auto px-4 text-center text-gray-600 text-xs">
+            <p>数字大写转换工具 | 人民币大写转换</p>
+            <p class="mt-1">本工具仅供参考，重要场合请核实</p>
+            <!-- 添加制作标识 -->
+            <p class="mt-2 text-primary text-xs font-medium">海盒制作</p>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换 - 优化触摸体验
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                // 关闭移动菜单（如果打开）
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+                
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // 显示复制提示
+        function showCopyToast() {
+            const toast = document.getElementById('copy-toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+        
+        // 为复制元素添加临时"已复制"指示器
+        function showCopyIndicator(element) {
+            // 检查是否已有指示器，如有则移除
+            const existingIndicator = element.parentElement.querySelector('.copy-indicator');
+            if (existingIndicator) {
+                existingIndicator.remove();
+            }
+            
+            // 创建新的指示器
+            const indicator = document.createElement('span');
+            indicator.className = 'copy-indicator';
+            indicator.textContent = '已复制';
+            
+            // 添加到DOM
+            element.parentElement.appendChild(indicator);
+            
+            // 显示指示器
+            setTimeout(() => {
+                indicator.style.opacity = '1';
+            }, 10);
+            
+            // 一段时间后隐藏并移除
+            setTimeout(() => {
+                indicator.style.opacity = '0';
+                setTimeout(() => {
+                    indicator.remove();
+                }, 300);
+            }, 1500);
+        }
+        
+        // 模态框功能
+        const modalTriggers = document.querySelectorAll('.modal-trigger');
+        const modals = document.querySelectorAll('.modal-overlay');
+        const modalCloses = document.querySelectorAll('.modal-close');
+        
+        // 打开模态框
+        modalTriggers.forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const modalId = trigger.getAttribute('data-modal');
+                document.getElementById(modalId).classList.add('active');
+                // 防止背景滚动
+                document.body.style.overflow = 'hidden';
+            });
+        });
+        
+        // 关闭模态框
+        function closeModal(modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        modalCloses.forEach(closeBtn => {
+            closeBtn.addEventListener('click', () => {
+                const modal = closeBtn.closest('.modal-overlay');
+                closeModal(modal);
+            });
+        });
+        
+        // 点击模态框外部关闭
+        modals.forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal);
+                }
+            });
+        });
+        
+        // 货币符号复制功能
+        const currencySymbols = document.querySelectorAll('.currency-symbol');
+        currencySymbols.forEach(symbol => {
+            symbol.addEventListener('click', () => {
+                const symbolText = symbol.getAttribute('data-symbol');
+                navigator.clipboard.writeText(symbolText).then(() => {
+                    showCopyToast();
+                }).catch(err => {
+                    console.error('复制失败: ', err);
+                    const tempInput = document.createElement('input');
+                    document.body.appendChild(tempInput);
+                    tempInput.value = symbolText;
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    showCopyToast();
+                });
+            });
+        });
+        
+        // 数字转人民币大写功能
+        const numberInput = document.getElementById('number-input');
+        const resultOutput = document.getElementById('result-output');
+        const convertBtn = document.getElementById('convert-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const backspaceBtn = document.getElementById('backspace-btn');
+        const numButtons = document.querySelectorAll('.num-btn');
+        const copyableElements = document.querySelectorAll('.copyable');
+        
+        // 为所有可复制元素添加点击复制功能
+        copyableElements.forEach(element => {
+            // 添加点击效果样式
+            element.style.cursor = 'pointer';
+            element.style.textDecoration = 'underline';
+            element.style.textDecorationStyle = 'dotted';
+            
+            element.addEventListener('click', function() {
+                // 获取要复制的文本
+                const textToCopy = this.getAttribute('data-text') || this.textContent;
+                
+                // 使用 Clipboard API 复制文本
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    // 显示两种提示：全局提示和元素附近的提示
+                    showCopyToast();
+                    showCopyIndicator(this);
+                }).catch(err => {
+                    console.error('复制失败: ', err);
+                    // 降级方案：使用输入框复制
+                    const tempInput = document.createElement('input');
+                    document.body.appendChild(tempInput);
+                    tempInput.value = textToCopy;
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    // 显示提示
+                    showCopyToast();
+                    showCopyIndicator(this);
+                });
+            });
+        });
+        
+        // 数字转中文大写的映射
+        const digitMap = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+        const unitMap = ['', '拾', '佰', '仟', '万', '拾', '佰', '仟', '亿', '拾', '佰', '仟'];
+        
+        // 转换函数
+        function convertToChinese(numStr) {
+            // 验证输入格式
+            const reg = /^(\d+)(\.\d{1,2})?$/;
+            if (!reg.test(numStr)) {
+                return '请输入有效的数字（最多两位小数）';
+            }
+            
+            // 分离整数和小数部分
+            let [integerPart, decimalPart] = numStr.split('.');
+            let result = '';
+            
+            // 处理整数部分
+            if (integerPart === '0' && !decimalPart) {
+                result = '零元';
+            } else {
+                // 处理整数部分
+                for (let i = 0; i < integerPart.length; i++) {
+                    const digit = parseInt(integerPart[i]);
+                    const unitIndex = integerPart.length - 1 - i;
+                    
+                    if (digit !== 0) {
+                        result += digitMap[digit] + unitMap[unitIndex];
+                    } else {
+                        // 处理零的情况
+                        if (result[result.length - 1] !== digitMap[0] && 
+                            (unitMap[unitIndex] === '万' || unitMap[unitIndex] === '亿')) {
+                            result += unitMap[unitIndex];
+                        } else if (result[result.length - 1] !== digitMap[0] && 
+                                 i < integerPart.length - 1 && 
+                                 parseInt(integerPart[i + 1]) !== 0) {
+                            result += digitMap[0];
+                        }
+                    }
+                }
+                
+                result += '元';
+            }
+            
+            // 处理小数部分
+            if (decimalPart) {
+                // 角
+                if (decimalPart[0] !== '0') {
+                    result += digitMap[parseInt(decimalPart[0])] + '角';
+                }
+                
+                // 分（如果有两位小数）
+                if (decimalPart.length > 1 && decimalPart[1] !== '0') {
+                    result += digitMap[parseInt(decimalPart[1])] + '分';
+                } else if (decimalPart.length === 1) {
+                    result += '整';
+                }
+            } else {
+                result += '整';
+            }
+            
+            return result;
+        }
+        
+        // 转换按钮点击事件
+        convertBtn.addEventListener('click', () => {
+            const inputValue = numberInput.value.trim();
+            if (!inputValue) {
+                resultOutput.value = '请输入数字';
+                return;
+            }
+            
+            resultOutput.value = convertToChinese(inputValue);
+        });
+        
+        // 清除按钮点击事件
+        clearBtn.addEventListener('click', () => {
+            numberInput.value = '';
+            resultOutput.value = '';
+            numberInput.focus();
+        });
+        
+        // 复制结果按钮点击事件
+        copyBtn.addEventListener('click', () => {
+            if (resultOutput.value && resultOutput.value !== '请输入数字' && 
+                resultOutput.value !== '请输入有效的数字（最多两位小数）') {
+                navigator.clipboard.writeText(resultOutput.value).then(() => {
+                    showCopyToast();
+                }).catch(err => {
+                    console.error('复制失败: ', err);
+                    resultOutput.select();
+                    document.execCommand('copy');
+                    showCopyToast();
+                });
+            }
+        });
+        
+        // 输入框回车键触发转换
+        numberInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                convertBtn.click();
+            }
+        });
+        
+        // 数字键盘功能 - 手机端专用
+        numButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const value = button.textContent;
+                const currentInput = numberInput.value;
+                
+                // 处理小数点：只能有一个
+                if (value === '.' && currentInput.includes('.')) {
+                    return;
+                }
+                
+                // 处理小数点后只能有两位数字
+                if (currentInput.includes('.')) {
+                    const decimalPart = currentInput.split('.')[1];
+                    if (decimalPart && decimalPart.length >= 2) {
+                        return;
+                    }
+                }
+                
+                numberInput.value += value;
+                numberInput.focus();
+            });
+        });
+        
+        // 退格键功能
+        backspaceBtn.addEventListener('click', () => {
+            const currentInput = numberInput.value;
+            numberInput.value = currentInput.substring(0, currentInput.length - 1);
+            numberInput.focus();
+        });
+        
+        // 点击输入框外关闭键盘（在移动设备上）
+        document.addEventListener('click', (e) => {
+            if (!numberInput.contains(e.target) && !Array.from(numButtons).includes(e.target) && e.target !== backspaceBtn) {
+                numberInput.blur();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机Root解锁模拟器</title>
+    <style>
+        :root {
+            --primary-color: #6200ea;
+            --secondary-color: #03dac6;
+            --text-color: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow: hidden;
+            position: fixed;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 60s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .screen {
+            background: linear-gradient(145deg, #121212, #1a1a1a);
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(98,0,234,0.2) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+            z-index: 0;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            z-index: 1;
+        }
+
+        .time {
+            font-weight: bold;
+        }
+
+        .icons span {
+            margin-left: 10px;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo i {
+            font-size: 40px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-align: center;
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        p {
+            text-align: center;
+            margin-bottom: 30px;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 300px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(98, 0, 234, 0.4);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(98, 0, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-stop {
+            background: linear-gradient(45deg, #ff5252, #ff4081);
+            margin-left: 10px;
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status {
+            font-size: 14px;
+            margin-top: 20px;
+            opacity: 0.8;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        .floating-icons {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-icons i {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.05);
+            font-size: 24px;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.1;
+            }
+            90% {
+                opacity: 0.1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .notification {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+            max-width: 80%;
+        }
+
+        .notification.show {
+            opacity: 1;
+        }
+
+        .device-selector {
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        select option {
+            background: #333;
+            color: white;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        .model-selector {
+            display: none;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="screen">
+        <div class="floating-icons" id="floating-icons"></div>
+        <div class="status-bar">
+            <div class="time" id="time">14:20</div>
+            <div class="icons">
+                <span><i class="fas fa-signal"></i></span>
+                <span><i class="fas fa-wifi"></i></span>
+                <span><i class="fas fa-battery-full"></i></span>
+            </div>
+        </div>
+        <div class="content">
+            <div class="logo">
+                <i class="fas fa-unlock-alt"></i>
+            </div>
+            <h1>Root 解锁模拟器</h1>
+            <p>安全地模拟手机Root解锁过程</p>
+            
+            <div class="device-selector">
+                <select id="brand-select">
+                    <option value="">-- 选择手机品牌 --</option>
+                    <option value="samsung">三星</option>
+                    <option value="xiaomi">小米</option>
+                    <option value="huawei">华为</option>
+                    <option value="oneplus">一加</option>
+                    <option value="google">Google Pixel</option>
+                </select>
+            </div>
+            
+            <div class="model-selector" id="model-selector">
+                <select id="model-select">
+                    <option value="">-- 选择手机型号 --</option>
+                </select>
+            </div>
+            
+            <div class="glass-card">
+                <p>设备状态: <span id="device-status">等待连接</span></p>
+                <p id="device-info">请先选择手机品牌和型号</p>
+                <p id="device-model"></p>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            
+            <div class="status" id="status">准备开始Root解锁...</div>
+            
+            <div class="btn-container">
+                <button class="btn" id="start-btn" disabled>开始解锁</button>
+                <button class="btn btn-stop" id="stop-btn" disabled>停止</button>
+            </div>
+        </div>
+        
+        <div class="notification" id="notification"></div>
+    </div>
+
+    <script>
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('time').textContent = `${hours}:${minutes}`;
+        }
+        
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        // 创建浮动图标
+        function createFloatingIcons() {
+            const container = document.getElementById('floating-icons');
+            const icons = ['fa-lock', 'fa-mobile', 'fa-android', 'fa-code', 'fa-shield-alt', 'fa-cog'];
+            
+            for (let i = 0; i < 15; i++) {
+                const icon = document.createElement('i');
+                icon.className = `fas ${icons[Math.floor(Math.random() * icons.length)]}`;
+                icon.style.left = `${Math.random() * 100}%`;
+                icon.style.top = `${Math.random() * 100}%`;
+                icon.style.animationDuration = `${10 + Math.random() * 20}s`;
+                icon.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(icon);
+            }
+        }
+        
+        createFloatingIcons();
+        
+        // 设备型号数据
+        const deviceModels = {
+            samsung: [
+                "Galaxy S23 Ultra (Android 13)",
+                "Galaxy S22 (Android 12)",
+                "Galaxy Z Fold 4 (Android 12L)",
+                "Galaxy A54 (Android 13)"
+            ],
+            xiaomi: [
+                "Xiaomi 13 Pro (Android 13)",
+                "Redmi Note 12 Pro (Android 12)",
+                "POCO F5 (Android 13)",
+                "Black Shark 5 Pro (Android 12)"
+            ],
+            huawei: [
+                "Mate 50 Pro (HarmonyOS 3.0)",
+                "P60 Pro (HarmonyOS 3.1)",
+                "Nova 11 (HarmonyOS 3.0)",
+                "Mate X3 (HarmonyOS 3.0)"
+            ],
+            oneplus: [
+                "OnePlus 11 (Android 13)",
+                "OnePlus 10 Pro (Android 12)",
+                "OnePlus 9RT (Android 12)",
+                "OnePlus Nord 3 (Android 13)"
+            ],
+            google: [
+                "Pixel 7 Pro (Android 13)",
+                "Pixel 6a (Android 12)",
+                "Pixel 5 (Android 11)",
+                "Pixel Fold (Android 13)"
+            ]
+        };
+        
+        // 品牌选择
+        const brandSelect = document.getElementById('brand-select');
+        const modelSelector = document.getElementById('model-selector');
+        const modelSelect = document.getElementById('model-select');
+        const deviceInfo = document.getElementById('device-info');
+        const deviceModel = document.getElementById('device-model');
+        const deviceStatus = document.getElementById('device-status');
+        const startBtn = document.getElementById('start-btn');
+        
+        brandSelect.addEventListener('change', function() {
+            const selectedBrand = this.value;
+            modelSelector.style.display = 'none';
+            modelSelect.innerHTML = '<option value="">-- 选择手机型号 --</option>';
+            startBtn.disabled = true;
+            
+            if (selectedBrand) {
+                // 填充型号选项
+                const models = deviceModels[selectedBrand];
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    modelSelect.appendChild(option);
+                });
+                
+                // 显示型号选择器
+                modelSelector.style.display = 'block';
+                deviceStatus.textContent = "选择型号中";
+                deviceInfo.textContent = `品牌: ${this.options[this.selectedIndex].text}`;
+                deviceModel.textContent = "";
+            } else {
+                deviceStatus.textContent = "等待连接";
+                deviceInfo.textContent = "请先选择手机品牌和型号";
+                deviceModel.textContent = "";
+            }
+        });
+        
+        // 型号选择
+        modelSelect.addEventListener('change', function() {
+            const selectedModel = this.value;
+            
+            if (selectedModel) {
+                deviceStatus.textContent = "已连接";
+                deviceModel.textContent = `型号: ${selectedModel}`;
+                startBtn.disabled = false;
+            } else {
+                deviceStatus.textContent = "选择型号中";
+                deviceModel.textContent = "";
+                startBtn.disabled = true;
+            }
+        });
+        
+        // Root解锁过程模拟
+        let unlockProcess = null;
+        let isStopped = false;
+        
+        document.getElementById('start-btn').addEventListener('click', function() {
+            const btn = this;
+            const stopBtn = document.getElementById('stop-btn');
+            const progressBar = document.getElementById('progress-bar');
+            const status = document.getElementById('status');
+            const notification = document.getElementById('notification');
+            
+            btn.disabled = true;
+            stopBtn.disabled = false;
+            btn.textContent = '解锁中...';
+            isStopped = false;
+            progressBar.style.width = '0%';
+            
+            // 模拟解锁步骤
+            const steps = [
+                { progress: 10, message: '正在检查设备兼容性...' },
+                { progress: 25, message: '下载必要的文件...' },
+                { progress: 40, message: '验证文件完整性...' },
+                { progress: 55, message: '解锁引导加载程序...' },
+                { progress: 70, message: '刷入自定义恢复...' },
+                { progress: 85, message: '安装SuperSU...' },
+                { progress: 100, message: 'Root解锁完成!' }
+            ];
+            
+            let currentStep = 0;
+            
+            function nextStep() {
+                if (isStopped || currentStep >= steps.length) return;
+                
+                const step = steps[currentStep];
+                progressBar.style.width = `${step.progress}%`;
+                status.textContent = step.message;
+                
+                // 显示通知
+                if (step.progress === 100) {
+                    showNotification('Root权限已成功获取!', 'success');
+                } else if (step.progress === 55) {
+                    showNotification('可能需要重启设备', 'warning');
+                }
+                
+                currentStep++;
+                unlockProcess = setTimeout(nextStep, 1500 + Math.random() * 1000);
+            }
+            
+            nextStep();
+        });
+        
+        // 停止解锁过程
+        document.getElementById('stop-btn').addEventListener('click', function() {
+            const startBtn = document.getElementById('start-btn');
+            const status = document.getElementById('status');
+            const notification = document.getElementById('notification');
+            
+            clearTimeout(unlockProcess);
+            isStopped = true;
+            
+            startBtn.disabled = false;
+            startBtn.textContent = '开始解锁';
+            this.disabled = true;
+            
+            status.textContent = 'Root解锁已中止';
+            showNotification('Root解锁过程已停止', 'warning');
+        });
+        
+        // 显示通知
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification show';
+            
+            if (type === 'success') {
+                notification.style.color = '#4caf50';
+            } else if (type === 'warning') {
+                notification.style.color = '#ff9800';
+            } else {
+                notification.style.color = 'white';
+            }
+            
+            setTimeout(() => {
+                notification.className = 'notification';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

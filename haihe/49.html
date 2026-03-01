@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>举牌生成器 ✨</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+:root{
+  --bg:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);
+  --card:rgba(255,255,255,.35);
+  --text:#2c3e50;
+  --accent:#667eea;
+  --shadow:0 8px 32px rgba(31,38,135,.25);
+  --radius:18px;
+}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text);user-select:none}
+#card{width:340px;padding:40px 30px;background:var(--card);border-radius:var(--radius);backdrop-filter:blur(18px);box-shadow:var(--shadow);text-align:center;animation:fadeIn .6s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+h1{margin:0 0 28px;font-size:26px;font-weight:600;letter-spacing:.5px}
+input{width:100%;padding:14px 16px;font-size:16px;border:none;border-radius:var(--radius);background:rgba(255,255,255,.7);color:var(--text);outline:none;transition:background .3s}
+input:focus{background:rgba(255,255,255,.9)}
+#counter{font-size:12px;margin:6px 0 20px;text-align:right;opacity:.7}
+button{position:relative;overflow:hidden;width:100%;padding:14px 0;border:none;border-radius:var(--radius);background:var(--accent);color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:transform .2s,background .3s}
+button:hover{filter:brightness(1.1)}
+button:active{transform:scale(.97)}
+button .ripple{position:absolute;border-radius:50%;transform:scale(0);animation:ripple .6s linear;background:rgba(255,255,255,.4)}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+#imgWrap{position:relative;margin-top:25px}
+img{max-width:100%;border-radius:var(--radius);box-shadow:var(--shadow);animation:fadeIn .5s;transition:opacity .3s}
+.fadeOut{opacity:0}
+#error{color:#e74c3c;font-size:14px;margin-top:10px;display:none}
+#saveHint{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--text);opacity:0;transition:opacity .3s;pointer-events:none}
+#imgWrap:hover #saveHint{opacity:.9}
+</style>
+</head>
+<body>
+<div id="card">
+  <h1>举牌生成器</h1>
+  <input id="name" maxlength="3" placeholder="请输入 1-3 个字" autocomplete="off">
+  <div id="counter"><span id="len">0</span>/3</div>
+  <button id="genBtn">生成图片</button>
+  <div id="error">生成失败，请稍后重试</div>
+
+  <div id="imgWrap" style="display:none">
+    <img id="output" crossOrigin="anonymous">
+    <div id="saveHint">长按图片可保存</div>
+  </div>
+</div>
+
+<script>
+const API_ENDPOINT = 'https://api.ovoo.cc/api/lljp.php?msg=';
+
+const nameInput = document.getElementById('name');
+const lenSpan   = document.getElementById('len');
+const genBtn    = document.getElementById('genBtn');
+const outputImg = document.getElementById('output');
+const imgWrap   = document.getElementById('imgWrap');
+const errorDiv  = document.getElementById('error');
+
+nameInput.addEventListener('input', () => lenSpan.textContent = nameInput.value.trim().length);
+
+function generate(){
+  const text = nameInput.value.trim();
+  if(!text) return alert('请输入名字');
+  if(text.length > 3) return alert('最多 3 个字');
+  errorDiv.style.display='none';
+  imgWrap.style.display='none';
+  const url = API_ENDPOINT + encodeURIComponent(text);
+  outputImg.src = url + '&t=' + Date.now();
+}
+outputImg.onload = () => imgWrap.style.display='block';
+outputImg.onerror = () => {errorDiv.style.display='block'; imgWrap.style.display='none';};
+
+genBtn.addEventListener('click', generate);
+nameInput.addEventListener('keydown', e => e.key==='Enter' && generate());
+
+genBtn.addEventListener('click', function(e){
+  const span = document.createElement('span');
+  const size = Math.max(this.clientWidth, this.clientHeight);
+  const rect = this.getBoundingClientRect();
+  span.className='ripple';
+  span.style.width=span.style.height=size+'px';
+  span.style.left=e.clientX-rect.left-size/2+'px';
+  span.style.top=e.clientY-rect.top-size/2+'px';
+  this.appendChild(span);
+  setTimeout(()=>span.remove(),600);
+});
+</script>
+</body>
+</html>

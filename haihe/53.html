@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设备信息检测</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .info-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .info-title {
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .info-title i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        .info-content {
+            padding-left: 30px;
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+        .progress-bar {
+            height: 20px;
+            border-radius: 5px;
+            background-color: #3498db;
+            text-align: center;
+            color: white;
+            line-height: 20px;
+            font-size: 12px;
+        }
+        .warning {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .success {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        .hidden {
+            display: none;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 0;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <h1>设备信息检测</h1>
+    
+    <div class="info-card">
+        <div class="info-title">
+            <i>💻</i> 本机信息
+        </div>
+        <div class="info-content">
+            <p><strong>用户代理:</strong> <span id="user-agent"></span></p>
+            <p><strong>平台:</strong> <span id="platform"></span></p>
+            <p><strong>语言:</strong> <span id="language"></span></p>
+            <p><strong>在线状态:</strong> <span id="online-status"></span></p>
+            <p><strong>屏幕分辨率:</strong> <span id="screen-resolution"></span></p>
+            <p><strong>设备像素比:</strong> <span id="device-pixel-ratio"></span></p>
+            <p><strong>触摸支持:</strong> <span id="touch-support"></span></p>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-title">
+            <i>⚙️</i> CPU信息
+        </div>
+        <div class="info-content">
+            <p><strong>CPU核心数:</strong> <span id="cpu-cores"></span></p>
+            <p><strong>硬件并发:</strong> <span id="hardware-concurrency"></span></p>
+            <p><strong>CPU使用率:</strong> <span id="cpu-usage" class="warning">需要用户授权</span></p>
+            <button id="request-cpu-btn">请求CPU使用率权限</button>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-title">
+            <i>🧠</i> 内存信息
+        </div>
+        <div class="info-content">
+            <p><strong>设备内存:</strong> <span id="device-memory"></span></p>
+            <p><strong>JavaScript内存:</strong> <span id="js-memory"></span></p>
+            <div class="progress-container">
+                <div id="memory-usage-bar" class="progress-bar" style="width: 0%">0%</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-title">
+            <i>💾</i> 存储信息
+        </div>
+        <div class="info-content">
+            <p><strong>总存储空间:</strong> <span id="total-storage"></span></p>
+            <p><strong>可用存储空间:</strong> <span id="available-storage"></span></p>
+            <div class="progress-container">
+                <div id="storage-usage-bar" class="progress-bar" style="width: 0%">0%</div>
+            </div>
+            <button id="request-storage-btn">检测存储空间</button>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-title">
+            <i>🎮</i> GPU信息
+        </div>
+        <div class="info-content">
+            <p><strong>WebGL渲染器:</strong> <span id="webgl-renderer"></span></p>
+            <p><strong>WebGL版本:</strong> <span id="webgl-version"></span></p>
+            <p><strong>GPU信息:</strong> <span id="gpu-info" class="warning">需要用户交互</span></p>
+            <button id="request-gpu-btn">检测GPU信息</button>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-title">
+            <i>🔋</i> 电池信息
+        </div>
+        <div class="info-content">
+            <p><strong>电池状态:</strong> <span id="battery-status"></span></p>
+            <p><strong>电量:</strong> <span id="battery-level"></span></p>
+            <p><strong>充电状态:</strong> <span id="charging-status"></span></p>
+            <div class="progress-container">
+                <div id="battery-level-bar" class="progress-bar" style="width: 0%">0%</div>
+            </div>
+            <p id="battery-unsupported" class="warning">您的浏览器不支持电池状态API</p>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-title">
+            <i>📶</i> 网络信息
+        </div>
+        <div class="info-content">
+            <p><strong>连接类型:</strong> <span id="connection-type"></span></p>
+            <p><strong>有效连接类型:</strong> <span id="effective-connection-type"></span></p>
+            <p><strong>下行速度:</strong> <span id="downlink"></span> Mbps</p>
+            <p><strong>往返时间:</strong> <span id="rtt"></span> ms</p>
+            <p><strong>数据节省模式:</strong> <span id="save-data"></span></p>
+            <p id="network-unsupported" class="warning">您的浏览器不支持网络信息API</p>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-title">
+            <i>🔧</i> 开发者模式
+        </div>
+        <div class="info-content">
+            <p><strong>Cookies启用:</strong> <span id="cookies-enabled"></span></p>
+            <p><strong>本地存储:</strong> <span id="local-storage"></span></p>
+            <p><strong>会话存储:</strong> <span id="session-storage"></span></p>
+            <p><strong>IndexedDB:</strong> <span id="indexed-db"></span></p>
+            <p><strong>Web Workers:</strong> <span id="web-workers"></span></p>
+            <p><strong>Service Workers:</strong> <span id="service-workers"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // 基本设备信息
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        document.getElementById('platform').textContent = navigator.platform;
+        document.getElementById('language').textContent = navigator.language || navigator.userLanguage;
+        document.getElementById('online-status').textContent = navigator.onLine ? '在线' : '离线';
+        document.getElementById('screen-resolution').textContent = `${window.screen.width} × ${window.screen.height}`;
+        document.getElementById('device-pixel-ratio').textContent = window.devicePixelRatio;
+        document.getElementById('touch-support').textContent = 'ontouchstart' in window ? '支持' : '不支持';
+        
+        // CPU信息
+        document.getElementById('hardware-concurrency').textContent = navigator.hardwareConcurrency || '未知';
+        
+        // 尝试获取CPU核心数
+        try {
+            // 使用Web Workers来估计CPU核心数
+            if (navigator.hardwareConcurrency) {
+                document.getElementById('cpu-cores').textContent = navigator.hardwareConcurrency;
+            } else {
+                // 备用方法
+                const workerBlob = new Blob(['(' + function() {
+                    postMessage(navigator.hardwareConcurrency || 4);
+                    self.close();
+                }.toString() + ')()'], {type: 'application/javascript'});
+                
+                const workerUrl = URL.createObjectURL(workerBlob);
+                const worker = new Worker(workerUrl);
+                
+                worker.onmessage = function(e) {
+                    document.getElementById('cpu-cores').textContent = e.data;
+                    URL.revokeObjectURL(workerUrl);
+                };
+            }
+        } catch (e) {
+            document.getElementById('cpu-cores').textContent = '无法检测';
+        }
+        
+        // 内存信息
+        if (navigator.deviceMemory) {
+            document.getElementById('device-memory').textContent = navigator.deviceMemory + ' GB';
+        } else {
+            document.getElementById('device-memory').textContent = '未知';
+        }
+        
+        // 监控内存使用
+        function updateMemoryUsage() {
+            try {
+                // 这是一个近似值，不是精确的内存使用量
+                const usedJSHeapSize = performance.memory ? performance.memory.usedJSHeapSize : 0;
+                const totalJSHeapSize = performance.memory ? performance.memory.totalJSHeapSize : 1;
+                const percent = Math.round((usedJSHeapSize / totalJSHeapSize) * 100);
+                
+                document.getElementById('js-memory').textContent = 
+                    `已使用: ${formatBytes(usedJSHeapSize)} / 总共: ${formatBytes(totalJSHeapSize)}`;
+                
+                const memoryBar = document.getElementById('memory-usage-bar');
+                memoryBar.style.width = `${percent}%`;
+                memoryBar.textContent = `${percent}%`;
+                
+                if (percent > 80) {
+                    memoryBar.style.backgroundColor = '#e74c3c';
+                } else if (percent > 50) {
+                    memoryBar.style.backgroundColor = '#f39c12';
+                } else {
+                    memoryBar.style.backgroundColor = '#3498db';
+                }
+            } catch (e) {
+                document.getElementById('js-memory').textContent = '无法检测内存使用情况';
+            }
+            
+            setTimeout(updateMemoryUsage, 1000);
+        }
+        
+        // 存储信息
+        document.getElementById('request-storage-btn').addEventListener('click', function() {
+            if (navigator.storage && navigator.storage.estimate) {
+                navigator.storage.estimate().then(estimate => {
+                    const total = estimate.quota || 0;
+                    const used = estimate.usage || 0;
+                    const percent = Math.round((used / total) * 100);
+                    
+                    document.getElementById('total-storage').textContent = formatBytes(total);
+                    document.getElementById('available-storage').textContent = formatBytes(total - used);
+                    
+                    const storageBar = document.getElementById('storage-usage-bar');
+                    storageBar.style.width = `${percent}%`;
+                    storageBar.textContent = `${percent}%`;
+                    
+                    if (percent > 90) {
+                        storageBar.style.backgroundColor = '#e74c3c';
+                    } else if (percent > 70) {
+                        storageBar.style.backgroundColor = '#f39c12';
+                    } else {
+                        storageBar.style.backgroundColor = '#3498db';
+                    }
+                }).catch(e => {
+                    document.getElementById('total-storage').textContent = '无法检测';
+                    document.getElementById('available-storage').textContent = '无法检测';
+                });
+            } else {
+                document.getElementById('total-storage').textContent = 'API不支持';
+                document.getElementById('available-storage').textContent = 'API不支持';
+            }
+        });
+        
+        // GPU信息
+        document.getElementById('request-gpu-btn').addEventListener('click', function() {
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                
+                if (gl) {
+                    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (debugInfo) {
+                        const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+                        const vendor = gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL);
+                        document.getElementById('gpu-info').textContent = `${vendor} - ${renderer}`;
+                        document.getElementById('gpu-info').className = 'success';
+                    } else {
+                        document.getElementById('gpu-info').textContent = '无法获取详细GPU信息';
+                    }
+                    
+                    const version = gl.getParameter(gl.VERSION);
+                    document.getElementById('webgl-version').textContent = version;
+                    
+                    const rendererInfo = gl.getParameter(gl.RENDERER);
+                    document.getElementById('webgl-renderer').textContent = rendererInfo;
+                } else {
+                    document.getElementById('gpu-info').textContent = 'WebGL不支持';
+                }
+            } catch (e) {
+                document.getElementById('gpu-info').textContent = '获取GPU信息时出错';
+            }
+        });
+        
+        // 电池信息
+        if ('getBattery' in navigator) {
+            document.getElementById('battery-unsupported').classList.add('hidden');
+            
+            navigator.getBattery().then(battery => {
+                updateBatteryInfo(battery);
+                
+                battery.addEventListener('levelchange', () => updateBatteryInfo(battery));
+                battery.addEventListener('chargingchange', () => updateBatteryInfo(battery));
+            });
+        } else {
+            document.getElementById('battery-status').textContent = 'API不支持';
+            document.getElementById('battery-level').textContent = 'API不支持';
+            document.getElementById('charging-status').textContent = 'API不支持';
+        }
+        
+        function updateBatteryInfo(battery) {
+            const level = battery.level * 100;
+            document.getElementById('battery-level').textContent = `${level.toFixed(0)}%`;
+            document.getElementById('charging-status').textContent = battery.charging ? '充电中' : '未充电';
+            
+            const batteryBar = document.getElementById('battery-level-bar');
+            batteryBar.style.width = `${level}%`;
+            batteryBar.textContent = `${level.toFixed(0)}%`;
+            
+            if (level < 20 && !battery.charging) {
+                batteryBar.style.backgroundColor = '#e74c3c';
+                document.getElementById('battery-status').textContent = '电量低';
+            } else if (battery.charging) {
+                batteryBar.style.backgroundColor = '#2ecc71';
+                document.getElementById('battery-status').textContent = '充电中';
+            } else {
+                batteryBar.style.backgroundColor = '#3498db';
+                document.getElementById('battery-status').textContent = '正常';
+            }
+        }
+        
+        // 网络信息
+        if ('connection' in navigator) {
+            document.getElementById('network-unsupported').classList.add('hidden');
+            updateNetworkInfo();
+            
+            navigator.connection.addEventListener('change', updateNetworkInfo);
+        } else {
+            document.getElementById('connection-type').textContent = 'API不支持';
+            document.getElementById('effective-connection-type').textContent = 'API不支持';
+            document.getElementById('downlink').textContent = 'API不支持';
+            document.getElementById('rtt').textContent = 'API不支持';
+            document.getElementById('save-data').textContent = 'API不支持';
+        }
+        
+        function updateNetworkInfo() {
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            
+            if (connection) {
+                document.getElementById('connection-type').textContent = connection.type || '未知';
+                document.getElementById('effective-connection-type').textContent = connection.effectiveType || '未知';
+                document.getElementById('downlink').textContent = connection.downlink || '未知';
+                document.getElementById('rtt').textContent = connection.rtt || '未知';
+                document.getElementById('save-data').textContent = connection.saveData ? '是' : '否';
+            }
+        }
+        
+        // 开发者模式信息
+        document.getElementById('cookies-enabled').textContent = navigator.cookieEnabled ? '启用' : '禁用';
+        document.getElementById('local-storage').textContent = 'localStorage' in window ? '支持' : '不支持';
+        document.getElementById('session-storage').textContent = 'sessionStorage' in window ? '支持' : '不支持';
+        document.getElementById('indexed-db').textContent = 'indexedDB' in window ? '支持' : '不支持';
+        document.getElementById('web-workers').textContent = 'Worker' in window ? '支持' : '不支持';
+        document.getElementById('service-workers').textContent = 'serviceWorker' in navigator ? '支持' : '不支持';
+        
+        // CPU使用率请求
+        document.getElementById('request-cpu-btn').addEventListener('click', function() {
+            if ('performance' in window && 'memory' in performance) {
+                const cpuUsageElement = document.getElementById('cpu-usage');
+                cpuUsageElement.textContent = '正在监控...';
+                cpuUsageElement.className = '';
+                
+                let lastTime = performance.now();
+                let lastUsage = performance.memory.usedJSHeapSize;
+                
+                setInterval(() => {
+                    const currentTime = performance.now();
+                    const currentUsage = performance.memory.usedJSHeapSize;
+                    
+                    const timeDiff = currentTime - lastTime;
+                    const usageDiff = currentUsage - lastUsage;
+                    
+                    // 这是一个非常粗略的估计
+                    const usage = Math.min(100, Math.max(0, Math.round((usageDiff / timeDiff) * 100)));
+                    
+                    cpuUsageElement.textContent = `约 ${usage}%`;
+                    
+                    if (usage > 80) {
+                        cpuUsageElement.className = 'warning';
+                    } else if (usage > 50) {
+                        cpuUsageElement.className = '';
+                    } else {
+                        cpuUsageElement.className = 'success';
+                    }
+                    
+                    lastTime = currentTime;
+                    lastUsage = currentUsage;
+                }, 1000);
+            } else {
+                document.getElementById('cpu-usage').textContent = '无法精确检测CPU使用率';
+                document.getElementById('cpu-usage').className = 'warning';
+            }
+        });
+        
+        // 辅助函数：格式化字节
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // 开始监控内存使用
+        updateMemoryUsage();
+    </script>
+</body>
+</html>

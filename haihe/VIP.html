@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>明月软件库独家破解VIP会员</title>
+    <style>
+        :root {
+            --bg: #fafafa;
+            --card: #fff;
+            --primary: #4a90e2;
+            --text: #2f3542;
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(0, 0, 0, .08);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--bg);
+            padding: 15px 20px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
+            text-align: center;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text);
+            letter-spacing: .5px;
+        }
+        .content-container {
+            margin-top: 100px;
+            padding: 0 20px 20px;
+            max-width: 100%;
+            overflow-y: auto;
+            height: 100vh;
+            padding-bottom: 20px;
+            box-sizing: border-box;
+        }
+        .validation-box {
+            margin-bottom: 20px;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .input-group input {
+            width: 100%;
+            height: 44px;
+            padding: 0 18px;
+            font-size: 1rem;
+            border: 1px solid var(--text);
+            border-radius: var(--radius);
+            outline: none;
+            background: var(--card);
+            transition: .25s;
+        }
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, .15);
+        }
+        .input-group button {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .input-group button:hover {
+            background-color: #3a7bc8;
+        }
+        .vip-status {
+            margin: 20px auto;
+            width: 100%;
+            max-width: 480px;
+            padding: 15px;
+            border-radius: var(--radius);
+            background-color: var(--card);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .vip-status.vip {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        .vip-status.normal {
+            background-color: var(--card);
+        }
+        .benefits-section {
+            margin: 20px auto;
+            width: 100%;
+            max-width: 480px;
+            padding: 15px;
+            border-radius: var(--radius);
+            background-color: var(--card);
+            box-shadow: var(--shadow);
+        }
+        .benefits-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .benefits-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        .benefits-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .benefits-list li:before {
+            content: "✓";
+            color: var(--primary);
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .purchase-section {
+            margin: 20px auto;
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+        }
+        .purchase-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 25px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        .purchase-btn:hover {
+            background-color: #3a7bc8;
+        }
+        .purchase-info {
+            margin: 20px auto;
+            width: 100%;
+            max-width: 480px;
+            padding: 15px;
+            border-radius: var(--radius);
+            background-color: var(--card);
+            box-shadow: var(--shadow);
+            text-align: center;
+            display: none;
+        }
+        .purchase-info a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .purchase-info a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1 class="title">订阅明月软件库</h1>
+    </header>
+    <div class="content-container">
+        <div class="validation-box">
+            <div class="input-group">
+                <input type="text" id="activation-code" placeholder="明月软件库牛逼">
+                <button onclick="validateCode()">✓</button>
+            </div>
+        </div>
+        <div class="vip-status vip" id="status-box">
+            <div>当前状态: <span id="user-status">VIP会员</span></div>
+            <div>有效期至: <span id="expiry-date">9178-91-78</span></div>
+        </div>
+        <div class="benefits-section">
+            <h2 class="benefits-title">会员权益</h2>
+            <ul class="benefits-list">              
+                <li>解锁所有高级功能，无限制使用</li>
+                <li>7×24 贴心小客服随叫随到</li>
+                <li>抢先体验新版本，快人一步</li>
+                <li>开启软件代理权限，自己赚钱！</li>
+                <li>每月萌系限定活动，掉落惊喜</li>
+                <li>股东大会萌友专属席位</li> 
+                <li>明月软件库破解牢大</li>
+            </ul>
+        </div>
+        <div class="purchase-section">
+            <button class="purchase-btn" onclick="showPurchaseInfo()">明月软件库独家破解</button>
+        </div>
+        <div class="purchase-info" id="purchase-info">
+            <p>明月软件库破解牢大：</p>
+            <div class="input-group" style="margin: 15px auto; max-width: 380px;">
+                <input type="text" id="purchase-link" 
+                       value="https:
+                <button onclick="copyLink()" title="复制链接">📋</button>
+            </div>
+            <p>明月软件库破解牢大</p>
+        </div>
+    </div>
+    <script>
+        window.onload = function() {
+            const statusBox = document.getElementById('status-box');
+            statusBox.className = 'vip-status vip';
+            document.getElementById('user-status').textContent = 'VIP会员';
+            document.getElementById('expiry-date').textContent = '永久';
+            localStorage.setItem('memberStatus', JSON.stringify({
+                isActive: true,
+                expiryDate: "永久",
+                isPermanent: true
+            }));
+        };
+        function validateCode() {
+            const code = document.getElementById('activation-code').value.trim();
+            activatePermanentMembership();
+            alert('恭喜您，永久VIP会员已成功激活！');
+            document.getElementById('activation-code').value = '';
+        }
+        function activatePermanentMembership() {
+            const statusBox = document.getElementById('status-box');
+            statusBox.className = 'vip-status vip';
+            document.getElementById('user-status').textContent = 'VIP会员';
+            document.getElementById('expiry-date').textContent = '永久';
+            localStorage.setItem('memberStatus', JSON.stringify({
+                isActive: true,
+                expiryDate: "永久",
+                isPermanent: true
+            }));
+        }
+        function showPurchaseInfo() {
+            const purchaseInfo = document.getElementById('purchase-info');
+            purchaseInfo.style.display = purchaseInfo.style.display === 'none' ? 'block' : 'none';
+        }
+        function copyLink() {
+            const input = document.getElementById('purchase-link');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            alert('链接已复制到剪贴板！');
+        }
+    </script>
+</body>
+</html>

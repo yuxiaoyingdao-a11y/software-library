@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI空间</title>
+<style>
+:root{
+    --bg:#fff8fb;
+    --pink:#ff8cc8;
+    --font:#7a3da9;
+    --line:rgba(255,140,200,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Nunito","Comic Sans MS",Helvetica,Arial,sans-serif;}
+body{background:var(--bg);color:var(--font);overflow-x:hidden;}
+header{
+    position:sticky;top:0;z-index:9;
+    display:flex;align-items:center;justify-content:center;
+    height:70px;background:#fff;
+    border-bottom:2px dashed var(--pink);
+    font-size:26px;font-weight:800;color:var(--pink);
+    letter-spacing:1px;
+}
+section{
+    padding:12px 20px;
+}
+.item{
+    position:relative;
+    padding:22px 0;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition:transform .35s cubic-bezier(.25,.46,.45,.94);
+}
+.item:last-child{border:none;}
+.item::before{ /* 水波纹背景 */
+    content:'';
+    position:absolute;inset:0;
+    background:url('data:image/svg+xml,\
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">\
+          <path d="M0 55 Q 25 45 50 55 T 100 55 V100 H0 Z" fill="rgba(255,140,200,.06)" />\
+        </svg>') no-repeat;
+    background-size:200% 200%;
+    background-position:0 0;
+    opacity:0;
+    transition:opacity .35s;
+    z-index:-1;
+}
+.item:hover{
+    transform:translateY(-3px);
+}
+.item:hover::before{
+    opacity:1;
+    animation:wobble 1.8s ease-in-out infinite;
+}
+@keyframes wobble{
+    0%  {background-position:0 0;}
+    50% {background-position:100% 0;}
+    100%{background-position:0 0;}
+}
+.item h3{
+    font-size:20px;
+    font-weight:700;
+    color:var(--pink);
+    letter-spacing:.5px;
+    transition:color .3s;
+}
+.item:hover h3{color:#ff5a9f;}
+.item p{
+    font-size:14px;
+    color:var(--font);
+    margin-top:4px;
+}
+</style>
+</head>
+<body>
+<header>AI空间</header>
+
+<section>
+    <div class="item" onclick="openUrl('AI8.html')"><h3>牢大AI助手</h3><p>牢大官方聚合AI</p></div>
+    <div class="item" onclick="openUrl('175.html')"><h3>智益AI</h3><p>牢大官方AI</p></div>  
+    <div class="item" onclick="openUrl('AI.html')"><h3>小海机器人plus</h3><p>牢大官方AI</p></div>
+    <div class="item" onclick="openUrl('AI6.html')"><h3>Phi-4</h3><p>牢大官方AI</p></div>
+    <div class="item" onclick="openUrl('133.html')"><h3>超级聚合AI</h3><p>需要自己去申请key</p></div>
+    <div class="item" onclick="openUrl('140.html')"><h3>AI生图</h3><p>官方无限制AI生图，你懂的！</p></div>
+    <div class="item" onclick="openUrl('https://kimi.moonshot.cn')"><h3>Kimi Chat</h3><p>完全免费、无广告，200 万字长文总结神器</p></div>
+    <div class="item" onclick="openUrl('https://xinghuo.xfyun.cn')"><h3>讯飞星火 Lite</h3><p>每天免费 100 次，支持插件与 PPT 生成</p></div>
+    <div class="item" onclick="openUrl('https://tongyi.aliyun.com/qianwen')"><h3>通义千问</h3><p>免费注册即用，中文问答效果佳</p></div>
+    <div class="item" onclick="openUrl('https://www.doubao.com')"><h3>豆包</h3><p>字节跳动出品，免费多轮对话+语音输入</p></div>
+    <div class="item" onclick="openUrl('https://chatglm.cn')"><h3>智谱清言</h3><p>清华 GLM 模型，注册即无限免费使用</p></div>
+    <div class="item" onclick="openUrl('https://www.liblib.art')"><h3>哩布哩布</h3><p>中文在线 Stable Diffusion，每日 100 张免费</p></div>
+    <div class="item" onclick="openUrl('https://www.mewx.art')"><h3>MewXAI</h3><p>微信扫码即用，每日 20 张免费高清图</p></div>
+    <div class="item" onclick="openUrl('https://leonardo.ai')"><h3>Leonardo.ai</h3><p>每日 150 代币，可商用高质量出图</p></div>
+    <div class="item" onclick="openUrl('https://playgroundai.com')"><h3>Playground</h3><p>免费 1000 张/月，中文提示词友好</p></div>
+    <div class="item" onclick="openUrl('https://pixverse.ai')"><h3>PixVerse</h3><p>每日 30 次免费 AI 视频生成，支持中文</p></div>
+    <div class="item" onclick="openUrl('https://pika.art')"><h3>Pika</h3><p>免费 30 积分/天，文本一键成片</p></div>
+    <div class="item" onclick="openUrl('https://www.riffusion.com')"><h3>Riffusion</h3><p>完全免费在线 AI 作曲，实时生成</p></div>
+    <div class="item" onclick="openUrl('https://ttsmaker.com')"><h3>TTSMaker</h3><p>免注册文字转语音，支持 50+ 音色</p></div>
+    <div class="item" onclick="openUrl('https://www.aippt.cn')"><h3>AIPPT</h3><p>一键生成 PPT，免费模板无限下载</p></div>
+    <div class="item" onclick="openUrl('https://ai.wps.cn')"><h3>WPS AI 预览版</h3><p>金山办公内测，Word/Excel/PPT 全免费</p></div>
+    <div class="item" onclick="openUrl('https://immersivetranslate.com')"><h3>沉浸式翻译</h3><p>浏览器插件，网页/视频双语免费翻译</p></div>
+    <div class="item" onclick="openUrl('https://codeium.com')"><h3>Codeium</h3><p>VS Code 插件，个人开发者永久免费</p></div>
+    <div class="item" onclick="openUrl('https://replit.com')"><h3>Replit AI</h3><p>在线 IDE 内置 AI，免费额度充足</p></div>
+</section>
+
+<script>
+function openUrl(u){
+    const a=document.createElement('a');
+    a.href=u;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    a.click();
+}
+</script>
+</body>
+</html>

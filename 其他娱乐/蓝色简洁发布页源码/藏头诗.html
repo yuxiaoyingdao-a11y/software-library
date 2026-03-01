@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<!--QQ交流群696690553     软件库 ：https://share.feijipan.com/s/rE0RqCAu    商城https://link3.cc/8682-->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>藏头诗生成器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 18px;
+            line-height: 1.6;
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>藏头诗生成器</h1>
+    
+    <div class="input-group">
+        <input type="text" id="inputText" placeholder="请输入文字">
+    </div>
+    
+    <button onclick="generatePoem()">生成藏头诗</button>
+    
+    <div id="result">
+        生成结果将显示在这里
+    </div>
+
+    <script>
+        function generatePoem() {
+            const inputText = document.getElementById('inputText').value.trim();
+            if (!inputText) {
+                alert('请输入文字！');
+                return;
+            }
+            
+            // 构造API请求URL
+            const apiUrl = `https://api.52vmy.cn/api/ai/acrostic?msg=${encodeURIComponent(inputText)}`;
+            
+            // 使用fetch调用API
+            fetch(apiUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.code === 200) {
+                        document.getElementById('result').innerHTML = data.data.answer.replace(/\n/g, '<br>');
+                    } else {
+                        alert(`生成失败：${data.msg}`);
+                    }
+                })
+                .catch(error => {
+                    alert(`获取数据时出错：${error.message}`);
+                });
+        }
+    </script>
+</body>
+</html>

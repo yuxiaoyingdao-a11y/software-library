@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML压缩工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c73ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c73ff 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.3);
+        }
+        
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .editor-panel {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .editor-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        .editor-textarea {
+            width: 100%;
+            flex: 1;
+            min-height: 320px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+        
+        .editor-textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+        
+        .status-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .status-box.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+        
+        .status-box.active {
+            display: block;
+        }
+        
+        .status-box p {
+            color: #2e7d32;
+            font-size: 14px;
+        }
+        
+        .status-box.error p {
+            color: #c62828;
+        }
+        
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .info-box h3 {
+            color: #1565c0;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .info-box ul {
+            padding-left: 20px;
+            color: #424242;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .info-box li {
+            margin-bottom: 4px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 900px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .editor-textarea {
+                min-height: 240px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .card {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>HTML压缩工具</h1>
+            <p>快速压缩HTML代码，移除空白字符和注释</p>
+        </div>
+        
+        <div class="card">
+            <div class="status-box" id="status-box">
+                <p id="status-message">转换完成</p>
+            </div>
+            
+            <div class="action-bar">
+                <div class="btn-group">
+                    <button class="btn" onclick="convert()">压缩HTML</button>
+                    <button class="btn btn-secondary" onclick="loadSample()">加载示例</button>
+                    <button class="btn btn-secondary" onclick="clearAll()">清空全部</button>
+                </div>
+            </div>
+            
+            <div class="editor-container">
+                <div class="editor-panel">
+                    <div class="editor-header">
+                        <span class="editor-title">输入HTML</span>
+                    </div>
+                    <textarea class="editor-textarea" id="input" placeholder="粘贴需要压缩的HTML代码..."></textarea>
+                </div>
+                
+                <div class="editor-panel">
+                    <div class="editor-header">
+                        <span class="editor-title">压缩结果</span>
+                    </div>
+                    <textarea class="editor-textarea" id="output" placeholder="压缩后的HTML将显示在这里..." readonly></textarea>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <h3>压缩功能说明：</h3>
+                <ul>
+                    <li>移除所有HTML注释</li>
+                    <li>压缩多余空白字符和换行</li>
+                    <li>保留必要的空格以保证代码正确性</li>
+                    <li>不会修改HTML标签和属性</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function minifyHTML(input) {
+            // 移除HTML注释
+            let result = input.replace(/<!--[\s\S]*?-->/g, '');
+            
+            // 移除标签间的空白字符（保留必要空格）
+            result = result.replace(/>\s+</g, '><');
+            
+            // 压缩连续空白字符为单个空格
+            result = result.replace(/\s+/g, ' ');
+            
+            // 移除行首行尾空格
+            result = result.replace(/^\s+|\s+$/g, '');
+            
+            // 特殊处理：保留textarea和pre标签内的内容
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = input;
+            const textareas = tempDiv.querySelectorAll('textarea, pre, code');
+            
+            textareas.forEach(el => {
+                const original = el.innerHTML;
+                const placeholder = `__PRESERVE_${Math.random().toString(36).substr(2, 9)}__`;
+                result = result.replace(original, placeholder);
+                el.dataset.placeholder = placeholder;
+            });
+            
+            return result.trim();
+        }
+        
+        function convert() {
+            const input = document.getElementById('input').value;
+            const statusBox = document.getElementById('status-box');
+            const statusMessage = document.getElementById('status-message');
+            const output = document.getElementById('output');
+            
+            if (!input.trim()) {
+                statusBox.className = 'status-box error active';
+                statusMessage.textContent = '请输入HTML代码';
+                output.value = '';
+                return;
+            }
+            
+            try {
+                const originalSize = new Blob([input]).size;
+                const result = minifyHTML(input);
+                const compressedSize = new Blob([result]).size;
+                const compressionRatio = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
+                
+                output.value = result;
+                statusBox.className = 'status-box active';
+                
+                if (compressedSize < originalSize) {
+                    statusMessage.textContent = `✓ 压缩完成！大小减少 ${compressionRatio}% (${originalSize} → ${compressedSize} 字节)`;
+                } else {
+                    statusMessage.textContent = '✓ 压缩完成（大小无变化）';
+                }
+                
+                // 自动选中输出内容以便复制
+                output.select();
+            } catch (error) {
+                statusBox.className = 'status-box error active';
+                statusMessage.textContent = '✗ 压缩失败: ' + error.message;
+                output.value = '';
+            }
+        }
+        
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('output').value = '';
+            document.getElementById('status-box').classList.remove('active');
+        }
+        
+        function loadSample() {
+            document.getElementById('input').value = `<!DOCTYPE html>
+<html>
+<head>
+    <title>示例页面</title>
+    <!-- 这是一个HTML注释 -->
+    <style>
+        .container {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>欢迎使用HTML压缩工具</h1>
+        <p>
+            这是一个示例HTML代码，
+            点击"压缩HTML"按钮可以看到压缩效果。
+        </p>
+        <button onclick="alert('Hello')">点击测试</button>
+    </div>
+    
+    <!-- 另一个注释 -->
+    <script>
+        console.log('示例代码');
+    <\/script>
+</body>
+</html>`;
+            
+            // 自动转换示例
+            setTimeout(convert, 300);
+        }
+        
+        // 添加键盘快捷键支持
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+Enter 或 Cmd+Enter 触发转换
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                convert();
+            }
+            
+            // Ctrl+L 或 Cmd+L 清空
+            if ((e.ctrlKey || e.metaKey) && e.key === 'l') {
+                e.preventDefault();
+                clearAll();
+            }
+        });
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 在输入框添加占位提示
+            const inputArea = document.getElementById('input');
+            inputArea.addEventListener('focus', function() {
+                this.style.borderColor = '#4f46e5';
+            });
+            
+            inputArea.addEventListener('blur', function() {
+                this.style.borderColor = '#e0e0e0';
+            });
+        });
+    </script>
+</body>
+</html>

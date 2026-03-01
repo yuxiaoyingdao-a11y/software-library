@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>全能单位转换器 | Universal Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+    --primary:#667eea;
+    --secondary:#764ba2;
+    --bg:#f5f7fa;
+    --card:#ffffff;
+    --text:#2d3748;
+    --muted:#718096;
+    --border:#e2e8f0;
+    --shadow:0 10px 25px rgba(0,0,0,.08);
+    --shadow-lg:0 20px 40px rgba(0,0,0,.12);
+    --radius:18px;
+    --transition:.35s cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+.wrapper{
+    width:100%;
+    max-width:520px;
+    animation:fadeIn .8s var(--transition);
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:40px 35px;
+    box-shadow:var(--shadow-lg);
+    transition:transform var(--transition),box-shadow var(--transition);
+}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.5)}
+h1{
+    font-weight:700;
+    font-size:28px;
+    color:var(--text);
+    text-align:center;
+    margin-bottom:6px;
+}
+.subtitle{
+    font-size:14px;
+    color:var(--muted);
+    text-align:center;
+    margin-bottom:30px;
+}
+.form-group{margin-bottom:24px}
+label{
+    display:block;
+    font-size:14px;
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:8px;
+}
+select,input{
+    width:100%;
+    padding:14px 18px;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    font-size:16px;
+    transition:border-color var(--transition),box-shadow var(--transition);
+    background:#fff;
+}
+select:focus,input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(102,126,234,.15)}
+.swap-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+}
+.swap-btn{
+    flex-shrink:0;
+    width:44px;height:44px;
+    border:none;
+    border-radius:50%;
+    background:var(--primary);
+    color:#fff;
+    cursor:pointer;
+    transition:transform var(--transition),background var(--transition);
+    display:flex;align-items:center;justify-content:center;
+}
+.swap-btn:hover{background:var(--secondary);transform:rotate(180deg)}
+.result-box{
+    margin-top:28px;
+    padding:24px;
+    background:linear-gradient(135deg,#f5f7ff 0%,#eef1ff 100%);
+    border-radius:var(--radius);
+    text-align:center;
+    transition:all var(--transition);
+}
+.result-box.show{animation:slideUp .4s var(--transition)}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.result-text{
+    font-size:20px;
+    font-weight:600;
+    color:var(--text);
+}
+.result-desc{
+    font-size:14px;
+    color:var(--muted);
+    margin-top:4px;
+}
+@media(max-width:480px){
+    .card{padding:30px 20px}
+    h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="card">
+        <h1>全能单位转换器</h1>
+        <p class="subtitle">支持 100+ 单位，实时计算</p>
+
+        <div class="form-group">
+            <label for="category">选择转换类别</label>
+            <select id="category" onchange="loadUnits()">
+                <option value="length">长度</option>
+                <option value="area">面积</option>
+                <option value="volume">体积</option>
+                <option value="weight">重量</option>
+                <option value="speed">速度</option>
+                <option value="time">时间</option>
+                <option value="temperature">温度</option>
+                <option value="pressure">压强</option>
+                <option value="energy">能量/功</option>
+                <option value="power">功率</option>
+                <option value="data">数据存储</option>
+                <option value="angle">角度</option>
+            </select>
+        </div>
+
+        <div class="swap-row">
+            <div style="flex:1">
+                <label for="fromUnit">从</label>
+                <select id="fromUnit"></select>
+            </div>
+            <button class="swap-btn" onclick="swapUnits()" title="交换单位">⇅</button>
+            <div style="flex:1">
+                <label for="toUnit">到</label>
+                <select id="toUnit"></select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="inputValue">输入数值</label>
+            <input type="number" id="inputValue" placeholder="输入数值" oninput="convert()" step="any">
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-text" id="resultText">结果将在这里显示</div>
+            <div class="result-desc" id="resultDesc"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* 单位数据表 */
+const units = {
+    length:{m:1,km:1000,cm:0.01,mm:0.001,inch:0.0254,ft:0.3048,yd:0.9144,mi:1609.344},
+    area:{m2:1,km2:1e6,cm2:1e-4,mm2:1e-6,ha:1e4,acre:4046.86,ft2:0.092903},
+    volume:{m3:1,L:0.001,mL:1e-6,cm3:1e-6,gal:0.00378541,ft3:0.0283168,in3:1.63871e-5},
+    weight:{kg:1,g:0.001,mg:1e-6,lb:0.453592,oz:0.0283495,t:1000,stone:6.35029},
+    speed:{mps:1,kmh:0.277778,mph:0.44704,knot:0.514444,ftps:0.3048},
+    time:{sec:1,min:60,hour:3600,day:86400,week:604800,month:2.628e6,year:3.154e7},
+    temperature:{C:['C',1,0],F:['F',5/9,-32*5/9],K:['K',1,-273.15]},
+    pressure:{Pa:1,kPa:1000,bar:1e5,atm:101325,mmHg:133.322,psi:6894.76},
+    energy:{J:1,kJ:1000,cal:4.184,kcal:4184,Wh:3600,kWh:3.6e6},
+    power:{W:1,kW:1000,MW:1e6,hp:745.7,ftlb:1.35582},
+    data:{B:1,KB:1024,MB:Math.pow(1024,2),GB:Math.pow(1024,3),TB:Math.pow(1024,4),PB:Math.pow(1024,5)},
+    angle:{deg:1,rad:57.2958,grad:0.9,rev:360,arcmin:1/60,arcsec:1/3600}
+};
+
+/* 单位名称映射 */
+const labels = {
+    m:'米(m)',km:'千米(km)',cm:'厘米(cm)',mm:'毫米(mm)',inch:'英寸(in)',ft:'英尺(ft)',yd:'码(yd)',mi:'英里(mi)',
+    m2:'平方米(m²)',km2:'平方千米(km²)',cm2:'平方厘米(cm²)',mm2:'平方毫米(mm²)',ha:'公顷(ha)',acre:'英亩(acre)',ft2:'平方英尺(ft²)',
+    m3:'立方米(m³)',L:'升(L)',mL:'毫升(mL)',cm3:'立方厘米(cm³)',gal:'加仑(gal)',ft3:'立方英尺(ft³)',in3:'立方英寸(in³)',
+    kg:'千克(kg)',g:'克(g)',mg:'毫克(mg)',lb:'磅(lb)',oz:'盎司(oz)',t:'吨(t)',stone:'英石(st)',
+    mps:'米/秒(m/s)',kmh:'千米/时(km/h)',mph:'英里/时(mph)',knot:'节(kn)',ftps:'英尺/秒(ft/s)',
+    sec:'秒(s)',min:'分钟(min)',hour:'小时(h)',day:'天(d)',week:'周(wk)',month:'月(mo)',year:'年(y)',
+    C:'摄氏度(°C)',F:'华氏度(°F)',K:'开尔文(K)',
+    Pa:'帕斯卡(Pa)',kPa:'千帕(kPa)',bar:'巴(bar)',atm:'标准大气压(atm)',mmHg:'毫米汞柱(mmHg)',psi:'磅力/平方英寸(psi)',
+    J:'焦耳(J)',kJ:'千焦(kJ)',cal:'卡路里(cal)',kcal:'千卡(kcal)',Wh:'瓦时(Wh)',kWh:'千瓦时(kWh)',
+    W:'瓦特(W)',kW:'千瓦(kW)',MW:'兆瓦(MW)',hp:'马力(hp)',ftlb:'英尺·磅/秒(ft·lb/s)',
+    B:'字节(B)',KB:'千字节(KB)',MB:'兆字节(MB)',GB:'吉字节(GB)',TB:'太字节(TB)',PB:'拍字节(PB)',
+    deg:'度(°)',rad:'弧度(rad)',grad:'百分度(grad)',rev:'转(rev)',arcmin:'角分(′)',arcsec:'角秒(″)'
+};
+
+function loadUnits(){
+    const category = document.getElementById('category').value;
+    const fromSelect = document.getElementById('fromUnit');
+    const toSelect = document.getElementById('toUnit');
+    const unitKeys = Object.keys(units[category]);
+
+    fromSelect.innerHTML = toSelect.innerHTML = '';
+    unitKeys.forEach(key=>{
+        fromSelect.add(new Option(labels[key],key));
+        toSelect.add(new Option(labels[key],key));
+    });
+    toSelect.selectedIndex = 1;
+    convert();
+}
+
+function swapUnits(){
+    const from = document.getElementById('fromUnit');
+    const to = document.getElementById('toUnit');
+    [from.value,to.value] = [to.value,from.value];
+    convert();
+}
+
+function convert(){
+    const val = parseFloat(document.getElementById('inputValue').value);
+    if(isNaN(val)){
+        document.getElementById('resultText').textContent='请输入有效数值';
+        document.getElementById('resultDesc').textContent='';
+        return;
+    }
+    const cat = document.getElementById('category').value;
+    const from = document.getElementById('fromUnit').value;
+    const to = document.getElementById('toUnit').value;
+    
+    let result;
+    if(cat==='temperature'){
+        const [tFrom,factor,offset] = units[cat][from];
+        const [tTo,factorTo,offsetTo] = units[cat][to];
+        result = (val + offset) / factor * factorTo - offsetTo;
+    }else{
+        result = val * units[cat][from] / units[cat][to];
+    }
+    
+    document.getElementById('resultText').textContent = `${result.toLocaleString(undefined,{maximumFractionDigits:6})} ${labels[to].split('(')[1].replace(')','')}`;
+    document.getElementById('resultDesc').textContent = `${val} ${labels[from].split('(')[1].replace(')','')} =`;
+    document.getElementById('resultBox').classList.add('show');
+}
+
+/* 初始化 */
+loadUnits();
+</script>
+</body>
+</html>

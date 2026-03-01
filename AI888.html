@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI空间</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+    body{background:#0f0f11;color:#f5f5f5;overflow-x:hidden;}
+
+    header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:center;height:60px;background:#0f0f11;border-bottom:1px solid #333;z-index:999;}
+    header h1{font-size:22px;font-weight:600;letter-spacing:2px;color:#e2c684;}
+
+    /* 工具列表 */
+    .tool-list{width:90%;max-width:600px;margin:90px auto 100px;}
+    .tool-item{
+        padding:18px 22px;margin-bottom:14px;background:#1a1a1d;border-radius:12px;
+        cursor:pointer;transition:.25s;
+    }
+    .tool-item:hover{background:#25252b;transform:translateY(-2px);}
+    .tool-item h3{font-size:18px;color:#e2c684;margin-bottom:6px;}
+    .tool-item p{font-size:14px;color:#ccc;}
+
+    /* 返回按钮 */
+    .back-btn{
+        position:fixed;bottom:24px;right:24px;width:52px;height:52px;
+        background:#e2c684;color:#0f0f11;border-radius:50%;display:flex;
+        align-items:center;justify-content:center;font-size:22px;cursor:pointer;
+        box-shadow:0 4px 12px rgba(226,198,132,.4);transition:.25s;
+    }
+    .back-btn:hover{transform:scale(1.1);}
+</style>
+</head>
+<body>
+
+<header><h1>AI空间</h1></header>
+
+<!-- 工具列表 -->
+<div class="tool-list" id="toolList"></div>
+
+<!-- 返回按钮 -->
+<div class="back-btn" onclick="history.back()">←</div>
+
+<script>
+/* ===== 工具数据 ===== */
+const tools = [
+  {name:"极客匣AI助手",   desc:"极客匣官方聚合AI",              url:"AI8.html"},
+  {name:"极客匣机器人plus",desc:"极客匣官方AI",                  url:"AI.html"},
+  {name:"Phi-4",        desc:"极客匣官方AI",                   url:"AI6.html"},
+  {name:"超级聚合AI",   desc:"需要自己去申请key",            url:"133.html"},
+  {name:"AI生图",       desc:"官方无限制AI生图，你懂的！",    url:"140.html"},
+
+  {name:"Kimi Chat",    desc:"完全免费、无广告，200 万字长文总结神器", url:"https://kimi.moonshot.cn"},
+  {name:"讯飞星火 Lite",desc:"每天免费 100 次，支持插件与 PPT 生成", url:"https://xinghuo.xfyun.cn"},
+  {name:"通义千问",     desc:"免费注册即用，中文问答效果佳", url:"https://tongyi.aliyun.com/qianwen"},
+  {name:"豆包",         desc:"字节跳动出品，免费多轮对话+语音输入", url:"https://www.doubao.com"},
+  {name:"智谱清言",     desc:"清华 GLM 模型，注册即无限免费使用", url:"https://chatglm.cn"},
+
+  {name:"哩布哩布",     desc:"中文在线 Stable Diffusion，每日 100 张免费", url:"https://www.liblib.art"},
+  {name:"MewXAI",       desc:"微信扫码即用，每日 20 张免费高清图", url:"https://www.mewx.art"},
+  {name:"Leonardo.ai",  desc:"每日 150 代币，可商用高质量出图", url:"https://leonardo.ai"},
+  {name:"Playground",   desc:"免费 1000 张/月，中文提示词友好", url:"https://playgroundai.com"},
+
+  {name:"PixVerse",     desc:"每日 30 次免费 AI 视频生成，支持中文", url:"https://pixverse.ai"},
+  {name:"Pika",         desc:"免费 30 积分/天，文本一键成片", url:"https://pika.art"},
+  {name:"Riffusion",    desc:"完全免费在线 AI 作曲，实时生成", url:"https://www.riffusion.com"},
+  {name:"TTSMaker",     desc:"免注册文字转语音，支持 50+ 音色", url:"https://ttsmaker.com"},
+
+  {name:"AIPPT",        desc:"一键生成 PPT，免费模板无限下载", url:"https://www.aippt.cn"},
+  {name:"WPS AI 预览版",desc:"金山办公内测，Word/Excel/PPT 全免费", url:"https://ai.wps.cn"},
+  {name:"沉浸式翻译",   desc:"浏览器插件，网页/视频双语免费翻译", url:"https://immersivetranslate.com"},
+
+  {name:"Codeium",      desc:"VS Code 插件，个人开发者永久免费", url:"https://codeium.com"},
+  {name:"Replit AI",    desc:"在线 IDE 内置 AI，免费额度充足", url:"https://replit.com"}
+];
+
+/* ===== 渲染列表 ===== */
+const list = document.getElementById('toolList');
+tools.forEach(t=>{
+    const div=document.createElement('div');
+    div.className='tool-item';
+    div.innerHTML=`<h3>${t.name}</h3><p>${t.desc}</p>`;
+    div.onclick = () => openUrl(t.url);
+    list.appendChild(div);
+});
+
+function openUrl(u){
+    const a=document.createElement('a');
+    a.href=u;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    a.click();
+}
+</script>
+</body>
+</html>

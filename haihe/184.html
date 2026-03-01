@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萌系车牌查询站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background-color: #fff5f7;
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M10,30 C15,10 30,10 40,20 C50,10 65,10 70,30 C80,30 90,40 90,50 C90,60 80,70 70,70 C65,90 50,90 40,80 C30,90 15,90 10,70 C0,70 0,60 0,50 C0,40 0,30 10,30 Z" fill="%23ffebf1"/></svg>');
+            background-size: 150px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 107, 154, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #ff9eb5;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 80px;
+            height: 80px;
+            background-color: #ffebf1;
+            border-radius: 50%;
+            z-index: 0;
+        }
+        
+        .container::after {
+            content: "";
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 120px;
+            height: 120px;
+            background-color: #e6f7ff;
+            border-radius: 50%;
+            z-index: 0;
+        }
+        
+        h1 {
+            color: #ff6b9a;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+            font-size: 28px;
+        }
+        
+        .cat-icon {
+            font-size: 40px;
+            display: block;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+            z-index: 1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ff6b9a;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ff9eb5;
+            border-radius: 15px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            border-color: #ff6b9a;
+            box-shadow: 0 0 10px rgba(255, 107, 154, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #ff6b9a;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 1;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #ff4d82;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 77, 130, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #ffebf1;
+            border-radius: 15px;
+            display: none;
+            position: relative;
+            z-index: 1;
+            border: 2px dashed #ff9eb5;
+        }
+        
+        .result h2 {
+            color: #ff6b9a;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 20px;
+        }
+        
+        .result-item {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .result-label {
+            font-weight: bold;
+            color: #ff6b9a;
+            width: 100px;
+        }
+        
+        .result-value {
+            color: #333;
+            flex: 1;
+            padding: 8px;
+            background-color: white;
+            border-radius: 10px;
+            margin-left: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            color: #ff6b9a;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .loading span {
+            display: inline-block;
+            font-size: 30px;
+            animation: bounce 1.5s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .loading span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .loading span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        .error {
+            display: none;
+            text-align: center;
+            color: #ff4d82;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #ffe6ec;
+            border-radius: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .decoration {
+            position: absolute;
+            font-size: 24px;
+            z-index: 0;
+        }
+        
+        .decoration:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            color: #ff9eb5;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .decoration:nth-child(2) {
+            top: 20%;
+            right: 7%;
+            color: #ff6b9a;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        .decoration:nth-child(3) {
+            bottom: 15%;
+            left: 8%;
+            color: #ff9eb5;
+            animation: float 7s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-10px) rotate(10deg);
+            }
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="decoration">(=^-ω-^=)</div>
+        <div class="decoration">(=^-ω-^=)</div>
+        <div class="decoration">(=^-ω-^=)</div>
+        
+        <h1><span class="cat-icon">🚗</span> 车牌反个户</h1>
+        
+        <div class="input-group">
+            <label for="plate">请输入车牌号:</label>
+            <input type="text" id="plate" placeholder="例如: 粤A88888" maxlength="10">
+        </div>
+        
+        <button id="searchBtn">查询喵~</button>
+        
+        <div class="loading">
+            <span>(=^-ω-^=)</span>
+            <span>(=^-ω-^=)</span>
+            <span>(=^-ω-^=)</span>
+            <p>正在努力查询中...</p>
+        </div>
+        
+        <div class="error" id="errorMsg">
+            查询失败，请检查车牌号是否正确～
+        </div>
+        
+        <div class="result" id="result">
+            <h2>查询结果</h2>
+            <div class="result-item">
+                <div class="result-label">车主姓名:</div>
+                <div class="result-value" id="name"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">联系电话:</div>
+                <div class="result-value" id="phone"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">出生日期:</div>
+                <div class="result-value" id="birth"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">地址:</div>
+                <div class="result-value" id="address"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            const plate = document.getElementById('plate').value.trim();
+            if (!plate) {
+                alert('请输入车牌号码喵~');
+                return;
+            }
+            
+            // 显示加载动画
+            document.querySelector('.loading').style.display = 'block';
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('result').style.display = 'none';
+            
+            // 调用API
+            fetch(`https://ovo1.cc/api/car.php?plate=${encodeURIComponent(plate)}`)
+                .then(response => response.json())
+                .then(data => {
+                    // 隐藏加载动画
+                    document.querySelector('.loading').style.display = 'none';
+                    
+                    if (data.code === 200) {
+                        // 显示结果
+                        document.getElementById('name').textContent = data.data.name || '未知';
+                        document.getElementById('phone').textContent = data.data.phone || '未知';
+                        document.getElementById('birth').textContent = data.data.birth_date || '未知';
+                        document.getElementById('address').textContent = data.data.address || '未知';
+                        document.getElementById('result').style.display = 'block';
+                    } else {
+                        // 显示错误
+                        document.getElementById('errorMsg').textContent = data.message || '查询失败，请稍后再试喵~';
+                        document.getElementById('errorMsg').style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.querySelector('.loading').style.display = 'none';
+                    document.getElementById('errorMsg').textContent = '网络错误，请检查网络连接后重试喵~';
+                    document.getElementById('errorMsg').style.display = 'block';
+                });
+        });
+        
+        // 回车键触发查询
+        document.getElementById('plate').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('searchBtn').click();
+            }
+        });
+    </script>
+</body>
+</html>

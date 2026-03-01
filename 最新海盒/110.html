@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>色盲自测 · 专业版</title>
+<style>
+    :root{
+        --primary:#0066ff;
+        --correct:#00c853;
+        --wrong:#ff3d00;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;}
+    body{
+        display:flex;align-items:center;justify-content:center;
+        background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);
+    }
+    .quiz{
+        width:340px;background:#fff;border-radius:24px;
+        box-shadow:0 20px 40px rgba(0,0,0,.12);padding:32px;text-align:center;
+    }
+    .card{border:1px solid #e0e0e0;border-radius:16px;padding:24px 16px;margin-bottom:24px;}
+    .card img{width:100%;height:auto;border-radius:12px;}
+    .card h3{margin:16px 0 12px;font-size:20px;color:#333;font-weight:600;}
+    .options{display:flex;flex-direction:column;}
+    .option{padding:14px 0;font-size:18px;color:#333;cursor:pointer;border-bottom:1px solid #e0e0e0;transition:background .2s;}
+    .option:last-child{border-bottom:none;}
+    .option:hover{background:#f2f4f9;}
+    .option.correct{color:var(--correct);font-weight:bold;}
+    .option.wrong{color:var(--wrong);}
+    .option.disabled{pointer-events:none;}
+    .msg{margin:12px 0;font-size:18px;font-weight:bold;min-height:26px;}
+    .btn-next{
+        padding:10px 28px;font-size:16px;border:none;border-radius:20px;
+        background:var(--primary);color:#fff;cursor:pointer;margin-top:12px;
+        visibility:hidden;transition:background .2s;
+    }
+    .btn-next:hover{background:#004bcc;}
+    .progress-bar{height:6px;background:#e0e0e0;border-radius:3px;margin-bottom:32px;overflow:hidden;}
+    .progress-fill{height:100%;background:var(--primary);width:0;transition:width .4s;}
+    .finish{font-size:22px;font-weight:bold;}
+    .restart{margin-top:24px;border:none;background:var(--primary);color:#fff;padding:12px 36px;border-radius:24px;font-size:16px;cursor:pointer;}
+    .hide{display:none;}
+</style>
+</head>
+<body>
+
+<div class="quiz">
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <!-- 题 1 -->
+    <div id="q1" class="card">
+        <img src="1.png" alt="测试图1">
+        <h3>第 1 题</h3>
+        <div class="options">
+            <div class="option" data-ans="A">A. 数字 7</div>
+            <div class="option" data-ans="B">B. 数字 8</div>
+            <div class="option" data-ans="C">C. 无数字</div>
+        </div>
+        <div class="msg" id="msg1"></div>
+        <button class="btn-next" onclick="next()">结果</button>
+    </div>
+    <!-- 结果页 -->
+    <div id="finish" class="hide">
+        <div class="finish" id="finalResult">已完成</div>
+        <button class="restart" onclick="location.reload()">重新测试</button>
+    </div>
+</div>
+
+<script>
+const answers=['A','B','A']; // 正确答案
+let current=0,score=0;
+
+function updateProgress(){
+    document.getElementById('progress').style.width=(current+1)/3*100+'%';
+}
+function showNextBtn(){
+    document.querySelector(`#q${current+1} .btn-next`).style.visibility='visible';
+}
+function next(){
+    current++;
+    if(current>2){
+        document.querySelectorAll('.card').forEach(c=>c.classList.add('hide'));
+        document.getElementById('finish').classList.remove('hide');
+        const result=document.getElementById('finalResult');
+        if(score===1){
+            result.textContent='您不是色盲！';
+            result.style.color='#00c853';
+        }else{
+            result.textContent='建议到医院进一步检查';
+            result.style.color='#ff3d00';
+        }
+    }else{
+        document.getElementById(`q${current}`).classList.remove('hide');
+        updateProgress();
+    }
+}
+document.querySelectorAll('.option').forEach(opt=>{
+    opt.addEventListener('click',function(){
+        const card=this.closest('.card');
+        const ans=this.dataset.ans;
+        const qIdx=parseInt(card.id.slice(1))-1;
+        const msg=document.getElementById(`msg${qIdx+1}`);
+        card.querySelectorAll('.option').forEach(o=>o.classList.add('disabled'));
+        if(ans===answers[qIdx]){
+            this.classList.add('correct');
+            msg.textContent='✅ 答对了！';
+            score++;
+        }else{
+            this.classList.add('wrong');
+            msg.textContent='❌ 答错了';
+            card.querySelector(`.option[data-ans="${answers[qIdx]}"]`).classList.add('correct');
+        }
+        showNextBtn();
+    });
+});
+updateProgress();
+</script>
+
+</body>
+</html>

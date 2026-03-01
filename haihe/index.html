@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>海盒 · HaiBox</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --card:#ffffff;
+  --line:#ffdbeb;
+  --text:#6d28d9;
+  --text2:#a855f7;
+  --accent:#ec4899;
+  --transition:.3s cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  font-family:"Nunito","Comic Sans MS","Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);padding-top:76px;
+}
+header{
+  position:fixed;top:0;left:0;right:0;height:76px;padding:8px 20px 0 20px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:linear-gradient(135deg,#f0abfc 0%,#f9a8d4 100%);
+  border-bottom:2px dashed var(--line);
+  box-shadow:0 4px 8px rgba(236,72,153,.15);
+  z-index:100;text-align:center;border-radius:0 0 30px 30px;
+}
+header h1{font-size:26px;font-weight:900;line-height:1;color:#fff}
+header small{font-size:12px;color:#fff;margin-top:4px;letter-spacing:.5px}
+.container{width:92%;max-width:360px;margin:0 auto;padding-top:8px}
+
+/* 用户信息卡片 */
+.user-card{display:flex;align-items:center;padding:18px 0;border-bottom:2px dotted var(--line);margin-bottom:18px}
+.avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#fbcfe8 0%,#f9a8d4 100%);display:flex;align-items:center;justify-content:center;margin-right:14px;box-shadow:0 4px 12px rgba(236,72,153,.3);overflow:hidden;border:3px solid #fff}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{flex:1}
+.user-status{font-size:14px;display:flex;align-items:center;gap:6px}
+.status-dot{width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+.status-normal .status-dot{background:#a855f7}
+.status-vip .status-dot{background:#10b981}
+.quote-box{margin-top:10px;padding:10px 14px;background:#fdf2f8;border:2px dashed var(--line);border-radius:18px;font-size:13px;color:var(--text2);line-height:1.4;cursor:pointer;transition:var(--transition)}
+.quote-box:hover{background:#fce7f3;border-color:#ec4899}
+
+/* 信息栏：时间 + 三个按钮，均分空间，线条分隔 */
+.info-box{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 8px;
+  border-bottom:2px dotted var(--line);
+  margin-bottom:18px;
+  height:44px;
+}
+.datetime{
+  flex:1 1 0;
+  text-align:center;
+  font-size:16px;
+  font-weight:700;
+  color:#8b5cf6;
+  white-space:nowrap;
+}
+.shortcuts{
+  display:flex;
+  align-items:center;
+  flex:1 1 0;
+}
+.shortcuts button{
+  flex:1;
+  height:36px;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:var(--transition);
+  position:relative;
+}
+.shortcuts button:hover{
+  transform:scale(1.15);
+}
+.shortcuts button svg{
+  width:22px;
+  height:22px;
+  fill:var(--text2);
+  transition:var(--transition);
+}
+.shortcuts button:hover svg{
+  fill:var(--accent);
+}
+.shortcuts .heart:hover svg{
+  fill:#ff3b30;
+}
+/* 按钮之间的分割线 */
+.shortcuts button:not(:last-child)::after{
+  content:'';
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  height:20px;
+  width:1px;
+  background:var(--line);
+}
+
+/* 功能列表 */
+.box{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 0;
+  border-bottom:1px solid transparent;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .4s,transform .2s;
+}
+.box:last-child{border:none}
+.box svg{
+  width:28px;
+  height:28px;
+  fill:var(--accent);
+  transition:var(--transition);
+}
+.box-title{font-size:16px;font-weight:700}
+.box-content{font-size:14px;color:var(--text2);margin-top:2px}
+.box::after{
+  content:'';
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:0;
+  height:2px;
+  background:var(--accent);
+  transition:width .45s cubic-bezier(.4,0,.2,1);
+}
+.box:hover::after{width:100%}
+.box:active{transform:scale(.97);transition:transform .15s}
+.box:hover svg{transform:scale(1.25) rotate(15deg)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>海盒</h1>
+  <small>初心独家破解会员</small>
+</header>
+
+<div class="container">
+  <!-- 用户信息卡片 -->
+  <div class="user-card">
+    <div class="avatar">
+      <img id="avatar-img" src="Screenshot_2025_0819_021032.png" alt="海盒">
+    </div>
+    <div class="user-info">
+      <div class="user-status" id="user-status">
+        <span class="status-dot"></span>
+        <span id="status-text">VIP用户</span>
+      </div>
+      <div class="quote-box" id="quote" title="点击修改">正在加载今日寄语…</div>
+    </div>
+  </div>
+
+  <!-- 整合信息栏：时间 | 添加 | 收藏 | 警告 -->
+  <div class="info-box">
+    <div class="datetime" id="datetime">--</div>
+    <div class="shortcuts">
+      <button onclick="location.href='0.html'" title="添加">
+        <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      </button>
+      <button class="heart" onclick="location.href='99.html'" title="收藏">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </button>
+      <button onclick="location.href='1.html'" title="警告">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 功能列表 -->
+  <div class="section">
+    <div class="box" onclick="location.href='2.html'">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-.01L12 2z"/></svg>
+      <div>
+        <div class="box-title">实用工具</div>
+        <div class="box-content">日常更方便</div>
+      </div>
+    </div>
+    <div class="box" onclick="location.href='3.html'">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      <div>
+        <div class="box-title">娱乐功能</div>
+        <div class="box-content">开心起来</div>
+      </div>
+    </div>
+       <div class="box" onclick="location.href='173.html'">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      <div>
+        <div class="box-title">海仓</div>
+        <div class="box-content">初凉软件库，泽轩软件库已破解</div>
+      </div>
+    </div>
+    <div class="box" onclick="location.href='888.html'">
+      <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+      <div>
+        <div class="box-title">聚合空间</div>
+        <div class="box-content">元宇宙空间</div>
+      </div>
+    </div>
+    <div class="box" onclick="location.href='AI888.html'">
+      <svg viewBox="0 0 24 24"><path d="M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z"/></svg>
+      <div>
+        <div class="box-title">AI空间</div>
+        <div class="box-content">包罗万象</div>
+      </div>
+    </div>
+    <div class="box" onclick="location.href='zy.html'">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+      <div>
+        <div class="box-title">资源空间</div>
+        <div class="box-content">独家资源</div>
+      </div>
+    </div>
+    <div class="box" onclick="location.href='174.html'">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+      <div>
+        <div class="box-title">抽奖大厅</div>
+        <div class="box-content">获奖概率极高哦</div>
+      </div>
+    </div>
+    <div class="box" onclick="location.href='http://xhnb.free.mbbs.cc/#/'">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+      <div>
+        <div class="box-title">交流社区</div>
+        <div class="box-content">破解会员交流群1031851571</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- 实时时间 ---------- */
+function setDateTime(){
+  const now=new Date();
+  const MM=(now.getMonth()+1).toString().padStart(2,'0');
+  const DD=now.getDate().toString().padStart(2,'0');
+  const hh=now.getHours().toString().padStart(2,'0');
+  const mm=now.getMinutes().toString().padStart(2,'0');
+  const ss=now.getSeconds().toString().padStart(2,'0');
+  document.getElementById('datetime').textContent=`${MM}月${DD}日 · ${hh}:${mm}:${ss}`;
+}
+setDateTime();
+setInterval(setDateTime,1000);
+
+/* ---------- 会员状态 ---------- */
+function updateUserStatus(){
+  const data=JSON.parse(localStorage.getItem('memberStatus')||'{}');
+  const isVIP=data.isActive&&(data.isPermanent||new Date(data.expiryDate)>new Date());
+  const box=document.getElementById('user-status');
+  const text=document.getElementById('status-text');
+  if(isVIP){
+    box.className='user-status status-vip';
+    text.textContent='会员用户';
+  }else{
+    box.className='user-status status-normal';
+    text.textContent='普通用户';
+  }
+}
+updateUserStatus();
+
+/* ---------- 自定义一言 ---------- */
+const KEY='haiBoxQuote';
+function loadQuote(){
+  const q=localStorage.getItem(KEY) || '初心独家破解';
+  document.getElementById('quote').textContent=q;
+}
+function saveQuote(){
+  const newQ=prompt('请输入你想展示的文字：',document.getElementById('quote').textContent);
+  if(newQ!==null){
+    localStorage.setItem(KEY,newQ);
+    document.getElementById('quote').textContent=newQ;
+  }
+}
+document.getElementById('quote').addEventListener('click',saveQuote);
+loadQuote();
+</script>
+</body>
+</html>

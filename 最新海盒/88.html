@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深夜咖啡站 · 赞助作者</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --bg: #f5f7fa;
+  --card: #fff;
+  --text: #222;
+  --accent: #1677ff;
+  --sub: #666;
+  --border: #e5e7eb;
+  --shadow: 0 8px 32px rgba(0,0,0,.06);
+  --glow: 0 0 20px var(--accent);
+  --gold: #ffd700;
+  --silver: #c0c0c0;
+  --bronze: #cd7f32;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg: #0f0f11;
+    --card: #1c1c1e;
+    --text: #f2f2f7;
+    --accent: #0a84ff;
+    --sub: #9f9fa3;
+    --border: #2c2c2e;
+    --shadow: 0 8px 32px rgba(0,0,0,.35);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+html,body{min-height:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  overflow:auto;           /* 可滚动 */
+  display:block;
+  min-height:100vh;
+  padding-top:70px;        /* 给 header 留空 */
+  position:relative;
+}
+.coffee-icon{position:absolute;top:10px;right:10px;font-size:24px;color:var(--sub);z-index:1}
+
+/* 漂浮咖啡杯 */
+.coffee-cup {
+  position: absolute;
+  font-size: 48px;
+  animation: float 6s ease-in-out infinite;
+  opacity: 0.1;
+  z-index: -1;
+}
+.coffee-cup:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+.coffee-cup:nth-child(2) { top: 20%; right: 15%; animation-delay: -2s; }
+.coffee-cup:nth-child(3) { bottom: 15%; left: 20%; animation-delay: -4s; }
+.coffee-cup:nth-child(4) { bottom: 25%; right: 25%; animation-delay: -1s; }
+
+header{
+  position:sticky;        /* 粘性定位，滚动时始终可见 */
+  top:0;
+  left:0;
+  right:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:52px;
+  padding:0 16px;
+  font-size:15px;
+  font-weight:600;
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  background:rgba(var(--card),.6);
+  border-bottom:1px solid var(--border);
+  z-index:100;
+}
+.backBtn{display:flex;align-items:center;gap:4px;cursor:pointer;transition:transform .2s}
+.backBtn:hover{transform:translateX(-2px)}
+.backBtn svg{width:20px;height:20px;fill:currentColor}
+.title{position:absolute;left:50%;transform:translateX(-50%);font-size:18px;font-weight:700;background:linear-gradient(135deg,var(--accent),#ff6ec4);-webkit-background-clip:text;background-clip:text;color:transparent}
+main{text-align:center;max-width:360px;margin:0 auto;width:100%;padding:0 20px 40px;position:relative;z-index:10}
+.thanks-card{
+  margin-bottom:30px;
+  padding:20px;
+  border:2px solid var(--accent);
+  border-radius:20px;
+  background:linear-gradient(135deg,var(--accent),#ff6ec4);
+  color:#fff;
+  font-size:22px;
+  font-weight:800;
+  box-shadow:var(--glow);
+  opacity:0;
+  transform:translateY(20px);
+  transition:all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.thanks-card.show{
+  opacity:1;
+  transform:translateY(0);
+}
+h1{font-size:30px;font-weight:800;margin-bottom:10px;background:linear-gradient(135deg,var(--accent),#ff6ec4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.author{font-size:16px;color:var(--sub);margin-bottom:30px;line-height:1.5}
+
+.sponsor-options {
+  display: flex;
+  gap: 12px;
+  margin: 25px 0;
+  justify-content: center;
+}
+.sponsor-option {
+  flex: 1;
+  max-width: 100px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px 5px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--card);
+  position: relative;
+  overflow: hidden;
+}
+.sponsor-option:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+.sponsor-option.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+  background: rgba(var(--accent), 0.1);
+}
+.sponsor-option::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+}
+.sponsor-option.bronze::before { background: var(--bronze); }
+.sponsor-option.silver::before { background: var(--silver); }
+.sponsor-option.gold::before { background: var(--gold); }
+.sponsor-amount {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.sponsor-label {
+  font-size: 12px;
+  color: var(--sub);
+}
+.btn-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+.btn{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:64px;
+  border-radius:32px;
+  font-size:18px;font-weight:600;
+  color:var(--text);
+  background:var(--card);
+  box-shadow:var(--shadow);
+  cursor:pointer;
+  transition:transform .3s,box-shadow .3s,background .3s;
+  position:relative;
+  overflow:hidden;
+  border: none;
+}
+.btn::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;
+  background:linear-gradient(135deg,var(--accent),#ff6ec4);opacity:0;z-index:-1;
+  transition:opacity .4s;
+}
+.btn:hover{transform:translateY(-4px) scale(1.03);box-shadow:var(--glow)}
+.btn:hover::before{opacity:.1}
+.btn svg{margin-right:12px;width:28px;height:28px;transition:transform .4s}
+.btn:hover svg{transform:rotate(360deg)}
+.btn.alipay {
+  background: var(--accent);
+  color: white;
+}
+.btn.alipay svg {
+  fill: white;
+}
+
+.qr-container {
+  margin-top: 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.qr-container.expanded {
+  max-height: 400px;
+}
+.qr-content {
+  padding: 25px;
+  text-align: center;
+}
+.qr-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: var(--text);
+}
+.qr-image {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 15px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.qr-image img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.qr-hint {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.6;
+}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+@keyframes pulse {0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes confetti {0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.floating{animation:float 4s ease-in-out infinite}
+.pulse{animation:pulse 2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<!-- 装饰元素 -->
+<div class="coffee-icon">☕</div>
+<div class="coffee-cup">☕</div>
+<div class="coffee-cup">☕</div>
+<div class="coffee-cup">☕</div>
+<div class="coffee-cup">☕</div>
+
+<header>
+  <div class="backBtn" onclick="history.back()">
+    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+    <span>返回</span>
+  </div>
+  <div class="title">投喂开发者</div>
+</header>
+
+<main>
+  <h1 class="floating">请开发者喝一杯☕️</h1>
+  <p class="author">开发软件很累但是也很快乐，因为我喜欢我做的海盒app！bug与反馈、汗水和眼泪，生活很苦很苦，但我说青春无畏！<br>您的支持就是我更新的最大动力！</p>
+  
+  <div class="thanks-card">感谢您的赞助！</div>
+  
+  <div class="sponsor-options">
+    <div class="sponsor-option bronze" data-amount="5">
+      <div class="sponsor-amount">￥自定义</div>
+      <div class="sponsor-label">咖啡</div>
+    </div>
+    <div class="sponsor-option silver selected" data-amount="10">
+      <div class="sponsor-amount">￥自定义</div>
+      <div class="sponsor-label">拿铁</div>
+    </div>
+    <div class="sponsor-option gold" data-amount="20">
+      <div class="sponsor-amount">￥自定义</div>
+      <div class="sponsor-label">蛋糕</div>
+    </div>
+  </div>
+  
+  <div class="btn-container">
+    <button class="btn alipay" id="alipayBtn">
+      <svg viewBox="0 0 24 24"><path d="M22.5 3.5H1.5a1 1 0 00-1 1v15a1 1 0 001 1h21a1 1 0 001-1v-15a1 1 0 00-1-1z"/></svg>
+      支付宝赞助
+    </button>
+  </div>
+  
+  <div class="qr-container" id="qrContainer">
+    <div class="qr-content">
+      <div class="qr-title">扫码赞助开发者</div>
+      <div class="qr-image">
+        <!-- 真实二维码图片 -->
+        <img src="1753889316457.jpg" alt="支付宝二维码">
+      </div>
+      <p class="qr-hint">打开支付宝扫一扫上方二维码<br>您的支持将用于维护软件</p>
+    </div>
+  </div>
+</main>
+
+<script>
+// 选择赞助金额
+const sponsorOptions = document.querySelectorAll('.sponsor-option');
+sponsorOptions.forEach(option => {
+  option.addEventListener('click', () => {
+    sponsorOptions.forEach(o => o.classList.remove('selected'));
+    option.classList.add('selected');
+  });
+});
+
+// 支付宝按钮控制二维码展开
+const alipayBtn = document.getElementById('alipayBtn');
+const qrContainer = document.getElementById('qrContainer');
+
+alipayBtn.addEventListener('click', () => {
+  qrContainer.classList.toggle('expanded');
+  if (qrContainer.classList.contains('expanded')) {
+    alipayBtn.innerHTML = `
+      <svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg>
+      收起二维码
+    `;
+  } else {
+    alipayBtn.innerHTML = `
+      <svg viewBox="0 0 24 24"><path d="M22.5 3.5H1.5a1 1 0 00-1 1v15a1 1 0 001 1h21a1 1 0 001-1v-15a1 1 0 00-1-1z"/></svg>
+      支付宝赞助
+    `;
+  }
+});
+
+// 创建感谢动效
+function createConfetti() {
+  const confettiCount = 30;
+  const container = document.body;
+  for (let i = 0; i < confettiCount; i++) {
+    const confetti = document.createElement('div');
+    confetti.innerHTML = '🎉';
+    confetti.style.position = 'fixed';
+    confetti.style.fontSize = '24px';
+    confetti.style.left = `${Math.random() * 100}%`;
+    confetti.style.top = '-30px';
+    confetti.style.zIndex = '1000';
+    confetti.style.opacity = '0.8';
+    confetti.style.animation = `confetti ${1 + Math.random() * 3}s linear forwards`;
+    confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+    container.appendChild(confetti);
+    setTimeout(() => {
+      confetti.remove();
+    }, 4000);
+  }
+}
+
+// 点击二维码触发感谢动画
+const qrImage = document.querySelector('.qr-image');
+qrImage.addEventListener('click', () => {
+  createConfetti();
+  const thanksCard = document.querySelector('.thanks-card');
+  thanksCard.classList.add('show');
+  setTimeout(() => {
+    qrContainer.classList.remove('expanded');
+    alipayBtn.innerHTML = `
+      <svg viewBox="0 0 24 24"><path d="M22.5 3.5H1.5a1 1 0 00-1 1v15a1 1 0 001 1h21a1 1 0 001-1v-15a1 1 0 00-1-1z"/></svg>
+      支付宝赞助
+    `;
+  }, 3000);
+});
+</script>
+</body>
+</html>

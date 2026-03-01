@@ -1,0 +1,213 @@
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海量地图网站大全</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -10;
+            background: url("appIcon.png") no-repeat center center;
+            background-size: cover;
+            opacity: 0.8;
+        }
+        .page-content {
+            max-width: 1400px;
+            margin: 50px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 30px;
+            border-bottom: 3px solid #27ae60;
+            padding-bottom: 15px;
+        }
+        .category-title {
+            color: #27ae60;
+            margin: 35px 0 18px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+        }
+        .category-title::before {
+            content: "🗺️";
+            margin-right: 12px;
+        }
+        .subcategory-title {
+            color: #34495e;
+            margin: 25px 0 12px;
+            font-size: 18px;
+            padding-left: 10px;
+            border-left: 3px solid #27ae60;
+        }
+        .map-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .map-link {
+            display: inline-block;
+            padding: 12px 22px;
+            background: #27ae60;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+        .map-link:hover {
+            background: #219653;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .map-link.unstable {
+            background: #7f8c8d;
+        }
+        .map-link.unstable:hover {
+            background: #6c7a7d;
+        }
+        .note {
+            margin-top: 50px;
+            padding: 20px;
+            background: rgba(231, 76, 60, 0.15);
+            border-left: 5px solid #e74c3c;
+            color: #2c3e50;
+            font-size: 14px;
+            border-radius: 0 10px 10px 0;
+            line-height: 1.8;
+        }
+    </style>
+    <base target="_blank">
+</head>
+<body>
+    <div class="bg-container"></div>
+    <div class="page-content">
+        <h1>国内外地图网站合集</h1>
+
+        <!-- 国内可稳定访问 -->
+        <h2 class="category-title">一、国内可稳定访问</h2>
+
+        <h3 class="subcategory-title">日常与官方基础类</h3>
+        <div class="map-list">
+            <a href="https://map.baidu.com/" class="map-link">百度地图网页版</a>
+            <a href="https://mobile.amap.com" class="map-link">高德地图网页版</a>
+            <a href="https://map.qq.com/" class="map-link">腾讯地图网页版</a>
+            <a href="https://map.360.cn/" class="map-link">360地图</a>
+            <a href="https://www.tianditu.gov.cn/" class="map-link">天地图（国家官方）</a>
+            <a href="http://bzdt.ch.mnr.gov.cn/" class="map-link">标准地图服务系统</a>
+            <a href="https://www.mnr.gov.cn/" class="map-link">国家自然资源部地图板块</a>
+            <a href="http://gl.sach.gov.cn/#/public-service" class="map-link">国家文物局文物地图服务</a>
+        </div>
+
+        <h3 class="subcategory-title">历史人文深度类</h3>
+        <div class="map-list">
+            <a href="https://ccts.sinica.edu.tw/framework.php?lang=zh-tw" class="map-link">中华文明之时空基础架构</a>
+            <a href="http://amap.zju.edu.cn/" class="map-link">浙江大学学术地图发布平台</a>
+            <a href="https://digitalatlas.asdc.sinica.edu.tw/" class="map-link">数位方舆（台湾中研院）</a>
+            <a href="http://www.greatwallheritage.cn/CCMCMS/" class="map-link">中国长城遗产详细地图</a>
+            <a href="https://www.ageeye.cn/map/" class="map-link">观沧海（历史小说地图）</a>
+            <a href="https://cnkgraph.com/Map/PoetLife" class="map-link">知识图谱（诗人人生轨迹地图）</a>
+            <a href="http://www.txlzp.com/lishi/" class="map-link">历史地图网（分朝代查询）</a>
+            <a href="https://www.dmctv.cn/" class="map-link">中国传统村落数字博物馆</a>
+        </div>
+
+        <h3 class="subcategory-title">专业工具与数据类</h3>
+        <div class="map-list">
+            <a href="https://www.resdc.cn/" class="map-link">资源环境科学与数据平台</a>
+            <a href="http://g.dituhui.com/" class="map-link">地图慧（数据可视化地图）</a>
+            <a href="https://lbsyun.baidu.com/customv2/index.html" class="map-link">百度地图个性化编辑器</a>
+            <a href="https://www.geodata.cn/main/" class="map-link">国家地球系统科学数据中心</a>
+            <a href="https://www.nbcharts.com/map/map.php" class="map-link">NB Maps（可旋转地图制作）</a>
+            <a href="http://www.wxno.com" class="map-link">谷歌卫星图</a>
+            <a href="https://online.geovisearth.com/browser" class="map-link">星图地球（3D数字地球）</a>
+            <a href="http://bigpixel.cn/zh-CN.html" class="map-link">千亿像素看中国</a>
+        </div>
+
+        <h3 class="subcategory-title">特色趣味小众类</h3>
+        <div class="map-list">
+            <a href="https://www.city8.com/" class="map-link">城市吧街景地图</a>
+            <a href="https://www.darkmap.cn/" class="map-link">全球光污染地图</a>
+            <a href="https://pano.dpm.org.cn/" class="map-link">全景故宫</a>
+            <a href="https://www.windy.com/" class="map-link">Windy气象可视化地图</a>
+            <a href="http://pixelmap.amcharts.com/" class="map-link">PixelMap像素地图制作</a>
+            <a href="https://earth.nullschool.net/zh-cn/" class="map-link">Earth全球风向气象地图</a>
+            <a href="http://www.onegreen.net/index.html" class="map-link">地图窝（多类型地图下载）</a>
+            <a href="https://www.aircas.ac.cn/" class="map-link">中科院空天信息创新研究院地图</a>
+        </div>
+
+        <!-- 国内不可稳定访问 -->
+        <h2 class="category-title">二、国内不可稳定访问（境外平台）</h2>
+
+        <h3 class="subcategory-title">国际通用导航类</h3>
+        <div class="map-list">
+            <a href="https://www.google.com.hk/maps" class="map-link unstable">谷歌地图</a>
+            <a href="https://www.bing.com/maps" class="map-link unstable">必应地图</a>
+            <a href="https://www.mapquest.com/" class="map-link unstable">MapQuest（美国老牌地图）</a>
+            <a href="https://wego.here.com" class="map-link unstable">HERE WeGo</a>
+            <a href="https://www.tomtom.com/en_gb/" class="map-link unstable">TomTom（高端导航地图）</a>
+            <a href="https://www.randmcnally.com/" class="map-link unstable">Rand McNally（详细商业地图）</a>
+            <a href="https://www.yahoo.com/maps" class="map-link unstable">雅虎地图</a>
+            <a href="https://maps.me" class="map-link unstable">Maps.me（高精度离线地图）</a>
+        </div>
+
+        <h3 class="subcategory-title">古旧地图与学术类</h3>
+        <div class="map-list">
+            <a href="https://www.oldmapsonline.org" class="map-link unstable">老地图在线（公益收藏）</a>
+            <a href="https://quod.lib.umich.edu/c/clark1ic?page=index" class="map-link unstable">密歇根大学图书馆古地图</a>
+            <a href="https://digital.library.cornell.edu" class="map-link unstable">康奈尔大学古旧地图收藏</a>
+            <a href="https://uwm.edu/lib-collections/agsl-digital-map-collection/" class="map-link unstable">威斯康星大学中国相关地图</a>
+            <a href="http://lapis.nichibun.ac.jp/chizu/index_area.html" class="map-link unstable">日文研所藏亚洲地图</a>
+            <a href="https://rmda.kulib.kyoto-u.ac.jp/classification/pickup-map" class="map-link unstable">京都大学中日古旧地图</a>
+            <a href="https://sites.fas.harvard.edu/~chgis/" class="map-link unstable">哈佛大学CHGIS历史地图</a>
+            <a href="https://www.crouchrarebooks.com/" class="map-link unstable">Daniel Crouch珍稀地图</a>
+        </div>
+
+        <h3 class="subcategory-title">创意与专题特色类</h3>
+        <div class="map-list">
+            <a href="https://www.mapillary.com" class="map-link unstable">Mapillary（众包街景图像）</a>
+            <a href="https://mapchart.net/asia.html" class="map-link unstable">Mapchart（自定义配色地图）</a>
+            <a href="https://www.airpano.com/" class="map-link unstable">AirPano（VR全景地图）</a>
+            <a href="https://earthobservatory.nasa.gov/" class="map-link unstable">NASA地球观测站地图</a>
+            <a href="https://www.geographicus.com/" class="map-link unstable">Geographicus（日韩古旧地图）</a>
+            <a href="https://whc.unesco.org/en/interactive-map/" class="map-link unstable">联合国世界遗产地图</a>
+            <a href="http://orbis.stanford.edu/" class="map-link unstable">ORBIS古罗马地理分析平台</a>
+            <a href="https://www.raremaps.com" class="map-link unstable">RareMaps（高清古旧地图）</a>
+        </div>
+
+        <h3 class="subcategory-title">小众研究与收藏类</h3>
+        <div class="map-list">
+            <a href="https://www.davidrumsey.com/" class="map-link unstable">大卫·拉姆齐地图中心</a>
+            <a href="https://www.worldcat.org/" class="map-link unstable">世界图书馆馆藏地图索引</a>
+            <a href="https://www.p Perry-casteneda library utexas.edu" class="map-link unstable">德克萨斯大学历史地图收藏</a>
+            <a href="http://www.fallingrain.com/" class="map-link unstable">Fallingrain气象地形地图</a>
+            <a href="https://www.mappy.com/" class="map-link unstable">Mappy（欧洲道路旅游地图）</a>
+            <a href="https://commons.wikimedia.org/wiki/Category:Old_maps_of_China" class="map-link unstable">维基中国古旧地图索引</a>
+            <a href="https://www.mapsofworld.com/" class="map-link unstable">Maps of World（分类世界地图）</a>
+            <a href="https://cadmapper.com/pro/home" class="map-link unstable">CADMAPPER（3D建筑地图）</a>
+        </div>
+
+        <div class="note">
+            ⚠️ 重要提示：1. 境外平台需通过合法合规的跨境网络访问渠道使用，严禁违规翻墙；2. 部分小众网站可能存在访问速度慢或偶尔无法打开的情况，建议多次尝试；3.该代码会更新，请多看源码空间。
+        </div>
+    </div>
+</body>
+</html>

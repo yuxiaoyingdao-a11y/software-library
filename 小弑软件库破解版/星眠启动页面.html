@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小弑软件库 · 应用启动</title>
+    <style>
+        @font-face {
+            font-family: 'CustomFont';
+            src: url('1.ttf') format('truetype');
+            font-weight: 300 700;
+            font-display: swap;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            height: 100%;
+        }
+        body {
+            font-family: 'CustomFont', 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D;
+            --md-sys-color-secondary: #625B71;
+            --md-sys-color-on-secondary: #FFFFFF;
+            --md-sys-color-secondary-container: #E8DEF8;
+            --md-sys-color-on-secondary-container: #1D192B;
+            --md-sys-color-tertiary: #7D5260;
+            --md-sys-color-on-tertiary: #FFFFFF;
+            --md-sys-color-tertiary-container: #FFD8E4;
+            --md-sys-color-on-tertiary-container: #31111D;
+            --md-sys-color-surface: #FEF7FF;
+            --md-sys-color-on-surface: #1C1B1F;
+            --md-sys-color-surface-variant: #E7E0EC;
+            --md-sys-color-on-surface-variant: #49454F;
+            --md-sys-color-outline: #79747E;
+            --md-sys-color-shadow: #000000;
+            --md-sys-motion-duration-short-2: 100ms;
+            --md-sys-motion-duration-medium-2: 200ms;
+            --md-sys-motion-duration-long: 300ms;
+            --md-sys-motion-easing-standard: cubic-bezier(0.4, 0.0, 0.2, 1);
+            --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0.0, 0, 1);
+            background: var(--md-sys-color-surface);
+        }
+        .launch-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            transform: translateX(0);
+            transition: transform var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-emphasized);
+        }
+        .launch-container.slide-out {
+            transform: translateX(-100%);
+        }
+        .bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 0;
+            animation: mdFadeIn 0.6s var(--md-sys-motion-easing-standard) 0.1s forwards;
+            filter: brightness(0.95);
+        }
+        .gradient-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.15) 0%,
+                rgba(0, 0, 0, 0.35) 50%,
+                rgba(0, 0, 0, 0.6) 100%
+            );
+            z-index: 1;
+            opacity: 0;
+            animation: mdFadeIn 0.5s var(--md-sys-motion-easing-standard) 0.3s forwards;
+        }
+        .top-buttons {
+            position: absolute;
+            top: calc(env(safe-area-inset-top) + 20px);
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: mdSlideDown 0.5s var(--md-sys-motion-easing-standard) 0.4s forwards;
+        }
+        .top-btn {
+            padding: 12px 24px;
+            background-color: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #FFFFFF;
+            text-decoration: none;
+            transition: all var(--md-sys-motion-duration-short-2) var(--md-sys-motion-easing-standard);
+            text-align: center;
+            min-width: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+        .top-btn:hover,
+        .top-btn:active {
+            background-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+        .bottom-card {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            bottom: 16px;
+            height: 160px;
+            background: var(--md-sys-color-surface);
+            border-radius: 32px;
+            padding: 28px;
+            display: flex;
+            align-items: center;
+            z-index: 5;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            transform: translateY(120%);
+            animation: mdCardSlideUp 0.8s var(--md-sys-motion-easing-emphasized) 0.6s forwards;
+            overflow: hidden;
+        }
+        .card-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                rgba(103, 80, 164, 0.05) 0%,
+                rgba(103, 80, 164, 0.1) 100%
+            );
+            opacity: 0.6;
+            z-index: -1;
+        }
+        .bottom-card-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 24px;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 28px;
+            flex-shrink: 0;
+            opacity: 0;
+            transform: scale(0.7) rotate(-15deg);
+            animation: mdIconPop 0.6s var(--md-sys-motion-easing-emphasized) 0.9s forwards;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .bottom-card-icon img {
+            width: 100%;
+            height: 100%;
+            border-radius: 22px;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s var(--md-sys-motion-easing-standard);
+        }
+        .bottom-card-icon:hover img {
+            transform: scale(1.05);
+        }
+        .bottom-card-content {
+            flex: 1;
+            min-width: 0;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: mdContentSlide 0.5s var(--md-sys-motion-easing-standard) 1s forwards;
+        }
+        .bottom-card-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--md-sys-color-on-surface);
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+        .bottom-card-subtitle {
+            font-size: 18px;
+            color: var(--md-sys-color-on-surface-variant);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 400;
+        }
+        .card-decoration {
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--md-sys-color-primary), transparent 70%);
+            opacity: 0.1;
+            z-index: -1;
+        }
+        .page-transition {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100%;
+            background-color: var(--md-sys-color-surface);
+            z-index: 100;
+            transition: right var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-emphasized);
+        }
+        .page-transition.slide-in {
+            right: 0;
+        }
+        @keyframes mdFadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        @keyframes mdSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes mdCardSlideUp {
+            from { 
+                transform: translateY(120%);
+            }
+            to { 
+                transform: translateY(0);
+            }
+        }
+        @keyframes mdIconPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.7) rotate(-15deg);
+            }
+            60% {
+                transform: scale(1.15) rotate(5deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+        @keyframes mdContentSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                --md-sys-color-primary: #D0BCFF;
+                --md-sys-color-on-primary: #371E73;
+                --md-sys-color-primary-container: #4F378B;
+                --md-sys-color-on-primary-container: #EADDFF;
+                --md-sys-color-surface: #1C1B1F;
+                --md-sys-color-on-surface: #E6E1E5;
+                --md-sys-color-surface-variant: #49454F;
+                --md-sys-color-on-surface-variant: #CAC4D0;
+                --md-sys-color-outline: #938F99;
+            }
+            .bg {
+                filter: brightness(0.7) contrast(1.1);
+            }
+            .gradient-overlay {
+                background: linear-gradient(
+                    to bottom,
+                    rgba(0, 0, 0, 0.25) 0%,
+                    rgba(0, 0, 0, 0.45) 50%,
+                    rgba(0, 0, 0, 0.7) 100%
+                );
+            }
+            .bottom-card {
+                background: rgba(28, 27, 31, 0.9);
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .card-background {
+                background: linear-gradient(
+                    135deg,
+                    rgba(208, 188, 255, 0.05) 0%,
+                    rgba(208, 188, 255, 0.1) 100%
+                );
+            }
+            .top-btn {
+                background-color: rgba(28, 27, 31, 0.7);
+                color: #E6E1E5;
+                border-color: rgba(255, 255, 255, 0.15);
+            }
+            .bottom-card-icon {
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            }
+        }
+        @supports(padding: max(0px)) {
+            .top-buttons {
+                top: max(20px, env(safe-area-inset-top) + 10px);
+                right: max(20px, env(safe-area-inset-right) + 10px);
+            }
+            .bottom-card {
+                bottom: max(16px, env(safe-area-inset-bottom) + 10px);
+                left: max(16px, env(safe-area-inset-left) + 10px);
+                right: max(16px, env(safe-area-inset-right) + 10px);
+            }
+        }
+        @media (touch-action: manipulation) {
+            * {
+                touch-action: manipulation;
+            }
+        }
+        @media (max-width: 768px) {
+            .bottom-card {
+                height: 140px;
+                padding: 20px;
+                border-radius: 28px;
+            }
+            .bottom-card-icon {
+                width: 80px;
+                height: 80px;
+                margin-right: 20px;
+            }
+            .bottom-card-icon img {
+                border-radius: 18px;
+            }
+            .bottom-card-title {
+                font-size: 22px;
+            }
+            .bottom-card-subtitle {
+                font-size: 16px;
+            }
+        }
+        @media (max-width: 480px) {
+            .bottom-card {
+                height: 120px;
+                padding: 16px;
+                border-radius: 24px;
+            }
+            .bottom-card-icon {
+                width: 70px;
+                height: 70px;
+                margin-right: 16px;
+                border-radius: 20px;
+            }
+            .bottom-card-icon img {
+                border-radius: 18px;
+            }
+            .bottom-card-title {
+                font-size: 20px;
+            }
+            .bottom-card-subtitle {
+                font-size: 14px;
+            }
+            .top-btn {
+                padding: 10px 20px;
+                min-width: 90px;
+                font-size: 14px;
+            }
+        }
+        @font-face {
+            font-family: 'FallbackFont';
+            src: local('Arial'), local('Helvetica');
+        }
+        body.loading-font {
+            font-family: 'FallbackFont', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-transition" id="pageTransition"></div>
+    <div class="launch-container" id="launchContainer">
+        <img class="bg" src="背景.png" alt="背景">
+        <div class="gradient-overlay"></div>
+        <div class="top-buttons">
+            <a href="#" class="top-btn" id="skipBtn">跳过 5s</a>
+        </div>
+        <div class="bottom-card">
+            <div class="card-background"></div>
+            <div class="card-decoration"></div>
+            <div class="bottom-card-icon">
+                <img src="图标.png" alt="图标">
+            </div>
+            <div class="bottom-card-content">
+                <div class="bottom-card-title">小弑软件库 · MD3版</div>
+                <div class="bottom-card-subtitle">安全稳定 · 小弑软件库的承诺 </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const skipBtn = document.getElementById('skipBtn');
+        const launchContainer = document.getElementById('launchContainer');
+        const pageTransition = document.getElementById('pageTransition');
+        let countdown = 5;
+        let timer = null;
+        let hasJumped = false;
+        function checkFontLoaded() {
+            const fontName = 'CustomFont';
+            const testElement = document.createElement('span');
+            testElement.innerHTML = '小弑YYDS';
+            testElement.style.fontFamily = `${fontName}, sans-serif`;
+            testElement.style.fontSize = '40px';
+            testElement.style.position = 'absolute';
+            testElement.style.opacity = '0';
+            testElement.style.pointerEvents = 'none';
+            document.body.appendChild(testElement);
+            const computedFont = window.getComputedStyle(testElement).fontFamily;
+            setTimeout(() => {
+                const isLoaded = computedFont.includes(fontName);
+                if (!isLoaded) {
+                    console.warn('小弑提示:自定义字体加载失败');
+                    document.body.classList.add('loading-font');
+                }
+                document.body.removeChild(testElement);
+            }, 100);
+        }
+        function startCountdown() {
+            timer = setInterval(() => {
+                countdown--;
+                skipBtn.textContent = `跳过 ${countdown}s`;
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    jumpToMain();
+                }
+            }, 1000);
+        }
+        function jumpToMain() {
+            if (hasJumped) return;
+            hasJumped = true;
+            launchContainer.classList.add('slide-out');
+            setTimeout(() => {
+                pageTransition.classList.add('slide-in');
+            }, 150);
+            setTimeout(() => {
+                window.location.href = "2b";
+            }, 400);
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            checkFontLoaded();
+            
+            startCountdown();
+        });
+        skipBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            clearInterval(timer);
+            skipBtn.textContent = "跳转中...";
+            skipBtn.style.backgroundColor = "rgba(255, 255, 255, 0.3)";
+            jumpToMain();
+        });
+        document.addEventListener('click', (e) => {
+            if (e.target === skipBtn || e.target.closest('.bottom-card')) return;
+            if (!hasJumped) {
+                clearInterval(timer);
+                skipBtn.textContent = "跳转中...";
+                skipBtn.style.backgroundColor = "rgba(255, 255, 255, 0.3)";
+                jumpToMain();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (!hasJumped && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) {
+                e.preventDefault();
+                clearInterval(timer);
+                skipBtn.textContent = "跳转中...";
+                skipBtn.style.backgroundColor = "rgba(255, 255, 255, 0.3)";
+                jumpToMain();
+            }
+        });
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches[0].clientY > touchStartY && window.scrollY === 0) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+        document.addEventListener('gesturestart', (e) => e.preventDefault());
+        document.addEventListener('gesturechange', (e) => e.preventDefault());
+        document.addEventListener('gestureend', (e) => e.preventDefault());
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, { passive: false });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                clearInterval(timer);
+            }
+        });
+        window.addEventListener('load', () => {
+            document.body.style.opacity = 0;
+            setTimeout(() => {
+                document.body.style.transition = 'opacity 0.4s ease';
+                document.body.style.opacity = 1;
+            }, 100);
+        });
+        const images = document.querySelectorAll('img');
+        images.forEach(img => {
+            img.addEventListener('error', () => {
+                if (img.classList.contains('bottom-card-icon')) {
+                    img.style.display = 'flex';
+                    img.style.justifyContent = 'center';
+                    img.style.alignItems = 'center';
+                    img.style.backgroundColor = 'rgba(0, 0, 0, 0.1)';
+                    img.innerHTML = '<span style="font-size: 40px; color: var(--md-sys-color-on-surface-variant);">🧰</span>';
+                }
+            });
+        });
+        document.fonts.ready.then(() => {
+            console.log('所有字体已加载完成');
+        });
+    </script>
+</body>
+</html>

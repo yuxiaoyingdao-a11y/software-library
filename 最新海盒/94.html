@@ -1,0 +1,147 @@
+ <!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<title>叶飓社工库</title> 
+   <video src="bj.mp4" autoplay loop muted></video>
+ </head>
+     <body>
+     <style>
+     li{
+       opacity:0;
+       }
+     body{
+     background-image:url("img/mm.png");
+      background-size:cover;
+      background-repeat:no-repeat;
+      background-attachment:fixed;
+      background-color:#000000;
+      color:#fff;
+}
+     p{
+       margin:30px;
+       }
+      .lbclj {                
+        padding: 10px;
+        border-radius: 10px;
+        color: #fff;        
+        background-color: #4045ff;        
+        text-decoration: none;
+      }              
+     video{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}  
+.beijing{
+  background-color:rgba(0,0,0,0.5);
+  color:#fff;  
+  text-align:center;
+  padding:20px;
+  border-radius:20px;
+  }
+input{
+  width:60%;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  color:#ff0000;
+  background-color:#b9b5ff;
+  }
+button{
+  background-color:#000176;
+  padding:10px;
+  width:60%;
+  border-radius:10px;
+  border:none;
+  color:#fff;  
+  }  
+		header > main {
+			box-shadow: 0px 2px 5px #000;
+			position: fixed;
+			left: 0px;
+			top: 0px;
+			width: calc(100% - 45px);
+			height: 43px;
+			padding-left: 48px;
+			background-color: #000000;
+			z-index: 10000;
+			font-size: 15px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			transition: background-color .4s;
+		}   
+		html, body {
+			height: 100%;
+		}
+		body > main {
+			padding-top: 5px;
+		}
+	</style>
+	<header>
+  <main>
+  <center>
+  </center>    
+	</header>  
+ <li></li><li></li><li></li>
+ <main>
+
+     <div class="beijing">          
+    <form id="idCardForm">
+       <h2>身份证号基本信息查询</h2>            
+        <input type="text" id="id" name="id" placeholder="身份证号">
+        <br><br>
+        <button type="button" onclick="fetchData()">查询</button>
+</div>
+    <div style="text-align:center;color:#fff;" id="resultsfz"></div>
+ <center style="background-color:rgba(0,0,0,0.2);padding:10px;border-radius:20px;">
+
+ <h3 style="color:#fff;">无限制二要素验证大全</h3>
+ 
+    <a class="lbclj" href="https://passport.vivo.com.cn/#/retrieveAccountInput?fromAppeal=1&isHelping=1">vivo二要素</a>
+    <p>
+    <a class="lbclj" href="https://cloud.tencent.com/account/recover?type=6">腾讯云二要素</a>
+    <p>
+    <a class="lbclj" href="https://kefu.douyu.com/nx/nickname.html#/">斗鱼二要素</a>
+    <p>
+    <a class="lbclj" href="https://login.gjzwfw.gov.cn/tacs-uc/naturalMan/naturalFwd">国家政务网二要素</a>
+    <p>
+    <a class="lbclj" href="https://account.chsi.com.cn/account/preregister.action?from=archive">学信网二要素</a>
+    <p>
+    <a class="lbclj" href="https://cx.mem.gov.cn/special?index=0&_refluxos=a10">国家应急管理部二要素</a>
+    <p>
+    <a class="lbclj" href="http://www.mssi.fun/wap.asp">职校网二要素</a>
+    <p>
+    <a class="lbclj" href="https://passport.taobao.com/ac/h5/ihelp_nick_find.htm?from_site=0">淘宝二要素</a>
+    <p>
+    <a class="lbclj" href="https://wm.cib.com.cn/html/webapp/v3/fastIssue/index.html#/newFast/partner.html?id=76fef84908404eb485479802df010cb6&fastRefer=#add">银行卡申请二要素</a>
+    <p>
+    <a class="lbclj" href="https://tysfrz.isdapp.shandong.gov.cn/jis-web/perfind_m?appMark=PKMWMQLS&userType=1&backUrl=http%3A%2F%2Flyzwfw.sd.gov.cn%2Flys%2Fsd%2Flogin%3Fgotourl%3DaHR0cHM6Ly9seXp3Zncuc2QuZ292LmNuL2x5cy9wdWJsaWMvaW5kZXg%3D&_refluxos=a10">山东常用号二要素</a>
+</center>
+    </form> 
+    <script src="js/wifi_lanjie.js"></script>   
+    <script>
+    function fetchData() {
+    const id = document.getElementById('id').value;
+    const url = `https://api.asilu.com/idcard/?id=${id}`;
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            const resultDiv = document.getElementById('resultsfz');
+            resultDiv.innerHTML = `         
+           正确性: ${data.check}<br>
+           性别: ${data.sex}<br>
+           年龄: ${data.age} <br>                   
+           出生日期: ${data.date}<br>                                     
+            归属地: ${data.addr}           
+            `;                        
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('resultsfz').innerHTML = '<p>查询失败，请检查输入。</p>';});}
+    </script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>年龄计算器</title>
+    <style>
+        
+        * {
+            font-family: "思源黑体 CN", sans-serif;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e6f0ff 0%, #c8e0ff 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(26, 115, 232, 0.15);
+            width: 90%;
+            max-width: 1200px;
+            padding: 25px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            color: #1a73e8;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #5f6368;
+            font-size: 0.95em;
+        }
+
+      
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        input[type="date"] {
+            padding: 12px 20px;
+            border: 2px solid #e0e8f2;
+            border-radius: 10px;
+            font-size: 1em;
+            width: 100%;
+            background: #f8f9fa url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#666" class="bi bi-calendar3" viewBox="0 0 16 16"><path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM1 14V2a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1zm5-6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-7 1a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-1zm5 0a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1zm3 0a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1z"/></svg>') no-repeat 15px center;
+            padding-left: 50px;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 12px rgba(26, 115, 232, 0.2);
+        }
+
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #1a73e8, #29abe2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        
+        .result {
+            border-top: 2px dashed #e0e8f2;
+            padding-top: 30px;
+        }
+
+        .result-item {
+            margin-bottom: 25px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .result-item:before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background: #1a73e8;
+            border-radius: 50%;
+            position: absolute;
+            left: 0;
+            top: 8px;
+        }
+
+        .data-title {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .data-value {
+            font-size: 1.6em;
+            color: #1a73e8;
+            font-weight: 600;
+        }
+
+        .data-note {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        
+        @media (min-width: 768px) {
+            .container {
+                padding: 40px;
+            }
+
+            .header h1 {
+                font-size: 2.4em;
+            }
+
+            .header p {
+                font-size: 1.1em;
+            }
+
+            .input-group {
+                flex-direction: row;
+                gap: 30px;
+                justify-content: center;
+            }
+
+            input[type="date"] {
+                width: 320px;
+            }
+
+            button {
+                width: auto;
+                padding: 14px 40px;
+                font-size: 1.1em;
+            }
+
+            .result-item {
+                display: grid;
+                grid-template-columns: 120px 1fr;
+                align-items: center;
+                gap: 20px;
+                padding-left: 0;
+            }
+
+            .result-item:before {
+                display: none;
+            }
+
+            .icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2em;
+                border-radius: 8px;
+                background: #e0e8f2;
+                color: #1a73e8;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+       
+        .progress {
+            height: 6px;
+            background: #e0e8f2;
+            border-radius: 3px;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #1a73e8, #29abe2);
+            width: 0;
+            transition: width 0.5s ease;
+        }
+
+      
+        .error {
+            color: #ff4444;
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>年龄计算器</h1>
+            <p>支持手机/电脑自适应，精确计算周岁、虚岁、生肖</p>
+        </div>
+
+        <div class="input-group">
+            <input type="date" id="birthDate" placeholder="选择出生日期" required>
+            <button onclick="calculateAge()">立即计算</button>
+        </div>
+
+        <div class="error" id="errorMsg">请选择有效的过去日期！</div>
+
+        <div class="result" id="result" style="display: none;">
+            <div class="result-item">
+                <div class="icon" data-icon="📅">📅</div>
+                <div>
+                    <div class="data-title">公历生日</div>
+                    <div id="birthDateDisplay"></div>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="icon" data-icon="🧑">🧑</div>
+                <div>
+                    <div class="data-title">周岁年龄</div>
+                    <div class="data-value" id="age"></div>岁
+                    <div class="data-note">每过一次生日增长一岁</div>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="icon" data-icon="🎉">🎉</div>
+                <div>
+                    <div class="data-title">虚岁年龄</div>
+                    <div class="data-value" id="virtualAge"></div>岁
+                    <div class="data-note">出生即一岁，春节后加一岁</div>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="icon" data-icon="🐇">🐇</div>
+                <div>
+                    <div class="data-title">生肖/星座</div>
+                    <div class="data-value" id="zodiac"></div> / <span id="constellation"></span>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="icon" data-icon="📆">📆</div>
+                <div>
+                    <div class="data-title">下次生日</div>
+                    <div id="nextBirthday"></div>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="icon" data-icon="🌞">🌞</div>
+                <div>
+                    <div class="data-title">已生活天数</div>
+                    <div class="data-value" id="daysLived"></div>天
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="icon" data-icon="📊">📊</div>
+                <div>
+                    <div class="data-title">人生进度</div>
+                    <div class="progress">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="data-value" id="progressPercentage"></div>%
+                    <div class="data-note">（基于80岁平均寿命）</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getLunarYear(date) {
+            const year = date.getFullYear();
+            const lunarNewYear = new Date(year, 0, 28); // 简化的农历新年日期
+            return date < lunarNewYear ? year - 1 : year;
+        }
+
+        function calculateAge() {
+            const birthDate = new Date(document.getElementById('birthDate').value);
+            const today = new Date();
+            const errorMsg = document.getElementById('errorMsg');
+            const result = document.getElementById('result');
+
+            if (birthDate > today) {
+                errorMsg.style.display = 'block';
+                result.style.display = 'none';
+                return;
+            }
+            errorMsg.style.display = 'none';
+
+            
+            let age = today.getFullYear() - birthDate.getFullYear();
+            if (today < new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate())) age--;
+
+            
+            const lunarYear = getLunarYear(birthDate);
+            const virtualAge = today.getFullYear() - lunarYear + 1;
+
+            
+            const zodiacs = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
+            const zodiac = zodiacs[(lunarYear - 4) % 12];
+
+            
+            const month = birthDate.getMonth() + 1;
+            const date = birthDate.getDate();
+            const constellations = [
+                { name: '摩羯座', start: 22, end: 19, month: 12 },
+                { name: '水瓶座', start: 20, end: 18, month: 1 },
+                { name: '双鱼座', start: 19, end: 20, month: 2 },
+                { name: '白羊座', start: 21, end: 20, month: 3 },
+                { name: '金牛座', start: 21, end: 21, month: 4 },
+                { name: '双子座', start: 22, end: 21, month: 5 },
+                { name: '巨蟹座', start: 22, end: 22, month: 6 },
+                { name: '狮子座', start: 23, end: 22, month: 7 },
+                { name: '处女座', start: 23, end: 22, month: 8 },
+                { name: '天秤座', start: 23, end: 23, month: 9 },
+                { name: '天蝎座', start: 24, end: 22, month: 10 },
+                { name: '射手座', start: 23, end: 21, month: 11 }
+            ];
+            let constellation = '摩羯座';
+            constellations.forEach(c => {
+                const inMonth = month === c.month;
+                const afterStart = date >= c.start;
+                const beforeEnd = date <= c.end;
+                const wrapAround = c.end < c.start && (date >= c.start || date <= c.end);
+                if (inMonth && (beforeEnd && afterStart || wrapAround)) {
+                    constellation = c.name;
+                }
+            });
+
+            
+            let nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            if (nextBirthday <= today) nextBirthday = new Date(today.getFullYear() + 1, birthDate.getMonth(), birthDate.getDate());
+            const daysUntil = Math.floor((nextBirthday - today) / 86400000);
+            const nextBirthdayStr = nextBirthday.toLocaleDateString('zh-CN') + 
+                `（距今 ${daysUntil} 天，${nextBirthday.toLocaleString('zh-CN', { weekday: 'long' })}）`;
+
+            
+            const daysLived = Math.floor((today - birthDate) / 86400000);
+
+            
+            const maxDays = 80 * 365.25;
+            const progress = (daysLived / maxDays) * 100;
+
+            
+            document.getElementById('birthDateDisplay').textContent = birthDate.toLocaleDateString('zh-CN');
+            document.getElementById('age').textContent = age;
+            document.getElementById('virtualAge').textContent = virtualAge;
+            document.getElementById('zodiac').textContent = zodiac;
+            document.getElementById('constellation').textContent = constellation;
+            document.getElementById('nextBirthday').textContent = nextBirthdayStr;
+            document.getElementById('daysLived').textContent = daysLived;
+            document.getElementById('progressPercentage').textContent = progress.toFixed(1);
+            document.getElementById('progressFill').style.width = `${progress.toFixed(1)}%`;
+
+            result.style.display = 'block';
+        }
+
+        document.querySelector('button').addEventListener('click', calculateAge);
+    </script>
+</body>
+</html>

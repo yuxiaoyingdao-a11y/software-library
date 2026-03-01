@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>电影票房排行榜</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fa;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 20px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 20px;
+      background: #2f54eb;
+      color: #fff;
+    }
+
+    .header h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 20px;
+    }
+
+    .loading,
+    .error {
+      text-align: center;
+      padding: 30px 0;
+      color: #666;
+    }
+
+    .movie-list {
+      list-style: none;
+    }
+
+    .movie-item {
+      display: flex;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .rank {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #ff4d4f;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+
+    .top3 {
+      background: #faad14;
+    }
+
+    .movie-info {
+      flex: 1;
+    }
+
+    .movie-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .movie-desc {
+      font-size: 0.875rem;
+      color: #999;
+    }
+
+    .box-office {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #52c41a;
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .update-time {
+      text-align: right;
+      color: #999;
+      font-size: 0.875rem;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 576px) {
+      .container {
+        width: 100%;
+        margin: 0;
+        border-radius: 0;
+      }
+
+      .header h1 {
+        font-size: 1rem;
+      }
+
+      .rank {
+        width: 32px;
+        height: 32px;
+        font-size: 0.875rem;
+      }
+
+      .movie-title {
+        font-size: 0.875rem;
+      }
+
+      .movie-desc,
+      .update-time {
+        font-size: 0.75rem;
+      }
+
+      .box-office {
+        font-size: 0.875rem;
+        min-width: 60px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>电影票房排行榜</h1>
+    </div>
+    <div class="content">
+      <div class="loading" id="loading">加载中...</div>
+      <ul class="movie-list" id="movieList" style="display: none;"></ul>
+      <div class="error" id="error" style="display: none;"></div>
+      <div class="update-time" id="updateTime"></div>
+    </div>
+  </div>
+
+  <script>
+    const loading = document.getElementById('loading');
+    const movieList = document.getElementById('movieList');
+    const error = document.getElementById('error');
+    const updateTime = document.getElementById('updateTime');
+
+    fetch('https://api.jkyai.top/API/ssdypf.php')
+      .then(res => res.json())
+      .then(data => {
+        loading.style.display = 'none';
+        movieList.style.display = 'block';
+        updateTime.textContent = `更新时间：${data.time || '未知'}`;
+
+        data.data.forEach((movie, index) => {
+          const li = document.createElement('li');
+          li.className = 'movie-item';
+
+          const rankClass = index < 3 ? 'rank top3' : 'rank';
+
+          li.innerHTML = `
+            <div class="${rankClass}">${movie.index}</div>
+            <div class="movie-info">
+              <div class="movie-title">${movie.title}</div>
+              <div class="movie-desc">${movie.releaseInfo}</div>
+            </div>
+            <div class="box-office">${movie.sumBoxDesc}</div>
+          `;
+
+          movieList.appendChild(li);
+        });
+      })
+      .catch(err => {
+        loading.style.display = 'none';
+        error.style.display = 'block';
+        error.textContent = '加载失败，请稍后重试';
+        console.error(err);
+      });
+  </script>
+</body>
+
+</html>

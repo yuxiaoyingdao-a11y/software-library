@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>人生计时器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Helvetica Neue", sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      font-size: 28px;
+      color: #5a67d8;
+    }
+
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="number"] {
+      padding: 10px;
+      width: 70px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 30px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #5a67d8;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .result-item {
+      background: #f7fafc;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 20px;
+    }
+
+    .result-item span {
+      font-size: 28px;
+      font-weight: bold;
+      color: #5a67d8;
+      font-family: 'Courier New', monospace;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <h1>人生计时器</h1>
+
+    <!-- 输入出生信息 -->
+    <div id="birthForm" class="input-container">
+      <div class="input-row">
+        <input type="number" id="year" placeholder="年" min="1900" max="2100"/>
+        <input type="number" id="month" placeholder="月" min="1" max="12"/>
+        <input type="number" id="day" placeholder="日" min="1" max="31"/>
+        <input type="number" id="hour" placeholder="时" min="0" max="23"/>
+        <input type="number" id="minute" placeholder="分" min="0" max="59"/>
+      </div>
+      <button onclick="saveBirthTime()">开始计时</button>
+    </div>
+
+    <!-- 计时器显示 -->
+    <div id="timerDisplay" class="hidden">
+      <div class="results">
+        <div class="result-item">
+          <label>年</label>
+          <span id="years">0</span>
+        </div>
+        <div class="result-item">
+          <label>月</label>
+          <span id="months">0</span>
+        </div>
+        <div class="result-item">
+          <label>日</label>
+          <span id="days">0</span>
+        </div>
+        <div class="result-item">
+          <label>小时</label>
+          <span id="hours">0</span>
+        </div>
+        <div class="result-item">
+          <label>分钟</label>
+          <span id="minutes">0</span>
+        </div>
+        <div class="result-item">
+          <label>秒</label>
+          <span id="seconds">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const birthForm = document.getElementById('birthForm');
+    const timerDisplay = document.getElementById('timerDisplay');
+
+    const yearEl = document.getElementById('year');
+    const monthEl = document.getElementById('month');
+    const dayEl = document.getElementById('day');
+    const hourEl = document.getElementById('hour');
+    const minuteEl = document.getElementById('minute');
+
+    const yearsEl = document.getElementById('years');
+    const monthsEl = document.getElementById('months');
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+
+    function saveBirthTime() {
+      const year = parseInt(yearEl.value);
+      const month = parseInt(monthEl.value) - 1;
+      const day = parseInt(dayEl.value);
+      const hour = parseInt(hourEl.value) || 0;
+      const minute = parseInt(minuteEl.value) || 0;
+
+      if (!year || month < 0 || !day) {
+        alert('请输入完整的出生时间！');
+        return;
+      }
+
+      const birth = new Date(year, month, day, hour, minute);
+      if (birth > new Date()) {
+        alert('出生时间不能是未来！');
+        return;
+      }
+
+      localStorage.setItem('birthTime', birth.toISOString());
+      showTimer();
+    }
+
+    function showTimer() {
+      birthForm.classList.add('hidden');
+      timerDisplay.classList.remove('hidden');
+      startTimer();
+    }
+
+    function startTimer() {
+      const birth = new Date(localStorage.getItem('birthTime'));
+
+      setInterval(() => {
+        const now = new Date();
+        const diff = now - birth;
+
+        const totalSeconds = Math.floor(diff / 1000);
+        const totalMinutes = Math.floor(totalSeconds / 60);
+        const totalHours = Math.floor(totalMinutes / 60);
+        const totalDays = Math.floor(totalHours / 24);
+        const totalMonths = Math.floor(totalDays / 30.436875);
+        const years = Math.floor(totalMonths / 12);
+        const months = Math.floor(totalMonths % 12);
+        const days = Math.floor(totalDays % 30.436875);
+        const hours = Math.floor(totalHours % 24);
+        const minutes = Math.floor(totalMinutes % 60);
+        const seconds = Math.floor(totalSeconds % 60);
+
+        yearsEl.textContent = years;
+        monthsEl.textContent = months;
+        daysEl.textContent = days;
+        hoursEl.textContent = hours;
+        minutesEl.textContent = minutes;
+        secondsEl.textContent = seconds;
+      }, 1000);
+    }
+
+    window.onload = () => {
+      if (localStorage.getItem('birthTime')) {
+        showTimer();
+      }
+    };
+  </script>
+</body>
+</html>

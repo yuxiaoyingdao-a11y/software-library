@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七夕告白 - 爱的表达</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Ma Shan Zheng', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffd1dc, #ffc0cb, #fadadd);
+            min-height: 100vh;
+            color: #d42d5f;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 15px;
+            color: #d42d5f;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #e91e63;
+        }
+        
+        .heart-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+        
+        .opening-heart {
+            font-size: 200px;
+            color: #ff4081;
+            animation: heartbeat 1.5s ease-in-out infinite;
+            text-align: center;
+            line-height: 1;
+            text-shadow: 0 0 30px rgba(255, 64, 129, 0.8);
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+            color: #c2185b;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #f8bbd0;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            color: #880e4f;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: #ff4081;
+            box-shadow: 0 0 15px rgba(255, 64, 129, 0.3);
+        }
+        
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #f50057, #ff4081);
+            color: white;
+            border: none;
+            padding: 16px 35px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Ma Shan Zheng', cursive;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(245, 0, 87, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(245, 0, 87, 0.4);
+        }
+        
+        .love-letter {
+            margin: 30px 0;
+            font-size: 1.4rem;
+            line-height: 2;
+            min-height: 250px;
+            padding: 25px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            border: 2px dashed #f8bbd0;
+            text-align: center;
+            color: #880e4f;
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+        
+        .love-letter::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            animation: shine 4s infinite;
+        }
+        
+        .hearts-container, .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .heart-small, .star {
+            position: absolute;
+            opacity: 0.7;
+            transition: transform 0.3s ease;
+            z-index: 1;
+        }
+        
+        .heart-small {
+            color: #ff4081;
+            font-size: 24px;
+        }
+        
+        .star {
+            color: #ffeb3b;
+            font-size: 20px;
+        }
+        
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            color: #f50057;
+            font-size: 1.5rem;
+        }
+        
+        .cowherd, .weaver {
+            position: fixed;
+            bottom: 50px;
+            font-size: 4rem;
+            z-index: 5;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cowherd {
+            left: 20%;
+            transform: translateX(-50%);
+        }
+        
+        .weaver {
+            right: 20%;
+            transform: translateX(50%);
+        }
+        
+        .bridge {
+            position: fixed;
+            bottom: 80px;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, transparent, #f8bbd0, transparent);
+            z-index: 4;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            color: #e91e63;
+            font-size: 1.1rem;
+        }
+        
+        @keyframes heartbeat {
+            0%, 50%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            75% { transform: scale(0.9); }
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+        
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .opening-heart {
+                font-size: 150px;
+            }
+            
+            .cowherd, .weaver {
+                font-size: 3rem;
+            }
+        }
+        
+        .message-display {
+            min-height: 200px;
+            padding: 25px;
+            border-radius: 15px;
+            background: url('data:image/png;base64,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');
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.5rem;
+            line-height: 1.8;
+            color: #880e4f;
+            border: 1px solid #f8bbd0;
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+        
+        .template-notification {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: rgba(248, 187, 208, 0.3);
+            color: #c2185b;
+            font-size: 1rem;
+            display: none;
+        }
+        
+        .lover-name {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2rem;
+            color: #d42d5f;
+            margin: 10px 0;
+        }
+        
+        .confession-header {
+            font-size: 1.8rem;
+            color: #e91e63;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .floating-text {
+            position: fixed;
+            color: #ff4081;
+            font-size: 1.5rem; /* 增大字体大小 */
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 9999; /* 提高z-index确保显示在最上层 */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5); /* 增强文字阴影 */
+            animation: floatUp 4s ease-in forwards;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(1.5);
+            }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-container" id="heartsContainer"></div>
+    <div class="stars-container" id="starsContainer"></div>
+    <div class="heart-container" id="heartContainer" style="display: none;">
+        <div class="opening-heart">❤</div>
+    </div>
+    <div class="cowherd">🧑‍🌾</div>
+    <div class="weaver">👩‍🏭</div>
+    <div class="bridge"></div>
+    <div class="music-control" id="musicControl">
+        <i class="fas fa-volume-up"></i>
+    </div>
+    <div class="container" id="mainContainer">
+        <h1>七夕告白</h1>
+        <p class="subtitle">爱在七夕，情意绵绵</p>
+        <div class="input-group">
+            <label for="userName">你的名字：</label>
+            <input type="text" id="userName" placeholder="输入你的名字">
+        </div>
+        <div class="input-group">
+            <label for="loverName">你爱的人的名字：</label>
+            <input type="text" id="loverName" placeholder="输入TA的名字">
+        </div>
+        <div class="input-group">
+            <label for="loveTemplate">选择告白风格：</label>
+            <select id="loveTemplate">
+                <option value="romantic">浪漫深情</option>
+                <option value="classic">古典诗意</option>
+                <option value="sincere">真诚直白</option>
+                <option value="sweet">甜蜜动人</option>
+                <option value="gentle">温柔细腻</option>
+                <option value="funny">幽默俏皮</option>
+                <option value="promise">承诺守护</option>
+                <option value="memory">回忆往事</option>
+                <option value="future">未来展望</option>
+                <option value="deep">深情款款</option>
+                <option value="simple">简单直接</option>
+                <option value="literary">文艺清新</option>
+                <option value="strong">霸气占有</option>
+                <option value="grateful">感恩相遇</option>
+            </select>
+            <div class="template-notification" id="templateNotification">已选择：浪漫深情</div>
+        </div>
+        <button id="generateBtn"><i class="fas fa-heart"></i> 生成告白</button>
+        <div class="message-display" id="messageDisplay">
+            <div class="confession-header" id="confessionHeader"></div>
+            <div id="confessionContent">你的深情告白将在这里显示...</div>
+        </div>
+        <div class="footer">
+            <p>爱她就要告诉她 · 七夕快乐</p>
+        </div>
+    </div>
+    <audio id="bgMusic" loop>
+        <source src="https://music.163.com/song/media/outer/url?id=167876.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 开场动画 - 心形爆炸
+            const heartContainer = document.getElementById('heartContainer');
+            const mainContainer = document.getElementById('mainContainer');
+            const openingHeart = document.querySelector('.opening-heart');
+            
+            setTimeout(() => {
+                // 心形爆炸效果
+                openingHeart.style.animation = 'explode 1s forwards';
+                
+                // 创建爆炸粒子
+                createExplosion();
+                
+                // 2秒后显示主界面
+                setTimeout(() => {
+                    heartContainer.style.display = 'none';
+                    mainContainer.classList.remove('hidden');
+                }, 1000);
+            }, 2000);
+            
+            function createExplosion() {
+                for (let i = 0; i < 30; i++) {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = '❤';
+                    heart.style.position = 'fixed';
+                    heart.style.left = '50%';
+                    heart.style.top = '50%';
+                    heart.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                    heart.style.color = '#ff4081';
+                    heart.style.transform = 'translate(-50%, -50%)';
+                    heart.style.opacity = '0';
+                    heart.style.zIndex = '20';
+                    heart.style.transition = 'all 1s ease-out';
+                    document.body.appendChild(heart);
+                    
+                    // 设置随机方向
+                    setTimeout(() => {
+                        const angle = Math.random() * Math.PI * 2;
+                        const distance = Math.random() * 300 + 200;
+                        heart.style.opacity = '0.8';
+                        heart.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0.5)`;
+                    }, 10);
+                    
+                    // 移除元素
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 1000);
+                }
+            }
+            
+            // 创建飘落的爱心和星星
+            const heartsContainer = document.getElementById('heartsContainer');
+            const starsContainer = document.getElementById('starsContainer');
+            
+            function createFallingHearts() {
+                for (let i = 0; i < 25; i++) {
+                    setTimeout(() => {
+                        const heart = document.createElement('div');
+                        heart.classList.add('heart-small');
+                        heart.innerHTML = '❤';
+                        heart.style.left = Math.random() * 100 + 'vw';
+                        heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                        heart.style.fontSize = (Math.random() * 15 + 20) + 'px';
+                        heartsContainer.appendChild(heart);
+                        
+                        setTimeout(() => {
+                            heart.remove();
+                        }, 6000);
+                    }, i * 200);
+                }
+            }
+            
+            function createFallingStars() {
+                for (let i = 0; i < 20; i++) {
+                    setTimeout(() => {
+                        const star = document.createElement('div');
+                        star.classList.add('star');
+                        star.innerHTML = '✦';
+                        star.style.left = Math.random() * 100 + 'vw';
+                        star.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                        starsContainer.appendChild(star);
+                        
+                        setTimeout(() => {
+                            star.remove();
+                        }, 8000);
+                    }, i * 250);
+                }
+            }
+            
+            // 初始化爱心和星星
+            createFallingHearts();
+            createFallingStars();
+            
+            // 定时生成爱心和星星
+            setInterval(createFallingHearts, 8000);
+            setInterval(createFallingStars, 10000);
+            
+            // 告白模板
+            const messageTemplates = {
+                romantic: (name) => `
+                    <p>亲爱的${name}，</p>
+                    <p>在这个浪漫的七夕之夜，我想对你说：</p>
+                    <p>你是我生命中最美的星辰，</p>
+                    <p>照亮我前行的每一段路。</p>
+                    <p>愿我们的爱情，</p>
+                    <p>如银河般永恒，如星辰般璀璨。</p>
+                    <p>爱你，直到永远。</p>
+                `,
+                classic: (name) => `
+                    <p>${name}卿卿如晤：</p>
+                    <p>金风玉露一相逢，便胜却人间无数。</p>
+                    <p>两情若是久长时，又岂在朝朝暮暮。</p>
+                    <p>愿我如星卿如月，夜夜流光相皎洁。</p>
+                    <p>此生此世，与卿相伴，白首不离。</p>
+                `,
+                sincere: (name) => `
+                    <p>亲爱的${name}，</p>
+                    <p>我一直想对你说：</p>
+                    <p>我喜欢你，真的很喜欢你。</p>
+                    <p>喜欢你的笑容，喜欢你的声音，</p>
+                    <p>喜欢你的一切。</p>
+                    <p>希望你能给我一个机会，</p>
+                    <p>让我陪你走过每一个七夕。</p>
+                `,
+                sweet: (name) => `
+                    <p>${name}，我的甜心：</p>
+                    <p>你是我生命中最甜蜜的存在，</p>
+                    <p>像棉花糖一样柔软，</p>
+                    <p>像巧克力一样浓郁。</p>
+                    <p>每一天有你都是情人节，</p>
+                    <p>每一刻想你都是甜蜜时光。</p>
+                `,
+                gentle: (name) => `
+                    <p>亲爱的${name}，</p>
+                    <p>我喜欢你温柔的眼神，</p>
+                    <p>喜欢你轻声细语的关怀，</p>
+                    <p>喜欢你为我做的每一件小事。</p>
+                    <p>你的温柔如春风拂面，</p>
+                    <p>让我感受到世间最美好的情感。</p>
+                `,
+                funny: (name) => `
+                    <p>嘿，${name}！</p>
+                    <p>你知道吗？</p>
+                    <p>我偷偷喜欢你好久了，</p>
+                    <p>就像牛郎偷偷藏起了织女的衣裳。</p>
+                    <p>不过我不会还给你，</p>
+                    <p>因为我想永远把你留在身边！</p>
+                `,
+                promise: (name) => `
+                    <p>${name}，我向你承诺：</p>
+                    <p>无论风雨还是晴天，</p>
+                    <p>无论顺境还是逆境，</p>
+                    <p>我都会在你身边守护你。</p>
+                    <p>你是我今生不变的选择，</p>
+                    <p>我会用一生来证明我的爱。</p>
+                `,
+                memory: (name) => `
+                    <p>亲爱的${name}，</p>
+                    <p>还记得我们第一次相遇的情景吗？</p>
+                    <p>那一刻，我的心就被你俘获了。</p>
+                    <p>我们一起走过的点点滴滴，</p>
+                    <p>都是我生命中最珍贵的回忆。</p>
+                `,
+                future: (name) => `
+                    <p>${name}，我想和你一起：</p>
+                    <p>看遍世间的美景，</p>
+                    <p>尝遍人间的美食，</p>
+                    <p>度过每一个春夏秋冬。</p>
+                    <p>未来的路，我想和你一起走，</p>
+                    <p>你愿意吗？</p>
+                `,
+                deep: (name) => `
+                    <p>${name}，我的爱人：</p>
+                    <p>你是我灵魂的另一半，</p>
+                    <p>是我生命中不可或缺的存在。</p>
+                    <p>没有你的世界，就像没有星星的夜空，</p>
+                    <p>黯淡无光。我爱你，深入骨髓。</p>
+                `,
+                simple: (name) => `
+                    <p>${name}：</p>
+                    <p>我喜欢你。</p>
+                    <p>很简单，很直接。</p>
+                    <p>但这就是我最真实的心意。</p>
+                    <p>希望你能接受我的感情。</p>
+                `,
+                literary: (name) => `
+                    <p>${name}，</p>
+                    <p>你是我笔下的诗，</p>
+                    <p>是我画中的景，</p>
+                    <p>是我歌中的旋律。</p>
+                    <p>遇见你，</p>
+                    <p>是我生命中最美的意外。</p>
+                `,
+                strong: (name) => `
+                    <p>${name}，你听好了：</p>
+                    <p>你是我的，永远都是。</p>
+                    <p>我不允许任何人伤害你，</p>
+                    <p>包括你自己。</p>
+                    <p>我要把你捧在手心，</p>
+                    <p>宠你一辈子。</p>
+                `,
+                grateful: (name) => `
+                    <p>亲爱的${name}，</p>
+                    <p>感谢上天让我遇见你，</p>
+                    <p>感谢你出现在我的生命里。</p>
+                    <p>因为你，我懂得了什么是爱，</p>
+                    <p>因为你，我变成了更好的自己。</p>
+                `
+            };
+            
+            // 模板选择事件
+            const loveTemplateSelect = document.getElementById('loveTemplate');
+            const templateNotification = document.getElementById('templateNotification');
+            
+            // 模板名称映射
+            const templateNames = {
+                romantic: "浪漫深情",
+                classic: "古典诗意",
+                sincere: "真诚直白",
+                sweet: "甜蜜动人",
+                gentle: "温柔细腻",
+                funny: "幽默俏皮",
+                promise: "承诺守护",
+                memory: "回忆往事",
+                future: "未来展望",
+                deep: "深情款款",
+                simple: "简单直接",
+                literary: "文艺清新",
+                strong: "霸气占有",
+                grateful: "感恩相遇"
+            };
+            
+            loveTemplateSelect.addEventListener('change', function() {
+                const selectedTemplate = this.value;
+                templateNotification.textContent = `已选择：${templateNames[selectedTemplate]}`;
+                templateNotification.style.display = 'block';
+                
+                // 3秒后隐藏通知
+                setTimeout(() => {
+                    templateNotification.style.display = 'none';
+                }, 3000);
+            });
+            
+            // 生成告白
+            const generateBtn = document.getElementById('generateBtn');
+            const userNameInput = document.getElementById('userName');
+            const loverNameInput = document.getElementById('loverName');
+            const messageDisplay = document.getElementById('messageDisplay');
+            const confessionHeader = document.getElementById('confessionHeader');
+            const confessionContent = document.getElementById('confessionContent');
+            
+            generateBtn.addEventListener('click', function() {
+                const userName = userNameInput.value || '我';
+                const loverName = loverNameInput.value || '亲爱的';
+                const templateType = loveTemplateSelect.value;
+                
+                // 设置告白标题
+                confessionHeader.textContent = `${userName}向你告白`;
+                
+                const messageHTML = messageTemplates[templateType](loverName);
+                
+                // 清空现有内容
+                confessionContent.innerHTML = '';
+                
+                // 打字机效果
+                let i = 0;
+                const text = messageHTML.replace(/<[^>]*>/g, '');
+                const typing = setInterval(function() {
+                    if (i < text.length) {
+                        confessionContent.innerHTML = text.substring(0, i+1);
+                        i++;
+                    } else {
+                        clearInterval(typing);
+                        confessionContent.innerHTML = messageHTML;
+                    }
+                }, 50);
+                
+                // 添加庆祝效果
+                createCelebration();
+            });
+            
+            // 庆祝效果
+            function createCelebration() {
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => {
+                        const heart = document.createElement('div');
+                        heart.classList.add('heart-small');
+                        heart.innerHTML = '❤';
+                        heart.style.position = 'fixed';
+                        heart.style.left = '50%';
+                        heart.style.top = '50%';
+                        heart.style.fontSize = (Math.random() * 25 + 20) + 'px';
+                        heart.style.transform = 'translate(-50%, -50%) scale(0)';
+                        heart.style.opacity = '0.9';
+                        document.body.appendChild(heart);
+                        
+                        // 爱心放大然后消失的动画
+                        setTimeout(() => {
+                            heart.style.transition = 'all 0.8s ease-out';
+                            const angle = Math.random() * Math.PI * 2;
+                            const distance = Math.random() * 200 + 100;
+                            heart.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance - 100}px) scale(1.5)`;
+                            heart.style.opacity = '0';
+                        }, 10);
+                        
+                        // 移除元素
+                        setTimeout(() => {
+                            heart.remove();
+                        }, 800);
+                    }, i * 100);
+                }
+            }
+            
+            // 背景音乐控制
+            const musicControl = document.getElementById('musicControl');
+            const bgMusic = document.getElementById('bgMusic');
+            
+            // 尝试自动播放音乐
+            function tryAutoplay() {
+                bgMusic.volume = 0.7;
+                const playPromise = bgMusic.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        // 自动播放成功
+                        musicControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+                    }).catch(error => {
+                        // 自动播放失败，显示播放按钮
+                        musicControl.innerHTML = '<i class="fas fa-play"></i>';
+                    });
+                }
+            }
+            
+            // 页面加载时尝试自动播放
+            tryAutoplay();
+            
+            musicControl.addEventListener('click', function() {
+                if (bgMusic.paused) {
+                    bgMusic.play();
+                    musicControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+                } else {
+                    bgMusic.pause();
+                    musicControl.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+            
+            // 点击屏幕任意处产生爱心和文字
+            document.addEventListener('click', function(e) {
+                createHeartEffect(e.clientX, e.clientY);
+                
+                // 随机显示鼓励文字
+                if (Math.random() > 0.7) {
+                    createFloatingText(e.clientX, e.clientY);
+                }
+            });
+            
+            // 滑动屏幕时也产生爱心
+            let touchTimer = null;
+            document.addEventListener('touchmove', function(e) {
+                if (touchTimer) clearTimeout(touchTimer);
+                
+                touchTimer = setTimeout(() => {
+                    createHeartEffect(e.touches[0].clientX, e.touches[0].clientY);
+                    
+                    // 随机显示鼓励文字
+                    if (Math.random() > 0.8) {
+                        createFloatingText(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                }, 100);
+            });
+            
+            function createHeartEffect(x, y) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-small');
+                heart.innerHTML = '❤';
+                heart.style.position = 'fixed';
+                heart.style.left = x + 'px';
+                heart.style.top = y + 'px';
+                heart.style.fontSize = (Math.random() * 25 + 20) + 'px';
+                heart.style.transform = 'translate(-50%, -50%) scale(0)';
+                heart.style.opacity = '0.8';
+                document.body.appendChild(heart);
+                
+                // 爱心放大然后消失的动画
+                setTimeout(() => {
+                    heart.style.transition = 'all 0.5s ease-out';
+                    heart.style.transform = 'translate(-50%, -50%) scale(2)';
+                    heart.style.opacity = '0';
+                }, 10);
+                
+                // 移除元素
+                setTimeout(() => {
+                    heart.remove();
+                }, 500);
+            }
+            
+            function createFloatingText(x, y) {
+                const texts = [
+                    "爱Ta就要告诉Ta", "勇敢说出爱", "七夕快乐", "爱要勇敢表达",
+                    "喜欢你", "爱你哦", "心动不如行动", "5201314", "I love you",
+                    "爱要大声说出口", "喜欢你没道理", "你是我的偏爱", "七夕只为你",
+                    "心动的信号", "爱你不止今天", "余生想和你", "你是我挚爱",
+                    "勇敢爱没错", "爱要趁现在", "对你超心动", "七夕有你甜",
+                    "爱你一万年", "你是我唯一", "爱要主动点", "想和你到老",
+                    "你偷走我心", "爱你不隐藏", "七夕与你伴", "余生皆为你"                
+                ];
+                
+                const text = texts[Math.floor(Math.random() * texts.length)];
+                const textElement = document.createElement('div');
+                textElement.classList.add('floating-text');
+                textElement.textContent = text;
+                textElement.style.left = x + 'px';
+                textElement.style.top = y + 'px';
+                document.body.appendChild(textElement);
+                
+                // 动画结束后移除元素
+                setTimeout(() => {
+                    textElement.remove();
+                }, 4000);
+            }
+        });
+    </script>
+</body>
+</html>

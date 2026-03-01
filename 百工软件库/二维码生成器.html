@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二维码生成器</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        /* 基础重置 */
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+            background:#fff;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            padding:20px;
+        }
+        .card{
+            width:100%;
+            max-width:420px;
+            background:#fff;
+            border:1px solid #e0e0e0;
+            border-radius:8px;
+            padding:32px 24px;
+            box-shadow:0 4px 12px rgba(0,0,0,.05);
+        }
+        h2{
+            text-align:center;
+            margin-bottom:24px;
+            font-size:24px;
+            color:#222;
+        }
+        .field{
+            margin-bottom:16px;
+        }
+        label{
+            display:block;
+            font-size:14px;
+            color:#555;
+            margin-bottom:6px;
+        }
+        input[type=text]{
+            width:100%;
+            padding:10px 12px;
+            font-size:16px;
+            border:1px solid #bbb;
+            border-radius:4px;
+            transition:border-color .2s;
+        }
+        input[type=text]:focus{
+            outline:none;
+            border-color:#000;
+        }
+        .size-group{
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+        }
+        .size-btn{
+            flex:1 1 60px;
+            padding:8px 0;
+            border:1px solid #bbb;
+            background:#fff;
+            border-radius:4px;
+            cursor:pointer;
+            font-size:14px;
+            text-align:center;
+            transition:all .2s;
+        }
+        .size-btn.active{
+            background:#000;
+            color:#fff;
+            border-color:#000;
+        }
+        .actions{
+            display:flex;
+            gap:12px;
+            margin-top:24px;
+        }
+        button{
+            flex:1;
+            padding:10px 0;
+            font-size:16px;
+            border:none;
+            border-radius:4px;
+            cursor:pointer;
+            transition:opacity .2s;
+        }
+        .primary{
+            background:#000;
+            color:#fff;
+        }
+        .secondary{
+            background:#f2f2f2;
+            color:#222;
+        }
+        button:disabled{
+            opacity:.5;
+            cursor:not-allowed;
+        }
+        #qrcode{
+            margin-top:24px;
+            display:flex;
+            justify-content:center;
+            min-height:140px;
+            align-items:center;
+        }
+        #error{
+            margin-top:8px;
+            font-size:14px;
+            color:#d50000;
+            text-align:center;
+        }
+        /* 小屏微调 */
+        @media(max-width:360px){
+            .card{padding:24px 16px}
+            h2{font-size:20px}
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>二维码生成器</h2>
+        
+        <div class="field">
+            <label>输入内容</label>
+            <input id="text" type="text" placeholder="网址或文字">
+        </div>
+
+        <div class="field">
+            <label>二维码大小</label>
+            <div class="size-group">
+                <button class="size-btn" data-size="128">128</button>
+                <button class="size-btn active" data-size="256">256</button>
+                <button class="size-btn" data-size="384">384</button>
+                <button class="size-btn" data-size="512">512</button>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="primary" onclick="generateQR()">生成</button>
+            <button class="secondary" id="downloadBtn" onclick="downloadQR()" disabled>下载</button>
+        </div>
+
+        <div id="qrcode"></div>
+        <div id="error"></div>
+    </div>
+
+    <script>
+    /* 二维码生成器 JS 部分 */
+let qrcode = null;
+let currentSize = 256;
+
+/* 大小按钮切换 */
+document.querySelectorAll('.size-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentSize = parseInt(this.dataset.size);
+    });
+});
+
+function generateQR() {
+    const val = document.getElementById('text').value.trim();
+    const err = document.getElementById('error');
+    if (!val) { err.textContent = '请输入内容'; return; }
+    err.textContent = '';
+
+    const box = document.getElementById('qrcode');
+    box.innerHTML = '';
+    qrcode = new QRCode(box, {
+        text: val,
+        width: currentSize,
+        height: currentSize,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+    });
+    document.getElementById('downloadBtn').disabled = false;
+}
+
+function downloadQR() {
+    const canvas = document.querySelector('#qrcode canvas');
+    if (!canvas) { alert('请先生成二维码'); return; }
+    const a = document.createElement('a');
+    a.download = 'qrcode.png';
+    a.href = canvas.toDataURL();
+    a.click();
+}
+
+/* 回车快捷生成 */
+document.getElementById('text').addEventListener('keypress', e => {
+    if (e.key === 'Enter') generateQR();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史上的今天查询</title>
+    <style>
+        .container {
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 22px;
+        }
+        .input-group {
+            margin-bottom: 25px;
+            text-align: center;   /* 让内部 inline/inline-block 元素居中 */
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="date"] {
+            width: 250px;          /* 缩短输入框 */
+            max-width: 100%;       /* 防止在小屏溢出 */
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+        .loading {
+            background: #fff3cd;
+            color: #856404;
+            display: block;
+            text-align: center;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            white-space: pre-line;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>历史上的今天</h1>
+        <div class="input-group">
+            <label for="date">选择日期</label>
+            <input type="date" id="date">
+        </div>
+        <button id="queryBtn">查询事件</button>
+        <div class="status loading" id="loading">查询中...</div>
+        <div class="status error" id="error"></div>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const dateInput = document.getElementById('date');
+        const queryBtn   = document.getElementById('queryBtn');
+        const loading    = document.getElementById('loading');
+        const error      = document.getElementById('error');
+        const result     = document.getElementById('result');
+
+        queryBtn.addEventListener('click', async () => {
+            const selectedDate = dateInput.value;
+            if (!selectedDate) {
+                error.textContent = '请选择日期';
+                error.style.display = 'block';
+                loading.style.display = 'none';
+                result.textContent = '';
+                return;
+            }
+
+            const today = new Date();
+            const inputDate = new Date(selectedDate);
+            today.setHours(0, 0, 0, 0);
+            inputDate.setHours(0, 0, 0, 0);
+
+            if (inputDate > today) {
+                error.textContent = '无法查询日期，请选择今天或之前的日期';
+                error.style.display = 'block';
+                loading.style.display = 'none';
+                result.textContent = '';
+                return;
+            }
+
+            const month = selectedDate.slice(5, 7);
+            const day   = selectedDate.slice(8, 10);
+            const timeParam = month + day;
+
+            loading.style.display = 'block';
+            error.style.display   = 'none';
+            result.textContent    = '';
+
+            try {
+                const apiUrl = `https://api.jkyai.top/API/lssdjt.php?time=${timeParam}`;
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+
+                loading.style.display = 'none';
+
+                if (data.code === 200 && data.data?.events?.length) {
+                    const plainText = data.data.events
+                        .map(event => event.full_text)
+                        .join('\n');
+                    result.textContent = plainText;
+                } else {
+                    result.textContent = '未查询到相关事件';
+                }
+            } catch (err) {
+                loading.style.display = 'none';
+                error.textContent = '查询失败：' + err.message;
+                error.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML自解密加密器</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --danger: #f72585;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 3rem);
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .panel-title {
+            font-size: 1.25rem;
+            color: var(--primary);
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        .textarea-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            padding: 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            flex: 1;
+            box-sizing: border-box;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.625rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 0.9375rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-secondary {
+            background-color: var(--light);
+            color: var(--dark);
+            border: 1px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e9ecef;
+        }
+        
+        .options {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+        }
+        
+        .option-item input {
+            margin-right: 0.5rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            color: #6c757d;
+            padding: 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .icon {
+            margin-right: 0.5rem;
+            font-size: 1.1em;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-lock icon"></i>HTML自解密加密器</h1>
+        <p>较长的HTML复制至加密框时可能卡顿5-20s 加密后的title需自行修改</p>
+    </header>
+    
+    <div class="options">
+        <h3><i class="fas fa-cog icon"></i>加密选项</h3>
+        <div class="option-group">
+            <div class="option-item">
+                <input type="radio" id="aesEnc" name="encType" value="AES" checked>
+                <label for="aesEnc">AES加密 (高安全性)</label>
+            </div>
+            <div class="option-item">
+                <input type="radio" id="xorEnc" name="encType" value="XOR">
+                <label for="xorEnc">XOR混淆 (轻量级)</label>
+            </div>
+        </div>
+        <div class="option-group">
+            <div class="option-item">
+                <input type="checkbox" id="compress" checked>
+                <label for="compress">压缩HTML代码</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="preserveCss" checked>
+                <label for="preserveCss">保留CSS样式</label>
+            </div>
+            <div class="option-item">
+                <input type="checkbox" id="preserveJs" checked>
+                <label for="preserveJs">保留JavaScript</label>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fas fa-code icon"></i>原始HTML代码</h3>
+            </div>
+            <div class="textarea-container">
+                <textarea id="sourceCode" placeholder="请粘贴完整的HTML代码..."></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="encryptCode()">
+                    <i class="fas fa-lock icon"></i>加密代码
+                </button>
+                <button class="btn btn-secondary" onclick="loadSample()">
+                    <i class="fas fa-file-code icon"></i>加载示例
+                </button>
+                <button class="btn btn-secondary" onclick="clearCode()">
+                    <i class="fas fa-trash-alt icon"></i>清空
+                </button>
+            </div>
+            <div id="statusMessage" class="alert"></div>
+        </div>
+        
+        <div class="panel">
+            <div class="panel-header">
+                <h3 class="panel-title"><i class="fas fa-lock-open icon"></i>加密结果</h3>
+            </div>
+            <div class="textarea-container">
+                <textarea id="encryptedCode" readonly placeholder="加密结果将显示在这里..."></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="copyToClipboard()">
+                    <i class="fas fa-copy icon"></i>复制代码
+                </button>
+                <button class="btn btn-primary" onclick="testEncrypted()">
+                    <i class="fas fa-play icon"></i>测试运行
+                </button>
+                <button class="btn btn-primary" onclick="downloadEncrypted()">
+                    <i class="fas fa-download icon"></i>下载HTML
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Copyright © 2024-2025 <a href="https://xmc3497x.github.io/">XMC工作室</a></p>
+        <p><font color="red">严禁转载 盗版必究</font></p>
+    </footer>
+
+    <script>
+        function showStatus(message, isSuccess) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = isSuccess ? 'alert alert-success' : 'alert alert-danger';
+            
+            setTimeout(() => {
+                statusEl.style.opacity = '0';
+                setTimeout(() => {
+                    statusEl.className = 'alert';
+                    statusEl.style.opacity = '1';
+                }, 500);
+            }, 3000);
+        }
+        
+        function loadSample() {
+            const sampleCode = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XMC工作室</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f8ff;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>这是一个示例页面</h1>
+        <button onclick="alert('按钮正常工作！')">点击测试</button>
+    </div>
+    
+    <script>
+        console.log('JavaScript代码也将被保留');
+    <\/script>
+</body>
+</html>`;
+            document.getElementById('sourceCode').value = sampleCode;
+            showStatus('示例代码已加载！', true);
+        }
+        
+        function clearCode() {
+            document.getElementById('sourceCode').value = '';
+            document.getElementById('encryptedCode').value = '';
+            showStatus('已清空代码', true);
+        }
+        
+    	function encryptCode() {
+    	    const source = document.getElementById('sourceCode').value.trim();
+	        if (!source) {
+	            showStatus('请输入要加密的HTML代码', false);
+	            return;
+	        }
+	
+	        const encType = document.querySelector('input[name="encType"]:checked').value;
+	        const compress = document.getElementById('compress').checked;
+	        const preserveCss = document.getElementById('preserveCss').checked;
+	        const preserveJs = document.getElementById('preserveJs').checked;
+            
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(source, 'text/html');
+                
+                const originalTitle = doc.querySelector('title')?.textContent || '加密页面';
+                
+                let contentToEncrypt = doc.body?.innerHTML || '';
+                
+                if (preserveCss) {
+                    const styles = doc.querySelectorAll('style');
+                    styles.forEach(style => {
+                        contentToEncrypt = style.outerHTML + contentToEncrypt;
+                    });
+                }
+                
+                if (preserveJs) {
+                    const scripts = doc.querySelectorAll('script:not([src])');
+                    scripts.forEach(script => {
+                        contentToEncrypt += script.outerHTML;
+                    });
+                }
+                
+                if (compress) {
+                    contentToEncrypt = contentToEncrypt
+                        .replace(/<!--[\s\S]*?-->/g, '')
+                        .replace(/\/\/.*?\n/g, '')
+                        .replace(/\/\*[\s\S]*?\*\//g, '')
+                        .replace(/\s+/g, ' ')
+                        .replace(/>\s+</g, '><');
+                }
+                
+                let encrypted, decryptionCode;
+                
+                if (encType === 'AES') {
+                    const key = CryptoJS.lib.WordArray.random(16).toString();
+                    const iv = CryptoJS.lib.WordArray.random(16).toString();
+                    
+                    encrypted = CryptoJS.AES.encrypt(contentToEncrypt, CryptoJS.enc.Utf8.parse(key), {
+                        iv: CryptoJS.enc.Utf8.parse(iv),
+                        mode: CryptoJS.mode.CBC,
+                        padding: CryptoJS.pad.Pkcs7
+                    }).toString();
+                    
+                    decryptionCode = `
+                        <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"><\/script>
+                        <script>
+                            try {
+                                const encrypted = "${encrypted}";
+                                const key = "${key}";
+                                const iv = "${iv}";
+                                
+                                const decrypted = CryptoJS.AES.decrypt(encrypted, CryptoJS.enc.Utf8.parse(key), {
+                                    iv: CryptoJS.enc.Utf8.parse(iv),
+                                    mode: CryptoJS.mode.CBC,
+                                    padding: CryptoJS.pad.Pkcs7
+                                }).toString(CryptoJS.enc.Utf8);
+                                
+                                if (decrypted) {
+                                    document.body.innerHTML = decrypted;
+                                }
+                            } catch(e) {
+                                console.error('解密错误:', e);
+                            }
+                        <\/script>
+                    `;
+                } else {
+                    const key = Math.floor(Math.random() * 254) + 1;
+                    let xorEncrypted = [];
+                    
+                    for (let i = 0; i < contentToEncrypt.length; i++) {
+                        xorEncrypted.push(contentToEncrypt.charCodeAt(i) ^ key);
+                    }
+                    
+                    encrypted = btoa(String.fromCharCode(...xorEncrypted));
+                    
+                    decryptionCode = `
+                        <script>
+                            try {
+                                const encrypted = "${encrypted}";
+                                const key = ${key};
+                                const decoded = atob(encrypted);
+                                let decrypted = "";
+                                
+                                for (let i = 0; i < decoded.length; i++) {
+                                    decrypted += String.fromCharCode(decoded.charCodeAt(i) ^ key);
+                                }
+                                
+                                if (decrypted) {
+                                    document.body.innerHTML = decrypted;
+                                }
+                            } catch(e) {
+                                console.error('解密错误:', e);
+                            }
+                        <\/script>
+                    `;
+                }
+                
+	            const headerComment = "<!--\n由XMC工作室 - HTML自解密加密器 生成\nhttps://xmc3497x.github.io/\n-->\n";
+	            const footerComment = "\n<!--/由XMC工作室 - HTML自解密加密器 生成-->";
+	        
+	            const finalHTML = headerComment + `<!DOCTYPE html>
+	    <html>
+    	<head>
+	        <meta charset="UTF-8">
+	        <title>HTML项目 - XMC工作室</title>
+	        ${doc.head.innerHTML.replace(/<title>.*?<\/title>/g, '')}
+	    </head>
+	    <body>
+	        ${decryptionCode}
+	    </body>
+    	</html>` + footerComment;
+    	        
+	            document.getElementById('encryptedCode').value = finalHTML;
+	            showStatus('代码加密成功！', true);
+	        } catch (e) {
+	            console.error('加密错误:', e);
+	            showStatus('加密失败: ' + e.message, false);
+	        }
+    	}
+        
+        function copyToClipboard() {
+            const encryptedCode = document.getElementById('encryptedCode');
+            if (!encryptedCode.value) {
+                showStatus('请先加密代码', false);
+                return;
+            }
+            
+            encryptedCode.select();
+            document.execCommand('copy');
+            
+            const btn = event.target.closest('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check icon"></i>已复制';
+            btn.style.backgroundColor = '#28a745';
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.backgroundColor = '';
+            }, 2000);
+            
+            showStatus('加密代码已复制到剪贴板', true);
+        }
+        
+        function testEncrypted() {
+            const encryptedCode = document.getElementById('encryptedCode').value;
+            if (!encryptedCode) {
+                showStatus('请先加密代码', false);
+                return;
+            }
+            
+            const testWindow = window.open('', '_blank');
+            testWindow.document.write(encryptedCode);
+            testWindow.document.close();
+        }
+        
+        function downloadEncrypted() {
+            const encryptedCode = document.getElementById('encryptedCode').value;
+            if (!encryptedCode) {
+                showStatus('请先加密代码', false);
+                return;
+            }
+            
+            const blob = new Blob([encryptedCode], {type: 'text/html'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'encrypted_page.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showStatus('加密HTML文件下载开始', true);
+        }
+    </script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</body>
+</html>

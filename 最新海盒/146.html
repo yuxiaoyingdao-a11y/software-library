@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>随机美女</title>
+  <style>
+    .loader-container {
+      width: 300px;
+      height: 150px;
+      border: 4px solid #3498db;
+      border-radius: 25px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    .loader {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 2s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    a:hover, a:link, a:visited, a:active, a:focus, #selectOption { text-decoration: none; color: #000; }
+    button, input, input:focus, #selectOption { outline: none; border: none; }
+    a, button, input { -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }
+    body { overflow: hidden; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: linear-gradient(60deg, #ffffff, #94d0ff);
+      color: #fff;
+      backdrop-filter: blur(100px);
+    }
+    #infor {
+      border-radius: 40px;
+      box-shadow: 0 0 40px rgb(0 51 203 / 50%);
+      width: 45vh;
+      height: 30vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 30px;
+      background: linear-gradient(45deg, #20fff2, #8100ff);
+    }
+    #video-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      width: 92vw;
+      height: 80vh;
+    }
+    video {
+      border-radius: 30px;
+      box-shadow: 0 0 40px rgb(0 51 203 / 50%);
+      max-width: 100%;
+      max-height: 100%;
+    }
+    video:fullscreen {
+      object-fit: contain; /* 全屏时保持比例 */
+      width: 100%;
+      height: 100%;
+    }
+    #fullscreen-button,
+    #download-button,
+    #select-button,
+    #start {
+      margin-top: 20px;
+      height: 40px;
+      width: 70px;
+      background-color: #0043ff;
+      color: #fff;
+      font-size: 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    #start:disabled, #download-button:disabled, #fullscreen-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    #selectOption {
+      height: 38px;
+      width: 60px;
+      background-color: #0043ff;
+      color: #fff;
+      font-size: 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="video-container">
+    <div class="loader-container" id="loader-container">
+      <div class="loader" id="loader"></div>
+    </div>
+    <div id="infor">随机美女视频</div>
+    <video style="display: none" id="video" preload="auto" controls></video>
+  </div>
+  <div style="display:flex;gap:15px">
+    <button id="fullscreen-button">全屏</button>
+    <button id="download-button">下载</button>
+    <button id="select-button">
+      <select id="selectOption">
+        <option value="http://api.yujn.cn/api/zzxjj.php">极速</option>
+        <option value="https://api.yuafeng.cn/API/ly/dmxl.php">漫剪</option>
+        <option value="https://api.yuafeng.cn/API/ly/zyxl.php">治愈视频</option>
+        <option value="https://api.yuafeng.cn/API/ly/sp.php">冷雨推荐</option>
+        <option value="https://sbtxqq.com/api/xqtj.php">小Q推荐</option>
+        <option value="https://sbtxqq.com/api/cossp.php">cos</option>
+        <option value="https://sbtxqq.com/api/yuzu.php">玉足</option>
+        <option value="https://sbtxqq.com/api/zzxjj.php">小姐姐</option>
+        <option value="https://sbtxqq.com/api/qcxl.php">清纯系列</option>
+        <option value="https://api.317ak.com/API/sp/bssp.php">白丝</option>
+        <option value="https://api.317ak.com/API/sp/yssp.php">原神cos</option>
+        <option value="https://api.s01s.cn/API/bssp/">随机</option>
+        <option value="https://api.317ak.com/API/sp/yjxl.php">御姐</option>
+        <option value="https://api.317ak.com/API/sp/hssp.php">黑丝</option>
+        <option value="https://api.317ak.com/API/sp/ddsp.php">吊带</option>
+        <option value="https://api.317ak.com/API/sp/zpsp.php">自拍</option>
+        <option value="https://www.hhlqilongzhu.cn/api/MP4_xiaojiejie.php">小姐姐</option>
+        <option value="http://api.ilingku.com/int/v1/randsvideo?act=list&format=url">竖屏壁纸</option>
+        <option value="http://api.ilingku.com/int/v1/randhvideo?act=list&format=url">横屏壁纸</option>
+        <option value="https://api.lolimi.cn/API/xjj/xjj.php">小姐姐</option>
+        <option value="https://api.yuafeng.cn/API/ly/cqng.php">女高</option>
+        <option value="https://api.yuafeng.cn/API/ly/sjxl.php">蛇姐</option>
+        <option value="https://api.yuafeng.cn/API/ly/yzxl.php">玉足</option>
+        <option value="https://api.yuafeng.cn/API/ly/mhy.php?type=video">漫画芋</option>
+        <option value="https://api.317ak.com/API/sp/dmsp.php">漫剪</option>
+        <option value="https://api.71xk.com/api/video/v1">小姐姐</option>
+        <option value="https://sbtxqq.com/api/llsp.php">萝莉系列</option>
+        <option value="https://sbtxqq.com/api/tianmei.php">甜妹</option>
+        <option value="https://sbtxqq.com/api/bsxl.php">白丝</option>
+        <option value="https://sbtxqq.com/api/nvgao.php">女高</option>
+        <option value="https://sbtxqq.com/api/qtmj.php">漫剪</option>
+        <option value="https://sbtxqq.com/api/sktj.php">深刻推荐</option>
+        <option value="https://sbtxqq.com/api/qingchun.php">青春系列</option>
+        <option value="https://sbtxqq.com/api/sbkl.php">双倍系列</option>
+        <option value="https://sbtxqq.com/api/rewu.php">热舞</option>
+        <option value="https://t.alcy.cc/acg">ACG</option>
+        <option value="http://api.yujn.cn/api/diaodai.php?type=video">吊带</option>
+        <option value="http://api.yujn.cn/api/manyao.php?type=video">慢摇</option>
+        <option value="https://api.317ak.com/API/sp/qmtj.php">推荐视频</option>
+        <option value="https://api.317ak.com/API/sp/slxl.php">少萝宝宝</option>
+        <option value="https://api.317ak.com/API/sp/ywxl.php">渔网袜</option>
+        <option value="https://api.317ak.com/API/sp/smwx.php">双马尾</option>
+        <option value="https://api.317ak.com/API/sp/zpsp.php">自拍系列</option>
+        <option value="http://api.yujn.cn/api/juhexjj.php?type=video">各式各样</option>
+        <option value="https://api.yujn.cn/api/duilian.php">怼脸</option>
+        <option value="http://www.yujn.cn/api/manhuay.php">漫画芋</option>
+        <option value="http://www.yujn.cn/api/ndym.php">黄雨萌</option>
+        <option value="http://www.yujn.cn/api/shejie.php">余颖欣</option>
+        <option value="http://api.yujn.cn/api/qingchun.php">清纯</option>
+        <option value="https://www.hhlqilongzhu.cn/api/MP4_xiaojiejie.php">随机</option>
+        <option value="http://api.yujn.cn/api/jksp.php">Jk洛丽塔</option>
+        <option value="http://api.yujn.cn/api/jpmt.php?type=video">玉足</option>
+        <option value="http://api.yujn.cn/api/wmsc.php">完美身材</option>
+        <option value="http://api.yujn.cn/api/tianmei.php">甜妹</option>
+        <option value="http://api.yujn.cn/api/nvgao.php">女高</option>
+        <option value="https://api.yujn.cn/api/nvda.php?type=video">女大</option>
+        <option value="http://api.yujn.cn/api/COS.php?type=video">COS</option>
+        <option value="http://api.yujn.cn/api/sbkl.php">双倍</option>
+        <option value="http://api.yujn.cn/api/jksp.php">萝莉</option>
+        <option value="http://api.yujn.cn/api/baisis.php">白丝</option>
+        <option value="http://api.yujn.cn/api/heisis.php">黑丝</option>
+        <option value="https://api.yujn.cn/api/tongtong.php?type=video">抖音瞳瞳</option>
+        <option value="http://api.yujn.cn/api/zrn.php?type=video">章若楠</option>
+        <option value="http://api.yujn.cn/api/shejie.php?type=video">蛇姐</option>
+        <option value="http://api.yujn.cn/api/hanfu.php?type=video">汉服</option>
+      </select>
+    </button>
+    <button id="start">下一个</button>
+  </div>
+
+  <script>
+    const videoElement = document.getElementById('video');
+    const inforElement = document.getElementById('infor');
+    const selectButton = document.getElementById('select-button');
+    const selectOption = document.getElementById('selectOption');
+    const loaderElement = document.getElementById('loader-container');
+    const startButton = document.getElementById('start');
+    const downloadButton = document.getElementById('download-button');
+    const fullscreenButton = document.getElementById('fullscreen-button');
+
+    const nextVideoElement = document.createElement('video');
+    nextVideoElement.style.display = 'none';
+    document.body.appendChild(nextVideoElement);
+
+    let retryCount = 0;
+    const maxRetry = 3;
+    let retryScheduled = false;
+    let currentRetryTimer = null;
+
+    function clearRetryTimer() {
+      if (currentRetryTimer) {
+        clearTimeout(currentRetryTimer);
+        currentRetryTimer = null;
+      }
+    }
+
+    // 获取真实视频URL
+    function fetchRealVideoUrl(apiUrl, callback) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      fetch(apiUrl, { signal: controller.signal })
+        .then(response => {
+          clearTimeout(timeoutId);
+          const contentType = response.headers.get('Content-Type');
+          if (contentType && contentType.includes('video')) {
+            return response.url;
+          } else if (contentType && contentType.includes('application/json')) {
+            return response.json().then(data => {
+              const videoUrl = data.url || data.video_url || data.video || '';
+              if (!videoUrl) throw new Error('无法解析视频链接');
+              return videoUrl;
+            });
+          } else {
+            throw new Error('未知返回类型，Content-Type: ' + contentType);
+          }
+        })
+        .then(videoUrl => {
+          console.log('Parsed video URL:', videoUrl);
+          callback(videoUrl);
+        })
+        .catch(err => {
+          console.error('获取视频真实链接失败:', err);
+          if (err.name === 'AbortError') webapp.toast('请求超时，请稍后重试');
+          callback(apiUrl);
+        });
+    }
+
+    // 预加载下一个视频
+    function preloadNextVideo() {
+      fetchRealVideoUrl(selectOption.value, (url) => {
+        nextVideoElement.src = url;
+        nextVideoElement.load();
+      });
+    }
+
+    // 播放下一个视频
+    function playNextVideo(videoUrl, isRetry = false) {
+      if (!isRetry) retryCount = 0;
+      retryScheduled = false;
+      clearRetryTimer();
+
+      startButton.disabled = true;
+      loaderElement.style.display = 'flex';
+      videoElement.style.display = 'none';
+      inforElement.style.display = 'none';
+
+      fetchRealVideoUrl(videoUrl, (realUrl) => {
+        videoElement.src = realUrl;
+        videoElement.load();
+
+        videoElement.play()
+          .then(() => {
+            preloadNextVideo();
+            loaderElement.style.display = 'none';
+            videoElement.style.display = 'block';
+            inforElement.style.display = 'none';
+            startButton.disabled = false;
+            selectButton.style.display = 'inline-block';
+          })
+          .catch(err => {
+            handlePlayError(videoUrl);
+          });
+
+        videoElement.muted = false;
+      });
+    }
+
+    // 处理播放错误
+    function handlePlayError(videoUrl) {
+      if (!retryScheduled && retryCount < maxRetry) {
+        retryScheduled = true;
+        retryCount++;
+        console.error('播放出错，正在重试... 第' + retryCount + '次重试');
+        currentRetryTimer = setTimeout(() => {
+          retryScheduled = false;
+          playNextVideo(videoUrl, true);
+        }, 2000);
+      } else {
+        // 不再显示提示，直接加载下一个视频
+        console.error('达到最大重试次数，切换到下一个视频');
+        playNextVideo(selectOption.value, false);
+      }
+    }
+
+    // 下载视频
+    function downloadVideo() {
+      const currentUrl = videoElement.src;
+      if (!currentUrl || currentUrl.startsWith('blob:') || currentUrl === '') {
+        webapp.toast('当前视频链接不可用，请稍后再试');
+        return;
+      }
+
+      if (!webapp.bestow()) {
+        webapp.rights();
+        webapp.toast('请授予存储权限以完成下载');
+        return;
+      }
+
+      downloadButton.disabled = true;
+      console.log('Fetching video from:', currentUrl);
+
+      fetch(currentUrl, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'Range': 'bytes=0-' }
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('网络响应错误: ' + response.status);
+          }
+          const contentType = response.headers.get('Content-Type');
+          if (!contentType || !contentType.includes('video')) {
+            throw new Error(`服务器返回的不是视频文件，Content-Type: ${contentType}`);
+          }
+          return response.blob();
+        })
+        .then(blob => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64data = reader.result;
+            const fileName = `video_${new Date().getTime()}.mp4`;
+            webapp.storage(fileName, base64data);
+            downloadButton.disabled = false;
+          };
+          reader.readAsDataURL(blob);
+        })
+        .catch(err => {
+          console.error('下载失败:', err);
+          webapp.toast('下载失败，请检查网络或视频链接');
+          downloadButton.disabled = false;
+        });
+    }
+
+    // 全屏切换逻辑（仅放大，不切换文本）
+    function toggleFullscreen() {
+      const fullscreenElement = document.fullscreenElement || 
+                               document.webkitFullscreenElement || 
+                               document.mozFullScreenElement || 
+                               document.msFullscreenElement;
+
+      if (fullscreenElement) {
+        document.exitFullscreen()
+          .catch(err => console.error('退出全屏失败:', err));
+      } else {
+        videoElement.requestFullscreen()
+          .then(() => handleFullscreen())
+          .catch(err => {
+            console.error('全屏请求失败:', err);
+            webapp.toast('全屏模式启动失败');
+          });
+      }
+      // 不再切换按钮文本，始终显示“放大”
+    }
+
+    // 统一全屏处理函数
+    function handleFullscreen() {
+      const video = document.fullscreenElement || 
+                    document.webkitFullscreenElement || 
+                    document.mozFullScreenElement || 
+                    document.msFullscreenElement;
+
+      if (video && video.tagName === 'VIDEO') {
+        const updateOrientation = () => {
+          const isLandscape = video.videoWidth > video.videoHeight;
+          console.log(`视频方向: ${isLandscape ? '横屏' : '竖屏'}`);
+          window.webapp.screen(isLandscape); // 根据视频方向通知应用
+        };
+
+        if (video.readyState >= 1) { // 元数据已加载
+          updateOrientation();
+        } else {
+          video.addEventListener('loadedmetadata', updateOrientation, { once: true });
+        }
+      } else {
+        window.webapp.screen(false); // 退出全屏时通知应用
+      }
+    }
+
+    // 开始播放函数
+    function Start() {
+      clearRetryTimer();
+      playNextVideo(selectOption.value, false);
+    }
+
+    // 事件监听器
+    videoElement.addEventListener('error', () => {
+      handlePlayError(selectOption.value);
+    });
+
+    videoElement.addEventListener('ended', () => {
+      clearRetryTimer();
+      videoElement.src = nextVideoElement.src;
+      videoElement.load();
+      videoElement.play()
+        .then(() => preloadNextVideo())
+        .catch(err => handlePlayError(selectOption.value));
+    });
+
+    videoElement.addEventListener('dblclick', toggleFullscreen);
+
+    videoElement.addEventListener('canplay', () => {
+      loaderElement.style.display = 'none';
+      videoElement.style.display = 'block';
+      inforElement.style.display = 'none';
+    });
+
+    selectOption.addEventListener('change', () => {
+      clearRetryTimer();
+      playNextVideo(selectOption.value, false);
+    });
+
+    fullscreenButton.addEventListener('click', toggleFullscreen);
+    downloadButton.addEventListener('click', downloadVideo);
+    startButton.addEventListener('click', Start);
+
+    // 全屏变化监听（跨浏览器兼容）
+    ['fullscreenchange', 'webkitfullscreenchange', 
+     'mozfullscreenchange', 'msfullscreenchange'].forEach(event => {
+      document.addEventListener(event, handleFullscreen);
+    });
+
+    // 设备方向变化监听
+    window.addEventListener('orientationchange', () => {
+      setTimeout(handleFullscreen, 100); // 延迟处理，确保方向变化生效
+    });
+
+    // 视频元数据加载时检查全屏状态
+    videoElement.addEventListener('loadedmetadata', () => {
+      if (document.fullscreenElement === videoElement) {
+        handleFullscreen();
+      }
+    });
+
+    // 页面加载时自动播放
+    window.onload = () => {
+      Start();
+    };
+
+    // 假设的 webapp 对象（需根据实际环境定义）
+    if (typeof webapp === 'undefined') {
+      window.webapp = {
+        toast: (msg) => alert(msg),
+        bestow: () => true,
+        rights: () => {},
+        storage: (name, data) => console.log(`保存文件: ${name}`),
+        screen: (isLandscape) => console.log(`屏幕方向: ${isLandscape ? '横屏' : '竖屏'}`)
+      };
+    }
+  </script>
+</body>
+</html>

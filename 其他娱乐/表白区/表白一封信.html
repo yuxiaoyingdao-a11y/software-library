@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表白应用</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: white;
+            padding: 18px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .app-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .app-title i {
+            color: #ff6b6b;
+        }
+        
+        .app-controls {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .control-btn {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .close {
+            background: #ff5f57;
+        }
+        
+        .minimize {
+            background: #ffbd2e;
+        }
+        
+        .maximize {
+            background: #28ca42;
+        }
+        
+        .app-content {
+            padding: 35px 30px;
+        }
+        
+        .question {
+            text-align: center;
+            margin-bottom: 35px;
+            position: relative;
+        }
+        
+        .question-text {
+            font-size: 26px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .question-text::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(to right, #ff6b6b, #ffa500);
+            border-radius: 3px;
+        }
+        
+        .question-subtext {
+            font-size: 16px;
+            color: #718096;
+            margin-top: 15px;
+        }
+        
+        .options {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+        
+        .option-btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .option-btn:hover::before {
+            left: 100%;
+        }
+        
+        .yes-btn {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+        
+        .yes-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.4);
+        }
+        
+        .no-btn {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+        }
+        
+        .no-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(245, 101, 101, 0.4);
+        }
+        
+        .app-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 18px 25px;
+            background: #f7fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .footer-btn {
+            background: none;
+            border: none;
+            color: #4a5568;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .footer-btn:hover {
+            background: #edf2f7;
+            color: #2d3748;
+        }
+        
+        .result {
+            text-align: center;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 10px;
+            background: #e6fffa;
+            color: #234e52;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s;
+            border-left: 4px solid #38b2ac;
+        }
+        
+        .show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.7);
+            animation: float 6s linear infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .dialog.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .dialog-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            max-width: 350px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        
+        .dialog.show .dialog-content {
+            transform: scale(1);
+        }
+        
+        .dialog-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2d3748;
+        }
+        
+        .dialog-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .dialog-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .dialog-confirm {
+            background: #4299e1;
+            color: white;
+        }
+        
+        .dialog-confirm:hover {
+            background: #3182ce;
+        }
+        
+        .dialog-cancel {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .dialog-cancel:hover {
+            background: #cbd5e0;
+        }
+        
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: pulse 8s infinite ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+        
+        .typing-animation {
+            overflow: hidden;
+            border-right: 3px solid #ff6b6b;
+            white-space: nowrap;
+            margin: 0 auto;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #ff6b6b; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation" id="backgroundAnimation"></div>
+    <div class="floating-hearts" id="floatingHearts"></div>
+    
+    <div class="app-container">
+        <div class="app-header">
+            <div class="app-title">
+                <i class="fas fa-heart"></i>
+                <span>表白应用</span>
+            </div>
+            <div class="app-controls">
+                <div class="control-btn close"></div>
+                <div class="control-btn minimize"></div>
+                <div class="control-btn maximize"></div>
+            </div>
+        </div>
+        
+        <div class="app-content">
+            <div class="question">
+                <div class="question-text typing-animation">可以成为我的恋人吗？</div>
+                <div class="question-subtext">请选择你的答案</div>
+            </div>
+            
+            <div class="options">
+                <button class="option-btn yes-btn" id="yesBtn">
+                    <i class="fas fa-check"></i> 可以
+                </button>
+                <button class="option-btn no-btn" id="noBtn">
+                    <i class="fas fa-times"></i> 不要
+                </button>
+            </div>
+            
+            <div class="result" id="result"></div>
+        </div>
+        
+        <div class="app-footer">
+            <button class="footer-btn" id="shareBtn">
+                <i class="fas fa-share-alt"></i> 分享
+            </button>
+            <button class="footer-btn" id="saveBtn">
+                <i class="fas fa-bookmark"></i> 收藏
+            </button>
+            <button class="footer-btn" id="editBtn">
+                <i class="fas fa-edit"></i> 编辑
+            </button>
+            <button class="footer-btn" id="deleteBtn">
+                <i class="fas fa-trash"></i> 删除
+            </button>
+            <button class="footer-btn" id="moreBtn">
+                <i class="fas fa-ellipsis-h"></i> 更多
+            </button>
+        </div>
+    </div>
+    
+    <div class="dialog" id="dialog">
+        <div class="dialog-content">
+            <div class="dialog-title" id="dialogTitle">确定要分享吗？</div>
+            <div class="dialog-buttons">
+                <button class="dialog-btn dialog-confirm" id="dialogConfirm">确定</button>
+                <button class="dialog-btn dialog-cancel" id="dialogCancel">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 创建背景动画
+        function createBackgroundAnimation() {
+            const background = document.getElementById('backgroundAnimation');
+            const circleCount = 8;
+            
+            for (let i = 0; i < circleCount; i++) {
+                const circle = document.createElement('div');
+                circle.classList.add('circle');
+                
+                const size = Math.random() * 200 + 100;
+                circle.style.width = size + 'px';
+                circle.style.height = size + 'px';
+                
+                circle.style.left = Math.random() * 100 + 'vw';
+                circle.style.top = Math.random() * 100 + 'vh';
+                
+                circle.style.animationDelay = Math.random() * 5 + 's';
+                
+                background.appendChild(circle);
+            }
+        }
+        
+        // 创建漂浮的心形
+        function createHearts() {
+            const heartsContainer = document.getElementById('floatingHearts');
+            const heartCount = 12;
+            
+            for (let i = 0; i < heartCount; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart');
+                    heart.innerHTML = '❤';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                    heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                    heart.style.opacity = Math.random() * 0.5 + 0.3;
+                    heartsContainer.appendChild(heart);
+                    
+                    // 移除心形元素，避免DOM过度增长
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 6000);
+                }, i * 500);
+            }
+        }
+        
+        // 初始化动画
+        createBackgroundAnimation();
+        createHearts();
+        setInterval(createHearts, 7000);
+        
+        // 按钮事件处理
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const result = document.getElementById('result');
+        const dialog = document.getElementById('dialog');
+        const dialogTitle = document.getElementById('dialogTitle');
+        const dialogConfirm = document.getElementById('dialogConfirm');
+        const dialogCancel = document.getElementById('dialogCancel');
+        
+        // 底部按钮
+        const shareBtn = document.getElementById('shareBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const editBtn = document.getElementById('editBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+        const moreBtn = document.getElementById('moreBtn');
+        
+        // 点击"可以"按钮
+        yesBtn.addEventListener('click', function() {
+            result.innerHTML = "<i class='fas fa-heart' style='color:#e53e3e;'></i> 太好了！这真是我生命中最美好的一天！<i class='fas fa-heart' style='color:#e53e3e;'></i>";
+            result.classList.add('show');
+            
+            // 创建更多心形
+            for (let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    createHearts();
+                }, i * 100);
+            }
+            
+            // 改变背景颜色
+            document.body.style.background = "linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%)";
+        });
+        
+        // 点击"不要"按钮
+        let noClickCount = 0;
+        noBtn.addEventListener('click', function() {
+            noClickCount++;
+            
+            if (noClickCount < 3) {
+                // 移动"不要"按钮
+                const x = Math.random() * (window.innerWidth - 150);
+                const y = Math.random() * (window.innerHeight - 60);
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = x + 'px';
+                noBtn.style.top = y + 'px';
+                
+                result.textContent = "再考虑一下嘛~";
+                result.classList.add('show');
+            } else {
+                result.innerHTML = "<i class='fas fa-sad-tear'></i> 好吧，我尊重你的决定...";
+                result.classList.add('show');
+                noBtn.style.display = 'none';
+            }
+        });
+        
+        // 分享按钮
+        shareBtn.addEventListener('click', function() {
+            dialogTitle.textContent = "确定要分享这个表白吗？";
+            dialog.classList.add('show');
+            
+            dialogConfirm.onclick = function() {
+                result.innerHTML = "<i class='fas fa-share-alt'></i> 分享成功！";
+                result.classList.add('show');
+                dialog.classList.remove('show');
+            };
+        });
+        
+        // 收藏按钮
+        saveBtn.addEventListener('click', function() {
+            dialogTitle.textContent = "确定要收藏这个表白吗？";
+            dialog.classList.add('show');
+            
+            dialogConfirm.onclick = function() {
+                result.innerHTML = "<i class='fas fa-bookmark'></i> 已添加到收藏！";
+                result.classList.add('show');
+                dialog.classList.remove('show');
+            };
+        });
+        
+        // 编辑按钮
+        editBtn.addEventListener('click', function() {
+            result.innerHTML = "<i class='fas fa-edit'></i> 编辑功能开发中...";
+            result.classList.add('show');
+        });
+        
+        // 删除按钮
+        deleteBtn.addEventListener('click', function() {
+            dialogTitle.textContent = "确定要删除这个表白吗？";
+            dialog.classList.add('show');
+            
+            dialogConfirm.onclick = function() {
+                result.innerHTML = "<i class='fas fa-trash'></i> 表白已删除";
+                result.classList.add('show');
+                dialog.classList.remove('show');
+            };
+        });
+        
+        // 更多按钮
+        moreBtn.addEventListener('click', function() {
+            result.innerHTML = "<i class='fas fa-ellipsis-h'></i> 更多选项开发中...";
+            result.classList.add('show');
+        });
+        
+        // 对话框取消按钮
+        dialogCancel.addEventListener('click', function() {
+            dialog.classList.remove('show');
+        });
+        
+        // 点击对话框外部关闭
+        dialog.addEventListener('click', function(e) {
+            if (e.target === dialog) {
+                dialog.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

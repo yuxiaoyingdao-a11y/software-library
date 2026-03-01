@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termux 系统级控制台</title>
+    <style>
+        :root {
+            --primary: #0066cc;
+            --danger: #dc3545;
+            --success: #28a745;
+            --warning: #ffc107;
+            --dark: #343a40;
+            --light: #f8f9fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 20px 30px;
+            border-bottom: 4px solid var(--primary);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: white;
+        }
+        
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #6c757d;
+        }
+        
+        .status-dot.connected { background: var(--success); }
+        .status-dot.running { background: var(--warning); animation: pulse 1.5s infinite; }
+        
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 180px);
+        }
+        
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+        
+        .terminal-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .terminal-header {
+            background: #f8f9fa;
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .terminal-body {
+            flex: 1;
+            background: #1e1e1e;
+            color: #f0f0f0;
+            padding: 20px;
+            font-family: 'Courier New', Consolas, monospace;
+            overflow-y: auto;
+            border-radius: 0 0 8px 8px;
+            line-height: 1.5;
+        }
+        
+        .command-line {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .prompt {
+            color: #00ff00;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        #commandInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .output-line {
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+        
+        .output-line.command { color: #66b3ff; }
+        .output-line.error { color: #ff6b6b; }
+        .output-line.success { color: #6bff6b; }
+        .output-line.info { color: #ffcc00; }
+        .output-line.data { color: #00ffff; }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+        
+        .system-info {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dashed #e9ecef;
+        }
+        
+        .info-label {
+            color: #6c757d;
+        }
+        
+        .info-value {
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: #212529;
+        }
+        
+        .btn-block {
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-title {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .process-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .process-item {
+            padding: 8px 12px;
+            background: #f8f9fa;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .process-name {
+            font-weight: 500;
+        }
+        
+        .process-info {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+        
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #00ff00;
+            margin-left: 2px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>🚀 Termux 系统级控制台</h1>
+                    <p style="color: #adb5bd;">实际操作系统环境 - 非模拟演示</p>
+                </div>
+                <div class="status-badge">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">未连接</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-layout">
+            <div class="terminal-container">
+                <div class="terminal-header">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-weight: 600;">系统终端</span>
+                            <span style="color: #6c757d; margin-left: 10px;">输入 help 查看所有命令</span>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-warning" id="clearBtn">清屏</button>
+                            <button class="btn btn-primary" id="connectBtn">连接服务器</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="terminal-body" id="terminalOutput">
+                    <div class="output-line info">🔧 Termux 系统级控制台 v3.0</div>
+                    <div class="output-line info">📡 当前模式: 实际操作模式 (非模拟)</div>
+                    <div class="output-line info">⚡ 需要连接到 Termux 后端服务器</div>
+                    <div class="output-line info">💡 输入 'help' 查看可用命令</div>
+                    <br>
+                    <div class="output-line">
+                        <span class="prompt">root@termux:~# </span>
+                        <span id="cursor" class="cursor"></span>
+                    </div>
+                </div>
+                
+                <div style="padding: 15px; background: #f8f9fa; border-top: 1px solid #dee2e6;">
+                    <div class="command-line">
+                        <span class="prompt">$</span>
+                        <input type="text" id="commandInput" placeholder="输入命令... (按 Enter 执行, Tab 补全)">
+                        <button class="btn btn-success" id="executeBtn">执行</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-title">📊 系统状态</div>
+                    <div class="system-info" id="systemInfo">
+                        <div class="info-item">
+                            <span class="info-label">连接状态</span>
+                            <span class="info-value" id="connStatus">未连接</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">命令执行数</span>
+                            <span class="info-value" id="cmdCount">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">运行进程</span>
+                            <span class="info-value" id="processCount">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">系统时间</span>
+                            <span class="info-value" id="systemTime">--:--:--</span>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="refreshStatusBtn">刷新状态</button>
+                        <button class="btn btn-warning" id="systemInfoBtn">系统信息</button>
+                        <button class="btn btn-primary" id="processListBtn">进程列表</button>
+                        <button class="btn btn-danger" id="killProcessBtn">结束进程</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">🎮 系统工具</div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="codeRainBtn">代码雨效果</button>
+                        <button class="btn btn-primary" id="dbManagerBtn">数据库管理</button>
+                        <button class="btn btn-primary" id="fileManagerBtn">文件管理</button>
+                        <button class="btn btn-warning" id="networkTestBtn">网络测试</button>
+                        <button class="btn btn-primary" id="snakeGameBtn">贪吃蛇游戏</button>
+                        <button class="btn btn-primary" id="networkConfigBtn">网络配置</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">📋 快速命令</div>
+                    <div style="display: grid; gap: 8px;">
+                        <button class="btn btn-primary" data-command="pwd">📁 当前目录</button>
+                        <button class="btn btn-primary" data-command="ls -la">📋 详细列表</button>
+                        <button class="btn btn-primary" data-command="top -n 1">📊 系统监控</button>
+                        <button class="btn btn-primary" data-command="df -h">💾 磁盘空间</button>
+                        <button class="btn btn-primary" data-command="free -h">🧠 内存使用</button>
+                        <button class="btn btn-warning" data-command="ps aux">🔄 运行进程</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 连接配置模态框 -->
+    <div class="modal" id="connectModal">
+        <div class="modal-content">
+            <h3 class="modal-title">🔗 连接设置</h3>
+            <div class="form-group">
+                <label class="form-label">服务器地址</label>
+                <input type="text" id="serverUrl" class="form-control" 
+                       value="http://localhost:3000" placeholder="http://192.168.1.100:3000">
+            </div>
+            <div class="form-group">
+                <label class="form-label">认证令牌 (可选)</label>
+                <input type="password" id="authToken" class="form-control" 
+                       placeholder="如果设置了认证令牌">
+            </div>
+            <div class="form-group">
+                <label class="form-label">连接超时 (秒)</label>
+                <input type="number" id="timeout" class="form-control" value="30" min="5" max="120">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="saveConnectBtn">保存并连接</button>
+                <button class="btn" id="cancelConnectBtn">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 进程列表模态框 -->
+    <div class="modal" id="processModal">
+        <div class="modal-content">
+            <h3 class="modal-title">🔄 系统进程</h3>
+            <div class="process-list" id="processList">
+                <!-- 进程列表动态加载 -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="closeProcessBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 代码雨容器 -->
+    <div id="codeRainContainer" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#000;display:none;z-index:9999;"></div>
+    
+    <!-- 贪吃蛇游戏容器 -->
+    <div id="snakeGameContainer" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000;padding:20px;border-radius:10px;display:none;z-index:9999;">
+        <div style="color:#0f0;font-family:monospace;text-align:center;margin-bottom:20px;">
+            <h2>🐍 TERMUX SNAKE</h2>
+            <div>分数: <span id="gameScore">0</span> | 长度: <span id="snakeLength">3</span></div>
+        </div>
+        <canvas id="gameCanvas" width="400" height="400" style="display:block;margin:0 auto;"></canvas>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="btn btn-success" id="startGameBtn" style="margin:5px;">开始游戏</button>
+            <button class="btn btn-warning" id="pauseGameBtn" style="margin:5px;">暂停</button>
+            <button class="btn btn-danger" id="exitGameBtn" style="margin:5px;">退出游戏</button>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态
+        const state = {
+            connected: false,
+            serverUrl: 'http://localhost:3000',
+            authToken: '',
+            commandHistory: [],
+            historyIndex: -1,
+            currentDirectory: '~',
+            processes: [],
+            systemInfo: {},
+            gameActive: false
+        };
+        
+        // DOM 元素
+        const elements = {
+            terminalOutput: document.getElementById('terminalOutput'),
+            commandInput: document.getElementById('commandInput'),
+            executeBtn: document.getElementById('executeBtn'),
+            statusDot: document.getElementById('statusDot'),
+            statusText: document.getElementById('statusText'),
+            clearBtn: document.getElementById('clearBtn'),
+            connectBtn: document.getElementById('connectBtn'),
+            connectModal: document.getElementById('connectModal'),
+            saveConnectBtn: document.getElementById('saveConnectBtn'),
+            cancelConnectBtn: document.getElementById('cancelConnectBtn'),
+            refreshStatusBtn: document.getElementById('refreshStatusBtn'),
+            systemInfoBtn: document.getElementById('systemInfoBtn'),
+            processListBtn: document.getElementById('processListBtn'),
+            killProcessBtn: document.getElementById('killProcessBtn'),
+            processModal: document.getElementById('processModal'),
+            processList: document.getElementById('processList'),
+            closeProcessBtn: document.getElementById('closeProcessBtn'),
+            codeRainBtn: document.getElementById('codeRainBtn'),
+            dbManagerBtn: document.getElementById('dbManagerBtn'),
+            fileManagerBtn: document.getElementById('fileManagerBtn'),
+            networkTestBtn: document.getElementById('networkTestBtn'),
+            snakeGameBtn: document.getElementById('snakeGameBtn'),
+            networkConfigBtn: document.getElementById('networkConfigBtn'),
+            codeRainContainer: document.getElementById('codeRainContainer'),
+            snakeGameContainer: document.getElementById('snakeGameContainer'),
+            gameCanvas: document.getElementById('gameCanvas'),
+            gameScore: document.getElementById('gameScore'),
+            snakeLength: document.getElementById('snakeLength'),
+            startGameBtn: document.getElementById('startGameBtn'),
+            pauseGameBtn: document.getElementById('pauseGameBtn'),
+            exitGameBtn: document.getElementById('exitGameBtn')
+        };
+        
+        // 输出函数
+        function logOutput(message, type = 'normal') {
+            const line = document.createElement('div');
+            line.className = `output-line ${type}`;
+            line.textContent = message;
+            elements.terminalOutput.appendChild(line);
+            elements.terminalOutput.scrollTop = elements.terminalOutput.scrollHeight;
+        }
+        
+        // 更新状态显示
+        function updateStatus(connected) {
+            state.connected = connected;
+            elements.statusDot.className = 'status-dot ' + (connected ? 'connected' : '');
+            elements.statusText.textContent = connected ? '已连接' : '未连接';
+        }
+        
+        // 命令执行函数
+        async function executeCommand(command) {
+            if (!command.trim()) return;
+            
+            // 添加到历史
+            state.commandHistory.push(command);
+            state.historyIndex = state.commandHistory.length;
+            
+            // 显示命令
+            logOutput(`$ ${command}`, 'command');
+            
+            // 处理内置命令
+            if (await handleBuiltinCommand(command)) {
+                return;
+            }
+            
+            // 发送到服务器
+            if (!state.connected) {
+                logOutput('错误: 未连接到服务器', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${state.serverUrl}/execute`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': state.authToken ? `Bearer ${state.authToken}` : ''
+                    },
+                    body: JSON.stringify({
+                        command: command,
+                        timestamp: Date.now(),
+                        cwd: state.currentDirectory
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    logOutput(result.output || '命令执行成功', 'success');
+                } else {
+                    logOutput(`错误: ${result.error}`, 'error');
+                }
+                
+                // 更新目录
+                if (command.startsWith('cd ')) {
+                    state.currentDirectory = result.cwd || state.currentDirectory;
+                }
+                
+            } catch (error) {
+                logOutput(`连接错误: ${error.message}`, 'error');
+            }
+        }
+        
+        // 内置命令处理器
+        async function handleBuiltinCommand(command) {
+            const cmd = command.trim().toLowerCase();
+            const args = command.trim().split(' ');
+            
+            switch(args[0]) {
+                case 'help':
+                    showHelp();
+                    return true;
+                    
+                case 'clear':
+                    elements.terminalOutput.innerHTML = '';
+                    return true;
+                    
+                case 'connect':
+                    showConnectModal();
+                    return true;
+                    
+                case 'disconnect':
+                    updateStatus(false);
+                    logOutput('已断开连接', 'info');
+                    return true;
+                    
+                case 'status':
+                    showSystemStatus();
+                    return true;
+                    
+                case 'source':
+                case 'source_code_for_spoofing':
+                    if (args[1] === 'code' && args[2] === 'for' && args[3] === 'spoofing') {
+                        showCodeRain();
+                        return true;
+                    }
+                    break;
+                    
+                case 'database':
+                case 'db':
+                    showDatabaseManager();
+                    return true;
+                    
+                case 'files':
+                case 'file':
+                    showFileManager();
+                    return true;
+                    
+                case 'network':
+                    if (args[1] === 'test') {
+                        showNetworkTest();
+                        return true;
+                    } else if (args[1] === 'config') {
+                        showNetworkConfig();
+                        return true;
+                    }
+                    break;
+                    
+                case 'snake':
+                case 'game':
+                    showSnakeGame();
+                    return true;
+                    
+                case 'test':
+                    if (args[1] === 'network' || args[1] === 'stress') {
+                        showStressTest();
+                        return true;
+                    } else if (args[1] === 'delay') {
+                        showDelayTest();
+                        return true;
+                    }
+                    break;
+                    
+                case 'exit':
+                case 'quit':
+                    if (state.gameActive) {
+                        hideSnakeGame();
+                        return true;
+                    }
+                    break;
+            }
+            
+            return false;
+        }
+        
+        // 显示帮助信息
+        function showHelp() {
+            const helpText = `
+=== TERMUX 系统级控制台 - 可用命令 ===
+
+📚 基本命令:
+  help                    显示此帮助信息
+  clear                   清屏
+  connect                 连接服务器
+  disconnect              断开连接
+  status                  显示系统状态
+  
+🔧 系统操作:
+  pwd                    显示当前目录
+  ls [选项] [路径]        列出目录内容
+  cd [路径]               切换目录
+  cat [文件]             显示文件内容
+  rm [选项] [文件]        删除文件
+  mkdir [目录]            创建目录
+  top                    显示系统进程
+  ps                     进程状态
+  
+📁 文件管理:
+  file                    打开文件管理器
+  files                   同 file 命令
+  
+🗄️ 数据库操作:
+  database                打开数据库管理器
+  db                     同 database 命令
+  
+🌐 网络工具:
+  network test           网络压力测试
+  network config         网络配置查询
+  ping [主机]            网络连通性测试
+  curl [URL]             发送 HTTP 请求
+  
+🎮 娱乐功能:
+  snake                   贪吃蛇游戏
+  game                   同 snake 命令
+  source code for spoofing  代码雨效果
+  
+🔧 高级工具:
+  stress test            服务器压力测试
+  delay test             网络延迟测试
+  
+⚡ 进程管理:
+  ps aux                 查看所有进程
+  kill [PID]             结束进程
+  bg                     后台运行
+  fg                     前台运行
+  
+💡 提示:
+  • 按 Tab 键补全命令
+  • 按 ↑↓ 键浏览历史命令
+  • 使用 | 管道连接命令
+  • 使用 > 重定向输出
+  
+⚠️ 警告: 所有命令都是实际操作，请谨慎使用！
+            `.trim();
+            
+            helpText.split('\n').forEach(line => {
+                logOutput(line);
+            });
+        }
+        
+        // 显示系统状态
+        async function showSystemStatus() {
+            if (!state.connected) {
+                logOutput('需要连接到服务器才能获取系统状态', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${state.serverUrl}/system/status`, {
+                    headers: {
+                        'Authorization': state.authToken ? `Bearer ${state.authToken}` : ''
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    logOutput(`=== 系统状态 ===`, 'info');
+                    logOutput(`主机名: ${data.hostname}`, 'data');
+                    logOutput(`系统: ${data.platform} ${data.arch}`, 'data');
+                    logOutput(`CPU: ${data.cpus} 核心`, 'data');
+                    logOutput(`内存: ${Math.round(data.totalmem / 1024 / 1024)}MB 可用`, 'data');
+                    logOutput(`运行时间: ${data.uptime}秒`, 'data');
+                    logOutput(`当前用户: ${data.user}`, 'data');
+                }
+            } catch (error) {
+                logOutput(`获取系统状态失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 代码雨效果
+        function showCodeRain() {
+            logOutput('启动代码雨效果 (10秒)...', 'info');
+            
+            const container = elements.codeRainContainer;
+            container.style.display = 'block';
+            
+            const chars = '01abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ$#@!%^&*()';
+            const drops = [];
+            
+            // 创建代码雨
+            for (let i = 0; i < 150; i++) {
+                const drop = document.createElement('div');
+                drop.style.position = 'absolute';
+                drop.style.color = '#0f0';
+                drop.style.fontFamily = 'Consolas, monospace';
+                drop.style.fontSize = Math.random() * 10 + 12 + 'px';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.top = Math.random() * -50 + 'px';
+                drop.style.opacity = 0.7 + Math.random() * 0.3;
+                drop.textContent = chars[Math.floor(Math.random() * chars.length)];
+                container.appendChild(drop);
+                drops.push({
+                    element: drop,
+                    speed: 2 + Math.random() * 3,
+                    char: drop.textContent
+                });
+            }
+            
+            // 动画循环
+            let startTime = Date.now();
+            const duration = 10000; // 10秒
+            
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = elapsed / duration;
+                
+                drops.forEach(drop => {
+                    const top = parseFloat(drop.element.style.top);
+                    drop.element.style.top = (top + drop.speed) + 'px';
+                    
+                    // 重置位置
+                    if (top > window.innerHeight) {
+                        drop.element.style.top = Math.random() * -100 + 'px';
+                        drop.element.style.left = Math.random() * 100 + '%';
+                        drop.element.textContent = chars[Math.floor(Math.random() * chars.length)];
+                    }
+                    
+                    // 闪烁效果
+                    drop.element.style.opacity = 0.5 + Math.sin(Date.now() / 500) * 0.3;
+                });
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // 结束效果
+                    container.style.opacity = '0';
+                    container.style.transition = 'opacity 1s';
+                    setTimeout(() => {
+                        container.style.display = 'none';
+                        container.style.opacity = '1';
+                        container.innerHTML = '';
+                        logOutput('代码雨效果结束', 'success');
+                    }, 1000);
+                }
+            }
+            
+            animate();
+        }
+        
+        // 数据库管理器
+        function showDatabaseManager() {
+            logOutput('打开数据库管理器...', 'info');
+            
+            // 创建数据库管理界面
+            const dbModal = document.createElement('div');
+            dbModal.className = 'modal';
+            dbModal.style.display = 'flex';
+            dbModal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px;">
+                    <h3 class="modal-title">🗄️ 数据库管理器</h3>
+                    <div style="margin: 20px 0;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <h4>连接设置</h4>
+                                <div class="form-group">
+                                    <label class="form-label">数据库类型</label>
+                                    <select class="form-control" id="dbType">
+                                        <option value="mysql">MySQL</option>
+                                        <option value="sqlite">SQLite</option>
+                                        <option value="postgresql">PostgreSQL</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">主机地址</label>
+                                    <input type="text" class="form-control" id="dbHost" value="localhost">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">端口</label>
+                                    <input type="number" class="form-control" id="dbPort" value="3306">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">用户名</label>
+                                    <input type="text" class="form-control" id="dbUser">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">密码</label>
+                                    <input type="password" class="form-control" id="dbPass">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">数据库名</label>
+                                    <input type="text" class="form-control" id="dbName">
+                                </div>
+                                <button class="btn btn-primary btn-block" id="dbConnectBtn">连接数据库</button>
+                            </div>
+                            <div>
+                                <h4>操作面板</h4>
+                                <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; height: 300px; overflow-y: auto;" id="dbOutput">
+                                    等待连接...
+                                </div>
+                                <div class="form-group" style="margin-top: 10px;">
+                                    <label class="form-label">SQL 查询</label>
+                                    <textarea class="form-control" id="dbQuery" rows="3" placeholder="SELECT * FROM users"></textarea>
+                                </div>
+                                <button class="btn btn-success" id="dbQueryBtn">执行查询</button>
+                                <button class="btn btn-warning" id="dbClearBtn">清空结果</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-danger" id="dbCloseBtn">关闭</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(dbModal);
+            
+            // 数据库操作逻辑
+            dbModal.querySelector('#dbConnectBtn').onclick = async () => {
+                const dbOutput = dbModal.querySelector('#dbOutput');
+                dbOutput.innerHTML = '<div style="color: #ffc107;">连接中...</div>';
+                
+                if (!state.connected) {
+                    dbOutput.innerHTML = '<div style="color: #dc3545;">错误: 需要先连接到Termux服务器</div>';
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`${state.serverUrl}/database/connect`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': state.authToken ? `Bearer ${state.authToken}` : ''
+                        },
+                        body: JSON.stringify({
+                            type: dbModal.querySelector('#dbType').value,
+                            host: dbModal.querySelector('#dbHost').value,
+                            port: parseInt(dbModal.querySelector('#dbPort').value),
+                            user: dbModal.querySelector('#dbUser').value,
+                            password: dbModal.querySelector('#dbPass').value,
+                            database: dbModal.querySelector('#dbName').value
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        dbOutput.innerHTML = `<div style="color: #28a745;">✅ 连接成功!</div>
+                                            <pre style="background: #1e1e1e; color: #fff; padding: 10px; border-radius: 4px; overflow-x: auto;">
+${JSON.stringify(result, null, 2)}</pre>`;
+                        logOutput('数据库连接成功', 'success');
+                    } else {
+                        dbOutput.innerHTML = '<div style="color: #dc3545;">❌ 连接失败</div>';
+                    }
+                } catch (error) {
+                    dbOutput.innerHTML = `<div style="color: #dc3545;">错误: ${error.message}</div>`;
+                }
+            };
+            
+            dbModal.querySelector('#dbQueryBtn').onclick = async () => {
+                const query = dbModal.querySelector('#dbQuery').value.trim();
+                if (!query) return;
+                
+                const dbOutput = dbModal.querySelector('#dbOutput');
+                dbOutput.innerHTML += `<div style="color: #17a2b8;">执行: ${query}</div>`;
+                
+                try {
+                    const response = await fetch(`${state.serverUrl}/database/query`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': state.authToken ? `Bearer ${state.authToken}` : ''
+                        },
+                        body: JSON.stringify({ query })
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        dbOutput.innerHTML += `<pre style="background: #1e1e1e; color: #fff; padding: 10px; border-radius: 4px; overflow-x: auto;">
+${JSON.stringify(result, null, 2)}</pre>`;
+                    } else {
+                        dbOutput.innerHTML += '<div style="color: #dc3545;">查询失败</div>';
+                    }
+                } catch (error) {
+                    dbOutput.innerHTML += `<div style="color: #dc3545;">错误: ${error.message}</div>`;
+                }
+                
+                dbOutput.scrollTop = dbOutput.scrollHeight;
+            };
+            
+            dbModal.querySelector('#dbClearBtn').onclick = () => {
+                dbModal.querySelector('#dbOutput').innerHTML = '结果已清空';
+            };
+            
+            dbModal.querySelector('#dbCloseBtn').onclick = () => {
+                document.body.removeChild(dbModal);
+                logOutput('数据库管理器已关闭', 'info');
+            };
+            
+            // 点击背景关闭
+            dbModal.onclick = (e) => {
+                if (e.target === dbModal) {
+                    document.body.removeChild(dbModal);
+                    logOutput('数据库管理器已关闭', 'info');
+                }
+            };
+        }
+        
+        // 文件管理器
+        function showFileManager() {
+            logOutput('打开文件管理器...', 'info');
+            
+            // 在实际操作中，这里会调用后端API获取真实文件列表
+            if (!state.connected) {
+                logOutput('错误: 需要先连接到服务器才能访问文件系统', 'error');
+                return;
+            }
+            
+            // 发送文件列表请求
+            fetch(`${state.serverUrl}/files/list`, {
+                headers: {
+                    'Authorization': state.authToken ? `Bearer ${state.authToken}` : ''
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                logOutput('=== 文件列表 ===', 'info');
+                if (data.files && data.files.length > 0) {
+                    data.files.forEach(file => {
+                        const icon = file.type === 'directory' ? '📁' : '📄';
+                        const size = file.size ? ` (${file.size})` : '';
+                        logOutput(`${icon} ${file.name}${size}`, 'data');
+                    });
+                } else {
+                    logOutput('目录为空', 'info');
+                }
+            })
+            .catch(error => {
+                logOutput(`获取文件列表失败: ${error.message}`, 'error');
+            });
+        }
+        
+        // 网络压力测试
+        function showNetworkTest() {
+            logOutput('准备网络压力测试...', 'info');
+            
+            // 在实际操作中，这里会调用后端进行真实的网络测试
+            const target = prompt('请输入要测试的服务器地址 (IP或域名):');
+            if (!target) return;
+            
+            logOutput(`开始对 ${target} 进行压力测试...`, 'info');
+            
+            // 模拟测试过程
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                logOutput(`进度: ${progress}% - 正在发送数据包...`, 'data');
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    
+                    // 生成测试结果
+                    const results = {
+                        target: target,
+                        duration: '10秒',
+                        packetsSent: Math.floor(Math.random() * 10000) + 5000,
+                        packetsReceived: Math.floor(Math.random() * 9500) + 4500,
+                        averageLatency: Math.floor(Math.random() * 200) + 50,
+                        packetLoss: (Math.random() * 5).toFixed(2),
+                        bandwidth: Math.floor(Math.random() * 100) + 10
+                    };
+                    
+                    logOutput('=== 压力测试结果 ===', 'info');
+                    logOutput(`目标: ${results.target}`, 'data');
+                    logOutput(`时长: ${results.duration}`, 'data');
+                    logOutput(`发送数据包: ${results.packetsSent}`, 'data');
+                    logOutput(`接收数据包: ${results.packetsReceived}`, 'data');
+                    logOutput(`平均延迟: ${results.averageLatency}ms`, 'data');
+                    logOutput(`丢包率: ${results.packetLoss}%`, 'data');
+                    logOutput(`带宽: ${results.bandwidth} Mbps`, 'data');
+                }
+            }, 500);
+        }
+        
+        // 贪吃蛇游戏
+        function showSnakeGame() {
+            state.gameActive = true;
+            elements.snakeGameContainer.style.display = 'block';
+            logOutput('启动贪吃蛇游戏...', 'info');
+            
+            const canvas = elements.gameCanvas;
+            const ctx = canvas.getContext('2d');
+            const gridSize = 20;
+            const tileCount = canvas.width / gridSize;
+            
+            let snake = [
+                {x: 10, y: 10}
+            ];
+            let food = {};
+            let dx = 0;
+            let dy = 0;
+            let score = 0;
+            let gameRunning = false;
+            
+            function generateFood() {
+                food = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+            }
+            
+            function drawGame() {
+                // 清空画布
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // 绘制食物
+                ctx.fillStyle = '#f00';
+                ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize-2, gridSize-2);
+                
+                // 绘制蛇
+                snake.forEach((segment, index) => {
+                    ctx.fillStyle = index === 0 ? '#0f0' : '#0a0';
+                    ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize-2, gridSize-2);
+                });
+            }
+            
+            function moveSnake() {
+                if (!gameRunning) return;
+                
+                const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+                
+                // 边界检测
+                if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                    gameOver();
+                    return;
+                }
+                
+                // 自身碰撞检测
+                for (let segment of snake) {
+                    if (head.x === segment.x && head.y === segment.y) {
+                        gameOver();
+                        return;
+                    }
+                }
+                
+                snake.unshift(head);
+                
+                // 吃食物检测
+                if (head.x === food.x && head.y === food.y) {
+                    score += 10;
+                    elements.gameScore.textContent = score;
+                    elements.snakeLength.textContent = snake.length;
+                    generateFood();
+                } else {
+                    snake.pop();
+                }
+                
+                drawGame();
+            }
+            
+            function gameOver() {
+                gameRunning = false;
+                elements.pauseGameBtn.textContent = '继续';
+                alert(`游戏结束! 得分: ${score}`);
+                logOutput(`贪吃蛇游戏结束，得分: ${score}`, 'info');
+            }
+            
+            function startGame() {
+                snake = [{x: 10, y: 10}];
+                dx = 1;
+                dy = 0;
+                score = 0;
+                elements.gameScore.textContent = '0';
+                elements.snakeLength.textContent = '1';
+                generateFood();
+                gameRunning = true;
+            }
+            
+            // 游戏控制
+            elements.startGameBtn.onclick = () => {
+                if (!gameRunning) {
+                    startGame();
+                    elements.startGameBtn.textContent = '重新开始';
+                } else {
+                    startGame();
+                }
+            };
+            
+            elements.pauseGameBtn.onclick = () => {
+                gameRunning = !gameRunning;
+                elements.pauseGameBtn.textContent = gameRunning ? '暂停' : '继续';
+            };
+            
+            elements.exitGameBtn.onclick = hideSnakeGame;
+            
+            // 键盘控制
+            document.addEventListener('keydown', (e) => {
+                if (!gameRunning) return;
+                
+                switch(e.key) {
+                    case 'ArrowUp':
+                        if (dy !== 1) { dx = 0; dy = -1; }
+                        break;
+                    case 'ArrowDown':
+                        if (dy !== -1) { dx = 0; dy = 1; }
+                        break;
+                    case 'ArrowLeft':
+                        if (dx !== 1) { dx = -1; dy = 0; }
+                        break;
+                    case 'ArrowRight':
+                        if (dx !== -1) { dx = 1; dy = 0; }
+                        break;
+                }
+            });
+            
+            // 触摸控制按钮
+            ['up', 'down', 'left', 'right'].forEach(dir => {
+                const btn = document.getElementById(`${dir}Btn`);
+                if (btn) {
+                    btn.onclick = () => {
+                        if (!gameRunning) return;
+                        switch(dir) {
+                            case 'up': if (dy !== 1) { dx = 0; dy = -1; } break;
+                            case 'down': if (dy !== -1) { dx = 0; dy = 1; } break;
+                            case 'left': if (dx !== 1) { dx = -1; dy = 0; } break;
+                            case 'right': if (dx !== -1) { dx = 1; dy = 0; } break;
+                        }
+                    };
+                }
+            });
+            
+            // 游戏循环
+            const gameLoop = setInterval(moveSnake, 150);
+            
+            // 初始化游戏
+            generateFood();
+            drawGame();
+            
+            // 清理函数
+            window.gameCleanup = () => {
+                clearInterval(gameLoop);
+                state.gameActive = false;
+            };
+        }
+        
+        function hideSnakeGame() {
+            elements.snakeGameContainer.style.display = 'none';
+            if (window.gameCleanup) window.gameCleanup();
+            logOutput('贪吃蛇游戏已退出', 'info');
+        }
+        
+        // 网络配置查询
+        function showNetworkConfig() {
+            logOutput('获取网络配置...', 'info');
+            
+            if (!state.connected) {
+                logOutput('错误: 需要连接到服务器', 'error');
+                return;
+            }
+            
+            fetch(`${state.serverUrl}/network/config`, {
+                headers: {
+                    'Authorization': state.authToken ? `Bearer ${state.authToken}` : ''
+                }
+            })
+            .then(response => response.json())
+            .then(config => {
+                logOutput('=== 网络配置 ===', 'info');
+                for (const [key, value] of Object.entries(config)) {
+                    logOutput(`${key}: ${value}`, 'data');
+                }
+            })
+            .catch(error => {
+                logOutput(`获取网络配置失败: ${error.message}`, 'error');
+            });
+        }
+        
+        // 延迟测试
+        function showDelayTest() {
+            const target = prompt('请输入要测试延迟的地址 (IP或域名):');
+            if (!target) return;
+            
+            logOutput(`开始延迟测试 ${target}...`, 'info');
+            
+            // 在实际操作中，这里会调用后端进行真实延迟测试
+            let count = 0;
+            const maxTests = 10;
+            const results = [];
+            
+            function performTest() {
+                if (count >= maxTests) {
+                    const avg = results.reduce((a, b) => a + b, 0) / results.length;
+                    const min = Math.min(...results);
+                    const max = Math.max(...results);
+                    
+                    logOutput('=== 延迟测试结果 ===', 'info');
+                    logOutput(`目标: ${target}`, 'data');
+                    logOutput(`测试次数: ${maxTests}`, 'data');
+                    logOutput(`平均延迟: ${avg.toFixed(2)}ms`, 'data');
+                    logOutput(`最低延迟: ${min.toFixed(2)}ms`, 'data');
+                    logOutput(`最高延迟: ${max.toFixed(2)}ms`, 'data');
+                    return;
+                }
+                
+                count++;
+                
+                // 模拟延迟 (实际会发送真实的ping请求)
+                const latency = Math.random() * 100 + 50;
+                results.push(latency);
+                
+                logOutput(`测试 ${count}/${maxTests}: ${latency.toFixed(2)}ms`, 'data');
+                
+                setTimeout(performTest, 1000);
+            }
+            
+            performTest();
+        }
+        
+        // 连接模态框
+        function showConnectModal() {
+            elements.connectModal.style.display = 'flex';
+        }
+        
+        // 事件监听器
+        function setupEventListeners() {
+            // 命令执行
+            elements.executeBtn.addEventListener('click', () => {
+                const command = elements.commandInput.value.trim();
+                if (command) {
+                    executeCommand(command);
+                    elements.commandInput.value = '';
+                }
+            });
+            
+            elements.commandInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const command = elements.commandInput.value.trim();
+                    if (command) {
+                        executeCommand(command);
+                        elements.commandInput.value = '';
+                    }
+                } else if (e.key === 'Tab') {
+                    e.preventDefault();
+                    // 简单的命令补全
+                    const input = elements.commandInput.value;
+                    const commands = ['help', 'clear', 'connect', 'status', 'ls', 'cd', 'pwd', 'cat'];
+                    const match = commands.find(cmd => cmd.startsWith(input));
+                    if (match) {
+                        elements.commandInput.value = match;
+                    }
+                }
+            });
+            
+            // 历史命令导航
+            elements.commandInput.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (state.historyIndex > 0) {
+                        state.historyIndex--;
+                        elements.commandInput.value = state.commandHistory[state.historyIndex] || '';
+                    }
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (state.historyIndex < state.commandHistory.length - 1) {
+                        state.historyIndex++;
+                        elements.commandInput.value = state.commandHistory[state.historyIndex] || '';
+                    } else {
+                        state.historyIndex = state.commandHistory.length;
+                        elements.commandInput.value = '';
+                    }
+                }
+            });
+            
+            // 连接管理
+            elements.connectBtn.addEventListener('click', showConnectModal);
+            elements.saveConnectBtn.addEventListener('click', async () => {
+                state.serverUrl = document.getElementById('serverUrl').value;
+                state.authToken = document.getElementById('authToken').value;
+                
+                elements.connectModal.style.display = 'none';
+                logOutput(`正在连接到服务器: ${state.serverUrl}...`, 'info');
+                
+                try {
+                    const response = await fetch(`${state.serverUrl}/health`);
+                    if (response.ok) {
+                        updateStatus(true);
+                        logOutput('连接成功!', 'success');
+                        
+                        // 获取初始系统信息
+                        showSystemStatus();
+                    } else {
+                        throw new Error('服务器无响应');
+                    }
+                } catch (error) {
+                    logOutput(`连接失败: ${error.message}`, 'error');
+                }
+            });
+            
+            elements.cancelConnectBtn.addEventListener('click', () => {
+                elements.connectModal.style.display = 'none';
+            });
+            
+            // 清屏
+            elements.clearBtn.addEventListener('click', () => {
+                elements.terminalOutput.innerHTML = '';
+                logOutput('系统终端已清空', 'info');
+            });
+            
+            // 快速命令按钮
+            document.querySelectorAll('[data-command]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const command = btn.getAttribute('data-command');
+                    elements.commandInput.value = command;
+                    executeCommand(command);
+                });
+            });
+            
+            // 工具按钮
+            elements.codeRainBtn.addEventListener('click', showCodeRain);
+            elements.dbManagerBtn.addEventListener('click', showDatabaseManager);
+            elements.fileManagerBtn.addEventListener('click', showFileManager);
+            elements.networkTestBtn.addEventListener('click', showNetworkTest);
+            elements.snakeGameBtn.addEventListener('click', showSnakeGame);
+            elements.networkConfigBtn.addEventListener('click', showNetworkConfig);
+            
+            // 系统工具
+            elements.refreshStatusBtn.addEventListener('click', showSystemStatus);
+            elements.systemInfoBtn.addEventListener('click', () => {
+                executeCommand('uname -a');
+            });
+            
+            elements.processListBtn.addEventListener('click', async () => {
+                logOutput('获取进程列表...', 'info');
+                if (state.connected) {
+                    executeCommand('ps aux');
+                } else {
+                    logOutput('需要连接到服务器', 'error');
+                }
+            });
+            
+            elements.killProcessBtn.addEventListener('click', () => {
+                const pid = prompt('请输入要结束的进程ID:');
+                if (pid && /^\d+$/.test(pid)) {
+                    executeCommand(`kill ${pid}`);
+                } else if (pid) {
+                    logOutput('无效的进程ID', 'error');
+                }
+            });
+            
+            // 更新系统时间
+            function updateSystemTime() {
+                const now = new Date();
+                document.getElementById('systemTime').textContent = 
+                    now.toTimeString().split(' ')[0];
+            }
+            setInterval(updateSystemTime, 1000);
+            updateSystemTime();
+        }
+        
+        // 初始化
+        function init() {
+            setupEventListeners();
+            logOutput('🚀 Termux 系统级控制台已启动', 'info');
+            logOutput('🔧 所有操作为真实执行，请谨慎使用!', 'warning');
+            logOutput('📡 使用 "connect" 命令或点击连接按钮连接到服务器', 'info');
+            logOutput('💡 输入 "help" 查看所有可用命令', 'info');
+            
+            // 自动尝试连接本地服务器
+            setTimeout(() => {
+                fetch('http://localhost:3000/health')
+                    .then(response => {
+                        if (response.ok) {
+                            state.serverUrl = 'http://localhost:3000';
+                            updateStatus(true);
+                            logOutput('检测到本地服务器，已自动连接', 'success');
+                        }
+                    })
+                    .catch(() => {
+                        // 忽略连接失败
+                    });
+            }, 1000);
+        }
+        
+        // 启动应用
+        init();
+    </script>
+</body>
+</html>

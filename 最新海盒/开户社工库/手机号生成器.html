@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机号生成器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .output {
+            white-space: pre-wrap;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            max-height: 200px; /* 设置最大高度 */
+            overflow-y: auto; /* 添加垂直滚动条 */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>手机号生成器</h1>
+        <label for="province">省份：</label>
+        <input type="text" id="province" placeholder="请输入省份全称">
+        
+        <label for="firstThree">前三位：</label>
+        <input type="text" id="firstThree" placeholder="请输入手机号前三位">
+        
+        <label for="lastTwo">后两位：</label>
+        <input type="text" id="lastTwo" placeholder="请输入手机号后两位">
+        
+        <button onclick="generatePhoneNumbers()">生成手机号</button>
+        
+        <div class="output" id="output"></div>
+    </div>
+    
+    <script>
+        function generatePhoneNumbers() {
+            const province = document.getElementById('province').value;
+            const firstThree = document.getElementById('firstThree').value;
+            const lastTwo = document.getElementById('lastTwo').value;
+            const output = document.getElementById('output');
+            const numPhoneNumbers = 100; // 生成的手机号数量，可根据需要调整
+            
+            if (!lastTwo.match(/^\d{2}$/)) {
+                output.textContent = "后两位必须是两位数字！";
+                return;
+            }
+            
+            let phoneNumbers = [];
+            for (let i = 0; i < numPhoneNumbers; i++) {
+                let middleSix = Math.floor(100000 + Math.random() * 900000).toString();
+                phoneNumbers.push(`${province}${firstThree}${middleSix}${lastTwo}`);
+            }
+            
+            output.textContent = phoneNumbers.join('\n');
+        }
+    </script>
+</body>
+</html>

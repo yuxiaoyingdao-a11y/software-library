@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏辅助工具 - 增强版</title>
+    <style>
+        /*重置和去除默认点击效果 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+        
+        *:active {
+            background: none;
+        }
+        
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        img {
+            -webkit-user-drag: none;
+            user-select: none;
+        }
+        
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            background: #ffffff;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        /* 顶部区域 */
+        .header {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+            flex-wrap: wrap;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            border: 3px solid #d0d0d0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            -webkit-user-select: none;
+            user-select: none;
+            position: relative;
+        }
+        
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .avatar .placeholder {
+            font-size: 10px;
+            color: #999;
+            text-align: center;
+            padding: 5px;
+            line-height: 1.2;
+        }
+        
+        .header-center {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .fps-port-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .fps-display {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .fps-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #000;
+            letter-spacing: 1px;
+        }
+        
+        .fps-label {
+            font-size: 10px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .port-display {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            flex: 1;
+            text-align: center;
+            font-size: 14px;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .status-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .status-item {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .status-item.stable {
+            border-color: #2e7d32;
+            color: #2e7d32;
+            background: #f1f8f1;
+        }
+        
+        .status-item.error {
+            border-color: #d32f2f;
+            color: #d32f2f;
+            background: #fce8e8;
+        }
+        
+        .blink-dot {
+            width: 8px;
+            height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+            box-shadow: 0 0 5px #4caf50;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+        
+        /* 自动功能区域 */
+        .auto-section {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .auto-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .auto-items {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .auto-item {
+            background: #fff;
+            border: 1px solid #d0d0d0;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .auto-item.running {
+            border-color: #4caf50;
+            color: #4caf50;
+            background: #f1f8f1;
+        }
+        
+        /* 功能列表 */
+        .features-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .feature-item {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .feature-item:hover {
+            border-color: #333;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transform: translateY(-1px);
+        }
+        
+        .feature-info {
+            flex: 1;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .feature-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        
+        .feature-desc {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.3;
+        }
+        
+        /* 开关按钮 */
+        .toggle-btn {
+            width: 50px;
+            height: 28px;
+            background: #e0e0e0;
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            border: 2px solid #d0d0d0;
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .toggle-btn::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            transition: all 0.3s;
+            border: 1px solid #ccc;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .toggle-btn.active {
+            background: #000;
+            border-color: #000;
+        }
+        
+        .toggle-btn.active::after {
+            left: 24px;
+            background: #fff;
+            border-color: #000;
+        }
+        
+        /* 通知 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #000;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s;
+            z-index: 1000;
+            max-width: 300px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 滚动提示 */
+        .scroll-hint {
+            text-align: center;
+            color: #999;
+            font-size: 11px;
+            margin: 15px 0;
+            padding: 8px;
+            background: #fafafa;
+            border-radius: 6px;
+            border: 1px dashed #e0e0e0;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        /* 去除所有元素的默认点击蓝色背景 */
+        button, .toggle-btn, .feature-item, .status-item, .auto-item, .fps-display, .port-display, .avatar {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 去除focus时的蓝色边框 */
+        button:focus, .toggle-btn:focus, .feature-item:focus, .status-item:focus, .auto-item:focus, .fps-display:focus, .port-display:focus, .avatar:focus {
+            outline: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部区域 -->
+    <div class="header">
+        <div class="avatar">
+            <!-- 头像图片 - 如果没有图片会显示占位符 -->
+            <img src="appIcon.png" alt="头像" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'placeholder\'>作者头像<br>MiMo</div>'">
+        </div>
+        
+        <div class="header-center">
+            <div class="fps-port-row">
+                <div class="fps-display">
+                    <div class="fps-value" id="fpsValue">120</div>
+                    <div class="fps-label">FPS</div>
+                </div>
+                <div class="port-display">端口: 3127</div>
+            </div>
+            
+            <div class="status-row">
+                <div class="status-item stable">
+                    <div class="blink-dot"></div>
+                    <span>环境稳定</span>
+                </div>
+                <div class="status-item stable">
+                    <div class="blink-dot"></div>
+                    <span>环境已隐藏</span>
+                </div>
+                <div class="status-item stable">
+                    <div class="blink-dot"></div>
+                    <span>权限已获取</span>
+                </div>
+                <div class="status-item stable">
+                    <div class="blink-dot"></div>
+                    <span>系统就绪</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 自动功能区域 -->
+    <div class="auto-section">
+        <div class="auto-title">自动启动功能</div>
+        <div class="auto-items">
+            <div class="auto-item running"><div class="blink-dot"></div>进程监控</div>
+            <div class="auto-item running"><div class="blink-dot"></div>状态同步</div>
+            <div class="auto-item running"><div class="blink-dot"></div>实时检测</div>
+            <div class="auto-item running"><div class="blink-dot"></div>日志记录</div>
+            <div class="auto-item running"><div class="blink-dot"></div>配置加载</div>
+        </div>
+    </div>
+    
+    <div class="scroll-hint">↓ 滑动查看更多功能 ↓</div>
+    
+    <!-- 功能列表 - 50个功能 -->
+    <div class="features-container">
+        <!--1-10 -->
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">1. 辅助瞄准</div>
+                <div class="feature-desc">轻微辅助瞄准 可过检测</div>
+            </div>
+            <div class="toggle-btn" data-feature="aim"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">2. 防检测v1</div>
+                <div class="feature-desc">独家防检测机制 大厅检测</div>
+            </div>
+            <div class="toggle-btn" data-feature="speed"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">3. 防检测v2</div>
+                <div class="feature-desc">独家防检测机制 游戏检测</div>
+            </div>
+            <div class="toggle-btn" data-feature="vision"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">4. 防检测v3</div>
+                <div class="feature-desc">独家防检测机制 环境检测</div>
+            </div>
+            <div class="toggle-btn" data-feature="defense"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">5. 漏打vT</div>
+                <div class="feature-desc">跳枪锁头</div>
+            </div>
+            <div class="toggle-btn" data-feature="resource"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">6. 漏打vE</div>
+                <div class="feature-desc">露身体锁喉</div>
+            </div>
+            <div class="toggle-btn" data-feature="loot"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">7. 锁头</div>
+                <div class="feature-desc">百米之外锁头</div>
+            </div>
+            <div class="toggle-btn" data-feature="alert"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">8. 大跳</div>
+                <div class="feature-desc">掌握飞天之力</div>
+            </div>
+            <div class="toggle-btn" data-feature="night"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">9. 穿墙</div>
+                <div class="feature-desc">想躲起来直接穿</div>
+            </div>
+            <div class="toggle-btn" data-feature="jump"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">10. 子弹追踪</div>
+                <div class="feature-desc">逃不开我的子弹</div>
+            </div>
+            <div class="toggle-btn" data-feature="cooldown"></div>
+        </div>
+        
+        <!-- 11-20 -->
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">11. 无后坐力</div>
+                <div class="feature-desc">消除武器后坐力影响</div>
+            </div>
+            <div class="toggle-btn" data-feature="recoil"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">12. 自动开火</div>
+                <div class="feature-desc">锁定目标后自动射击</div>
+            </div>
+            <div class="toggle-btn" data-feature="autofire"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">13. 万象天引</div>
+                <div class="feature-desc">所有敌人都吸过来</div>
+            </div>
+            <div class="toggle-btn" data-feature="trajectory"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">14. 物资透视v1</div>
+                <div class="feature-desc">小金自动定位</div>
+            </div>
+            <div class="toggle-btn" data-feature="range"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">15. 物品透视v2</div>
+                <div class="feature-desc">显示隐藏物品位置</div>
+            </div>
+            <div class="toggle-btn" data-feature="itemvision"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">16. 网络延迟</div>
+                <div class="feature-desc">直接卡网络穿墙</div>
+            </div>
+            <div class="toggle-btn" data-feature="speeddetect"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">17. 自动治疗</div>
+                <div class="feature-desc">生命值低时自动恢复</div>
+            </div>
+            <div class="toggle-btn" data-feature="heal"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">18. 能量管理</div>
+                <div class="feature-desc">优化能量使用效率</div>
+            </div>
+            <div class="toggle-btn" data-feature="energy"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">19. 隐身检测</div>
+                <div class="feature-desc">识破隐身单位</div>
+            </div>
+            <div class="toggle-btn" data-feature="stealth"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">20. 装备优化</div>
+                <div class="feature-desc">自动选择最佳装备</div>
+            </div>
+            <div class="toggle-btn" data-feature="gear"></div>
+        </div>
+        
+        <!-- 21-30 -->
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">21. 弹药管理</div>
+                <div class="feature-desc">自动补充弹药</div>
+            </div>
+            <div class="toggle-btn" data-feature="ammo"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">22. 技能连招</div>
+                <div class="feature-desc">自动释放技能组合</div>
+            </div>
+            <div class="toggle-btn" data-feature="combo"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">23. 位置标记</div>
+                <div class="feature-desc">标记重要位置</div>
+            </div>
+            <div class="toggle-btn" data-feature="mark"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">24. 路径规划</div>
+                <div class="feature-desc">自动寻找最佳路径</div>
+            </div>
+            <div class="toggle-btn" data-feature="path"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">25. 威胁评估</div>
+                <div class="feature-desc">评估敌方威胁等级</div>
+            </div>
+            <div class="toggle-btn" data-feature="threat"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">26. 阵营识别</div>
+                <div class="feature-desc">识别敌我阵营</div>
+            </div>
+            <div class="toggle-btn" data-feature="faction"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">27. 距离显示</div>
+                <div class="feature-desc">显示目标距离</div>
+            </div>
+            <div class="toggle-btn" data-feature="distance"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">28. 血条显示</div>
+                <div class="feature-desc">显示敌方生命值</div>
+            </div>
+            <div class="toggle-btn" data-feature="healthbar"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">29. 弹药计数</div>
+                <div class="feature-desc">显示剩余弹药量</div>
+            </div>
+            <div class="toggle-btn" data-feature="ammocount"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">30. 冷却计时</div>
+                <div class="feature-desc">显示技能冷却时间</div>
+            </div>
+            <div class="toggle-btn" data-feature="cdtimer"></div>
+        </div>
+        
+        <!-- 31-40 -->
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">31. 准星优化</div>
+                <div class="feature-desc">改进瞄准准星</div>
+            </div>
+            <div class="toggle-btn" data-feature="crosshair"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">32. 震动反馈</div>
+                <div class="feature-desc">命中时震动反馈</div>
+            </div>
+            <div class="toggle-btn" data-feature="vibration"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">33. 音效增强</div>
+                <div class="feature-desc">增强敌方脚步声</div>
+            </div>
+            <div class="toggle-btn" data-feature="audio"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">34. 画面优化</div>
+                <div class="feature-desc">优化渲染效果</div>
+            </div>
+            <div class="toggle-btn" data-feature="graphics"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">35. 帧率锁定</div>
+                <div class="feature-desc">稳定帧率输出</div>
+            </div>
+            <div class="toggle-btn" data-feature="framelock"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">36. 延迟优化</div>
+                <div class="feature-desc">降低网络延迟</div>
+            </div>
+            <div class="toggle-btn" data-feature="latency"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">37. 数据同步</div>
+                <div class="feature-desc">实时数据同步</div>
+            </div>
+            <div class="toggle-btn" data-feature="sync"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">38. 配置备份</div>
+                <div class="feature-desc">自动备份配置</div>
+            </div>
+            <div class="toggle-btn" data-feature="backup"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">39. 日志记录</div>
+                <div class="feature-desc">记录操作日志</div>
+            </div>
+            <div class="toggle-btn" data-feature="logging"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">40. 错误检测</div>
+                <div class="feature-desc">实时错误监控</div>
+            </div>
+            <div class="toggle-btn" data-feature="errorcheck"></div>
+        </div>
+        
+        <!-- 41-50 -->
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">41. 性能监控</div>
+                <div class="feature-desc">监控系统性能</div>
+            </div>
+            <div class="toggle-btn" data-feature="perfmon"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">42. 内存清理</div>
+                <div class="feature-desc">自动释放内存</div>
+            </div>
+            <div class="toggle-btn" data-feature="memclean"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">43. 缓存优化</div>
+                <div class="feature-desc">清理临时文件</div>
+            </div>
+            <div class="toggle-btn" data-feature="cache"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">44. 进程保护</div>
+                <div class="feature-desc">防止进程被终止</div>
+            </div>
+            <div class="toggle-btn" data-feature="protect"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">45. 隐蔽模式</div>
+                <div class="feature-desc">隐藏运行痕迹</div>
+            </div>
+            <div class="toggle-btn" data-feature="stealthmode"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">46. 反检测</div>
+                <div class="feature-desc">规避安全检测</div>
+            </div>
+            <div class="toggle-btn" data-feature="antidetect"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">47. 快速响应</div>
+                <div class="feature-desc">优化响应速度</div>
+            </div>
+            <div class="toggle-btn" data-feature="quickres"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">48. 智能决策</div>
+                <div class="feature-desc">AI辅助决策</div>
+            </div>
+            <div class="toggle-btn" data-feature="aidecide"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">49. 自适应优化</div>
+                <div class="feature-desc">根据环境调整</div>
+            </div>
+            <div class="toggle-btn" data-feature="adaptive"></div>
+        </div>
+        
+        <div class="feature-item">
+            <div class="feature-info">
+                <div class="feature-name">50. 智能学习</div>
+                <div class="feature-desc">持续优化策略</div>
+            </div>
+            <div class="toggle-btn" data-feature="learning"></div>
+        </div>
+    </div>
+    
+    <div class="scroll-hint">↑ 滑动查看顶部 ↑</div>
+    
+    <!-- 通知提示 -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // FPS波动模拟 - 每秒更新
+        const fpsElement = document.getElementById('fpsValue');
+        let baseFPS = 120;
+        
+        function updateFPS() {
+            // 每秒随机波动 ±3
+            const variation = (Math.random() - 0.5) * 6;
+            const currentFPS = Math.round(baseFPS + variation);
+            fpsElement.textContent = currentFPS;
+            
+            // 颜色提示
+            if (currentFPS < 117) {
+                fpsElement.style.color = '#d32f2f';
+            } else if (currentFPS > 123) {
+                fpsElement.style.color = '#2e7d32';
+            } else {
+                fpsElement.style.color = '#000';
+            }
+        }
+        
+        // 每秒更新一次FPS
+        setInterval(updateFPS, 1000);
+        
+        // 功能开关
+        const toggles = document.querySelectorAll('.toggle-btn');
+        const notification = document.getElementById('notification');
+        
+        toggles.forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                // 阻止默认行为
+                e.preventDefault();
+                e.stopPropagation();
+                
+                this.classList.toggle('active');
+                const feature = this.getAttribute('data-feature');
+                const isActive = this.classList.contains('active');
+                
+                // 显示通知
+                showNotification(`${feature}: ${isActive ? '已开启' : '已关闭'}`);
+            });
+            
+            // 去除长按菜单
+            toggle.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+        });
+        
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+        
+        // 页面加载时自动启动几个功能（模拟）
+        setTimeout(() => {
+            // 自动开启前3个功能
+            const autoFeatures = [0, 1, 2]; //前3个
+            autoFeatures.forEach(index => {
+                toggles[index].classList.add('active');
+            });
+            showNotification('自动功能已启动:进程监控, 状态同步, 实时检测');
+        }, 1000);
+        
+        // 去除所有元素的默认点击效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 禁用所有元素的默认点击高亮
+            const allElements = document.querySelectorAll('*');
+            allElements.forEach(el => {
+                el.style.setProperty('-webkit-tap-highlight-color', 'transparent');
+                el.style.setProperty('user-select', 'none');
+                el.style.setProperty('-webkit-user-select', 'none');
+                el.style.setProperty('-moz-user-select', 'none');
+                el.style.setProperty('-ms-user-select', 'none');
+            });
+            
+            // 禁用右键菜单
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+            
+            // 禁用文本选择
+            document.addEventListener('selectstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+            
+            // 禁用拖拽
+            document.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>

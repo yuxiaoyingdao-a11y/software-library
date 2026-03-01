@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>炸金花</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #2c3e50;
+            color: white;
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 10px;
+            background-color: #34495e;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .gold-info {
+            background-color: #f39c12;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+        
+        .game-area {
+            background-color: #34495e;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .player-area {
+            margin: 10px 0;
+        }
+        
+        .computer-player {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #2c3e50;
+            border-radius: 5px;
+        }
+        
+        .player-name {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .player-status {
+            font-size: 12px;
+            color: #bdc3c7;
+        }
+        
+        .cards {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        
+        .card {
+            width: 50px;
+            height: 75px;
+            background-color: white;
+            border-radius: 5px;
+            margin: 0 3px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            color: black;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .card.red {
+            color: red;
+        }
+        
+        .card-value {
+            font-size: 16px;
+            margin-top: 5px;
+        }
+        
+        .card-suit {
+            font-size: 20px;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-around;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #3498db;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 3px;
+            min-width: 70px;
+        }
+        
+        button:disabled {
+            background-color: #7f8c8d;
+            cursor: not-allowed;
+        }
+        
+        button.bet {
+            background-color: #e74c3c;
+        }
+        
+        button.call {
+            background-color: #2ecc71;
+        }
+        
+        button.allin {
+            background-color: #f39c12;
+        }
+        
+        .result {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 0;
+            min-height: 20px;
+            color: #f1c40f;
+        }
+        
+        .controls {
+            background-color: #34495e;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        
+        .pot-info {
+            text-align: center;
+            font-size: 18px;
+            margin: 10px 0;
+            color: #f1c40f;
+        }
+        
+        .task-area {
+            background-color: #34495e;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        
+        .task-button {
+            background-color: #9b59b6;
+            width: 100%;
+        }
+        
+        .task-progress {
+            margin-top: 5px;
+            height: 10px;
+            background-color: #2c3e50;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: #2ecc71;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .bet-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        
+        .bet-input {
+            width: 80px;
+            padding: 5px;
+            border-radius: 5px;
+            border: none;
+            margin: 0 10px;
+            text-align: center;
+        }
+        
+        @media (max-width: 400px) {
+            .card {
+                width: 40px;
+                height: 60px;
+            }
+            
+            .card-value {
+                font-size: 14px;
+            }
+            
+            .card-suit {
+                font-size: 16px;
+            }
+            
+            button {
+                padding: 6px 10px;
+                font-size: 12px;
+                min-width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>炸金花</h2>
+            <div class="gold-info" id="gold-display">金币: 10000</div>
+        </div>
+        
+        <div class="game-area">
+            <!-- 电脑玩家1 -->
+            <div class="computer-player" id="computer1">
+                <div class="player-name">
+                    <span>电脑玩家1</span>
+                    <span class="player-status" id="computer1-status">金币: 10000</span>
+                </div>
+                <div class="cards" id="computer1-cards"></div>
+            </div>
+            
+            <!-- 电脑玩家2 -->
+            <div class="computer-player" id="computer2">
+                <div class="player-name">
+                    <span>电脑玩家2</span>
+                    <span class="player-status" id="computer2-status">金币: 10000</span>
+                </div>
+                <div class="cards" id="computer2-cards"></div>
+            </div>
+            
+            <!-- 电脑玩家3 -->
+            <div class="computer-player" id="computer3">
+                <div class="player-name">
+                    <span>电脑玩家3</span>
+                    <span class="player-status" id="computer3-status">金币: 10000</span>
+                </div>
+                <div class="cards" id="computer3-cards"></div>
+            </div>
+            
+            <div class="pot-info" id="pot-display">奖池: 0</div>
+            <div class="result" id="result"></div>
+            
+            <!-- 玩家区域 -->
+            <div class="player-area">
+                <div class="player-name">
+                    <span>玩家</span>
+                    <span class="player-status" id="player-status">金币: 10000</span>
+                </div>
+                <div class="cards" id="player-cards"></div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="buttons">
+                <button id="deal-btn">发牌</button>
+                <button id="fold-btn" disabled>弃牌</button>
+                <button id="check-btn" disabled>看牌</button>
+                <button id="call-btn" disabled>跟注</button>
+                <button id="bet-btn" class="bet" disabled>加注</button>
+                <button id="allin-btn" class="allin" disabled>梭哈</button>
+                <button id="compare-btn" disabled>比牌</button>
+                <button id="new-game-btn" disabled>新游戏</button>
+            </div>
+            
+            <div class="bet-controls" id="bet-controls" style="display: none;">
+                <button id="decrease-bet">-</button>
+                <input type="number" id="bet-amount" class="bet-input" value="100" min="100" step="100">
+                <button id="increase-bet">+</button>
+                <button id="confirm-bet">确定</button>
+            </div>
+        </div>
+        
+        <div class="task-area">
+            <h3>每日任务: 敲木鱼10次(获得100金币)</h3>
+            <button class="task-button" id="wooden-fish-btn"><img src="my.png"></button>
+            <div class="task-progress">
+                <div class="progress-bar" id="task-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 扑克牌定义
+        const suits = ['♥', '♦', '♠', '♣'];
+        const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+        
+        // 游戏状态
+        let deck = [];
+        let playerCards = [];
+        let computer1Cards = [];
+        let computer2Cards = [];
+        let computer3Cards = [];
+        let gameStarted = false;
+        let currentPlayer = 0; // 0:玩家, 1:电脑1, 2:电脑2, 3:电脑3
+        let currentBet = 0;
+        let pot = 0;
+        let round = 0;
+        let playersFolded = [false, false, false, false];
+        let playersAllIn = [false, false, false, false];
+        let playersChecked = [false, false, false, false];
+        
+        // 玩家金币
+        let playerGold = 10000;
+        let computer1Gold = 10000;
+        let computer2Gold = 10000;
+        let computer3Gold = 10000;
+        
+        // 任务状态
+        let woodenFishCount = 0;
+        
+        // DOM元素
+        const dealBtn = document.getElementById('deal-btn');
+        const foldBtn = document.getElementById('fold-btn');
+        const checkBtn = document.getElementById('check-btn');
+        const callBtn = document.getElementById('call-btn');
+        const betBtn = document.getElementById('bet-btn');
+        const allinBtn = document.getElementById('allin-btn');
+        const compareBtn = document.getElementById('compare-btn');
+        const newGameBtn = document.getElementById('new-game-btn');
+        const playerCardsEl = document.getElementById('player-cards');
+        const computer1CardsEl = document.getElementById('computer1-cards');
+        const computer2CardsEl = document.getElementById('computer2-cards');
+        const computer3CardsEl = document.getElementById('computer3-cards');
+        const resultEl = document.getElementById('result');
+        const potDisplay = document.getElementById('pot-display');
+        const goldDisplay = document.getElementById('gold-display');
+        const playerStatus = document.getElementById('player-status');
+        const computer1Status = document.getElementById('computer1-status');
+        const computer2Status = document.getElementById('computer2-status');
+        const computer3Status = document.getElementById('computer3-status');
+        const woodenFishBtn = document.getElementById('wooden-fish-btn');
+        const taskProgress = document.getElementById('task-progress');
+        const betControls = document.getElementById('bet-controls');
+        const betAmount = document.getElementById('bet-amount');
+        const decreaseBet = document.getElementById('decrease-bet');
+        const increaseBet = document.getElementById('increase-bet');
+        const confirmBet = document.getElementById('confirm-bet');
+        
+        // 初始化游戏
+        function initGame() {
+            // 创建一副新牌
+            deck = [];
+            for (let suit of suits) {
+                for (let value of values) {
+                    deck.push({ suit, value });
+                }
+            }
+            
+            // 洗牌
+            shuffleDeck();
+            
+            playerCards = [];
+            computer1Cards = [];
+            computer2Cards = [];
+            computer3Cards = [];
+            gameStarted = false;
+            currentPlayer = 0;
+            currentBet = 0;
+            pot = 0;
+            round = 0;
+            playersFolded = [false, false, false, false];
+            playersAllIn = [false, false, false, false];
+            playersChecked = [false, false, false, false];
+            
+            // 重置UI
+            playerCardsEl.innerHTML = '';
+            computer1CardsEl.innerHTML = '';
+            computer2CardsEl.innerHTML = '';
+            computer3CardsEl.innerHTML = '';
+            resultEl.textContent = '';
+            potDisplay.textContent = '奖池: 0';
+            
+            // 重置按钮状态
+            dealBtn.disabled = false;
+            foldBtn.disabled = true;
+            checkBtn.disabled = true;
+            callBtn.disabled = true;
+            betBtn.disabled = true;
+            allinBtn.disabled = true;
+            compareBtn.disabled = true;
+            newGameBtn.disabled = true;
+            
+            betControls.style.display = 'none';
+            
+            updateGoldDisplays();
+        }
+        
+        // 洗牌
+        function shuffleDeck() {
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+        
+        // 发牌
+        function dealCards() {
+            if (deck.length < 12) {
+                alert('牌不够了，重新洗牌！');
+                initGame();
+                return;
+            }
+            
+            playerCards = [deck.pop(), deck.pop(), deck.pop()];
+            computer1Cards = [deck.pop(), deck.pop(), deck.pop()];
+            computer2Cards = [deck.pop(), deck.pop(), deck.pop()];
+            computer3Cards = [deck.pop(), deck.pop(), deck.pop()];
+            
+            displayCards();
+            gameStarted = true;
+            
+            // 初始下注
+            currentBet = 100;
+            pot = 400; // 每人100
+            playerGold -= 100;
+            computer1Gold -= 100;
+            computer2Gold -= 100;
+            computer3Gold -= 100;
+            
+            updateGoldDisplays();
+            potDisplay.textContent = `奖池: ${pot}`;
+            
+            dealBtn.disabled = true;
+            foldBtn.disabled = false;
+            checkBtn.disabled = false;
+            callBtn.disabled = true;
+            betBtn.disabled = false;
+            allinBtn.disabled = false;
+            newGameBtn.disabled = false;
+            
+            // 玩家先行动
+            currentPlayer = 0;
+        }
+        
+        // 显示牌
+        function displayCards() {
+            playerCardsEl.innerHTML = '';
+            computer1CardsEl.innerHTML = '';
+            computer2CardsEl.innerHTML = '';
+            computer3CardsEl.innerHTML = '';
+            
+            // 显示玩家的牌
+            for (let card of playerCards) {
+                const cardEl = createCardElement(card);
+                playerCardsEl.appendChild(cardEl);
+            }
+            
+            // 显示电脑的牌（背面）
+            for (let i = 0; i < 3; i++) {
+                const cardBackEl = document.createElement('div');
+                cardBackEl.className = 'card card-back';
+                cardBackEl.textContent = '?';
+                computer1CardsEl.appendChild(cardBackEl);
+                
+                const cardBackEl2 = document.createElement('div');
+                cardBackEl2.className = 'card card-back';
+                cardBackEl2.textContent = '?';
+                computer2CardsEl.appendChild(cardBackEl2);
+                
+                const cardBackEl3 = document.createElement('div');
+                cardBackEl3.className = 'card card-back';
+                cardBackEl3.textContent = '?';
+                computer3CardsEl.appendChild(cardBackEl3);
+            }
+        }
+        
+        // 创建牌元素
+        function createCardElement(card) {
+            const cardEl = document.createElement('div');
+            cardEl.className = 'card';
+            
+            // 红心和方块是红色
+            if (card.suit === '♥' || card.suit === '♦') {
+                cardEl.classList.add('red');
+            }
+            
+            const valueEl = document.createElement('div');
+            valueEl.className = 'card-value';
+            valueEl.textContent = card.value;
+            
+            const suitEl = document.createElement('div');
+            suitEl.className = 'card-suit';
+            suitEl.textContent = card.suit;
+            
+            cardEl.appendChild(valueEl);
+            cardEl.appendChild(suitEl);
+            
+            return cardEl;
+        }
+        
+        // 更新金币显示
+        function updateGoldDisplays() {
+            goldDisplay.textContent = `金币: ${playerGold}`;
+            playerStatus.textContent = `金币: ${playerGold}`;
+            computer1Status.textContent = `金币: ${computer1Gold}`;
+            computer2Status.textContent = `金币: ${computer2Gold}`;
+            computer3Status.textContent = `金币: ${computer3Gold}`;
+        }
+        
+        // 玩家弃牌
+        function playerFold() {
+            playersFolded[0] = true;
+            resultEl.textContent = '你选择了弃牌';
+            endTurn();
+        }
+        
+        // 玩家看牌
+        function playerCheck() {
+            playersChecked[0] = true;
+            resultEl.textContent = '你选择了看牌';
+            endTurn();
+        }
+        
+        // 玩家跟注
+        function playerCall() {
+            const amount = Math.min(currentBet, playerGold);
+            playerGold -= amount;
+            pot += amount;
+            
+            if (amount === playerGold) {
+                playersAllIn[0] = true;
+                resultEl.textContent = '你选择了全押';
+            } else {
+                resultEl.textContent = `你跟注了 ${amount}金币`;
+            }
+            
+            updateGoldDisplays();
+            potDisplay.textContent = `奖池: ${pot}`;
+            endTurn();
+        }
+        
+        // 玩家加注
+        function showBetControls() {
+            betControls.style.display = 'flex';
+            betAmount.value = currentBet * 2;
+            betAmount.min = currentBet * 2;
+            betAmount.max = playerGold;
+            
+            foldBtn.disabled = true;
+            checkBtn.disabled = true;
+            callBtn.disabled = true;
+            betBtn.disabled = true;
+            allinBtn.disabled = true;
+        }
+        
+        function hideBetControls() {
+            betControls.style.display = 'none';
+            
+            foldBtn.disabled = false;
+            checkBtn.disabled = false;
+            callBtn.disabled = currentBet === 0;
+            betBtn.disabled = false;
+            allinBtn.disabled = false;
+        }
+        
+        function playerBet(amount) {
+            amount = parseInt(amount);
+            if (isNaN(amount) || amount < currentBet * 2 || amount > playerGold) {
+                alert('下注金额无效');
+                return;
+            }
+            
+            playerGold -= amount;
+            pot += amount;
+            currentBet = amount;
+            
+            if (amount === playerGold) {
+                playersAllIn[0] = true;
+                resultEl.textContent = '你选择了全押';
+            } else {
+                resultEl.textContent = `你加注到 ${amount}金币`;
+            }
+            
+            updateGoldDisplays();
+            potDisplay.textContent = `奖池: ${pot}`;
+            hideBetControls();
+            endTurn();
+        }
+        
+        // 玩家全押
+        function playerAllIn() {
+            const amount = playerGold;
+            playerGold = 0;
+            pot += amount;
+            currentBet = amount;
+            playersAllIn[0] = true;
+            
+            resultEl.textContent = '你选择了全押';
+            updateGoldDisplays();
+            potDisplay.textContent = `奖池: ${pot}`;
+            endTurn();
+        }
+        
+        // 结束玩家回合
+        function endTurn() {
+            currentPlayer = (currentPlayer + 1) % 4;
+            
+            // 跳过已弃牌的玩家
+            while (playersFolded[currentPlayer] && !isGameOver()) {
+                currentPlayer = (currentPlayer + 1) % 4;
+            }
+            
+            if (currentPlayer === 0) {
+                // 一圈结束，检查是否继续
+                round++;
+                if (shouldEndBettingRound()) {
+                    endBettingRound();
+                    return;
+                }
+                
+                // 重置看牌状态
+                playersChecked = [false, false, false, false];
+                
+                // 玩家回合
+                foldBtn.disabled = false;
+                checkBtn.disabled = false;
+                callBtn.disabled = currentBet === 0;
+                betBtn.disabled = false;
+                allinBtn.disabled = false;
+            } else {
+                // 电脑回合
+                computerAction(currentPlayer);
+            }
+        }
+        
+        // 电脑行动
+        function computerAction(computerNum) {
+            let computerCards, computerGold;
+            let computerStatus;
+            
+            switch(computerNum) {
+                case 1:
+                    computerCards = computer1Cards;
+                    computerGold = computer1Gold;
+                    computerStatus = computer1Status;
+                    break;
+                case 2:
+                    computerCards = computer2Cards;
+                    computerGold = computer2Gold;
+                    computerStatus = computer2Status;
+                    break;
+                case 3:
+                    computerCards = computer3Cards;
+                    computerGold = computer3Gold;
+                    computerStatus = computer3Status;
+                    break;
+            }
+            
+            // 简单AI逻辑
+            const handRank = evaluateHand(computerCards);
+            const randomFactor = Math.random();
+            
+            // 如果已经全押或弃牌，跳过
+            if (playersAllIn[computerNum] || playersFolded[computerNum]) {
+                endTurn();
+                return;
+            }
+            
+            setTimeout(() => {
+                // 决定行动
+                let action;
+                let amount = 0;
+                
+                if (currentBet === 0) {
+                    // 可以看牌或加注
+                    if (handRank > 2 || randomFactor > 0.7) {
+                        // 好牌或随机加注
+                        amount = Math.min(
+                            Math.max(100, Math.floor(computerGold * (0.1 + randomFactor * 0.2))),
+                            computerGold
+                        );
+                        action = `加注 ${amount}金币`;
+                        currentBet = amount;
+                        computerGold -= amount;
+                        pot += amount;
+                        
+                        if (amount === computerGold) {
+                            playersAllIn[computerNum] = true;
+                            action = '全押';
+                        }
+                    } else {
+                        // 看牌
+                        action = '看牌';
+                        playersChecked[computerNum] = true;
+                    }
+                } else {
+                    // 需要跟注或弃牌
+                    const callAmount = Math.min(currentBet, computerGold);
+                    const callProbability = 0.3 + handRank * 0.15 + randomFactor * 0.2;
+                    
+                    if (callProbability > 0.8 && computerGold > callAmount * 3) {
+                        // 加注
+                        amount = Math.min(
+                            currentBet * 2,
+                            Math.floor(computerGold * (0.2 + randomFactor * 0.3))
+                        );
+                        action = `加注到 ${amount}金币`;
+                        computerGold -= amount;
+                        pot += amount;
+                        currentBet = amount;
+                        
+                        if (amount === computerGold) {
+                            playersAllIn[computerNum] = true;
+                            action = '全押';
+                        }
+                    } else if (callProbability > 0.5 || handRank > 1) {
+                        // 跟注
+                        action = `跟注 ${callAmount}金币`;
+                        computerGold -= callAmount;
+                        pot += callAmount;
+                        
+                        if (callAmount === computerGold) {
+                            playersAllIn[computerNum] = true;
+                            action = '全押';
+                        }
+                    } else {
+                        // 弃牌
+                        action = '弃牌';
+                        playersFolded[computerNum] = true;
+                    }
+                }
+                
+                // 更新金币显示
+                switch(computerNum) {
+                    case 1:
+                        computer1Gold = computerGold;
+                        computer1Status.textContent = `金币: ${computer1Gold}`;
+                        break;
+                    case 2:
+                        computer2Gold = computerGold;
+                        computer2Status.textContent = `金币: ${computer2Gold}`;
+                        break;
+                    case 3:
+                        computer3Gold = computerGold;
+                        computer3Status.textContent = `金币: ${computer3Gold}`;
+                        break;
+                }
+                
+                potDisplay.textContent = `奖池: ${pot}`;
+                resultEl.textContent = `电脑玩家${computerNum} ${action}`;
+                
+                endTurn();
+            }, 1000);
+        }
+        
+        // 检查是否结束下注回合
+        function shouldEndBettingRound() {
+            // 所有玩家都已行动
+            let activePlayers = 0;
+            let calledPlayers = 0;
+            
+            for (let i = 0; i < 4; i++) {
+                if (!playersFolded[i]) {
+                    activePlayers++;
+                    
+                    if (playersAllIn[i] || playersChecked[i]) {
+                        calledPlayers++;
+                    } else if (currentBet === 0) {
+                        calledPlayers++;
+                    } else {
+                        // 检查是否都跟注了当前下注
+                        // 这个逻辑需要更复杂的实现
+                    }
+                }
+            }
+            
+            return activePlayers <= 1 || round >= 3 || (currentBet > 0 && calledPlayers === activePlayers);
+        }
+        
+        // 结束下注回合
+        function endBettingRound() {
+            // 显示所有未弃牌玩家的牌
+            if (!playersFolded[1]) {
+                computer1CardsEl.innerHTML = '';
+                for (let card of computer1Cards) {
+                    const cardEl = createCardElement(card);
+                    computer1CardsEl.appendChild(cardEl);
+                }
+            }
+            
+            if (!playersFolded[2]) {
+                computer2CardsEl.innerHTML = '';
+                for (let card of computer2Cards) {
+                    const cardEl = createCardElement(card);
+                    computer2CardsEl.appendChild(cardEl);
+                }
+            }
+            
+            if (!playersFolded[3]) {
+                computer3CardsEl.innerHTML = '';
+                for (let card of computer3Cards) {
+                    const cardEl = createCardElement(card);
+                    computer3CardsEl.appendChild(cardEl);
+                }
+            }
+            
+            // 准备比牌
+            foldBtn.disabled = true;
+            checkBtn.disabled = true;
+            callBtn.disabled = true;
+            betBtn.disabled = true;
+            allinBtn.disabled = true;
+            compareBtn.disabled = false;
+        }
+        
+        // 比牌
+        function compareCards() {
+            // 找出未弃牌的玩家
+            const activePlayers = [];
+            
+            if (!playersFolded[0]) {
+                activePlayers.push({
+                    id: 0,
+                    name: '玩家',
+                    cards: playerCards,
+                    gold: playerGold
+                });
+            }
+            
+            if (!playersFolded[1]) {
+                activePlayers.push({
+                    id: 1,
+                    name: '电脑玩家1',
+                    cards: computer1Cards,
+                    gold: computer1Gold
+                });
+            }
+            
+            if (!playersFolded[2]) {
+                activePlayers.push({
+                    id: 2,
+                    name: '电脑玩家2',
+                    cards: computer2Cards,
+                    gold: computer2Gold
+                });
+            }
+            
+            if (!playersFolded[3]) {
+                activePlayers.push({
+                    id: 3,
+                    name: '电脑玩家3',
+                    cards: computer3Cards,
+                    gold: computer3Gold
+                });
+            }
+            
+            // 评估每个玩家的牌型
+            for (let player of activePlayers) {
+                player.rank = evaluateHand(player.cards);
+            }
+            
+            // 排序玩家（从大到小）
+            activePlayers.sort((a, b) => {
+                if (b.rank !== a.rank) {
+                    return b.rank - a.rank;
+                } else {
+                    // 相同牌型比较牌面大小
+                    return compareCardValues(b.cards, a.cards);
+                }
+            });
+            
+            // 分配奖池
+            let winners = [activePlayers[0]];
+            for (let i = 1; i < activePlayers.length; i++) {
+                if (activePlayers[i].rank === winners[0].rank && 
+                    compareCardValues(activePlayers[i].cards, winners[0].cards) === 0) {
+                    winners.push(activePlayers[i]);
+                } else {
+                    break;
+                }
+            }
+            
+            // 显示结果
+            if (winners.length === 1) {
+                const winner = winners[0];
+                const prize = pot;
+                
+                if (winner.id === 0) {
+                    playerGold += prize;
+                    resultEl.textContent = `你赢了 ${prize}金币！(牌型: ${getHandName(winner.rank)})`;
+                } else {
+                    switch(winner.id) {
+                        case 1:
+                            computer1Gold += prize;
+                            break;
+                        case 2:
+                            computer2Gold += prize;
+                            break;
+                        case 3:
+                            computer3Gold += prize;
+                            break;
+                    }
+                    resultEl.textContent = `${winner.name} 赢了！(牌型: ${getHandName(winner.rank)})`;
+                }
+            } else {
+                const prize = Math.floor(pot / winners.length);
+                let winnerNames = winners.map(w => w.id === 0 ? '你' : w.name).join(' 和 ');
+                
+                for (let winner of winners) {
+                    if (winner.id === 0) {
+                        playerGold += prize;
+                    } else {
+                        switch(winner.id) {
+                            case 1:
+                                computer1Gold += prize;
+                                break;
+                            case 2:
+                                computer2Gold += prize;
+                                break;
+                            case 3:
+                                computer3Gold += prize;
+                                break;
+                        }
+                    }
+                }
+                
+                resultEl.textContent = `${winnerNames} 平局！每人获得 ${prize}金币 (牌型: ${getHandName(winners[0].rank)})`;
+            }
+            
+            pot = 0;
+            potDisplay.textContent = `奖池: 0`;
+            updateGoldDisplays();
+            
+            compareBtn.disabled = true;
+            newGameBtn.disabled = false;
+        }
+        
+        // 比较两副牌的牌面大小
+        function compareCardValues(cards1, cards2) {
+            const sorted1 = [...cards1].sort((a, b) => values.indexOf(b.value) - values.indexOf(a.value));
+            const sorted2 = [...cards2].sort((a, b) => values.indexOf(b.value) - values.indexOf(a.value));
+            
+            for (let i = 0; i < 3; i++) {
+                const val1 = values.indexOf(sorted1[i].value);
+                const val2 = values.indexOf(sorted2[i].value);
+                
+                if (val1 !== val2) {
+                    return val1 - val2;
+                }
+            }
+            
+            return 0;
+        }
+        
+        // 评估牌型
+        function evaluateHand(cards) {
+            // 排序牌（从大到小）
+            const sortedCards = [...cards].sort((a, b) => {
+                return values.indexOf(b.value) - values.indexOf(a.value);
+            });
+            
+            const cardValues = sortedCards.map(card => values.indexOf(card.value));
+            const cardSuits = sortedCards.map(card => card.suit);
+            
+            // 检查是否是同花顺
+            const isFlush = cardSuits[0] === cardSuits[1] && cardSuits[1] === cardSuits[2];
+            const isStraight = (cardValues[0] - cardValues[1] === 1 && cardValues[1] - cardValues[2] === 1) ||
+                               (cardValues[0] === 12 && cardValues[1] === 1 && cardValues[2] === 0); // A23
+            
+            if (isFlush && isStraight) {
+                if (cardValues[0] === 12 && cardValues[1] === 3) { // A23同花顺
+                    return 4; // 同花顺
+                }
+                if (cardValues[0] === 12 && cardValues[1] === 1) { // A23同花顺
+                    return 4; // 同花顺
+                }
+                return 5; // 同花顺（A23除外）
+            }
+            
+            // 检查是否是三条
+            if (cardValues[0] === cardValues[1] && cardValues[1] === cardValues[2]) {
+                return 6; // 三条
+            }
+            
+            // 检查是否是顺子
+            if (isStraight) {
+                return 3; // 顺子
+            }
+            
+            // 检查是否是同花
+            if (isFlush) {
+                return 2; // 同花
+            }
+            
+            // 检查是否是对子
+            if (cardValues[0] === cardValues[1] || cardValues[1] === cardValues[2]) {
+                return 1; // 对子
+            }
+            
+            // 单张
+            return 0;
+        }
+        
+        // 获取牌型名称
+        function getHandName(rank) {
+            const names = [
+                '单张', '对子', '同花', '顺子', '同花顺', '同花顺', '三条'
+            ];
+            return names[rank];
+        }
+        
+        // 检查游戏是否结束
+        function isGameOver() {
+            let activePlayers = 0;
+            for (let folded of playersFolded) {
+                if (!folded) activePlayers++;
+            }
+            return activePlayers <= 1;
+        }
+        
+        // 敲木鱼任务
+        function knockWoodenFish() {
+            woodenFishCount++;
+            taskProgress.style.width = `${(woodenFishCount / 10) * 100}%`;
+            
+            if (woodenFishCount >= 10) {
+                woodenFishCount = 0;
+                playerGold += 100;
+                updateGoldDisplays();
+                resultEl.textContent = '完成任务！获得100金币';
+                setTimeout(() => {
+                    if (resultEl.textContent === '完成任务！获得100金币') {
+                        resultEl.textContent = '';
+                    }
+                }, 2000);
+            }
+        }
+        
+        // 事件监听
+        dealBtn.addEventListener('click', dealCards);
+        foldBtn.addEventListener('click', playerFold);
+        checkBtn.addEventListener('click', playerCheck);
+        callBtn.addEventListener('click', playerCall);
+        betBtn.addEventListener('click', showBetControls);
+        allinBtn.addEventListener('click', playerAllIn);
+        compareBtn.addEventListener('click', compareCards);
+        newGameBtn.addEventListener('click', initGame);
+        woodenFishBtn.addEventListener('click', knockWoodenFish);
+        
+        // 下注控制
+        decreaseBet.addEventListener('click', () => {
+            let value = parseInt(betAmount.value) - 100;
+            if (value < parseInt(betAmount.min)) value = parseInt(betAmount.min);
+            betAmount.value = value;
+        });
+        
+        increaseBet.addEventListener('click', () => {
+            let value = parseInt(betAmount.value) + 100;
+            if (value > playerGold) value = playerGold;
+            betAmount.value = value;
+        });
+        
+        confirmBet.addEventListener('click', () => {
+            playerBet(betAmount.value);
+        });
+        
+        betAmount.addEventListener('change', () => {
+            let value = parseInt(betAmount.value);
+            if (isNaN(value)) value = parseInt(betAmount.min);
+            if (value < parseInt(betAmount.min)) value = parseInt(betAmount.min);
+            if (value > playerGold) value = playerGold;
+            betAmount.value = value;
+        });
+        
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>

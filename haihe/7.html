@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小海搜索</title>
+<style>
+:root {
+  --bg: #fafafa;
+  --card: #fff;
+  --primary: #4a90e2;
+  --text: #2f3542;
+  --radius: 12px;
+  --shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.dark-theme {
+  --bg: #1d2129;
+  --card: #1e1e1e;
+  --text: #e6e6e6;
+  --primary: #6187f0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  padding-top: 110px;
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: 60px; /* 为底部导航栏留出空间 */
+}
+
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: var(--bg);
+  padding: 12px 20px 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  text-align: center;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: .5px;
+  margin-bottom: 8px;
+}
+
+.search-box {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 44px 0 18px;
+  font-size: 1rem;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--card);
+  transition: .25s;
+}
+
+.search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, .15);
+}
+
+.search-button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  color: var(--primary);
+}
+
+@media (max-width: 600px) {
+  .search-box {
+    max-width: 90%;
+  }
+}
+
+/* 内容区域 */
+.content-area {
+  height: calc(100vh - 170px); /* 减去头部和底部导航栏的高度 */
+  overflow: auto;
+}
+
+/* 底部导航栏 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--bg);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 10px;
+  box-shadow: 0 -1px 4px rgba(0,0,0,.05);
+  z-index: 1000;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.nav-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+/* 功能菜单 */
+.menu-panel {
+  position: fixed;
+  bottom: 60px;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  padding: 15px 0;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 1px2;
+  box-shadow: 0 -2px 8px rgba(0,0,0,.08);
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  z-index: 900;
+}
+
+.menu-panel.open {
+  transform: translateY(0);
+}
+
+.menu-list {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+
+.menu-item {
+  text-align: center;
+  padding: 10px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.menu-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+/* 搜索按钮区域 */
+.search-engine-selector {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.search-engine-option {
+  padding: 6px 12px;
+  margin: 0 5px;
+  background: var(--card);
+  border-radius: 20px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.search-engine-option.active {
+  background: var(--primary);
+  color: white;
+}
+
+/* 添加引擎弹窗 */
+.engine-add-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--card);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 2000;
+  width: 90%;
+  max-width: 400px;
+  display: none;
+}
+
+.engine-add-panel.active {
+  display: block;
+}
+
+.engine-add-panel h3 {
+  margin-bottom: 15px;
+  color: var(--text);
+}
+
+.engine-add-form input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.engine-add-form button {
+  padding: 10px 20px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1900;
+  display: none;
+}
+
+.overlay.active {
+  display: block;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title">小海搜索</h1>
+  <div class="search-engine-selector">
+    <div class="search-engine-option active" data-engine="baidu">百度</div>
+    <div class="search-engine-option" data-engine="bing">必应</div>
+    <div class="search-engine-option" data-engine="sogou">搜狗</div>
+    <div class="search-engine-option add-engine" id="add-engine">+</div>
+  </div>
+  <form class="search-box" id="search-form">
+    <input name="wd" class="search-input" placeholder="搜索你想知道的一切…">
+    <button type="submit" class="search-button">✔️</button>
+  </form>
+</header>
+
+<div class="content-area">
+  <iframe id="content-frame" src="about:blank" style="width: 100%; height: 100%; border: none;"></iframe>
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-item" id="back-btn">
+    <div class="nav-icon">←</div>  
+  </div>
+  <div class="nav-item" id="forward-btn">
+    <div class="nav-icon">→</div> 
+  </div>
+  <div class="nav-item" id="home-btn">
+    <div class="nav-icon">⌂</div>
+  </div>
+  <div class="nav-item" id="new-tab-btn">
+    <div class="nav-icon">+</div>
+  </div>
+  <div class="nav-item" id="menu-btn">
+    <div class="nav-icon">≡</div>   
+  </div>
+</nav>
+
+<div class="menu-panel" id="menu-panel">
+  <div class="menu-list">
+    <div class="menu-item" id="night-mode-btn">
+      <div class="menu-icon">🌙</div>
+      <div class="menu-text">夜间模式</div>
+    </div>
+    <div class="menu-item" id="quick-access-btn">
+      <div class="menu-icon">⚡</div>
+      <div class="menu-text">快捷方式</div>
+    </div>
+    <div class="menu-item" id="notes-btn">
+      <div class="menu-icon">📄</div>
+      <div class="menu-text">便签</div>
+    </div>
+    <div class="menu-item" id="website-btn">
+      <div class="menu-icon">🌐</div>
+      <div class="menu-text">官网</div>
+    </div>
+  </div>
+</div>
+
+<!-- 引擎添加弹窗 -->
+<div class="engine-add-panel" id="engine-add-panel">
+  <h3>添加自定义搜索引擎</h3>
+  <form class="engine-add-form">
+    <input type="text" id="engine-name" placeholder="引擎名称">
+    <input type="text" id="engine-url" placeholder="搜索引擎URL (如: https://www.google.com/search?q=)">
+    <button type="submit">添加</button>
+  </form>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 获取元素
+  const backBtn = document.getElementById('back-btn');
+  const forwardBtn = document.getElementById('forward-btn');
+  const homeBtn = document.getElementById('home-btn');
+  const newTabBtn = document.getElementById('new-tab-btn');
+  const menuBtn = document.getElementById('menu-btn');
+  const menuPanel = document.getElementById('menu-panel');
+  const iframe = document.getElementById('content-frame');
+  const searchForm = document.getElementById('search-form');
+  const nightModeBtn = document.getElementById('night-mode-btn');
+  const quickAccessBtn = document.getElementById('quick-access-btn');
+  const notesBtn = document.getElementById('notes-btn');
+  const websiteBtn = document.getElementById('website-btn');
+  const searchEngineOptions = document.querySelectorAll('.search-engine-option');
+  const addEngine = document.getElementById('add-engine');
+  const engineAddPanel = document.getElementById('engine-add-panel');
+  const engineAddForm = document.querySelector('.engine-add-form');
+  const overlay = document.getElementById('overlay');
+  const searchInput = document.querySelector('.search-input');
+  
+  // 当前搜索引擎配置
+  const searchEngines = {
+    baidu: 'https://www.baidu.com/s?wd=',
+    bing: 'https://www.bing.com/search?q=',
+    sogou: 'https://www.sogou.com/web?query='
+  };
+  
+  // 默认使用百度
+  let currentEngine = 'baidu';
+  
+  // 检查是否是有效网址
+  function isValidUrl(url) {
+    try {
+      new URL(url);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // 表单提交事件
+  searchForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const searchTerm = searchInput.value.trim();
+    if (searchTerm) {
+      // 检查是否是有效网址
+      if (isValidUrl(searchTerm)) {
+        iframe.src = searchTerm;
+      } else {
+        iframe.src = searchEngines[currentEngine] + encodeURIComponent(searchTerm);
+      }
+    }
+  });
+  
+  // 长按粘贴功能
+  let longPressTimer;
+  searchInput.addEventListener('touchstart', function() {
+    longPressTimer = setTimeout(function() {
+      searchInput.select();
+      document.execCommand('copy');
+    }, 500); // 500ms 长按时间
+  });
+  
+  searchInput.addEventListener('touchend', function() {
+    clearTimeout(longPressTimer);
+  });
+  
+  // 粘贴事件
+  searchInput.addEventListener('paste', function(e) {
+    const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+    if (isValidUrl(pastedText)) {
+      // 如果粘贴的是有效网址，直接加载该网址
+      iframe.src = pastedText;
+    }
+  });
+  
+  // 切换搜索引擎
+  searchEngineOptions.forEach(option => {
+    option.addEventListener('click', function() {
+      searchEngineOptions.forEach(opt => opt.classList.remove('active'));
+      this.classList.add('active');
+      currentEngine = this.dataset.engine;
+    });
+  });
+  
+  // 后退按钮
+  backBtn.addEventListener('click', function() {
+    if (iframe.contentWindow.history.length > 1) {
+      iframe.contentWindow.history.back();
+    } else {
+      alert('已经是首页，无法后退');
+    }
+  });
+  
+  // 前进按钮
+  forwardBtn.addEventListener('click', function() {
+    if (iframe.contentWindow.history && iframe.contentWindow.history.forward) {
+      iframe.contentWindow.history.forward();
+    } else {
+      alert('已经是最后一页，无法前进');
+    }
+  });
+  
+  // 首页按钮
+  homeBtn.addEventListener('click', function() {
+    iframe.src = 'about:blank';
+  });
+  
+  // 新标签按钮（这里只是重新加载空白页，实际应用中可能需要新窗口）
+  newTabBtn.addEventListener('click', function() {
+    iframe.src = 'about:blank';
+  });
+  
+  // 功能菜单按钮
+  menuBtn.addEventListener('click', function() {
+    menuPanel.classList.toggle('open');
+  });
+  
+  // 点击页面其他区域关闭菜单
+  document.addEventListener('click', function(event) {
+    if (!menuBtn.contains(event.target) && !menuPanel.contains(event.target)) {
+      menuPanel.classList.remove('open');
+    }
+  });
+  
+  // 监听 iframe 加载完成事件，更新按钮状态
+  iframe.addEventListener('load', function() {
+    try {
+      backBtn.disabled = iframe.contentWindow.history.length <= 1;
+      forwardBtn.disabled = !iframe.contentWindow.history.forward();
+    } catch (e) {
+      console.log('无法访问 iframe 内容：', e);
+    }
+  });
+  
+  // 禁用默认上下文菜单
+  document.body.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+  });
+  
+  // 夜间模式切换
+  nightModeBtn.addEventListener('click', function() {
+    document.documentElement.classList.toggle('dark-theme');
+    
+    // 更新菜单图标
+    if (document.documentElement.classList.contains('dark-theme')) {
+      this.innerHTML = `
+        <div class="menu-icon">☀️</div>
+        <div class="menu-text">日间模式</div>
+      `;
+    } else {
+      this.innerHTML = `
+        <div class="menu-icon">🌙</div>
+        <div class="menu-text">夜间模式</div>
+      `;
+    }
+  });
+  
+  // 快捷方式
+  quickAccessBtn.addEventListener('click', function() {
+    window.open('0.html', '_blank');
+  });
+  
+  // 便签
+  notesBtn.addEventListener('click', function() {
+    window.open('bq.html', '_blank');
+  });
+  
+  // 官网
+  websiteBtn.addEventListener('click', function() {
+    window.open('https://link3.cc/xhnb888', '_blank');
+  });
+  
+  // 打开添加引擎弹窗
+  addEngine.addEventListener('click', function() {
+    engineAddPanel.classList.add('active');
+    overlay.classList.add('active');
+  });
+  
+  // 关闭添加引擎弹窗
+  overlay.addEventListener('click', function() {
+    engineAddPanel.classList.remove('active');
+    overlay.classList.remove('active');
+  });
+  
+  // 提交自定义引擎
+  engineAddForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const engineName = document.getElementById('engine-name').value.trim();
+    const engineUrl = document.getElementById('engine-url').value.trim();
+    
+    if (!engineName || !engineUrl) {
+      alert('请填写引擎名称和URL');
+      return;
+    }
+    
+    // 验证URL是否包含占位符
+    if (engineUrl.indexOf('?') === -1 && engineUrl.indexOf('&') === -1) {
+      alert('URL格式不正确，请包含查询参数');
+      return;
+    }
+    
+    // 添加新引擎
+    const searchEngineSelector = document.querySelector('.search-engine-selector');
+    
+    // 创建新引擎选项
+    const newEngineOption = document.createElement('div');
+    newEngineOption.className = 'search-engine-option';
+    newEngineOption.dataset.engine = engineName.toLowerCase().replace(/\s+/g, '');
+    newEngineOption.textContent = engineName;
+    
+    // 添加事件监听
+    newEngineOption.addEventListener('click', function() {
+      searchEngineOptions.forEach(opt => opt.classList.remove('active'));
+      this.classList.add('active');
+      currentEngine = engineName.toLowerCase().replace(/\s+/g, '');
+      searchEngines[currentEngine] = engineUrl;
+    });
+    
+    // 插入到"+"选项之前
+    searchEngineSelector.insertBefore(newEngineOption, addEngine);
+    
+    // 将"+"选项移到最后
+    searchEngineSelector.appendChild(addEngine);
+    
+    // 关闭弹窗
+    engineAddPanel.classList.remove('active');
+    overlay.classList.remove('active');
+    
+    // 清空输入
+    document.getElementById('engine-name').value = '';
+    document.getElementById('engine-url').value = '';
+  });
+});
+</script>
+</body>
+</html>
